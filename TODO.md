@@ -26,6 +26,7 @@
 - [ ] TweakersSample 01 ~ 05 를 ENOVIA 서버에서 실행. 로컬 실행으로는 확인함 (배지 "로컬 실행 확인"). 로컬에서 확인하지 못한 것: 슬라이더 끌기 이벤트, 달력에서 범위 밖 날짜 표시, 툴바 `onViewFocus` / `giveFocusTo` / 넘침 드롭다운, `chevronMenuIcon`, 직접 만든 편집기를 툴바에서 쓰기
 - [ ] DataGridViewSample 02 를 서버에서 다시 확인: 여러 개 선택 컬럼을 `string` 타입으로, 링크 값을 `{ label, url }` 로 바꿈 (2026-11-12, 로컬 실행으로 기존 방식의 오류를 찾음). 같은 방식으로 바꾼 05 의 "담당자 (멀티)" 컬럼도 함께 확인
 - [ ] Recipes 의 `DataGridViewUtils.js` 를 ENOVIA 서버에서 실행 → `datagridview/utils`. 원본 webapps (2025, 2026) 를 로컬에서 띄워 함수 39개는 확인함 (배지 "로컬 실행 확인"). 서버에서도 같으면 배지를 "서버 확인" 으로 변경. 로컬에서 확인하지 못한 것: 3DDashboard 위젯 안에서의 동작, 터치 모드, `dataSource` 그리드, 현장에 넣어 둔 lodash 모듈 이름(`DS/lodash-4.18.1/lodash`)으로 불러오기
+- [ ] Recipes 의 `WidgetUtils.js` 를 ENOVIA 서버(3DDashboard 위젯)에서 실행 → `widget/utils`. 원본 webapps (2025, 2026) 를 로컬에서 띄워 함수 21개와 문서 예제는 확인함 (배지 "로컬 실행 확인". 실제 WAFData, UWA 단독 실행 환경, 알림 모듈 + 가짜 Compass 모듈, 가짜 3DSpace 응답). 서버에서도 같으면 배지를 "서버 확인" 으로 변경. 로컬에서 확인하지 못한 것: 실제 3DSpace 응답(`pno/person`, `application/CSRF`, 쓰기 요청이 헤더 `ENO_CSRF_TOKEN` 만으로 되는지), 세션 만료 / 라이선스 오류의 실제 응답, 3DDashboard 설정 창을 닫을 때 `onUpdateValue` / `endEdit` 가 오는 순서와 `onPrefChange`, Passport CORS 를 끈 환경(`UWA/Data` 프록시 경로), 한글이 든 SecurityContext 를 인코딩해 보낸 헤더를 서버가 받는지, Compass 응답이 5초보다 늦는 환경, 현장 lodash 모듈 이름
 - [ ] Recipes 의 `asyncColumn/asyncColumn.html`, `lazyComboColumn/lazyComboColumn.html` 을 ENOVIA 서버(3DDashboard 위젯)에서 실행 → `datagridview/async-values`. 원본 webapps (2025, 2026) 를 로컬에서 띄워 샘플, 도우미, 문서 예제는 확인함 (배지 "로컬 실행 확인"). 서버에서도 같으면 배지를 "서버 확인" 으로 변경. 로컬에서 확인하지 못한 것: 가짜 API 대신 실제 3DSpace 호출(WAFData)의 지연과 실패, 위젯 안에서의 동작, 터치 모드, `dataSource` 그리드, 행 그룹핑 중의 패턴 1 ~ 5, 패턴 5 (드롭다운을 열 때 목록 받기)에서 키보드로 여는 경우와 `EditionOnOver` / `EditionInPlace`, 패턴 7 (함수형 `possibleValues`)에서 입력 후 포커스를 옮겼을 때 저장되는 값 (2025 와 2026 이 다르게 보였음)
 - [ ] `controls/combobox-list` (콤보박스에 서버 목록 넣기) 를 서버에서 확인. 로컬 2025, 2026 에서 예제 6개를 실제 컨트롤로 실행해 확인함 (배지 "로컬 실행 확인"). 확인하지 못한 것: 실제 3DSpace API 로 받은 목록, 3DDashboard 위젯 안, 키보드로 여는 경우, 터치 모드, `multiSelFlag` 단독 콤보박스에서 열 때 받기. Recipes 의 `SearchFieldAdapters` 는 placeholder 가 있는 select 에 `reachablePlaceholderFlag` 를 넣어 고쳤으니 (목록을 넣으면 첫 항목이 선택되고 초기화가 안 되던 문제) 검색 패널에서 드롭다운 초기화가 되는지 같이 확인
 - [ ] 콤보 셀 첫 항목 문제 (`datagridview/async-values` "콤보 셀의 값이 비었거나 목록에 없을 때", `cell-types` 경고) 를 서버에서 확인: 값이 `''` / `null` / 목록에 없는 값일 때 첫 항목을 골라도 저장되지 않는지. 로컬 2025, 2026 에서는 같게 재현됨. 현장 그리드에 빈 문자열로 넣는 콤보 컬럼이 있으면 `undefined` 로 바꿀 것
@@ -83,6 +84,7 @@
 
 - [ ] DataGridView 남은 가이드(편집, 행 높이, 저장 후 화면 반영)의 예제 코드도 샘플에서 불러오도록 변경. 편집은 05, 저장은 09 샘플에 해당 코드가 있는지 먼저 대조
 - [ ] server-java, deploy 샘플 폴더 (ServerJavaSample) 작성
+- [ ] WidgetUtils 다음 단계: 플랫폼 연동 함수 (`pickObjects` 3DSearch, `openApp` TransientWidget, `publishSelection` Compass, `getUser`) 는 3DDashboard 안에서만 확인할 수 있어 보류. ENOVIA 객체 다루기 (`getObject`, `setAttributes`, `promote`, `getHistory`) 는 OOTB REST 를 쓸지 프로젝트 REST 서비스로 JPO 를 부를지 먼저 정한 뒤 별도 모듈로
 
 ### Webapps
 

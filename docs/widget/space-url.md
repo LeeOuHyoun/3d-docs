@@ -31,6 +31,8 @@ getSpaceUrl(platformId)
 | 3 | SecurityContext 목록과 기본값 | `GET <3DSpace>/resources/modeler/pno/person?current=true&select=preferredcredentials&select=collabspaces` |
 | 4 | 사용할 SecurityContext | 위젯 설정에 저장한 값 → 사용자 기본값 → 첫 번째 |
 
+이 순서를 묶어 둔 보조 모듈이 [위젯 보조 함수 모음 (WidgetUtils)](/widget/utils) 입니다. `WidgetUtils.get('/resources/...')` 한 줄이 1 ~ 4 단계와 요청을 대신합니다. 원본 모듈은 아닙니다.
+
 ## 플랫폼 id
 
 | 방법 | 값 |
