@@ -116,6 +116,8 @@ function request(url, options) {
 로그인 세션 만료(CASTGC), 프록시 세션 만료, 라이선스 오류(403 `license_error`) 일 때는 `onFailure` 가 **호출되지 않습니다**. `onPassportError` 가 없으면 위 Promise 는 영원히 끝나지 않습니다. 라이선스 오류는 `onPassportError` 도 부르지 않으므로 화면 전체 처리가 필요하면 PubSub 이벤트 `license:error` 를 받습니다.
 :::
 
+이 페이지의 처리(Promise 로 감싸기, `onPassportError`, CSRF 토큰, JSON 본문, 오류에서 상태 코드 꺼내기)를 묶어 둔 보조 모듈이 [위젯 보조 함수 모음 (WidgetUtils)](/widget/utils) 입니다. 원본 모듈은 아닙니다.
+
 ## 주의
 
 - **onFailure 인자 순서는 `(error, data, headers)`** 입니다. HTTP 상태 코드는 따로 오지 않고 `error.message` 문자열 안에만 있습니다 (`NetworkError: URL "..." return ResponseCode with value "404".`). 상태별 처리는 `error.message.indexOf('404')` 처럼 합니다.

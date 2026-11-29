@@ -55,7 +55,7 @@ features:
 | 분야 | 내용 | 문서 |
 | --- | --- | --- |
 | AMD 로딩 | 모듈 이름 규칙, `i18n!` · `css!` · `text!` 플러그인, 공통 유틸, 들어 있는 외부 라이브러리 | [개요](/amd/) · [플러그인](/amd/plugins) · [WebappsUtils](/amd/webapps-utils) · [공통 유틸](/amd/utilities) · [외부 라이브러리](/amd/libraries) |
-| 위젯과 플랫폼 | `widget` 객체, 설정, 플랫폼 서비스, 플랫폼 화면(3DSearch, 6W 태그, Compass, 상단 바) 연동 | [개요](/widget/) · [widget 객체](/widget/widget-api) · [설정](/widget/preferences) · [대시보드에 올리기](/widget/dashboard-register) · [PlatformAPI](/widget/platform-api) · [Compass 서비스](/widget/compass-services) · [WidgetServices](/widget/widget-services) · [3DSpace 주소, SecurityContext](/widget/space-url) · [언어, Me 환경설정](/widget/i18n-preferences) · [3DSearch](/widget/search) · [6W 태그](/widget/tagger) · [Compass 에 알리기](/widget/compass-pubsub) · [상단 바](/widget/top-bar) · [3DPlay](/widget/3dplay) |
+| 위젯과 플랫폼 | `widget` 객체, 설정, 플랫폼 서비스, 플랫폼 화면(3DSearch, 6W 태그, Compass, 상단 바) 연동 | [개요](/widget/) · [widget 객체](/widget/widget-api) · [설정](/widget/preferences) · [대시보드에 올리기](/widget/dashboard-register) · [PlatformAPI](/widget/platform-api) · [Compass 서비스](/widget/compass-services) · [WidgetServices](/widget/widget-services) · [3DSpace 주소, SecurityContext](/widget/space-url) · [언어, Me 환경설정](/widget/i18n-preferences) · [3DSearch](/widget/search) · [6W 태그](/widget/tagger) · [Compass 에 알리기](/widget/compass-pubsub) · [상단 바](/widget/top-bar) · [3DPlay](/widget/3dplay) · [보조 함수 모음](/widget/utils) |
 | UWA | 기반 라이브러리 | [개요](/uwa/) · [Core 유틸](/uwa/core) · [DOM](/uwa/element) · [클래스](/uwa/class) · [Model, View](/uwa/mvc) · [Promise](/uwa/promise) · [서버 호출](/uwa/request) · [InterCom](/uwa/intercom) |
 | 화면 컨트롤 | 버튼, 입력칸, 다이얼로그, 알림, 메뉴, 자동완성, 속성 패널, 3단 화면 | [개요](/controls/) · [WebUX 컨트롤](/controls/webux-controls) · [다이얼로그](/controls/dialog) · [UIKIT](/controls/uikit) · [알림](/controls/notifications) · [메뉴](/controls/menu) · [자동완성](/controls/autocomplete) · [속성 패널](/controls/properties-panel) · [ENOVIA 공용 화면 틀](/controls/enox-components) · [API](/controls/api/webux-controls) |
 | 이벤트 | 위젯 간 연동, 선택, 끌어 놓기 | [개요](/events/) · [PubSub](/events/pubsub) · [선택](/events/selection) · [끌어 놓기](/events/drag-and-drop) |
@@ -94,6 +94,7 @@ features:
 | 날짜, 숫자를 사용자 언어 형식으로 쓰고 싶다 | [언어와 사용자 환경설정](/widget/i18n-preferences#날짜와-숫자-쓰기) |
 | 사용자의 Me 설정(단위, 새 탭에서 열기)을 읽고 싶다 | [언어와 사용자 환경설정](/widget/i18n-preferences#me-환경설정-읽기) |
 | 위젯에서 3DSpace 데이터를 읽고 쓰고 싶다 | [3DSpace 주소, SecurityContext](/widget/space-url) → [서버 호출](/uwa/request) → [REST API](/rest-api/) |
+| 3DSpace 주소, SecurityContext, CSRF 토큰, 서버 호출 코드를 줄이고 싶다 | [위젯 보조 함수 모음 (WidgetUtils)](/widget/utils) |
 | 로그인 사용자와 보안 컨텍스트를 알고 싶다 | [PlatformAPI](/widget/platform-api) · [보안 컨텍스트](/rest-api/security-context) |
 | 문서(파일)를 조회하거나 만들고 싶다 | [문서 (documents)](/rest-api/documents) |
 | 위젯에서 객체의 상태(성숙도)를 바꾸고 싶다 | [성숙도 변경, 개정](/rest-api/lifecycle) → [라이프사이클과 promote](/trigger/lifecycle) |

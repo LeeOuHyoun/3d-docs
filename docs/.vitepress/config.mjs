@@ -222,6 +222,12 @@ const WEBAPPS_SIDEBAR = [
         items: [
           { text: '실시간 통신 (WebSocket)', link: '/widget/websocket' }
         ]
+      },
+      {
+        text: '실무 레시피',
+        items: [
+          { text: '보조 함수 모음 (WidgetUtils)', link: '/widget/utils' }
+        ]
       }
     ]
   },

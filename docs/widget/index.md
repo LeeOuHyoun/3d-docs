@@ -104,6 +104,7 @@ UWA2/js/Widget.js, Environment.js, Environments/Frame.js, Environments/Standalon
 | 3DSpace 주소, SecurityContext 를 한 번에 (ENOVIA 앱 공용 도우미) | `DS/WidgetServices/WidgetServices` | [WidgetServices](/widget/widget-services) |
 | 3DSpace REST 호출 | `DS/WAFData/WAFData` | [서버 호출](/uwa/request) |
 | 3DSpace 주소 + SecurityContext 를 얻는 순서 정리 | - | [3DSpace 주소와 SecurityContext](/widget/space-url) |
+| 위의 주소, SecurityContext, CSRF 토큰, 서버 호출을 한 줄로 | `DS/Recipes/WidgetUtils` (보조 모듈. 원본 아님) | [보조 함수 모음](/widget/utils) |
 | 사용자 언어, 날짜 형식, Me 환경설정 | `DS/UWPClientCode/I18n`, `DS/MePreferencesClientAPI/MePreferencesClientAPI` | [언어와 사용자 환경설정](/widget/i18n-preferences) |
 | 3DSearch 에서 사용자가 고른 객체 / 사람 | `DS/SNInfraUX/SearchCom` | [3DSearch 에서 골라 오기](/widget/search) |
 | 태그 창(6W)으로 위젯 목록 거르기 | `DS/TagNavigatorProxy/TagNavigatorProxy` | [6W 태그 연동](/widget/tagger) |
@@ -144,6 +145,7 @@ UWA2/js/Widget.js, Environment.js, Environments/Frame.js, Environments/Standalon
 | [대시보드 상단 바 (TopBarProxy)](/widget/top-bar) | 상단 바의 +, 공유, 도움말, 사용자 메뉴에 위젯 명령 넣기 |
 | [3D / 2D 미리 보기 (3DPlay)](/widget/3dplay) | 위젯 안에 3DPlay 미리 보기 넣기, 3DPlay 앱으로 열기 |
 | [실시간 통신 (WebSocket)](/widget/websocket) | 외부 WebSocket 서버 연결 (브라우저 WebSocket, socket.io), 3DPassport 토큰, 다시 연결, 서버와 네트워크 조건 |
+| [보조 함수 모음 (WidgetUtils)](/widget/utils) | 주소, SecurityContext, CSRF 토큰, 서버 호출, 오류, 알림, 설정 값을 함수로 묶은 보조 모듈 (원본 아님). 사용법과 전체 소스 |
 
 ## 샘플
 
