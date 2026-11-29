@@ -236,7 +236,7 @@ require(['MyWidget-plotly'], function (Plotly) {
 | `DS/VENHtmlDiff/HTMLDiff` | HTML 비교 | 2 / 2 | DELCompareIntegration, HTMLDiffModule |
 | `marked/marked.js` | marked (머리 주석 2011-2020) | 0 / 0 | 부르는 곳 없음 |
 
-CKEditor 4 는 textarea 를 바꿔 끼우는 방식입니다 (ENORouteMgmt 의 검토 의견 칸).
+CKEditor 4 는 textarea 를 바꿔 끼우는 방식입니다 (ENORouteMgmt 의 검토 의견 칸). 화면에 넣어 쓰는 방법과 꼭 넣을 설정, 함수 몇 개로 쓰는 레시피는 [서식 있는 글 편집기](/controls/rich-text) 에 있습니다.
 
 ```js
 require(['DS/CKEditor/CKEditor'], function (CKEDITOR) {

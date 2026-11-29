@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:widget="http://www.netvibes.com/ns/">
+<head>
+  <title>Rich Text Editor</title>
+  <meta name="autoRefresh" content="-1" />
+  <link rel="stylesheet" type="text/css" href="../../c/UWA/assets/css/standalone.css" />
+  <script type="text/javascript" src="../../AmdLoader/AmdLoader.js"></script>
+  <script type="text/javascript" src="../../c/UWA/js/UWA_Standalone_Alone.js"></script>
+  <style type="text/css">
+    html, body, .moduleWrapper, .moduleContent { height: 100%; margin: 0; }
+    .module { width: 100%; height: 100%; margin: 0; }
+    .module > .moduleHeader, .moduleFooter { display: none; }
+    .rte-page { padding: 12px; font-family: sans-serif; font-size: 13px; }
+    .rte-actions { display: flex; gap: 6px; margin: 8px 0; }
+    .rte-output { margin: 0; padding: 8px; min-height: 40px; border: 1px solid #d1d4d4; background: #fafafa; white-space: pre-wrap; word-break: break-all; }
+  </style>
+  <script type="text/javascript">
+  //<![CDATA[
+    require(['UWA/Core', 'DS/Recipes/richTextEditor/richTextEditor', 'UWA/Element'], function (UWA, richTextEditor) {
+      let editor;
+      let readOnly = false;
+
+      widget.addEvent('onLoad', function () {
+        const output = UWA.createElement('pre', { 'class': 'rte-output' });
+
+        if (editor) {
+          editor.destroy();
+        }
+        readOnly = false;
+        editor = richTextEditor.create({
+          value: '<p>서식 있는 글을 <strong>편집</strong>합니다.</p>',
+          placeholder: '내용을 입력하세요',
+          onChange: function (html) {
+            output.setText(html);
+          }
+        });
+
+        widget.setBody(UWA.createElement('div', {
+          'class': 'rte-page',
+          html: [
+            editor.element,
+            {
+              'class': 'rte-actions',
+              html: [
+                {
+                  tag: 'button',
+                  text: '값 읽기',
+                  events: {
+                    click: function () {
+                      output.setText(editor.getValue());
+                    }
+                  }
+                },
+                {
+                  tag: 'button',
+                  text: '글자만 읽기',
+                  events: {
+                    click: function () {
+                      output.setText(editor.getText());
+                    }
+                  }
+                },
+                {
+                  tag: 'button',
+                  text: '값 넣기',
+                  events: {
+                    click: function () {
+                      editor.setValue('<p>서버에서 받은 <em>내용</em>입니다.</p><ul><li>첫째</li><li>둘째</li></ul>');
+                    }
+                  }
+                },
+                {
+                  tag: 'button',
+                  text: '읽기 전용 전환',
+                  events: {
+                    click: function () {
+                      readOnly = !readOnly;
+                      editor.setReadOnly(readOnly);
+                    }
+                  }
+                }
+              ]
+            },
+            output
+          ]
+        }));
+      });
+    });
+  //]]>
+  </script>
+</head>
+<body></body>
+</html>

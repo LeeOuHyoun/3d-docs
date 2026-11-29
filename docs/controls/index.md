@@ -30,7 +30,7 @@ Controls.js (Abstract, Button ...), Windows.js (Window, Dialog), UIKIT.js (Input
 | 타일 / 썸네일 카드, 간단한 트리 | `DS/Controls/ResponsiveTileView`, `TreeBase` | - | [목록, 트리, 타일 뷰](/controls/collection-views) |
 | 객체 카드, 로딩 패널, 코드 편집기 | `DS/ControlsEx/*` | - | [확장 컨트롤](/controls/controls-ex) |
 | 단계별 입력 (마법사) | `DS/ControlsEx/Wizard`, 버튼이 있는 창은 `DS/WindowsEx/WizardDialog` <Badge type="warning" text="2026" /> | - | [Wizard](/controls/controls-ex#wizard), [WizardDialog](/controls/controls-ex#wizarddialog-로-감싸기) |
-| 서식 있는 글 편집 | `DS/CKEditor/CKEditor` (CKEditor 4), 2026 `DS/WUXRichText/CKEditor` (CKEditor 5) | - | [외부 라이브러리의 편집기](/amd/libraries#편집기) |
+| 서식 있는 글 편집 | `DS/CKEditor/CKEditor` (CKEditor 4), 2026 `DS/WUXRichText/CKEditor` (CKEditor 5) | - | [서식 있는 글 편집기](/controls/rich-text) |
 | 모달 다이얼로그 | `DS/Windows/Dialog` | `DS/UIKIT/Modal`, `SuperModal` | [다이얼로그](/controls/dialog) |
 | 확인 / 취소 묻기 | `DS/Windows/Dialog` + 버튼 2개 | `SuperModal.confirm` | [다이얼로그](/controls/dialog#확인-취소-묻기) |
 | 패널 탭 묶기, 가장자리 붙이기, 창 위치 저장 | `DS/Windows/Panel`, `ImmersiveFrame` | - | [창 묶기, 붙이기, 위치 저장](/controls/window-layout) |
@@ -136,6 +136,7 @@ webapps 2025 전체에서 모듈 이름이 나오는 횟수입니다. 많이 쓰
 | --- | --- |
 | [WebUX 컨트롤](/controls/webux-controls) | 공통 사용법, Button, Toggle, ButtonGroup, LineEditor, Editor, ComboBox, DatePicker, TweakerDate, Label, Expander, Popup, ProgressBar, Loader |
 | [콤보박스에 서버 목록 넣기](/controls/combobox-list) | 콤보박스 목록을 API 에서 받아 넣는 가장 간단한 방법. 단독 콤보박스와 그리드 셀 콤보, 화면을 열 때 받기와 드롭다운을 열 때 받기, 꼭 알아 둘 세 가지 |
+| [서식 있는 글 편집기 (CKEditor)](/controls/rich-text) | 굵게, 목록, 링크, 표가 들어가는 글 입력. OOTB 가 쓰는 CKEditor 4 를 함수 몇 개로 쓰는 레시피, 원본만으로 쓸 때 꼭 넣을 설정 |
 | [입력 컨트롤](/controls/input-controls) | SpinBox, Slider, SelectionChips, SelectionChipsEditor, Find, FilePicker, 터치 키패드(Decorator), 예전 UWA 컨트롤 |
 | [레이아웃 컨트롤](/controls/layout) | Accordeon, Tab, TabBar, Toolbar, Breadcrumb, GroupBox, Flyout, Scroller, Stack, LayerSet, Deck, Stepper, DropdownButton, ModeChooser |
 | [색상, 표시 컨트롤](/controls/display-controls) | ColorPicker, ColorChooser, ColorPalette, Gauge, Timeline, Tooltip, 2026 툴팁 화면과 UserCard |
