@@ -103,6 +103,7 @@ require(['DS/MyWidget/PartList'], function (PartList) {
 ```
 
 - `css!` 는 쓸 값을 돌려주지 않으므로 의존성 목록 맨 뒤에 둡니다. 함수 인자와 순서가 어긋나지 않습니다.
+- `define` 과 `require` 에 넘기는 함수는 **보통 함수** 로 씁니다. `async function` 을 주면 `require` 는 그 콜백을 부르지 않고, `define` 은 실행 결과가 아니라 그 함수 자체를 모듈 값으로 삼습니다. 로더(AmdLoader.js 의 `isFunction`)가 `[object Function]` 인 것만 함수로 보기 때문이고, 오류도 나지 않습니다. `await` 가 필요하면 보통 함수 안에서 `async` 함수를 따로 불러 씁니다. 2025, 2026 에서 실행해 확인했습니다.
 - `require('DS/폴더/모듈')` 처럼 문자열 하나로 부르면 **이미 로드된** 모듈만 바로 돌려줍니다. 아직 없으면 오류를 던집니다.
 - `require.toUrl('DS/MyWidget/assets/a.png')` 로 모듈 이름을 주소로 바꿀 수 있습니다. 자산 주소는 [WebappsUtils](/amd/webapps-utils) 가 더 많이 쓰입니다.
 
@@ -140,6 +141,7 @@ require(['DS/MyWidget/PartList'], function (PartList) {
 | `DS/폴더/모듈` 은 `폴더/모듈.js` 만 요청 | 먼저 `폴더/폴더.js` 를 요청함 | [묶음 파일](#로더가-묶음-파일을-찾는-방법) |
 | 같은 폴더 모듈끼리도 묶음을 확인 | `define` 안의 같은 폴더 의존성은 확인 안 함 | [묶음 파일](#로더가-묶음-파일을-찾는-방법) |
 | `css!` 실패는 무시됨 | 그 `require` 콜백이 아예 불리지 않음 | [css!](/amd/plugins#css) |
+| `require([...], async function () { ... })` 로 써도 됨 | 콜백이 불리지 않음. `define` 에 주면 함수 자체가 모듈 값이 됨 | [define / require](#define-require-쓰는-법) |
 | `i18n!` 은 `_ko.json` 을 먼저 읽음 | `폴더_ko.js` 묶음 → `폴더_en.js` → `_ko.json` → `_en.json` | [i18n!](/amd/plugins#언어를-찾는-순서) |
 | 언어는 위젯 `widget.lang` 를 따름 | 로더 설정 `i18n.locale` 또는 브라우저 언어를 따름 | [i18n!](/amd/plugins#언어-정하기) |
 | 파일 안 `define` 이름이 틀리면 오류가 남 | 오류 없이 그 모듈 값이 `undefined` 로 들어옴 | [define / require](#define-require-쓰는-법) |

@@ -280,6 +280,7 @@ const WEBAPPS_SIDEBAR = [
         items: [
           { text: 'WebUX 컨트롤', link: '/controls/webux-controls' },
           { text: '콤보박스에 서버 목록 넣기', link: '/controls/combobox-list' },
+          { text: '서식 있는 글 편집기 (CKEditor)', link: '/controls/rich-text' },
           { text: '입력 컨트롤 (숫자, 칩, 검색, 파일)', link: '/controls/input-controls' },
           { text: '자동완성 입력 (WUXAutoComplete)', link: '/controls/autocomplete' },
           { text: '메뉴 (DS/Menu)', link: '/controls/menu' },
