@@ -38,16 +38,16 @@
         });
       }
 
-      function requestStatuses(row) {
-        return respond(STATUSES_BY_PART[row.id]);
+      function requestStatuses(partId) {
+        return respond(STATUSES_BY_PART[partId]);
       }
 
       function requestOwners() {
         return respond(OWNERS);
       }
 
-      function requestItems(row) {
-        return respond(ITEMS_BY_CATEGORY[row.category]);
+      function requestItems(category) {
+        return respond(ITEMS_BY_CATEGORY[category]);
       }
 
       widget.addEvent('onLoad', function () {
@@ -59,8 +59,12 @@
           treeDocument: treeDocument,
           columns: [
             { text: '번호', dataIndex: 'id', width: 90 },
-            Object.assign({ text: '상태 (열 때 받기)', dataIndex: 'status', width: 150 }, lazyComboColumn(requestStatuses, { labelIndex: 'statusName' })),
-            Object.assign({ text: '담당자 (열 때 받기)', dataIndex: 'owners', width: 260 }, lazyComboColumn(requestOwners, { multiple: true, labelIndex: 'ownerNames' })),
+            Object.assign({ text: '상태 (열 때 받기)', dataIndex: 'status', width: 150 }, lazyComboColumn(function (row) {
+              return requestStatuses(row.id);
+            }, { labelIndex: 'statusName' })),
+            Object.assign({ text: '담당자 (열 때 받기)', dataIndex: 'owners', width: 260 }, lazyComboColumn(function () {
+              return requestOwners();
+            }, { multiple: true, labelIndex: 'ownerNames' })),
             {
               text: '분류',
               dataIndex: 'category',
@@ -70,7 +74,9 @@
               editionPolicy: 'EditionOnClick',
               semantics: { possibleValues: Object.keys(ITEMS_BY_CATEGORY) }
             },
-            Object.assign({ text: '품목 (열 때 받기)', dataIndex: 'item', width: 150 }, lazyComboColumn(requestItems))
+            Object.assign({ text: '품목 (열 때 받기)', dataIndex: 'item', width: 150 }, lazyComboColumn(function (row) {
+              return requestItems(row.category);
+            }))
           ]
         }).inject(widget.body);
       });

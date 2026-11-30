@@ -30,6 +30,10 @@ proxy 는 칸(slot) 마다 항목 목록을 가집니다. 칸 id 와 상단 바 
 
 <<< @/../WidgetSample/TopBarSample.html#create{js}
 
+`fillAll` 이 칸마다 항목을 넣습니다. 샘플의 "다시 넣기" 단추도 `empty()` 뒤에 같은 함수를 부릅니다.
+
+<<< @/../WidgetSample/TopBarSample.html#content{js}
+
 | 옵션 | 설명 |
 | --- | --- |
 | `id` | 필수. 채널 id. OOTB 는 모두 `widget.id`. 상단 바는 채널 단위로 메뉴를 보이거나 숨깁니다 |
@@ -61,7 +65,7 @@ proxy 는 칸(slot) 마다 항목 목록을 가집니다. 칸 id 와 상단 바 
 
 <<< @/../WidgetSample/TopBarSample.html#submenu{js}
 
-- `MenuItem` 을 직접 만들어 두면 나중에 `item.set('label', ...)`, `item.set('countBadge', n)` 으로 바꿀 수 있습니다. 바뀌면 proxy 가 내용을 다시 보냅니다. FolderEditor, ENOCollabSharingCmds 가 `new MenuItem({ label, onExecute })` 로 만들어 `addContent({ add: item })` 합니다.
+- `MenuItem` 을 직접 만들어 두면 나중에 `item.set('label', ...)`, `item.set('countBadge', n)` 으로 바꿀 수 있습니다. 바뀌면 proxy 가 내용을 다시 보냅니다. 샘플의 "배지 +1" 단추는 `inboxItem.set('countBadge', inboxCount)` 를 부릅니다. FolderEditor, ENOCollabSharingCmds 가 `new MenuItem({ label, onExecute })` 로 만들어 `addContent({ add: item })` 합니다.
 - `addContent` 는 항목 하나를 배열 없이 넣어도 됩니다 (FolderEditor `addContent({ add: item })`).
 
 ## 메서드
@@ -101,7 +105,13 @@ setContent / addContent / 항목 set
 
 ## 숨길 때, 닫을 때
 
+잠시 숨기고 다시 보일 때:
+
 <<< @/../WidgetSample/TopBarSample.html#lifecycle{js}
+
+위젯이 닫힐 때 (proxy 를 만든 자리에서 한 번 걸어 둠):
+
+<<< @/../WidgetSample/TopBarSample.html#unload{js}
 
 | 상황 | OOTB 처리 |
 | --- | --- |

@@ -29,13 +29,6 @@ public class XX_UtilDate_mxJPO {
         return PropertyUtil.getSchemaProperty(context, symbolicName);
     }
 
-    private static Locale toLocale(Context context, Object localeObj) {
-        if (localeObj instanceof Locale) {
-            return (Locale) localeObj;
-        }
-        return context.getLocale();
-    }
-
     public Map readModifiedDate(Context context, String[] args) throws Exception {
         Map programMap = (Map) JPO.unpackArgs(args);
         DomainObject part = DomainObject.newInstance(context, (String) programMap.get("objectId"));
@@ -59,7 +52,10 @@ public class XX_UtilDate_mxJPO {
         Map programMap = (Map) JPO.unpackArgs(args);
         DomainObject part = DomainObject.newInstance(context, (String) programMap.get("objectId"));
         double tz = Double.parseDouble((String) programMap.get("timeZone"));
-        Locale locale = toLocale(context, programMap.get("localeObj"));
+        Locale locale = context.getLocale();
+        if (programMap.get("localeObj") instanceof Locale) {
+            locale = (Locale) programMap.get("localeObj");
+        }
         int format = eMatrixDateFormat.getEMatrixDisplayDateFormat();
         String modified = part.getInfo(context, DomainConstants.SELECT_MODIFIED);
         Map result = new HashMap();
@@ -72,7 +68,10 @@ public class XX_UtilDate_mxJPO {
         Map programMap = (Map) JPO.unpackArgs(args);
         DomainObject part = DomainObject.newInstance(context, (String) programMap.get("objectId"));
         double tz = Double.parseDouble((String) programMap.get("timeZone"));
-        Locale locale = toLocale(context, programMap.get("localeObj"));
+        Locale locale = context.getLocale();
+        if (programMap.get("localeObj") instanceof Locale) {
+            locale = (Locale) programMap.get("localeObj");
+        }
         String dbValue = eMatrixDateFormat.getFormattedInputDate(context, (String) programMap.get("dueDate"), tz, locale);
         part.setAttributeValue(context, schema(context, SYM_ATTR_MY_DUE_DATE), dbValue);
         return dbValue;

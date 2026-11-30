@@ -8,7 +8,7 @@
 NotificationManager/NotificationManager.js (`activeConnection` 의 연결 옵션과 `wss://` 붙이기, `connect` 뒤 `WAFData.authenticatedRequest(passportUrl + "/login?service=INTF")` 로 `access_token` 을 받아 `emit("new_user", ...)`, `getServiceUrl({ serviceName: "3dnotifications" })`, `listenVisibilityEvent`, `listenNetworkEvent`, `socketIdentifier` / `isElectedSocket`), RTDriver/RTDriver.js (`connectionParams` 의 `path: "/socketio.rtc"` / `"/socketio.conv"`, `getServiceTicket` 의 `"/login?service=3DSIM"`, `serverLogin` 의 `emit("login", ...)`), DSNodeSocketioClient_4.7.4/DSNodeSocketioClient_4.7.4.js (전역 `io` 가 있으면 그것, 없으면 `VENNodeSocketioClient_4.7.4/socket.io.min` 을 읽음). `enovia2025/src`, `enovia2025/jpo` 에서 `javax.websocket`, `@ServerEndpoint`, `WebSocket` 검색 결과 0 건. webapps 전체에서 `new WebSocket(` 을 쓰는 곳은 세지 않았습니다
 :::
 
-샘플: [WebSocketSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WebSocketSample.html) (브라우저 WebSocket / socket.io 고르기, 3DPassport 토큰 보내기, 다시 연결, 정리). 로컬 시험 서버(ws 에코, socket.io 4.7 에코)에 연결해 주고받기, 끊긴 뒤 다시 연결, 끊기를 Edge 로 확인했습니다. 3DDashboard 안에서 연결과 토큰 받기는 확인하지 않았습니다.
+샘플: [WebSocketSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WebSocketSample.html) (브라우저 WebSocket), [WebSocketIoSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WebSocketIoSample.html) (socket.io). 두 샘플 모두 같은 화면에서 3DPassport 토큰 보내기, 다시 연결, 정리를 합니다. 로컬 시험 서버(ws 에코, socket.io 4.7 에코)에 연결해 주고받기, 끊긴 뒤 다시 연결, 끊기를 Edge 로 확인했습니다. 3DDashboard 안에서 연결과 토큰 받기는 확인하지 않았습니다.
 
 ## 고르는 기준
 
@@ -33,12 +33,14 @@ NotificationManager/NotificationManager.js (`activeConnection` 의 연결 옵션
 <<< @/../WidgetSample/WebSocketSample.html#native{js}
 
 - 브라우저 `WebSocket` 은 끊기면 다시 연결하지 않습니다. 샘플은 1, 2, 4 ... 초(최대 30 초) 간격으로 10 번까지 다시 엽니다.
-- 주고받는 값은 문자열(또는 바이너리)입니다. 종류를 나누려면 `{ type, data }` 같은 JSON 으로 감쌉니다.
-- `close(1000, ...)` 로 닫은 것인지, 끊긴 것인지(`1006` 등)를 `onclose` 의 `code` 로 구분합니다. 샘플은 직접 닫은 경우 다시 연결하지 않습니다.
+- 주고받는 값은 문자열(또는 바이너리)입니다. 종류를 나누려면 `{ type, data }` 같은 JSON 으로 감쌉니다. 보낼 때도 `socket.send(JSON.stringify({ type: 'message', data: text }))` 입니다.
+- `close(1000, ...)` 로 닫은 것인지, 끊긴 것인지(`1006` 등)를 `onclose` 의 `code` 로 구분합니다. 샘플은 직접 닫은 경우 다시 연결하지 않습니다 (끊기에서 `socket` 을 `null` 로 바꾸므로 늦게 오는 `onclose` 의 `event.target` 이 지금 `socket` 과 다름).
 
 ## socket.io-client 4.7.4
 
-<<< @/../WidgetSample/WebSocketSample.html#socketio{js}
+[WebSocketIoSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WebSocketIoSample.html) 의 `connect` 안에서 소켓을 만드는 부분입니다. 주소, 토큰, 정리는 브라우저 WebSocket 샘플과 같습니다.
+
+<<< @/../WidgetSample/WebSocketIoSample.html#socketio{js}
 
 | 옵션 | OOTB 값 | 설명 |
 | --- | --- | --- |
@@ -51,7 +53,7 @@ NotificationManager/NotificationManager.js (`activeConnection` 의 연결 옵션
 - 위젯 HTML 에 socket.io 를 따로 `<script>` 로 넣어 전역 `io` 가 있으면 모듈은 그 전역 `io` 를 돌려줍니다. 버전이 섞이지 않게 모듈 하나만 씁니다.
 
 ::: warning 서버가 끊으면 socket.io 는 다시 연결하지 않습니다
-서버가 `socket.disconnect()` 로 끊으면 `disconnect` 이유가 `'io server disconnect'` 이고 자동 다시 연결을 하지 않습니다 (socket.io 사양, 로컬 시험에서 확인). 네트워크가 끊긴 경우(`'transport close'` 등)는 다시 연결합니다. 서버가 끊은 뒤에도 다시 붙어야 하면 `socket.connect()` 를 직접 부릅니다. 샘플은 탭이 다시 보일 때 `ensure()` 에서 부릅니다.
+서버가 `socket.disconnect()` 로 끊으면 `disconnect` 이유가 `'io server disconnect'` 이고 자동 다시 연결을 하지 않습니다 (socket.io 사양, 로컬 시험에서 확인). 네트워크가 끊긴 경우(`'transport close'` 등)는 다시 연결합니다. 서버가 끊은 뒤에도 다시 붙어야 하면 `socket.connect()` 를 직접 부릅니다. socket.io 샘플은 탭이 다시 보이거나 네트워크가 돌아올 때 `ensureConnected` 에서 부릅니다 (`!socket.connected && !socket.active` 일 때).
 :::
 
 ## 인증
@@ -99,11 +101,11 @@ WebSocket 연결에는 `WAFData` 처럼 로그인 정보가 자동으로 붙지 
 
 ## 로컬에서 시험하기
 
-샘플은 `ws://` 로 시작하는 주소는 그대로 씁니다. [샘플 서버](/guide/#샘플-소스) (`npm run samples`, http) 로 `WebSocketSample.html` 을 열고, 같은 PC 에 시험용 서버를 띄워 연결합니다.
+샘플은 `ws://` 로 시작하는 주소는 그대로 씁니다. [샘플 서버](/guide/#샘플-소스) (`npm run samples`, http) 로 샘플을 열고, 같은 PC 에 시험용 서버를 띄워 연결합니다.
 
-| 클라이언트 | 시험 서버 | 설정의 WebSocket server |
+| 샘플 | 시험 서버 | 설정의 WebSocket server |
 | --- | --- | --- |
-| 브라우저 WebSocket | Node `ws` 로 받은 JSON 의 `data` 를 그대로 돌려주는 서버 | `ws://127.0.0.1:<포트>/<경로>` |
-| socket.io | Node `socket.io` 4.x 서버, `message` 이벤트를 그대로 돌려줌 | `ws://127.0.0.1:<포트>` (path 는 기본 `/socket.io`) |
+| `WebSocketSample.html` (브라우저 WebSocket) | Node `ws` 로 받은 JSON 의 `data` 를 그대로 돌려주는 서버 | `ws://127.0.0.1:<포트>/<경로>` |
+| `WebSocketIoSample.html` (socket.io) | Node `socket.io` 4.x 서버, `message` 이벤트를 그대로 돌려줌 | `ws://127.0.0.1:<포트>` (path 는 기본 `/socket.io`) |
 
 단독 실행에서는 3DPassport 주소가 없으므로 `passportService` 설정을 비워 둡니다.

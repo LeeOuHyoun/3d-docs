@@ -41,24 +41,21 @@
       }
 
       /*
-       * [1] 상단 바 메뉴에 위젯 명령 넣기
-       *   - id 는 widget.id 입니다. 대시보드가 이 값으로 지금 보이는 위젯의 메뉴만 보여 주는 것으로 보입니다.
+       * [1] 상단 바 메뉴에 위젯 명령 넣기 (처음 만들 때와 '다시 넣기' 단추에서 부름)
        *   - setContent 는 적은 칸(add, help ...)의 내 항목을 바꿉니다. 적지 않은 칸은 그대로 둡니다.
        *   - onExecute 는 위젯 안에서 불립니다. 인자와 this 는 누른 항목(MenuItem)입니다.
+       *   - addContent 는 이미 넣은 항목 뒤에 덧붙입니다. 하위 메뉴는 submenu 에 넣습니다.
+       *   - MenuItem 을 직접 만들어 두면 나중에 set 으로 글자나 배지(countBadge)를 바꿀 수 있습니다. 바뀌면 상단 바로 다시 보냅니다.
        */
-      // #region create
-      function createTopBar() {
-        return new TopBarProxy({ id: widget.id });
-      }
-
-      function fillMainMenus(proxy, onCommand) {
-        proxy.setContent({
+      function fillAll() {
+        // #region content
+        topBar.setContent({
           add: [
             {
               label: 'My New Item',
               fonticon: 'plus',
               onExecute: function (item) {
-                onCommand('add', item.get('label'));
+                log('onExecute [add] ' + item.get('label'));
               }
             }
           ],
@@ -66,77 +63,33 @@
             {
               label: 'My Widget Help',
               onExecute: function (item) {
-                onCommand('help', item.get('label'));
+                log('onExecute [help] ' + item.get('label'));
               }
             }
           ]
         });
-      }
-      // #endregion create
-
-      /*
-       * [2] 하위 메뉴와 배지
-       *   - addContent 는 이미 넣은 항목 뒤에 덧붙입니다.
-       *   - MenuItem 을 직접 만들어 두면 나중에 set 으로 글자나 배지(countBadge)를 바꿀 수 있습니다. 바뀌면 상단 바로 다시 보냅니다.
-       */
-      // #region submenu
-      function addShareMenus(proxy, onCommand) {
-        const inbox = new MenuItem({
+        // #endregion content
+        // #region submenu
+        inboxItem = new MenuItem({
           label: 'My Inbox',
           countBadge: 0,
           onExecute: function (item) {
-            onCommand('share', item.get('label'));
+            log('onExecute [share] ' + item.get('label'));
           }
         });
-        proxy.addContent({
+        topBar.addContent({
           share: [
-            inbox,
+            inboxItem,
             {
               label: 'My Reports',
               submenu: [
-                { label: 'Weekly', onExecute: function (item) { onCommand('share', item.get('label')); } },
-                { label: 'Monthly', onExecute: function (item) { onCommand('share', item.get('label')); } }
+                { label: 'Weekly', onExecute: function (item) { log('onExecute [share] ' + item.get('label')); } },
+                { label: 'Monthly', onExecute: function (item) { log('onExecute [share] ' + item.get('label')); } }
               ]
             }
           ]
         });
-        return inbox;
-      }
-
-      function setBadge(item, count) {
-        item.set('countBadge', count);
-      }
-      // #endregion submenu
-
-      /*
-       * [3] 잠시 숨기기, 비우기, 끝내기
-       *   - deactivate / activate 는 내 항목을 숨기고 다시 보입니다. 항목은 지우지 않습니다.
-       *   - empty 는 profile, add, share, home, help 칸의 내 항목을 지웁니다.
-       *   - die 뒤에 이 proxy 의 메서드를 부르면 예외가 납니다. 다시 쓰려면 새로 만듭니다.
-       */
-      // #region lifecycle
-      function showMyMenus(proxy, visible) {
-        if (visible) {
-          proxy.activate();
-        } else {
-          proxy.deactivate();
-        }
-      }
-
-      function dieOnUnload(proxy) {
-        window.addEventListener('unload', function () {
-          proxy.die();
-        });
-      }
-      // #endregion lifecycle
-
-      function onCommand(slot, label) {
-        log('onExecute [' + slot + '] ' + label);
-      }
-
-      function fillAll() {
-        fillMainMenus(topBar, onCommand);
-        inboxItem = addShareMenus(topBar, onCommand);
+        // #endregion submenu
         inboxCount = 0;
       }
 
@@ -160,19 +113,26 @@
 
         function onBadge() {
           inboxCount += 1;
-          setBadge(inboxItem, inboxCount);
+          inboxItem.set('countBadge', inboxCount);
           log('countBadge = ' + inboxCount);
         }
 
+        /*
+         * [2] 잠시 숨기기, 비우기
+         *   - deactivate / activate 는 내 항목을 숨기고 다시 보입니다. 항목은 지우지 않습니다.
+         *   - empty 는 profile, add, share, home, help 칸의 내 항목을 지웁니다.
+         */
+        // #region lifecycle
         function onHide() {
-          showMyMenus(topBar, false);
+          topBar.deactivate();
           log('deactivate');
         }
 
         function onShow() {
-          showMyMenus(topBar, true);
+          topBar.activate();
           log('activate');
         }
+        // #endregion lifecycle
 
         function onEmpty() {
           topBar.empty();
@@ -188,10 +148,21 @@
         widget.body.empty();
         page.inject(widget.body);
 
+        /*
+         * [3] 만들기와 끝내기: onLoad 가 다시 불려도 한 번만 만듭니다.
+         *   - id 는 widget.id 입니다. 대시보드가 이 값으로 지금 보이는 위젯의 메뉴만 보여 주는 것으로 보입니다.
+         *   - die 뒤에 이 proxy 의 메서드를 부르면 예외가 납니다. 다시 쓰려면 새로 만듭니다.
+         */
         if (!topBar) {
-          topBar = createTopBar();
+          // #region create
+          topBar = new TopBarProxy({ id: widget.id });
           fillAll();
-          dieOnUnload(topBar);
+          // #endregion create
+          // #region unload
+          window.addEventListener('unload', function () {
+            topBar.die();
+          });
+          // #endregion unload
           log('TopBarProxy 만듦 (id ' + widget.id + ')');
         }
       }

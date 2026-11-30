@@ -220,15 +220,17 @@
         return !cellInfos.nodeModel || !this.getRowReorderEnabledState();
       }
 
-      function addDroppedItems(event, parentNode) {
+      function dropExternal(event, cellInfos) {
+        event.preventDefault();
+        const parentNode = cellInfos.nodeModel;
         let content;
         try {
           content = JSON.parse(event.dataTransfer.getData('text'));
         } catch (e) {
-          return;
+          return true;
         }
         if (!content || content.protocol !== '3DXContent' || !content.data) {
-          return;
+          return true;
         }
         treeDocument.prepareUpdate();
         (content.data.items || []).forEach(function (item) {
@@ -245,11 +247,6 @@
         });
         treeDocument.pushUpdate();
         writeLog('밖에서 받음: ' + content.data.items.length + '개 -> ' + (parentNode ? parentNode.getLabel() + ' 하위' : '최상위'));
-      }
-
-      function dropExternal(event, cellInfos) {
-        event.preventDefault();
-        addDroppedItems(event, cellInfos.nodeModel);
         return true;
       }
       // #endregion external

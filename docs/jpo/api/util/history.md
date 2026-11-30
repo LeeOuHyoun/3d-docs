@@ -68,7 +68,7 @@ StringList users = (StringList) history.get("user");
 ```
 
 - 다섯 목록은 같은 순번이 같은 기록입니다.
-- `time`, `user`, `state` 값은 앞에 `time: `, `user: `, `state: ` 가 붙어 오는 것으로 보입니다. OOTB 화면과 `ENOPeriodicReviewUIBase_mxJPO.java` 가 이 앞부분을 잘라 내고 씁니다 <Badge type="danger" text="검증 필요" />. 샘플의 `withoutLabel` 처럼 붙어 있을 때만 잘라 냅니다.
+- `time`, `user`, `state` 값은 앞에 `time: `, `user: `, `state: ` 가 붙어 오는 것으로 보입니다. OOTB 화면과 `ENOPeriodicReviewUIBase_mxJPO.java` 가 이 앞부분을 잘라 내고 씁니다 <Badge type="danger" text="검증 필요" />. 샘플의 `valueAt` 처럼 붙어 있을 때만 잘라 냅니다.
 - 최대 건수는 설정 `emxFramework.History.maxRecords` (분석한 값 `2000`, 0 이하면 `2000`) 입니다. 기록 수 (`history.count`) 가 이보다 많으면 `history[기록수 - 최대건수]` 의 시각을 읽어 그 시각 이후의 기록만 읽습니다 (`history.time.between[시각|]` ...).
 - 설정 값이 숫자가 아니거나, 객체가 없거나, 읽다가 실패하면 원래 예외 문구를 담은 `MatrixException` 입니다.
 - 서버에 가는 일: `BusinessObject.select` 를 두 번 (기록이 많으면 세 번).

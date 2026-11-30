@@ -41,7 +41,7 @@
   - [ ] `TopBarSample.html` → `widget/top-bar` : + / 공유 / 도움말 메뉴에 항목이 들어가는지, 하위 메뉴와 배지, 위젯을 지울 때 항목이 없어지는지
   - [ ] `3DPlaySample.html` → `widget/3dplay` : 3D / 2D 미리 보기와 닫기, X3DPLAW_AP 앱 열기
   - [ ] `LifecycleSample.html` → `rest-api/lifecycle` : promote / demote 결과와 `report` 오류, dslc 요청의 CSRF, 개정, 소유자 넘기기(일부 실패 시 HTTP 207 + 최상위 배열 응답), OOTB 성숙도 창 / 개정 창
-- [ ] `WidgetSample/WebSocketSample.html` → `widget/websocket` 을 3DDashboard 위젯으로 실행. 로컬 시험 서버(ws, socket.io 4.7 에코)로 주고받기, 다시 연결, 끊기는 확인함 (배지 "로컬 실행 확인"). 확인하지 못한 것:
+- [ ] `WidgetSample/WebSocketSample.html` (브라우저 WebSocket), `WidgetSample/WebSocketIoSample.html` (socket.io) → `widget/websocket` 을 3DDashboard 위젯으로 실행. 로컬 시험 서버(ws, socket.io 4.7 에코)로 주고받기, 다시 연결, 끊기는 확인함 (배지 "로컬 실행 확인"). 확인하지 못한 것:
   - [ ] 위젯 iframe 에서 연결할 때 서버가 받는 `Origin` 헤더 값, 대시보드 / 3DSpace 의 CSP `connect-src` 제한 여부
   - [ ] `PlatformAPI.getApplicationConfiguration('app.urls.passport')` + `/login?service=<서비스>` 로 `access_token` 을 받을 수 있는지, 커스텀 서비스를 3DPassport 에 등록할 수 있는지와 서버에서 토큰을 확인하는 방법 (플랫폼 관리자 확인)
   - [ ] 3DSpace 앞 리버스 프록시 뒤에 WebSocket 서버를 둘 때 Upgrade 통과

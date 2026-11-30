@@ -36,7 +36,7 @@ TreeModel.js 의 DataSourceBase (numberOfRowsPerRequest / rowsOffsetToTriggerReq
 
 <<< @/../DataGridViewSample/15_serverSide.html#dataSource{js}
 
-`loadRows` 는 `{ items: [{ tree: 'PRT-0001', title: '샤프트 1', status: '검토중', stock: 7 }, ...], total: 5000 }` 모양으로 답합니다. 응답을 그리드에 넘기는 `answer` 함수는 아래 "예제" 에 있습니다.
+`loadRows` 는 `{ items: [{ tree: 'PRT-0001', title: '샤프트 1', status: '검토중', stock: 7 }, ...], total: 5000 }` 모양으로 답합니다. 받은 행은 `params.successCallback(행 배열, lastRow)` 로 넘기고, 실패했거나 0건이면 `params.failCallback()` 을 부릅니다.
 
 동작 순서는 이렇습니다.
 
@@ -198,10 +198,6 @@ params.failCallback(message);
 
 ## 예제
 
-예제 1 ~ 4 는 응답 처리를 아래 함수로 줄여 씁니다. 세 번째 인자(전체 행 수)는 `virtuallyLoadAllModelItems: true` 일 때만 넘깁니다.
-
-<<< @/../DataGridViewSample/15_serverSide.html#answer{js}
-
 ### 예제 1. 정렬과 필터를 서버로 넘기기
 
 헤더를 눌러 정렬하면 그리드가 행을 비우고 `getModelItems` 를 다시 부릅니다. 요청에 실려 온 `sortModel` 을 서버로 그대로 넘깁니다. 위 "어디에 넣나" 의 코드가 이 예제입니다 (`request.sortModel` 을 `loadRows` 로 넘김). 컬럼 필터를 쓰면 `request.filterModel` 도 같은 방법으로 넘깁니다.
@@ -226,7 +222,7 @@ params.failCallback(message);
 
 ### 예제 4. 스크롤 막대를 처음부터 전체 길이로
 
-`virtuallyLoadAllModelItems: true` 를 주면 스크롤 막대가 전체 행 수에 맞춰지고, 사용자가 멀리 건너뛰면 그 위치의 묶음만 불러옵니다. `successCallback` 의 세 번째 인자(전체 행 수)를 꼭 넘깁니다 (샘플은 `createDataSource(true)`).
+`virtuallyLoadAllModelItems: true` 를 주면 스크롤 막대가 전체 행 수에 맞춰지고, 사용자가 멀리 건너뛰면 그 위치의 묶음만 불러옵니다. `successCallback` 의 세 번째 인자(전체 행 수)를 꼭 넘깁니다. "어디에 넣나" 의 코드와 다른 곳은 이 두 군데뿐입니다.
 
 <<< @/../DataGridViewSample/15_serverSide.html#virtual{js}
 

@@ -164,11 +164,6 @@
       let saveTimer = null;
       let restoring = false;
 
-      function saveGridState(json) {
-        sessionStorage.setItem(SERVER_KEY, json);
-        writeLog('서버에 보관: ' + json);
-      }
-
       grid.addEventListener('userPreferencesChange', function () {
         if (restoring) {
           return;
@@ -177,7 +172,8 @@
         saveTimer = setTimeout(function () {
           const json = grid.layout.exportPreferencesInJson();
           if (json) {
-            saveGridState(json);
+            sessionStorage.setItem(SERVER_KEY, json);
+            writeLog('서버에 보관: ' + json);
           }
         }, 500);
       });
