@@ -42,17 +42,18 @@
 
       /*
        * [1] 데이터
-       *   18_multiLink 와 같다. docs 는 줄바꿈(\n 또는 \r\n)으로 문서 번호가 나뉜 문자열이고 빈 줄, 빈 값도 있다.
+       *   docs 는 줄바꿈(\n 또는 \r\n)으로 문서 번호가 나뉜 문자열이고 빈 줄, 빈 값도 있다 (18_multiLink 와 같음).
+       *   docIds 는 같은 순서의 문서 id 다. 링크를 눌렀을 때 문서를 열려면 번호가 아니라 id 가 있어야 한다.
        *   PRT-0001 만 셀에 보일 최대 줄 수(3)를 넘도록 문서가 5 개다.
        */
       // #region data
       const treeDocument = new TreeDocument();
       treeDocument.prepareUpdate();
       [
-        { label: 'PRT-0001', grid: { title: '브라켓', docs: 'DOC-0001\nDOC-0002\nDOC-0003\nDOC-0004\nDOC-0005' } },
-        { label: 'PRT-0002', grid: { title: '샤프트', docs: 'DOC-0010' } },
-        { label: 'PRT-0003', grid: { title: '하우징', docs: 'DOC-0020\r\n\r\nDOC-0021\r\n' } },
-        { label: 'PRT-0004', grid: { title: '커버',   docs: '' } }
+        { label: 'PRT-0001', grid: { title: '브라켓', docs: 'DOC-0001\nDOC-0002\nDOC-0003\nDOC-0004\nDOC-0005', docIds: 'OID-0001\nOID-0002\nOID-0003\nOID-0004\nOID-0005' } },
+        { label: 'PRT-0002', grid: { title: '샤프트', docs: 'DOC-0010', docIds: 'OID-0010' } },
+        { label: 'PRT-0003', grid: { title: '하우징', docs: 'DOC-0020\r\n\r\nDOC-0021\r\n', docIds: 'OID-0020\r\n\r\nOID-0021\r\n' } },
+        { label: 'PRT-0004', grid: { title: '커버',   docs: '', docIds: '' } }
       ].forEach(function (row) {
         treeDocument.addRoot(new TreeNodeModel(row));
       });
@@ -62,8 +63,10 @@
       /*
        * [2] 그리드
        *   allowUnsafeHTMLContent : true 면 getCellValue 가 돌려준 글자를 HTML 로 그린다 (innerHTML).
-       *   getCellValue     : 문서마다 <a>문서 번호</a> 를 만들어 <div class="doc-lines"> 로 감싼다. 서버 값은 _.escape 로 감싼다.
-       *                      감싸지 않으면 값에 든 <, & 가 HTML 로 해석된다.
+       *   getDocs          : docs 와 docIds 를 같은 줄끼리 짝지어 { name, id } 배열로 만든다. 문서 번호가 빈 줄은 뺀다.
+       *   getCellValue     : 문서마다 <a data-id="문서 id">문서 번호</a> 를 만들어 <div class="doc-lines"> 로 감싼다.
+       *                      서버 값은 글자와 속성 모두 _.escape 로 감싼다. 감싸지 않으면 값에 든 <, & 가 HTML 로 해석되고,
+       *                      속성 값에 " 가 있으면 속성이 끊긴다.
        *   위 css           : <a> 를 한 줄에 하나씩 쌓고, 셀 높이를 넘으면 doc-lines 안에서 스크롤한다 (overflow: auto).
        *                      셀 글자는 줄 높이를 행 높이에서 물려받으므로 line-height 를 20px 로 정한다.
        *                      href 없는 <a> 는 링크 모양이 없으므로 url 셀 링크와 같은 색과 커서를 준다.
@@ -79,8 +82,11 @@
       // #region grid
       const MAX_LINES = 3;
 
-      function getDocNos(node) {
-        return _.compact(_.map(_.split(node.getAttributeValue('docs'), /\r?\n/), _.trim));
+      function getDocs(node) {
+        const ids = _.split(node.getAttributeValue('docIds'), /\r?\n/);
+        return _.filter(_.map(_.split(node.getAttributeValue('docs'), /\r?\n/), function (name, i) {
+          return { name: _.trim(name), id: _.trim(ids[i]) };
+        }), 'name');
       }
 
       const grid = new DataGridView({
@@ -88,7 +94,7 @@
         layoutOptions: {
           getRowHeightFunction: function (rowID) {
             const node = grid.model[rowID];
-            const lineCount = node ? Math.min(getDocNos(node).length, MAX_LINES) : 0;
+            const lineCount = node ? Math.min(getDocs(node).length, MAX_LINES) : 0;
             return lineCount > 1 ? lineCount * 20 + 6 : undefined;
           }
         },
@@ -101,15 +107,15 @@
             width: 160,
             allowUnsafeHTMLContent: true,
             getCellValue: function (cellInfos) {
-              return '<div class="doc-lines">' + _.map(getDocNos(cellInfos.nodeModel), function (docNo) {
-                return '<a>' + _.escape(docNo) + '</a>';
+              return '<div class="doc-lines">' + _.map(getDocs(cellInfos.nodeModel), function (doc) {
+                return '<a data-id="' + _.escape(doc.id) + '">' + _.escape(doc.name) + '</a>';
               }).join('') + '</div>';
             },
             getCellValueForExport: function (cellInfos) {
-              return cellInfos.nodeModel ? getDocNos(cellInfos.nodeModel).join(', ') : undefined;
+              return cellInfos.nodeModel ? _.map(getDocs(cellInfos.nodeModel), 'name').join(', ') : undefined;
             },
             getCellValueForCopy: function (cellInfos) {
-              return getDocNos(cellInfos.nodeModel).join('\n');
+              return _.map(getDocs(cellInfos.nodeModel), 'name').join('\n');
             }
           }
         ]
@@ -120,7 +126,8 @@
       /*
        * [3] 링크 클릭
        *   HTML 로 그린 링크에는 func 가 없으므로 그리드의 click 이벤트로 받는다.
-       *   두 번째 인자 cellInfos 로 행을 알고, 누른 <a> 의 글자가 문서 번호다.
+       *   두 번째 인자 cellInfos 로 행을 알고, 누른 <a> 의 dataset.id 로 문서 id 를 안다. 글자는 문서 번호다.
+       *   열 때 더 필요한 값(타입 등)이 있으면 data-* 속성을 더 넣고 dataset 으로 읽는다.
        *   찾기(Ctrl+F) 로 강조되면 <a> 안에 <mark> 가 들어가므로 closest 로 <a> 를 찾는다.
        */
       // #region click
@@ -130,7 +137,7 @@
           return;
         }
         const node = cellInfos.nodeModel;
-        document.getElementById('dump').textContent = '열기: ' + link.textContent + ' (' + node.options.label + ' / ' + node.getAttributeValue('title') + ')';
+        document.getElementById('dump').textContent = '열기: ' + link.dataset.id + ' (' + link.textContent + ', ' + node.options.label + ' / ' + node.getAttributeValue('title') + ')';
       });
       // #endregion click
 

@@ -127,7 +127,7 @@ Tweakers.js 의 URLObjectViewModules: setValue (값이 배열이 아니면 `[값
 | --- | --- | --- |
 | 링크 배치 | 옆으로 이어지고 사이에 구분자 | 한 줄에 하나씩 |
 | 만드는 것 | `getCellValue` 하나 | `getCellValue` (`<a>` 들을 `div` 로 감쌈) + CSS + `getRowHeightFunction` |
-| 누른 링크 구분 | 링크마다 `url` 또는 `func` | 그리드 `click` 이벤트에서 누른 `<a>` 를 찾아 구분 |
+| 누른 링크 구분 | 링크마다 `url` 또는 `func` | 그리드 `click` 이벤트에서 누른 `<a>` 의 `data-id` 로 구분 |
 | 값에 `<`, `&` 가 있을 때 | 글자로 들어감 | escape 를 직접 해야 함 (`_.escape`) |
 | 툴팁 | 링크 글자를 한 줄로 이어 보여 줌 | 넘치는 셀만 전체 목록을 줄마다 보여 줌 |
 | CSV, 복사 (함수를 넣지 않으면) | 링크 객체가 JSON 으로 들어감 | 줄 사이 구분 없이 글자가 붙음 |
@@ -192,7 +192,7 @@ getCellValueForCopy: function (cellInfos) {
 
 `url` 셀에는 링크를 한 줄에 하나씩 놓는 옵션이 없습니다. CSS 로 `url` 셀의 안쪽 구조를 바꾸는 방법은 쓰지 않습니다. 링크를 감싸는 요소가 버전마다 달라서 어떤 2026 환경에서는 맞지 않았고, 컬럼 폭이 좁아지면 다시 한 줄로 합쳐졌습니다.
 
-대신 컬럼에 `allowUnsafeHTMLContent: true` 를 주면 `getCellValue` 가 돌려준 글자를 HTML 로 그립니다. 문서마다 `<a>` 를 만들어 우리 `div` 로 감싸고, CSS 로 한 줄에 하나씩 쌓습니다. 컬럼 폭이 좁아지면 링크마다 말줄임(`…`)됩니다. (로컬 실행 확인, 2025 · 2026)
+대신 컬럼에 `allowUnsafeHTMLContent: true` 를 주면 `getCellValue` 가 돌려준 글자를 HTML 로 그립니다. 문서마다 `<a>` 를 만들어 우리 `div` 로 감싸고, CSS 로 한 줄에 하나씩 쌓습니다. 링크를 눌렀을 때 문서를 열 수 있도록 링크마다 문서 id 를 `data-id` 로 넣어 둡니다. 컬럼 폭이 좁아지면 링크마다 말줄임(`…`)됩니다. (로컬 실행 확인, 2025 · 2026)
 
 샘플: [19_multiLinkHtml.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/19_multiLinkHtml.html)
 
@@ -208,19 +208,20 @@ CSS 를 OOTB 셀 요소(`.wux-tweakers-string`)에 걸지 않는 것은 OOTB 가
 
 <<< @/../DataGridViewSample/19_multiLinkHtml.html#grid{js}
 
-- 값은 `_.escape` 로 감쌉니다. 감싸지 않으면 값에 든 `<`, `&` 가 HTML 로 해석됩니다 (`&lt;b&gt;` 가 `<b>` 로 보임). 서버나 사용자가 넣은 글자는 반드시 감쌉니다.
+- id 는 `docIds` 에 `docs` 와 같은 순서로 온다고 가정합니다. `getDocs` 가 같은 줄끼리 `{ name, id }` 로 짝지은 뒤 문서 번호가 빈 줄을 빼므로, 두 문자열은 빈 줄도 같은 자리에 있어야 합니다.
+- 글자와 `data-id` 속성 값 모두 `_.escape` 로 감쌉니다. 감싸지 않으면 값에 든 `<`, `&` 가 HTML 로 해석되고 (`&lt;b&gt;` 가 `<b>` 로 보임), 속성 값에 `"` 가 있으면 속성이 끊깁니다. 감싸면 `O"I<D&10` 같은 id 도 `dataset.id` 로 그대로 읽힙니다. 서버나 사용자가 넣은 글자는 반드시 감쌉니다.
 - 문서가 많을 때는 최대 줄 수(`MAX_LINES`, 샘플은 3)까지만 행을 키우고, 나머지는 셀 안에서 스크롤해서 봅니다 (PRT-0001 은 5 개). 셀 위에서 휠을 굴리면 셀만 스크롤되고 그리드는 움직이지 않습니다. 스크롤해서 보이게 한 링크도 누를 수 있습니다.
 - 행 높이는 `getRowHeightFunction` 으로 `줄 수(최대 3) × 20 + 6` 입니다. 한 줄 이하이면 `undefined` 를 돌려 기본 높이로 둡니다. 값이 바뀌면 `nodeModel.updateOptions({ grid: { docs: '...' } })` 만 부르면 링크와 행 높이가 같이 바뀝니다 (1 개 ↔ 4 개 확인).
 - `autoRowHeightFlag` 는 쓰지 않습니다. 처음에는 행마다 맞지만, 2026 에서 값이 바뀌면 높이가 한 번 늦게 바뀝니다 (3 줄로 바꿔도 그대로이고, 다시 1 줄로 바꾸면 그때 3 줄 높이가 됨). 2025 는 바로 맞습니다.
 - 내보내기와 복사는 함수를 넣지 않으면 줄 사이 구분 없이 글자가 붙습니다 (`DOC-0001DOC-0002DOC-0003`).
 - 툴팁은 따로 넣지 않아도, 넘치는 셀에는 전체 목록이 줄마다 나옵니다. 다 보이는 셀에는 툴팁이 없습니다.
-- 찾기(Ctrl+F)는 링크 글자만 `<mark>` 로 강조합니다. 태그 안의 글자는 건너뛰므로 `a` 처럼 태그 이름과 같은 글자를 찾아도 링크가 깨지지 않습니다. 스크롤해야 보이는 문서도 찾기에 걸립니다 (`DOC-0005` 로 확인).
+- 찾기(Ctrl+F)는 링크 글자만 `<mark>` 로 강조합니다. 태그 안의 글자(`data-id` 값 포함)는 건너뛰므로 `a`, `OID` 처럼 태그나 속성에만 있는 글자를 찾아도 걸리지 않고 링크도 깨지지 않습니다. 스크롤해야 보이는 문서도 찾기에 걸립니다 (`DOC-0005` 로 확인).
 
-링크를 누른 것은 그리드의 `click` 이벤트로 받습니다. 두 번째 인자 `cellInfos` 로 행을 알고, 누른 `<a>` 의 글자가 문서 번호입니다.
+링크를 누른 것은 그리드의 `click` 이벤트로 받습니다. 두 번째 인자 `cellInfos` 로 행을 알고, 누른 `<a>` 의 `dataset.id` 로 문서 id 를 압니다. 글자(문서 번호)만으로는 문서를 열 수 없어서 id 를 속성으로 넣어 둡니다. 열 때 더 필요한 값(타입 등)이 있으면 `data-*` 속성을 더 넣습니다.
 
 <<< @/../DataGridViewSample/19_multiLinkHtml.html#click{js}
 
-- `DOC-0021` 을 누르면 `열기: DOC-0021 (PRT-0003 / 하우징)` 이 나옵니다. 찾기로 강조된 중에도 같습니다 (`<a>` 안에 `<mark>` 가 들어가므로 `closest` 로 `<a>` 를 찾음).
+- `DOC-0021` 을 누르면 `열기: OID-0021 (DOC-0021, PRT-0003 / 하우징)` 이 나옵니다. 찾기로 강조된 중에도 같습니다 (`<a>` 안에 `<mark>` 가 들어가므로 `closest` 로 `<a>` 를 찾음).
 ## 행마다 다른 타입이나 목록
 
 컬럼 하나에서 행마다 셀 타입이나 콤보 목록이 달라야 하면 컬럼 함수 `getCellTypeRepresentation`, `getCellSemantics` 를 씁니다. 예제는 [컬럼 함수](/datagridview/cell-functions) 가이드, 전체 목록은 [컬럼 함수 레퍼런스](/datagridview/api/column-functions) 에 있습니다.
