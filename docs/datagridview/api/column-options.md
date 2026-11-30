@@ -55,9 +55,9 @@ DataGridView.js 의 ColumnModel (`_defaultColumnDef` 기본값과 컬럼 정의 
 | <code>autoSizePadding</code> | <code>number</code> | <code>0</code> | 숫자 | 자동 너비 계산 시 여유 공간 |
 | <code>pinned</code> | <code>string</code> | <code>'unpinned'</code> | <code>'left' &#124; 'right' &#124; 'unpinned'</code> | 좌/우 고정 |
 | <code>alignment</code> | <code>string</code> | - | <code>'near' &#124; 'center' &#124; 'far'</code> | 셀 정렬 (왼쪽 / 가운데 / 오른쪽) |
-| <code>autoRowHeightFlag</code> | <code>boolean</code> | <code>false</code> | <code>true &#124; false</code> | 내용에 맞춰 행 높이 자동 |
+| <code>autoRowHeightFlag</code> | <code>boolean</code> | <code>false</code> | <code>true &#124; false</code> | 셀에 그려진 내용 높이에 맞춰 행 높이 자동. 셀이 글을 한 줄로 그리면 커지지 않음 (<code>multilineString</code> 도 그리드에서는 한 줄). 긴 글은 CSS 나 <code>useWrappedView</code> 로 여러 줄로 그려야 함 ([행 높이 예제 6](/datagridview/row-height#예제-6-긴-글에-맞춰-자동으로)) |
 | <code>wrappableFlag</code> <Badge type="warning" text="2026" /> | <code>boolean</code> | <code>false</code> | <code>true &#124; false</code> | 줄바꿈 허용. 켜고 끄기는 <code>layout.setColumnWrap(컬럼, 'wrap' &#124; 'no-wrap')</code>, 상태는 <code>getColumnWrap</code> ([행 높이](/datagridview/row-height)). defaultColumnDef 의 <code>allowWrapFlag</code> 는 읽는 곳이 없음 |
-| <code>useWrappedView</code> <Badge type="warning" text="2026" /> | <code>boolean</code> | <code>false</code> | <code>true &#124; false</code> | 지금 줄바꿈으로 보이는지. <code>setColumnWrap</code> 이 바꿈 |
+| <code>useWrappedView</code> <Badge type="warning" text="2026" /> | <code>boolean</code> | <code>false</code> | <code>true &#124; false</code> | 셀 글자를 줄바꿈해서 그림. <code>setColumnWrap</code> 이 바꾸고, 처음부터 true 로 줄 수도 있음. 행을 키우려면 <code>autoRowHeightFlag</code> 도 같이 줘야 함 (없으면 아래 행과 겹침) |
 
 ## 표시 / 기능 on-off
 

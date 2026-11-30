@@ -74,7 +74,7 @@ require([
 | 헤더 글자, 아이콘, 툴팁 | `text`, `icon`, `description` | 컬럼 옵션 | [헤더 글자](/datagridview/header#헤더-글자-아이콘-툴팁) |
 | 헤더 칸에 CSS 클래스 주기 | `getCellClassName` (`rowID` 가 음수일 때) | 컬럼 함수 | [헤더 칸에 CSS 클래스 주기](/datagridview/header#헤더-칸에-css-클래스-주기) |
 | 행 높이 바꾸기 | `cellHeight`, `layoutDensity` | `layoutOptions` | [행 높이](/datagridview/row-height) |
-| 긴 글에 맞춰 행 높이 자동 | `autoRowHeightFlag` | 컬럼 옵션 | [행 높이](/datagridview/row-height#예제-6-긴-글에-맞춰-자동으로) |
+| 긴 글에 맞춰 행 높이 자동 | `autoRowHeightFlag` + CSS `className`, `useWrappedView` (2026) | 컬럼 옵션 | [행 높이](/datagridview/row-height#예제-6-긴-글에-맞춰-자동으로) |
 | 그리드 전체 높이 | `height`, `maxVisibleRowCount` | 그리드 옵션 | [행 높이](/datagridview/row-height#예제-7-그리드-전체-높이-행-높이-아님) |
 | 줄무늬, 구분선, 외곽선 | `showAlternateBackgroundFlag`, `showRowBorderFlag`, `showColumnBorderFlag`, `showOutlineFlag` | 그리드 옵션 | [표시](/datagridview/api/grid-options#표시) |
 | 컬럼 너비, 좌우 고정, 정렬 방향 | `width`, `minWidth`, `pinned`, `alignment` | 컬럼 옵션 | [크기 / 위치](/datagridview/api/column-options#크기-위치) |

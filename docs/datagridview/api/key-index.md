@@ -32,7 +32,7 @@ DataGridView 레퍼런스에 나오는 옵션, 함수, 이벤트 이름 486개�
 | <code>alwaysVisibleFlag</code> | [컬럼 옵션 › 표시 / 기능 on-off](/datagridview/api/column-options#표시-기능-on-off) | 숨길 수 없는 컬럼. true 면 `visibleFlag: false` 나 `setColumnVisibleFlag(…, false)` 로도 숨겨지지 않음. `visibleFlag: false` 와 같이 쓰면 컬럼은 보이고 `getColumnVisibleFlag` 는 false, `getColumnVisibleState` 는 true |
 | <code>applyColumns</code> | [레이아웃 메서드 (grid.layout) › 컬럼 설정 바꾸기](/datagridview/api/layout-methods#컬럼-설정-바꾸기) | 컬럼 정의 객체를 직접 고친 뒤 그리드 전체에 다시 반영 |
 | <code>autoRowHeightFlag</code> | [레이아웃 메서드 (grid.layout) › 컬럼 설정 바꾸기](/datagridview/api/layout-methods#컬럼-설정-바꾸기) | 셀 타입, 행 높이 자동 |
-| <code>autoRowHeightFlag</code> | [컬럼 옵션 › 크기 / 위치](/datagridview/api/column-options#크기-위치) | 내용에 맞춰 행 높이 자동 |
+| <code>autoRowHeightFlag</code> | [컬럼 옵션 › 크기 / 위치](/datagridview/api/column-options#크기-위치) | 셀에 그려진 내용 높이에 맞춰 행 높이 자동. 셀이 글을 한 줄로 그리면 커지지 않음 (<code>multilineString</code> 도 그리드에서는 한 줄). 긴 글은 CSS 나 <code>useWrappedView</code> 로 여러 줄로 그려야 함 ([행 높이 예제 6](/datagridview/row-height#예제-6-긴-글에-맞춰-자동으로)) |
 | <code>autoSizePadding</code> | [컬럼 옵션 › 크기 / 위치](/datagridview/api/column-options#크기-위치) | 자동 너비 계산 시 여유 공간 |
 
 ## B
@@ -580,7 +580,7 @@ DataGridView 레퍼런스에 나오는 옵션, 함수, 이벤트 이름 486개�
 | <code>useLastColumnWidthAutoFlag</code> | [layoutOptions › 컬럼 너비](/datagridview/api/layout-options#컬럼-너비) | 마지막 컬럼이 남은 너비를 채움 |
 | <code>userPreferencesChange</code> | [이벤트 › 그리드 자체 이벤트 (DataGridView / CollectionView 가 fire)](/datagridview/api/events#그리드-자체-이벤트-datagridview-collectionview-가-fire) | event.options 는 빈 객체. 한 번 조작에 여러 번 남 (헤더 경계 끌기 1번, 컬럼 하나를 끌어 옮기기 6번, loadCustomViews 8번) 이므로 모아서 처리. 바뀐 내용은 grid.layout.exportPreferencesInJson() 으로 읽음 ([사용자 뷰와 화면 상태 저장](/datagridview/custom-views#이벤트와-콜백)) |
 | <code>useWidgetPreferencesFlag</code> | [그리드 옵션 › 정렬 / 필터 / 찾기](/datagridview/api/grid-options#정렬-필터-찾기) | 화면 상태를 저장하는 곳. false = 브라우저 localStorage, true = 위젯 설정. 저장 자체는 `identifier` 가 있어야 동작 ([저장 위치](/datagridview/custom-views#저장-위치)) |
-| <code>useWrappedView</code> | [컬럼 옵션 › 크기 / 위치](/datagridview/api/column-options#크기-위치) | 지금 줄바꿈으로 보이는지. <code>setColumnWrap</code> 이 바꿈 |
+| <code>useWrappedView</code> | [컬럼 옵션 › 크기 / 위치](/datagridview/api/column-options#크기-위치) | 셀 글자를 줄바꿈해서 그림. <code>setColumnWrap</code> 이 바꾸고, 처음부터 true 로 줄 수도 있음. 행을 키우려면 <code>autoRowHeightFlag</code> 도 같이 줘야 함 (없으면 아래 행과 겹침) |
 
 ## V
 
