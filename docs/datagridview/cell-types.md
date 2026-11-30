@@ -172,7 +172,7 @@ getCellValueForCopy: function (cellInfos) {
 
 ### 줄마다 하나씩 (세로로)
 
-원래 값처럼 한 줄에 링크 하나씩 놓는 옵션은 없습니다. 컬럼에 `className` 을 주고 CSS 로 링크와 링크를 감싼 요소를 모두 `display: block` 으로 바꿔 한 줄씩 쌓고 구분자 `span` 은 숨깁니다. 링크를 감싸는 요소는 환경마다 달라서(`.wux-tweakers-urlobject` 또는 `.wux-control-responsivecontainer`) 클래스 대신 `a` 를 바로 감싼 요소를 `:has` 로 잡습니다. 앱의 다른 CSS 에 덮이지 않도록 `!important` 를 붙입니다.
+원래 값처럼 한 줄에 링크 하나씩 놓는 옵션은 없습니다. 컬럼에 `className` 을 주고 CSS 로 링크를 감싼 요소에 줄넘김(`flex-wrap`)을 켜고 링크를 너비 100% 로 만들어 한 줄씩 넘기고, 구분자 `span` 은 숨깁니다. 링크를 감싸는 요소는 환경마다 달라서(`.wux-tweakers-urlobject` 또는 `.wux-control-responsivecontainer`) 클래스 대신 `a` 를 바로 감싼 요소를 `:has` 로 잡습니다. 감싼 요소의 `display` 는 OOTB 가 `inline-flex !important` 로 고정해서 block 으로 바꿀 수 없습니다.
 
 <<< @/../DataGridViewSample/18_multiLink.html#linesCss{css}
 
