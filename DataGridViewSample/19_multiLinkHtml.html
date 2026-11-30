@@ -43,12 +43,13 @@
       /*
        * [1] 데이터
        *   18_multiLink 와 같다. docs 는 줄바꿈(\n 또는 \r\n)으로 문서 번호가 나뉜 문자열이고 빈 줄, 빈 값도 있다.
+       *   PRT-0001 만 셀에 보일 최대 줄 수(3)를 넘도록 문서가 5 개다.
        */
       // #region data
       const treeDocument = new TreeDocument();
       treeDocument.prepareUpdate();
       [
-        { label: 'PRT-0001', grid: { title: '브라켓', docs: 'DOC-0001\nDOC-0002\nDOC-0003' } },
+        { label: 'PRT-0001', grid: { title: '브라켓', docs: 'DOC-0001\nDOC-0002\nDOC-0003\nDOC-0004\nDOC-0005' } },
         { label: 'PRT-0002', grid: { title: '샤프트', docs: 'DOC-0010' } },
         { label: 'PRT-0003', grid: { title: '하우징', docs: 'DOC-0020\r\n\r\nDOC-0021\r\n' } },
         { label: 'PRT-0004', grid: { title: '커버',   docs: '' } }
@@ -63,15 +64,20 @@
        *   allowUnsafeHTMLContent : true 면 getCellValue 가 돌려준 글자를 HTML 로 그린다 (innerHTML).
        *   getCellValue     : 줄마다 <a>문서 번호</a> 를 만들어 <br> 로 잇는다. 서버 값은 _.escape 로 감싼다.
        *                      감싸지 않으면 값에 든 <, & 가 HTML 로 해석된다.
+       *                      문서가 MAX_LINES 보다 많으면 앞의 MAX_LINES - 1 개만 그리고 마지막 줄에 '외 N건' 을 둔다.
        *   className        : 위 css. 셀 글자는 줄 높이를 행 높이에서 물려받으므로, 20px 로 정해야 둘째 줄부터 셀 안에 보인다.
        *                      href 없는 <a> 는 링크 모양이 없으므로 url 셀 링크와 같은 색과 커서를 준다.
-       *   getRowHeightFunction : 줄 수 x 20px (CSS 의 줄 높이) + 6. 한 줄 이하면 undefined 로 기본 높이.
+       *   getRowHeightFunction : 줄 수(최대 MAX_LINES) x 20px (CSS 의 줄 높이) + 6. 한 줄 이하면 undefined 로 기본 높이.
+       *                      줄 단위로 딱 맞춰서 반쯤 잘린 줄이 생기지 않는다.
        *                      autoRowHeightFlag 는 2026 에서 값이 바뀌면 높이가 한 번 늦게 바뀌므로 쓰지 않는다.
        *   getCellValueForExport / getCellValueForCopy : 넣지 않으면 CSV 와 복사(Ctrl+C) 모두 줄 사이 구분 없이 글자가 붙는다
        *                      (DOC-0001DOC-0002DOC-0003). getAsCSV 는 머리글 행에도 부르고 이때 nodeModel 이 없다.
-       *   툴팁             : 따로 넣지 않아도 줄마다 보인다.
+       *   getCellTooltip   : 숨긴 문서까지 전체 목록을 줄마다 보여 준다. 넣지 않으면 셀에 보이는 줄('외 N건' 포함)만 나온다.
+       *                      머리글에도 불리고 이때 nodeModel 이 없다.
        */
       // #region grid
+      const MAX_LINES = 3;
+
       function getDocNos(node) {
         return _.compact(_.map(_.split(node.getAttributeValue('docs'), /\r?\n/), _.trim));
       }
@@ -81,7 +87,7 @@
         layoutOptions: {
           getRowHeightFunction: function (rowID) {
             const node = grid.model[rowID];
-            const lineCount = node ? getDocNos(node).length : 0;
+            const lineCount = node ? Math.min(getDocNos(node).length, MAX_LINES) : 0;
             return lineCount > 1 ? lineCount * 20 + 6 : undefined;
           }
         },
@@ -95,15 +101,24 @@
             allowUnsafeHTMLContent: true,
             className: 'multi-link-lines',
             getCellValue: function (cellInfos) {
-              return _.map(getDocNos(cellInfos.nodeModel), function (docNo) {
+              const docNos = getDocNos(cellInfos.nodeModel);
+              const shown = docNos.length > MAX_LINES ? _.take(docNos, MAX_LINES - 1) : docNos;
+              const lines = _.map(shown, function (docNo) {
                 return '<a>' + _.escape(docNo) + '</a>';
-              }).join('<br>');
+              });
+              if (shown.length < docNos.length) {
+                lines.push('외 ' + (docNos.length - shown.length) + '건');
+              }
+              return lines.join('<br>');
             },
             getCellValueForExport: function (cellInfos) {
               return cellInfos.nodeModel ? getDocNos(cellInfos.nodeModel).join(', ') : undefined;
             },
             getCellValueForCopy: function (cellInfos) {
               return getDocNos(cellInfos.nodeModel).join('\n');
+            },
+            getCellTooltip: function (cellInfos) {
+              return cellInfos.nodeModel ? { shortHelp: getDocNos(cellInfos.nodeModel).join('\n') } : undefined;
             }
           }
         ]
@@ -116,6 +131,8 @@
        *   HTML 로 그린 링크에는 func 가 없으므로 그리드의 click 이벤트로 받는다.
        *   두 번째 인자 cellInfos 로 행을 알고, 누른 <a> 의 글자가 문서 번호다.
        *   찾기(Ctrl+F) 로 강조되면 <a> 안에 <mark> 가 들어가므로 closest 로 <a> 를 찾는다.
+       *   '외 N건' 은 <a> 가 아니므로 눌러도 아무 일이 없다. 숨긴 문서도 열어야 하면 '외 N건' 을 눌렀을 때
+       *   그 행만 모두 펼치는 처리를 여기에 더한다.
        */
       // #region click
       grid.addEventListener('click', function (event, cellInfos) {

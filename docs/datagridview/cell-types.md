@@ -126,7 +126,7 @@ Tweakers.js 의 URLObjectViewModules: setValue (값이 배열이 아니면 `[값
 | | 링크 객체 배열 (`url`) | HTML 로 그리기 (`allowUnsafeHTMLContent`) |
 | --- | --- | --- |
 | 링크 배치 | 옆으로 이어지고 사이에 구분자 | 한 줄에 하나씩 |
-| 만드는 것 | `getCellValue` 하나 | `getCellValue` + 줄 높이 CSS + `getRowHeightFunction` |
+| 만드는 것 | `getCellValue` 하나 | `getCellValue` + 줄 높이 CSS + `getRowHeightFunction` (+ 넘칠 때 `getCellTooltip`) |
 | 누른 링크 구분 | 링크마다 `url` 또는 `func` | 그리드 `click` 이벤트에서 누른 `<a>` 를 찾아 구분 |
 | 값에 `<`, `&` 가 있을 때 | 글자로 들어감 | escape 를 직접 해야 함 (`_.escape`) |
 | 툴팁 | 링크 글자를 한 줄로 이어 보여 줌 | 줄마다 보여 줌 |
@@ -207,16 +207,19 @@ DataGridView.js: 컬럼 옵션 `allowUnsafeHTMLContent` (기본 `false`) 를 `sh
 <<< @/../DataGridViewSample/19_multiLinkHtml.html#grid{js}
 
 - 값은 `_.escape` 로 감쌉니다. 감싸지 않으면 값에 든 `<`, `&` 가 HTML 로 해석됩니다 (`&lt;b&gt;` 가 `<b>` 로 보임). 서버나 사용자가 넣은 글자는 반드시 감쌉니다.
-- 행 높이는 `getRowHeightFunction` 으로 `줄 수 × 20 + 6` 입니다. 한 줄 이하이면 `undefined` 를 돌려 기본 높이로 둡니다. 값이 바뀌면 `nodeModel.updateOptions({ grid: { docs: '...' } })` 만 부르면 링크와 행 높이가 같이 바뀝니다 (1 줄 ↔ 3 줄 확인).
+- 문서가 많으면 셀에 넘치므로 최대 줄 수(`MAX_LINES`, 샘플은 3)를 둡니다. 그보다 많으면 앞의 2 개만 링크로 그리고 마지막 줄에 `외 N건` 을 둡니다 (PRT-0001 은 5 개라 `DOC-0001`, `DOC-0002`, `외 3건`).
+- 행 높이는 `getRowHeightFunction` 으로 `줄 수(최대 3) × 20 + 6` 입니다. 줄 단위로 딱 맞으므로 반쯤 잘린 줄이 생기지 않습니다. 한 줄 이하이면 `undefined` 를 돌려 기본 높이로 둡니다. 값이 바뀌면 `nodeModel.updateOptions({ grid: { docs: '...' } })` 만 부르면 링크와 행 높이가 같이 바뀝니다 (1 개 ↔ 3 개 ↔ 4 개 확인).
 - `autoRowHeightFlag` 는 쓰지 않습니다. 처음에는 행마다 맞지만, 2026 에서 값이 바뀌면 높이가 한 번 늦게 바뀝니다 (3 줄로 바꿔도 그대로이고, 다시 1 줄로 바꾸면 그때 3 줄 높이가 됨). 2025 는 바로 맞습니다.
-- 내보내기와 복사는 함수를 넣지 않으면 줄 사이 구분 없이 글자가 붙습니다 (`DOC-0001DOC-0002DOC-0003`). 툴팁은 넣지 않아도 줄마다 보입니다.
-- 찾기(Ctrl+F)는 링크 글자만 `<mark>` 로 강조합니다. 태그 안의 글자는 건너뛰므로 `a` 처럼 태그 이름과 같은 글자를 찾아도 링크가 깨지지 않습니다.
+- 내보내기와 복사는 함수를 넣지 않으면 줄 사이 구분 없이 글자가 붙습니다 (`DOC-0001DOC-0002DOC-0003`). 함수는 숨긴 문서까지 전부 돌려줍니다.
+- 툴팁은 넣지 않으면 셀에 보이는 줄(`외 N건` 포함)만 나옵니다. `getCellTooltip` 으로 숨긴 문서까지 전체 목록을 줄마다 보여 줍니다. 머리글에서도 불리고 이때 `nodeModel` 이 없으므로 `undefined` 를 돌려줍니다.
+- 찾기(Ctrl+F)는 링크 글자만 `<mark>` 로 강조합니다. 태그 안의 글자는 건너뛰므로 `a` 처럼 태그 이름과 같은 글자를 찾아도 링크가 깨지지 않습니다. 셀에 그리지 않은 숨긴 문서는 찾기에 걸리지 않습니다 (`DOC-0005` 로 확인).
 
 링크를 누른 것은 그리드의 `click` 이벤트로 받습니다. 두 번째 인자 `cellInfos` 로 행을 알고, 누른 `<a>` 의 글자가 문서 번호입니다.
 
 <<< @/../DataGridViewSample/19_multiLinkHtml.html#click{js}
 
 - `DOC-0021` 을 누르면 `열기: DOC-0021 (PRT-0003 / 하우징)` 이 나옵니다. 찾기로 강조된 중에도 같습니다 (`<a>` 안에 `<mark>` 가 들어가므로 `closest` 로 `<a>` 를 찾음).
+- `외 N건` 은 `<a>` 가 아니라서 눌러도 아무 일이 없습니다. 숨긴 문서도 열어야 하면 `외 N건` 을 눌렀을 때 그 행만 모두 펼치는 처리를 더합니다.
 
 ## 행마다 다른 타입이나 목록
 
