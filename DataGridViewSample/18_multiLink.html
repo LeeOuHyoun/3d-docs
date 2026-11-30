@@ -12,12 +12,6 @@
     .page p { margin: 0 0 8px; font-size: 12px; color: #555; }
     #grid { position: relative; flex: 1; min-height: 320px; border: 1px solid #d1d4d4; }
     #dump { height: 120px; margin: 8px 0 0; padding: 8px; overflow: auto; font-size: 12px; background: #f4f5f6; border: 1px solid #d1d4d4; }
-
-    /* #region linesCss */
-    .multi-link-lines :has(> a) { flex-wrap: wrap; align-content: center; }
-    .multi-link-lines a { flex-basis: 100%; line-height: 20px; }
-    .multi-link-lines .wux-tweakers-string-pipe { display: none; }
-    /* #endregion linesCss */
   </style>
 </head>
 <body>
@@ -66,10 +60,8 @@
        *   dataIndex        : 원본 키 docs 를 그대로 쓴다. 정렬은 이 원본 문자열로 되므로 getCellValueForSort 가 필요 없다.
        *   getCellValueForExport / getCellValueForCopy : 넣지 않으면 CSV 와 복사(Ctrl+C) 모두 링크 객체 배열이 JSON 으로 들어간다.
        *                      getAsCSV 는 머리글 행에도 부르고 이때 nodeModel 이 없다. undefined 면 머리글은 컬럼 text.
-       *   className        : 링크를 줄마다 쌓는 CSS (위 linesCss). 빼면 링크가 옆으로 이어지고 사이에 '|' 가 들어간다.
-       *   getCellTooltip   : 넣지 않으면 툴팁도 링크 글자를 " | " 로 잇는다. 줄바꿈으로 이은 글자를 주면 줄마다 보인다.
-       *   getRowHeightFunction : 줄 수 x 20px (CSS 의 line-height). autoRowHeightFlag 는 2026 에서 모든 행이 가장 높은 행과
-       *                      같아지므로 쓰지 않는다. (2026 은 남는 링크를 다음 화면 갱신 때 숨겨서, 높이를 잴 때 앞 행의 링크가 남아 있음)
+       *   표시             : 링크는 옆으로 이어지고 사이에 '|' 가 들어간다. 툴팁도 링크 글자를 " | " 로 잇는다.
+       *                      url 셀에는 링크를 줄마다 놓는 옵션이 없다. 줄마다 보이려면 19_multiLinkHtml.html (HTML 로 그리기).
        */
       // #region grid
       function getDocNos(node) {
@@ -80,13 +72,6 @@
 
       const grid = new DataGridView({
         treeDocument: treeDocument,
-        layoutOptions: {
-          getRowHeightFunction: function (rowID) {
-            const node = grid.model[rowID];
-            const lineCount = node ? getDocNos(node).length : 0;
-            return lineCount > 1 ? lineCount * 20 + 6 : undefined;
-          }
-        },
         columns: [
           { text: '품번', dataIndex: 'tree', width: 110 },
           { text: '품명', dataIndex: 'title', width: 100 },
@@ -95,7 +80,6 @@
             dataIndex: 'docs',
             width: 160,
             typeRepresentation: 'url',
-            className: 'multi-link-lines',
             getCellValue: function (cellInfos) {
               const node = cellInfos.nodeModel;
               return getDocNos(node).map(function (docNo) {
@@ -107,9 +91,6 @@
             },
             getCellValueForCopy: function (cellInfos) {
               return getDocNos(cellInfos.nodeModel).join('\n');
-            },
-            getCellTooltip: function (cellInfos) {
-              return cellInfos.nodeModel ? { shortHelp: getDocNos(cellInfos.nodeModel).join('\n') } : undefined;
             }
           }
         ]

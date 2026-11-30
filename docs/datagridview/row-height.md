@@ -197,6 +197,6 @@ new DataGridView({
 :::
 
 - `autoRowHeightFlag` 컬럼이 있어도 `getRowHeightFunction` 을 직접 넣으면 **직접 넣은 함수가 우선**이고 자동 계산은 쓰이지 않습니다.
-- `url` 셀에 링크 배열을 넣고 줄마다 쌓을 때, 2026 은 `autoRowHeightFlag` 로 재면 모든 행이 가장 높은 행과 같아집니다. `getRowHeightFunction` 으로 줄 수에서 계산합니다 ([한 셀에 링크 여러 개](/datagridview/cell-types#줄마다-하나씩-세로로)).
+- 셀 값을 HTML 로 그려 링크를 줄마다 놓을 때(`allowUnsafeHTMLContent`), 2026 은 `autoRowHeightFlag` 로 재면 값이 바뀐 뒤 높이가 한 번 늦게 바뀝니다. `getRowHeightFunction` 으로 줄 수에서 계산합니다 ([줄마다 하나씩 (HTML 로 그리기)](/datagridview/cell-types#줄마다-하나씩-html-로-그리기)).
 - `dataSource` 와 `virtuallyLoadAllModelItems: true` 를 같이 쓰면 `autoRowHeightFlag` 가 지원되지 않습니다 (콘솔 경고 후 무시). 이때는 `getRowHeightFunction` 을 직접 구현합니다. `treeDocument` 그리드와 `dataSource` 기본 방식에서는 동작합니다 ([서버 사이드 데이터](/datagridview/server-side)).
 - [실시간 설정 샘플](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/05_options.html) 의 "행 높이" 묶음에서 값을 바꿔 보며 바로 확인할 수 있습니다.

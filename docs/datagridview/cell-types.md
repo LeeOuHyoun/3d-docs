@@ -6,7 +6,7 @@
 
 컬럼의 `typeRepresentation` 으로 셀 모양과 편집기를 정합니다. 편집하려면 `editableFlag: true` 를 같이 넣습니다.
 
-샘플: [02_cellTypes.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/02_cellTypes.html), [18_multiLink.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/18_multiLink.html) (한 셀에 링크 여러 개)
+샘플: [02_cellTypes.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/02_cellTypes.html), [18_multiLink.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/18_multiLink.html) (한 셀에 링크 여러 개), [19_multiLinkHtml.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/19_multiLinkHtml.html) (링크를 줄마다 하나씩)
 
 ## 한눈에 보기
 
@@ -25,6 +25,7 @@
 | 색상 | `color` | `'#rrggbb'` 를 넣으면 보이고, 편집 뒤 값은 `#` 없는 `'rrggbb'` | - |
 | 링크 | `url` | `{ label: '표시 글자', url: '주소' }` 또는 `{ label, func }` 객체 (문자열은 빈 칸) | `hyperlinkTarget` ([모든 행에 링크](#모든-행에-링크)) |
 | 한 셀에 링크 여러 개 | `url` | 링크 객체 배열 | `semantics.viewOptions.multipleValuesSeparator` ([한 셀에 링크 여러 개](#한-셀에-링크-여러-개)) |
+| 한 셀에 링크를 줄마다 하나씩 | `string` (기본) | `<a>` 를 `<br>` 로 이은 HTML 문자열 | 컬럼 `allowUnsafeHTMLContent: true` ([줄마다 하나씩 (HTML 로 그리기)](#줄마다-하나씩-html-로-그리기)) |
 
 전체 목록은 [typeRepresentation](/datagridview/api/type-representation), 세부 설정은 [semantics](/tweakers/api/semantics) 에 있습니다.
 
@@ -109,21 +110,29 @@ Tweakers.js 의 TweakerURLObject (`hyperlinkTarget` 기본값 `'_blank'`) 와 �
 
 ## 한 셀에 링크 여러 개
 
-값 하나에 여러 항목이 줄바꿈으로 들어 있을 때(`'DOC-0001\nDOC-0002'`) 줄마다 링크를 거는 방법입니다. HTML 을 직접 그리지 않고, `getCellValue` 가 **링크 객체 배열**을 돌려주면 됩니다. `url` 셀은 배열의 항목마다 링크(`<a>`)를 하나씩 그립니다. (로컬 실행 확인, 2025 · 2026)
+값 하나에 여러 항목이 줄바꿈으로 들어 있을 때(`'DOC-0001\nDOC-0002'`) 항목마다 링크를 거는 방법입니다. 두 가지가 있습니다. (로컬 실행 확인, 2025 · 2026)
 
-샘플: [18_multiLink.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/18_multiLink.html)
+- **링크 객체 배열 (`url`)**: `getCellValue` 가 링크 객체 배열을 돌려주면 `url` 셀이 항목마다 링크(`<a>`)를 하나씩 그립니다. 링크는 옆으로 이어지고 사이에 구분자 `|` 가 들어갑니다. OOTB 가 지원하는 방법이고 가장 간단합니다.
+- **HTML 로 그리기 (`allowUnsafeHTMLContent`)**: 링크를 한 줄에 하나씩 놓아야 할 때 씁니다. `url` 셀에는 그런 옵션이 없어서 셀 값을 HTML 로 그립니다 ([줄마다 하나씩 (HTML 로 그리기)](#줄마다-하나씩-html-로-그리기)).
+
+샘플: [18_multiLink.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/18_multiLink.html) (링크 객체 배열), [19_multiLinkHtml.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/19_multiLinkHtml.html) (HTML 로 줄마다)
 
 ::: info 근거
-Tweakers.js 의 URLObjectViewModules: setValue (값이 배열이 아니면 `[값]` 으로 감싸고, 항목마다 `a.wux-tweakers-string-label` 과 그 사이 구분자 `span.wux-tweakers-string-pipe` 를 만듦), 클릭 처리 (누른 링크의 순번으로 `value[순번].func` 를 부름), setViewOptions (`multipleValuesSeparator || '|'`). DataGridView.js 의 getRowHeightFromCellContents / `__computeRenderedCellDimension` (2026). wux.css 의 `.wux-tweakers-urlobject` (`display: inline-flex`). 호출부: CompareWidget2 (`url` 컬럼에 여러 값과 `multipleValuesSeparator`).
+Tweakers.js 의 URLObjectViewModules: setValue (값이 배열이 아니면 `[값]` 으로 감싸고, 항목마다 `a.wux-tweakers-string-label` 과 그 사이 구분자 `span.wux-tweakers-string-pipe` 를 만듦), 클릭 처리 (누른 링크의 순번으로 `value[순번].func` 를 부름), setViewOptions (`multipleValuesSeparator || '|'`). 호출부: CompareWidget2 (`url` 컬럼에 여러 값과 `multipleValuesSeparator`).
 :::
 
-### HTML 로 그리는 것과 비교
+### 두 방법 비교
 
-| | 링크 객체 배열 (`url`) | HTML 직접 그리기 ([셀 직접 그리기](/datagridview/custom-cell)) |
+| | 링크 객체 배열 (`url`) | HTML 로 그리기 (`allowUnsafeHTMLContent`) |
 | --- | --- | --- |
-| 만드는 것 | `getCellValue` 하나 | 셀 내용 등록(`registerReusableCellContent`) + `onCellRequest` 에서 다시 채우기 |
-| 누른 링크 구분 | 링크마다 `url` 또는 `func` | 그리드 `click` 이벤트에서 누른 요소를 찾아 구분 |
-| 값에 `<`, `&` 가 있을 때 | 글자로 들어감 (`textContent`) | HTML 문자열로 넣으면 escape 를 직접 해야 함 |
+| 링크 배치 | 옆으로 이어지고 사이에 구분자 | 한 줄에 하나씩 |
+| 만드는 것 | `getCellValue` 하나 | `getCellValue` + 줄 높이 CSS + `getRowHeightFunction` |
+| 누른 링크 구분 | 링크마다 `url` 또는 `func` | 그리드 `click` 이벤트에서 누른 `<a>` 를 찾아 구분 |
+| 값에 `<`, `&` 가 있을 때 | 글자로 들어감 | escape 를 직접 해야 함 (`_.escape`) |
+| 툴팁 | 링크 글자를 한 줄로 이어 보여 줌 | 줄마다 보여 줌 |
+| CSV, 복사 (함수를 넣지 않으면) | 링크 객체가 JSON 으로 들어감 | 줄 사이 구분 없이 글자가 붙음 |
+
+셀 안에 버튼이나 다른 컨트롤까지 넣어야 하면 [셀 직접 그리기](/datagridview/custom-cell) (`onCellRequest`) 를 씁니다.
 
 ### 가장 간단한 방법
 
@@ -170,24 +179,44 @@ getCellValueForCopy: function (cellInfos) {
 }
 ```
 
-### 줄마다 하나씩 (세로로)
+### 링크마다 함수 부르기
 
-원래 값처럼 한 줄에 링크 하나씩 놓는 옵션은 없습니다. 컬럼에 `className` 을 주고 CSS 로 링크를 감싼 요소에 줄넘김(`flex-wrap`)을 켜고 링크를 너비 100% 로 만들어 한 줄씩 넘기고, 구분자 `span` 은 숨깁니다. 링크를 감싸는 요소는 환경마다 달라서(`.wux-tweakers-urlobject` 또는 `.wux-control-responsivecontainer`) 클래스 대신 `a` 를 바로 감싼 요소를 `:has` 로 잡습니다. 감싼 요소의 `display` 는 OOTB 가 `inline-flex !important` 로 고정해서 block 으로 바꿀 수 없습니다.
-
-<<< @/../DataGridViewSample/18_multiLink.html#linesCss{css}
-
-행 높이는 `getRowHeightFunction` 으로 줄 수에서 계산합니다. 링크 한 줄이 20px (위 CSS 의 `line-height`) 이므로 `줄 수 × 20 + 6` 입니다. 한 줄 이하이면 `undefined` 를 돌려 기본 높이로 둡니다. 줄 나누기(`getDocNos`)는 `getCellValue` 와 행 높이 함수가 같이 씁니다. 아래가 샘플의 그리드 전체입니다.
+샘플 18 은 링크마다 `url` 대신 `func` 를 줍니다. 누른 링크의 `func` 만 불리고, 어느 줄인지는 함수를 만들 때 묶어 둔 `docNo` 로 압니다.
 
 <<< @/../DataGridViewSample/18_multiLink.html#grid{js}
 
-- 링크마다 `func` 를 주면 누른 링크의 `func` 만 불립니다. 어느 줄인지는 함수를 만들 때 묶어 둔 `docNo` 로 압니다. `DOC-0021` 을 누르면 `열기: DOC-0021 (PRT-0003 / 하우징)` 이 나옵니다.
-- 샘플은 내보내기와 복사에 빈 줄을 뺀 글자를 돌려줍니다 (`"DOC-0001, DOC-0002, DOC-0003"`, 복사는 줄바꿈으로 이어 붙임).
-- 툴팁은 그대로 두면 ` | ` 로 이어지므로 `getCellTooltip` 에서 `{ shortHelp: 줄바꿈으로 이은 글자 }` 를 돌려줘 줄마다 보이게 합니다. 머리글에서도 불리고 이때 `nodeModel` 이 없으므로 `undefined` 를 돌려줍니다.
-- 값이 바뀌면 `nodeModel.updateOptions({ grid: { docs: '...' } })` 만 부르면 링크와 행 높이가 같이 바뀝니다 (1 줄 ↔ 3 줄 확인). `resetRowHeights()` 는 부르지 않아도 됩니다.
+- `DOC-0021` 을 누르면 `열기: DOC-0021 (PRT-0003 / 하우징)` 이 나옵니다.
+- 내보내기와 복사에는 빈 줄을 뺀 글자를 돌려줍니다 (`"DOC-0001, DOC-0002, DOC-0003"`, 복사는 줄바꿈으로 이어 붙임).
 
-::: warning 2026 에서는 autoRowHeightFlag 로 높이가 맞지 않습니다
-2026 은 남는 링크를 숨기는 처리를 다음 화면 갱신(`requestAnimationFrame`)으로 미룹니다. 그리드는 셀을 다시 쓰면서 높이를 바로 재므로, 앞 행의 링크가 남은 채로 재어져 모든 행이 가장 높은 행과 같아집니다 (링크 3, 1, 2, 0 개 행이 모두 62px). 2025 는 바로 숨겨서 행마다 맞게 나옵니다. 두 버전 모두 맞으려면 위처럼 `getRowHeightFunction` 을 씁니다.
+### 줄마다 하나씩 (HTML 로 그리기)
+
+`url` 셀에는 링크를 한 줄에 하나씩 놓는 옵션이 없습니다. CSS 로 `url` 셀의 안쪽 구조를 바꾸는 방법은 쓰지 않습니다. 링크를 감싸는 요소가 버전마다 달라서 어떤 2026 환경에서는 맞지 않았고, 컬럼 폭이 좁아지면 다시 한 줄로 합쳐졌습니다.
+
+대신 컬럼에 `allowUnsafeHTMLContent: true` 를 주면 `getCellValue` 가 돌려준 글자를 HTML 로 그립니다. 줄마다 `<a>` 를 만들어 `<br>` 로 이으면 됩니다. 컬럼 폭이 좁아지면 줄마다 말줄임(`…`)됩니다. (로컬 실행 확인, 2025 · 2026)
+
+샘플: [19_multiLinkHtml.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/19_multiLinkHtml.html)
+
+::: info 근거
+DataGridView.js: 컬럼 옵션 `allowUnsafeHTMLContent` (기본 `false`) 를 `shouldCellAllowUnsafeHTMLContentAt` (기본은 컬럼 값을 돌려줌) 으로 읽어 셀의 `semantics.allowUnsafeHTMLContent` 로 넘김. Tweakers.js 의 TweakerBase formatHTMLValue (`true` 면 `innerHTML`, 아니면 글자로 넣음). CollectionView.js 의 찾기 (`allowUnsafeHTMLContent` 컬럼이면 찾는 글자를 escape 하고, 태그 안에서 맞은 위치는 뺌). Utilities.js 의 getUnsafeHTMLContentValueToApply (컬럼에 값을 주지 않았을 때만 localStorage `WebUX_XSS` 를 봄).
 :::
+
+셀 글자는 줄 높이를 행 높이에서 물려받습니다 (`.wux-tweakers-string { line-height: inherit }`). 그대로 두면 둘째 줄부터 셀 아래로 밀려 보이지 않으므로, 컬럼에 `className` 을 주고 줄 높이를 20px 로 정합니다. `href` 없는 `<a>` 는 링크 모양이 없으므로 `url` 셀 링크와 같은 색과 커서를 줍니다.
+
+<<< @/../DataGridViewSample/19_multiLinkHtml.html#css{css}
+
+<<< @/../DataGridViewSample/19_multiLinkHtml.html#grid{js}
+
+- 값은 `_.escape` 로 감쌉니다. 감싸지 않으면 값에 든 `<`, `&` 가 HTML 로 해석됩니다 (`&lt;b&gt;` 가 `<b>` 로 보임). 서버나 사용자가 넣은 글자는 반드시 감쌉니다.
+- 행 높이는 `getRowHeightFunction` 으로 `줄 수 × 20 + 6` 입니다. 한 줄 이하이면 `undefined` 를 돌려 기본 높이로 둡니다. 값이 바뀌면 `nodeModel.updateOptions({ grid: { docs: '...' } })` 만 부르면 링크와 행 높이가 같이 바뀝니다 (1 줄 ↔ 3 줄 확인).
+- `autoRowHeightFlag` 는 쓰지 않습니다. 처음에는 행마다 맞지만, 2026 에서 값이 바뀌면 높이가 한 번 늦게 바뀝니다 (3 줄로 바꿔도 그대로이고, 다시 1 줄로 바꾸면 그때 3 줄 높이가 됨). 2025 는 바로 맞습니다.
+- 내보내기와 복사는 함수를 넣지 않으면 줄 사이 구분 없이 글자가 붙습니다 (`DOC-0001DOC-0002DOC-0003`). 툴팁은 넣지 않아도 줄마다 보입니다.
+- 찾기(Ctrl+F)는 링크 글자만 `<mark>` 로 강조합니다. 태그 안의 글자는 건너뛰므로 `a` 처럼 태그 이름과 같은 글자를 찾아도 링크가 깨지지 않습니다.
+
+링크를 누른 것은 그리드의 `click` 이벤트로 받습니다. 두 번째 인자 `cellInfos` 로 행을 알고, 누른 `<a>` 의 글자가 문서 번호입니다.
+
+<<< @/../DataGridViewSample/19_multiLinkHtml.html#click{js}
+
+- `DOC-0021` 을 누르면 `열기: DOC-0021 (PRT-0003 / 하우징)` 이 나옵니다. 찾기로 강조된 중에도 같습니다 (`<a>` 안에 `<mark>` 가 들어가므로 `closest` 로 `<a>` 를 찾음).
 
 ## 행마다 다른 타입이나 목록
 
