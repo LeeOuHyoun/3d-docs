@@ -129,27 +129,48 @@ Tweakers.js 의 URLObjectViewModules: setValue (값이 배열이 아니면 `[값
 
 ### 가장 간단한 방법
 
-`getCellValue` 에서 줄마다 나눠 링크 객체로 바꿉니다. 링크는 한 줄에 옆으로 이어지고, 사이에 구분자 `|` 가 들어갑니다.
+`dataIndex` 는 원본 키(`docs`) 그대로 두고, `getCellValue` 에서 줄마다 링크 객체로 바꿉니다. 이것 하나로 링크 표시, 클릭, 정렬, 찾기(Ctrl+F), 툴팁이 됩니다. 링크는 옆으로 이어지고 사이에 구분자 `|` 가 들어갑니다.
 
 ```js
 {
   text: '문서',
-  dataIndex: 'docLinks',
+  dataIndex: 'docs',
   typeRepresentation: 'url',
   getCellValue: function (cellInfos) {
     const text = cellInfos.nodeModel.getAttributeValue('docs') || '';
-    return text.split(/\r?\n/).map(function (line) {
-      return line.trim();
-    }).filter(Boolean).map(function (docNo) {
+    return text.split(/\r?\n/).filter(Boolean).map(function (docNo) {
       return { label: docNo, url: '/doc?id=', parameters: encodeURIComponent(docNo) };
     });
   }
 }
 ```
 
+- 정렬은 `dataIndex` 의 원본 문자열로 됩니다. 데이터에 없는 키를 `dataIndex` 로 주면 정렬할 값이 없어져 `getCellValueForSort` 를 따로 넣어야 합니다.
+- 찾기는 링크 글자로 행을 찾습니다. 2026 은 맞은 링크 글자만 강조하고, 2025 는 링크 글자에 강조가 보이지 않았습니다.
+- 툴팁은 링크 글자를 ` | ` 로 이어 보여 줍니다 (`DOC-0001 | DOC-0002 | DOC-0003`).
 - 링크 하나의 키(`url`, `parameters`, `target`, `func`, `icon`)는 [모든 행에 링크](#모든-행에-링크) 의 표와 같습니다.
 - 구분자는 `semantics.viewOptions.multipleValuesSeparator` 로 바꿉니다. 빈 문자열(`''`)을 주면 기본값 `|` 로 돌아가므로, 구분자를 없애려면 CSS 로 숨깁니다.
 - `semantics.allowMultipleValuesFlag` 는 없어도 됩니다 (보기 전용일 때).
+
+### CSV 내보내기, 복사를 쓸 때
+
+이 두 기능은 `getCellValue` 가 돌려준 링크 배열을 그대로 쓰므로 글자를 따로 줘야 합니다.
+
+| 기능 | 넣지 않으면 | 넣을 함수 |
+| --- | --- | --- |
+| `grid.getAsCSV()` | `[{"label":"DOC-0001","url":...}]` 처럼 JSON 이 들어감 | `getCellValueForExport` |
+| 셀을 고르고 Ctrl+C | 같은 JSON 이 복사됨 | `getCellValueForCopy` |
+
+원본 글자를 그대로 돌려주면 됩니다. `getAsCSV()` 는 머리글 행에도 `getCellValueForExport` 를 부르는데 이때는 `nodeModel` 이 없으므로, `undefined` 를 돌려주면 머리글은 컬럼 `text` 를 씁니다. 줄바꿈이 든 값은 CSV 에서 따옴표로 감싸집니다.
+
+```js
+getCellValueForExport: function (cellInfos) {
+  return cellInfos.nodeModel ? cellInfos.nodeModel.getAttributeValue('docs') : undefined;
+},
+getCellValueForCopy: function (cellInfos) {
+  return cellInfos.nodeModel.getAttributeValue('docs');
+}
+```
 
 ### 줄마다 하나씩 (세로로)
 
@@ -157,28 +178,17 @@ Tweakers.js 의 URLObjectViewModules: setValue (값이 배열이 아니면 `[값
 
 <<< @/../DataGridViewSample/18_multiLink.html#linesCss{css}
 
-행 높이는 `getRowHeightFunction` 으로 줄 수에서 계산합니다. 링크 한 줄이 20px (위 CSS 의 `line-height`) 이므로 `줄 수 × 20 + 6` 입니다. 한 줄 이하이면 `undefined` 를 돌려 기본 높이로 둡니다.
+행 높이는 `getRowHeightFunction` 으로 줄 수에서 계산합니다. 링크 한 줄이 20px (위 CSS 의 `line-height`) 이므로 `줄 수 × 20 + 6` 입니다. 한 줄 이하이면 `undefined` 를 돌려 기본 높이로 둡니다. 줄 나누기(`getDocNos`)는 `getCellValue` 와 행 높이 함수가 같이 씁니다. 아래가 샘플의 그리드 전체입니다.
 
 <<< @/../DataGridViewSample/18_multiLink.html#grid{js}
+
+- 링크마다 `func` 를 주면 누른 링크의 `func` 만 불립니다. 어느 줄인지는 함수를 만들 때 묶어 둔 `docNo` 로 압니다. `DOC-0021` 을 누르면 `열기: DOC-0021 (PRT-0003 / 하우징)` 이 나옵니다.
+- 샘플은 내보내기와 복사에 빈 줄을 뺀 글자를 돌려줍니다 (`"DOC-0001, DOC-0002, DOC-0003"`, 복사는 줄바꿈으로 이어 붙임).
+- 값이 바뀌면 `nodeModel.updateOptions({ grid: { docs: '...' } })` 만 부르면 링크와 행 높이가 같이 바뀝니다 (1 줄 ↔ 3 줄 확인). `resetRowHeights()` 는 부르지 않아도 됩니다.
 
 ::: warning 2026 에서는 autoRowHeightFlag 로 높이가 맞지 않습니다
 2026 은 남는 링크를 숨기는 처리를 다음 화면 갱신(`requestAnimationFrame`)으로 미룹니다. 그리드는 셀을 다시 쓰면서 높이를 바로 재므로, 앞 행의 링크가 남은 채로 재어져 모든 행이 가장 높은 행과 같아집니다 (링크 3, 1, 2, 0 개 행이 모두 62px). 2025 는 바로 숨겨서 행마다 맞게 나옵니다. 두 버전 모두 맞으려면 위처럼 `getRowHeightFunction` 을 씁니다.
 :::
-
-### 누른 링크 알기, 정렬, 내보내기, 복사
-
-<<< @/../DataGridViewSample/18_multiLink.html#multiLinkColumn{js}
-
-| 기능 | 하는 일 | 확인한 결과 |
-| --- | --- | --- |
-| `func` | 누른 링크의 `func` 만 불립니다. 인자의 `context.nodeModel` 이 그 행이고, 어느 줄인지는 함수를 만들 때 묶어 둔 값(`docNo`)으로 압니다 | `DOC-0021` 을 누르면 `열기: DOC-0021 (PRT-0003 / 하우징)` |
-| `getCellValueForSort` | 값이 배열이라 정렬할 글자를 따로 줍니다. 인자는 `(nodeModel, dataIndex)` 입니다 | 오름차순이면 빈 값, `DOC-0001, ...`, `DOC-0010`, `DOC-0020, ...` 순. 행 높이도 행을 따라 옮겨 감 |
-| `getCellValueForExport` | `getAsCSV()` 에 쓸 글자 | `"DOC-0001, DOC-0002, DOC-0003"` |
-| `getCellValueForCopy` | 셀을 고르고 Ctrl+C 할 때 클립보드에 넣을 글자 | 원래 모양대로 줄바꿈으로 이어 붙인 글자 |
-
-- 찾기(Ctrl+F)는 따로 넣지 않아도 링크 글자로 행을 찾습니다. 2026 은 맞은 링크 글자만 강조하고, 2025 는 링크 글자에 강조가 보이지 않았습니다.
-- 툴팁을 넣지 않으면 링크 글자를 ` | ` 로 이어 보여 줍니다 (`DOC-0001 | DOC-0002 | DOC-0003`).
-- 값이 바뀌면 `nodeModel.updateOptions({ grid: { docs: '...' } })` 만 부르면 링크와 행 높이가 같이 바뀝니다 (1 줄 ↔ 3 줄 확인). `resetRowHeights()` 는 부르지 않아도 됩니다.
 
 ## 행마다 다른 타입이나 목록
 
