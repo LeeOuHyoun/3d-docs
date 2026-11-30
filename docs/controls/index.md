@@ -144,7 +144,7 @@ webapps 2025 전체에서 모듈 이름이 나오는 횟수입니다. 많이 쓰
 | [목록, 트리, 타일 뷰](/controls/collection-views) | Responsive 타일 / 썸네일 카드, TreeBase, Tree, Tile, 옛 ThumbnailView / TileView |
 | [확장 컨트롤 (ControlsEx)](/controls/controls-ex) | Card, IDCard, LoadingPanel, CodeMirror, PathExplorer, Wizard, MagnitudeEditor |
 | [다이얼로그](/controls/dialog) | 무엇으로 띄울까 (Dialog / UIKIT / TransientWidget / UWA), Dialog 열기 / 닫기, 표준 버튼, OOTB 패턴, ImmersiveFrame, Panel |
-| [그리드 고르기 창 (gridDialog)](/controls/grid-dialog) | 다이얼로그 안 그리드에서 행을 골라 돌려받는 레시피. 하나 / 여러 개, 찾기 칸, 서버 조회, OOTB 와 같은 크기 |
+| [그리드 고르기 창 (gridDialog)](/controls/grid-dialog) | 다이얼로그 안 그리드에서 행을 고르고 `확인` / `취소` 단추 함수로 받는 레시피. OOTB 와 같은 크기와 정리 |
 | [UIKIT](/controls/uikit) | Mask, Button, Text, Toggle, Select, Alert, Modal, SuperModal, Tooltip, Popover, Spinner, Scroller, DropdownMenu, Iconbar, Form |
 | [알림 메시지](/controls/notifications) | 화면 오른쪽 위에 뜨는 알림 (Notifications) |
 | [WebUX 컨트롤 API](/controls/api/webux-controls) | 컨트롤별 속성, 기본값, 이벤트 |
