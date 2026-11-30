@@ -14,8 +14,8 @@
     #dump { height: 120px; margin: 8px 0 0; padding: 8px; overflow: auto; font-size: 12px; background: #f4f5f6; border: 1px solid #d1d4d4; }
 
     /* #region css */
-    .multi-link-lines .wux-tweakers-string { line-height: 20px; }
-    .multi-link-lines a { color: #368ec4; cursor: pointer; }
+    .doc-lines { height: 100%; overflow: auto; line-height: 20px; }
+    .doc-lines a { display: block; overflow: hidden; text-overflow: ellipsis; color: #368ec4; cursor: pointer; }
     /* #endregion css */
   </style>
 </head>
@@ -62,18 +62,19 @@
       /*
        * [2] 그리드
        *   allowUnsafeHTMLContent : true 면 getCellValue 가 돌려준 글자를 HTML 로 그린다 (innerHTML).
-       *   getCellValue     : 줄마다 <a>문서 번호</a> 를 만들어 <br> 로 잇는다. 서버 값은 _.escape 로 감싼다.
+       *   getCellValue     : 문서마다 <a>문서 번호</a> 를 만들어 <div class="doc-lines"> 로 감싼다. 서버 값은 _.escape 로 감싼다.
        *                      감싸지 않으면 값에 든 <, & 가 HTML 로 해석된다.
-       *                      문서가 MAX_LINES 보다 많으면 앞의 MAX_LINES - 1 개만 그리고 마지막 줄에 '외 N건' 을 둔다.
-       *   className        : 위 css. 셀 글자는 줄 높이를 행 높이에서 물려받으므로, 20px 로 정해야 둘째 줄부터 셀 안에 보인다.
+       *   위 css           : <a> 를 한 줄에 하나씩 쌓고, 셀 높이를 넘으면 doc-lines 안에서 스크롤한다 (overflow: auto).
+       *                      셀 글자는 줄 높이를 행 높이에서 물려받으므로 line-height 를 20px 로 정한다.
        *                      href 없는 <a> 는 링크 모양이 없으므로 url 셀 링크와 같은 색과 커서를 준다.
+       *                      OOTB 셀 요소(.wux-tweakers-string)는 OOTB 규칙이 overflow: hidden 을 정해 두므로,
+       *                      CSS 는 우리가 만든 doc-lines 에만 건다.
        *   getRowHeightFunction : 줄 수(최대 MAX_LINES) x 20px (CSS 의 줄 높이) + 6. 한 줄 이하면 undefined 로 기본 높이.
-       *                      줄 단위로 딱 맞춰서 반쯤 잘린 줄이 생기지 않는다.
+       *                      문서가 MAX_LINES 보다 많은 행은 MAX_LINES 줄까지만 커지고, 나머지는 셀 안에서 스크롤해서 본다.
        *                      autoRowHeightFlag 는 2026 에서 값이 바뀌면 높이가 한 번 늦게 바뀌므로 쓰지 않는다.
        *   getCellValueForExport / getCellValueForCopy : 넣지 않으면 CSV 와 복사(Ctrl+C) 모두 줄 사이 구분 없이 글자가 붙는다
        *                      (DOC-0001DOC-0002DOC-0003). getAsCSV 는 머리글 행에도 부르고 이때 nodeModel 이 없다.
-       *   getCellTooltip   : 숨긴 문서까지 전체 목록을 줄마다 보여 준다. 넣지 않으면 셀에 보이는 줄('외 N건' 포함)만 나온다.
-       *                      머리글에도 불리고 이때 nodeModel 이 없다.
+       *   툴팁             : 따로 넣지 않아도 넘치는 셀에는 전체 목록이 줄마다 나온다. 다 보이는 셀에는 툴팁이 없다.
        */
       // #region grid
       const MAX_LINES = 3;
@@ -99,26 +100,16 @@
             dataIndex: 'docs',
             width: 160,
             allowUnsafeHTMLContent: true,
-            className: 'multi-link-lines',
             getCellValue: function (cellInfos) {
-              const docNos = getDocNos(cellInfos.nodeModel);
-              const shown = docNos.length > MAX_LINES ? _.take(docNos, MAX_LINES - 1) : docNos;
-              const lines = _.map(shown, function (docNo) {
+              return '<div class="doc-lines">' + _.map(getDocNos(cellInfos.nodeModel), function (docNo) {
                 return '<a>' + _.escape(docNo) + '</a>';
-              });
-              if (shown.length < docNos.length) {
-                lines.push('외 ' + (docNos.length - shown.length) + '건');
-              }
-              return lines.join('<br>');
+              }).join('') + '</div>';
             },
             getCellValueForExport: function (cellInfos) {
               return cellInfos.nodeModel ? getDocNos(cellInfos.nodeModel).join(', ') : undefined;
             },
             getCellValueForCopy: function (cellInfos) {
               return getDocNos(cellInfos.nodeModel).join('\n');
-            },
-            getCellTooltip: function (cellInfos) {
-              return cellInfos.nodeModel ? { shortHelp: getDocNos(cellInfos.nodeModel).join('\n') } : undefined;
             }
           }
         ]
@@ -131,12 +122,10 @@
        *   HTML 로 그린 링크에는 func 가 없으므로 그리드의 click 이벤트로 받는다.
        *   두 번째 인자 cellInfos 로 행을 알고, 누른 <a> 의 글자가 문서 번호다.
        *   찾기(Ctrl+F) 로 강조되면 <a> 안에 <mark> 가 들어가므로 closest 로 <a> 를 찾는다.
-       *   '외 N건' 은 <a> 가 아니므로 눌러도 아무 일이 없다. 숨긴 문서도 열어야 하면 '외 N건' 을 눌렀을 때
-       *   그 행만 모두 펼치는 처리를 여기에 더한다.
        */
       // #region click
       grid.addEventListener('click', function (event, cellInfos) {
-        const link = event.target.closest('.multi-link-lines a');
+        const link = event.target.closest('.doc-lines a');
         if (!link || !cellInfos || !cellInfos.nodeModel) {
           return;
         }
