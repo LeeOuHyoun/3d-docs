@@ -25,7 +25,7 @@
 | 색상 | `color` | `'#rrggbb'` 를 넣으면 보이고, 편집 뒤 값은 `#` 없는 `'rrggbb'` | - |
 | 링크 | `url` | `{ label: '표시 글자', url: '주소' }` 또는 `{ label, func }` 객체 (문자열은 빈 칸) | `hyperlinkTarget` ([모든 행에 링크](#모든-행에-링크)) |
 | 한 셀에 링크 여러 개 | `url` | 링크 객체 배열 | `semantics.viewOptions.multipleValuesSeparator` ([한 셀에 링크 여러 개](#한-셀에-링크-여러-개)) |
-| 한 셀에 링크를 줄마다 하나씩 | `string` (기본) | `<a>` 들을 `div` 로 감싼 HTML 문자열 | 컬럼 `allowUnsafeHTMLContent: true` ([줄마다 하나씩 (HTML 로 그리기)](#줄마다-하나씩-html-로-그리기)) |
+| 한 셀에 링크를 줄마다 하나씩 | `string` (기본) | `<a>` 를 `<br>` 로 이은 HTML 문자열 | 컬럼 `allowUnsafeHTMLContent: true` ([줄마다 하나씩 (HTML 로 그리기)](#줄마다-하나씩-html-로-그리기)) |
 
 전체 목록은 [typeRepresentation](/datagridview/api/type-representation), 세부 설정은 [semantics](/tweakers/api/semantics) 에 있습니다.
 
@@ -126,7 +126,7 @@ Tweakers.js 의 URLObjectViewModules: setValue (값이 배열이 아니면 `[값
 | | 링크 객체 배열 (`url`) | HTML 로 그리기 (`allowUnsafeHTMLContent`) |
 | --- | --- | --- |
 | 링크 배치 | 옆으로 이어지고 사이에 구분자 | 한 줄에 하나씩 |
-| 만드는 것 | `getCellValue` 하나 | `getCellValue` (`<a>` 들을 `div` 로 감쌈) + CSS + `getRowHeightFunction` |
+| 만드는 것 | `getCellValue` 하나 | `getCellValue` + CSS (`className`) + `getRowHeightFunction` |
 | 누른 링크 구분 | 링크마다 `url` 또는 `func` | 그리드 `click` 이벤트에서 누른 `<a>` 의 `data-id` 로 구분 |
 | 값에 `<`, `&` 가 있을 때 | 글자로 들어감 | escape 를 직접 해야 함 (`_.escape`) |
 | 툴팁 | 링크 글자를 한 줄로 이어 보여 줌 | 넘치는 셀만 전체 목록을 줄마다 보여 줌 |
@@ -192,7 +192,7 @@ getCellValueForCopy: function (cellInfos) {
 
 `url` 셀에는 링크를 한 줄에 하나씩 놓는 옵션이 없습니다. CSS 로 `url` 셀의 안쪽 구조를 바꾸는 방법은 쓰지 않습니다. 링크를 감싸는 요소가 버전마다 달라서 어떤 2026 환경에서는 맞지 않았고, 컬럼 폭이 좁아지면 다시 한 줄로 합쳐졌습니다.
 
-대신 컬럼에 `allowUnsafeHTMLContent: true` 를 주면 `getCellValue` 가 돌려준 글자를 HTML 로 그립니다. 문서마다 `<a>` 를 만들어 우리 `div` 로 감싸고, CSS 로 한 줄에 하나씩 쌓습니다. 링크를 눌렀을 때 문서를 열 수 있도록 링크마다 문서 id 를 `data-id` 로 넣어 둡니다. 컬럼 폭이 좁아지면 링크마다 말줄임(`…`)됩니다. (로컬 실행 확인, 2025 · 2026)
+대신 컬럼에 `allowUnsafeHTMLContent: true` 를 주면 `getCellValue` 가 돌려준 글자를 HTML 로 그립니다. 문서마다 `<a>` 를 만들어 `<br>` 로 잇습니다. 링크를 눌렀을 때 문서를 열 수 있도록 링크마다 문서 id 를 `data-id` 로 넣어 둡니다. (로컬 실행 확인, 2025 · 2026)
 
 샘플: [19_multiLinkHtml.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/19_multiLinkHtml.html)
 
@@ -200,9 +200,9 @@ getCellValueForCopy: function (cellInfos) {
 DataGridView.js: 컬럼 옵션 `allowUnsafeHTMLContent` (기본 `false`) 를 `shouldCellAllowUnsafeHTMLContentAt` (기본은 컬럼 값을 돌려줌) 으로 읽어 셀의 `semantics.allowUnsafeHTMLContent` 로 넘김. Tweakers.js 의 TweakerBase formatHTMLValue (`true` 면 `innerHTML`, 아니면 글자로 넣음). CollectionView.js 의 찾기 (`allowUnsafeHTMLContent` 컬럼이면 찾는 글자를 escape 하고, 태그 안에서 맞은 위치는 뺌). Utilities.js 의 getUnsafeHTMLContentValueToApply (컬럼에 값을 주지 않았을 때만 localStorage `WebUX_XSS` 를 봄).
 :::
 
-셀 글자는 줄 높이를 행 높이에서 물려받으므로(`.wux-tweakers-string { line-height: inherit }`) 우리 `div`(`doc-lines`)에 줄 높이 20px 를 줍니다. 이 `div` 는 최대 3 줄(`max-height: 60px`, `MAX_LINES × 20`)까지만 커지고, 넘으면 그 안에서 스크롤합니다(`overflow: auto`). 높이를 감싼 OOTB 셀 요소에 맞추면(`height: 100%`), 그 요소가 한 줄 높이인 환경에서 링크가 하나만 보입니다. `href` 없는 `<a>` 는 링크 모양이 없으므로 `url` 셀 링크와 같은 색과 커서를 줍니다. `<a>` 는 한 줄에 하나씩 놓되 폭은 글자만큼(`width: fit-content`)이라, 링크 오른쪽 빈 곳을 눌러도 링크로 잡히지 않습니다.
+셀 글자는 줄 높이를 행 높이에서 물려받습니다 (`.wux-tweakers-string { line-height: inherit }`). 그대로 두면 둘째 줄부터 셀 아래로 밀려 보이지 않으므로, 컬럼에 `className` 을 주고 줄 높이를 20px 로 정합니다. 셀에 넘치면 셀 안에서 스크롤하도록 `height: 100%` 와 `overflow: auto` 를 줍니다. `href` 없는 `<a>` 는 링크 모양이 없으므로 `url` 셀 링크와 같은 색과 커서를 줍니다.
 
-CSS 를 OOTB 셀 요소(`.wux-tweakers-string`)에 걸지 않는 것은 OOTB 가 그 요소의 `overflow: hidden` 과 `display` 를 정해 두었기 때문입니다. 덮어도 선택자 우선순위나 CSS 를 읽는 순서에 따라 먹지 않을 수 있어서, CSS 는 우리가 만든 `div` 에만 겁니다.
+OOTB 의 `wux.css` 는 페이지 CSS 뒤에 한 번 더 읽힙니다. 그래서 `.multi-link-lines .wux-tweakers-string` 처럼 OOTB 규칙(`.wux-layouts-datagridview-cell .wux-tweakers { overflow: hidden }`)과 우선순위가 같으면 OOTB 가 이겨 `overflow` 가 바뀌지 않습니다. 선택자를 `.wux-tweakers.wux-tweakers-string` 으로 한 단계 강하게 씁니다 (`!important` 없이).
 
 <<< @/../DataGridViewSample/19_multiLinkHtml.html#css{css}
 
@@ -210,7 +210,7 @@ CSS 를 OOTB 셀 요소(`.wux-tweakers-string`)에 걸지 않는 것은 OOTB 가
 
 - id 는 `docIds` 에 `docs` 와 같은 순서로 온다고 가정합니다. `getDocs` 가 같은 줄끼리 `{ name, id }` 로 짝지은 뒤 문서 번호가 빈 줄을 빼므로, 두 문자열은 빈 줄도 같은 자리에 있어야 합니다.
 - 글자와 `data-id` 속성 값 모두 `_.escape` 로 감쌉니다. 감싸지 않으면 값에 든 `<`, `&` 가 HTML 로 해석되고 (`&lt;b&gt;` 가 `<b>` 로 보임), 속성 값에 `"` 가 있으면 속성이 끊깁니다. 감싸면 `O"I<D&10` 같은 id 도 `dataset.id` 로 그대로 읽힙니다. 서버나 사용자가 넣은 글자는 반드시 감쌉니다.
-- 문서가 많을 때는 최대 줄 수(`MAX_LINES`, 샘플은 3)까지만 행을 키우고, 나머지는 셀 안에서 스크롤해서 봅니다 (PRT-0001 은 5 개). 셀 위에서 휠을 굴리면 셀만 스크롤되고 그리드는 움직이지 않습니다. 스크롤해서 보이게 한 링크도 누를 수 있습니다.
+- 문서가 많을 때는 최대 줄 수(`MAX_LINES`, 샘플은 3)까지만 행을 키우고, 나머지는 셀 안에서 스크롤해서 봅니다 (PRT-0001 은 5 개). 셀 위에서 휠을 굴리면 셀 안이 스크롤되고, 스크롤해서 보이게 한 링크도 누를 수 있습니다. 컬럼 폭이 링크 글자보다 좁으면 가로로도 스크롤됩니다.
 - 행 높이는 `getRowHeightFunction` 으로 `줄 수(최대 3) × 20 + 6` 입니다. 한 줄 이하이면 `undefined` 를 돌려 기본 높이로 둡니다. 값이 바뀌면 `nodeModel.updateOptions({ grid: { docs: '...' } })` 만 부르면 링크와 행 높이가 같이 바뀝니다 (1 개 ↔ 4 개 확인).
 - `autoRowHeightFlag` 는 쓰지 않습니다. 처음에는 행마다 맞지만, 2026 에서 값이 바뀌면 높이가 한 번 늦게 바뀝니다 (3 줄로 바꿔도 그대로이고, 다시 1 줄로 바꾸면 그때 3 줄 높이가 됨). 2025 는 바로 맞습니다.
 - 내보내기와 복사는 함수를 넣지 않으면 줄 사이 구분 없이 글자가 붙습니다 (`DOC-0001DOC-0002DOC-0003`).
