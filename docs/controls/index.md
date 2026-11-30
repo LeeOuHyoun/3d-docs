@@ -33,7 +33,7 @@ Controls.js (Abstract, Button ...), Windows.js (Window, Dialog), UIKIT.js (Input
 | 서식 있는 글 편집 | `DS/CKEditor/CKEditor` (CKEditor 4), 2026 `DS/WUXRichText/CKEditor` (CKEditor 5) | - | [서식 있는 글 편집기](/controls/rich-text) |
 | 모달 다이얼로그 | `DS/Windows/Dialog` | `DS/UIKIT/Modal`, `SuperModal` | [다이얼로그](/controls/dialog) |
 | 목록에서 행을 골라 받는 창 | `DS/Windows/Dialog` + `DS/DataGridView/DataGridView` (레시피) | - | [그리드 고르기 창](/controls/grid-dialog) |
-| 확인 / 취소 묻기 | `DS/Windows/Dialog` + 버튼 2개 | `SuperModal.confirm` | [다이얼로그](/controls/dialog#확인-취소-묻기) |
+| 확인 / 취소 묻기 | `DS/Windows/Dialog` + 버튼 2개 | `SuperModal.confirm` | [다이얼로그](/controls/dialog#확인-취소-묻기) · [DialogUtils](/controls/dialog-utils#확인-묻기) |
 | 패널 탭 묶기, 가장자리 붙이기, 창 위치 저장 | `DS/Windows/Panel`, `ImmersiveFrame` | - | [창 묶기, 붙이기, 위치 저장](/controls/window-layout) |
 | 왼쪽 / 가운데 / 오른쪽 분할 화면 | `DS/Windows/DockingElement` | - | [분할 레이아웃](/controls/docking-element) |
 | ENOVIA 앱과 같은 3단 화면, 떠 있는 패널, 빈 화면 안내 | `DS/ENOXTriptych/js/ENOXTriptych`, `DS/ENOFloatingPanel/ENOFloatingPanel` | - | [ENOVIA 공용 화면 틀](/controls/enox-components) |
@@ -144,6 +144,7 @@ webapps 2025 전체에서 모듈 이름이 나오는 횟수입니다. 많이 쓰
 | [목록, 트리, 타일 뷰](/controls/collection-views) | Responsive 타일 / 썸네일 카드, TreeBase, Tree, Tile, 옛 ThumbnailView / TileView |
 | [확장 컨트롤 (ControlsEx)](/controls/controls-ex) | Card, IDCard, LoadingPanel, CodeMirror, PathExplorer, Wizard, MagnitudeEditor |
 | [다이얼로그](/controls/dialog) | 무엇으로 띄울까 (Dialog / UIKIT / TransientWidget / UWA), Dialog 열기 / 닫기, 표준 버튼, OOTB 패턴, ImmersiveFrame, Panel |
+| [보조 함수 모음 (DialogUtils)](/controls/dialog-utils) | 다이얼로그를 한 줄로 띄우는 보조 함수 3개 (확인 묻기, 내용을 넣은 창, 목록에서 고르기). 틀, `확인` / `취소` 단추, 닫힐 때 정리를 알아서 처리 |
 | [그리드 고르기 창 (gridDialog)](/controls/grid-dialog) | 다이얼로그 안 그리드에서 행을 고르고 `확인` / `취소` 단추 함수로 받는 레시피. OOTB 와 같은 크기와 정리 |
 | [UIKIT](/controls/uikit) | Mask, Button, Text, Toggle, Select, Alert, Modal, SuperModal, Tooltip, Popover, Spinner, Scroller, DropdownMenu, Iconbar, Form |
 | [알림 메시지](/controls/notifications) | 화면 오른쪽 위에 뜨는 알림 (Notifications) |

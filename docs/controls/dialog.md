@@ -4,6 +4,8 @@
 
 샘플: [02_dialog.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/ControlsSample/02_dialog.html) · [04_dialog_grid.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/ControlsSample/04_dialog_grid.html) (다이얼로그 안에 DataGridView)
 
+확인 창, 내용을 넣은 창, 고르기 창을 함수 한 줄로 띄우는 보조 모듈은 [보조 함수 모음 (DialogUtils)](/controls/dialog-utils) 에 있습니다.
+
 ::: info 근거
 Windows.js 의 Window (publishedProperties, _applyButtons, getDefaultButtonLabel, close, keydown / keyup 처리), Dialog (_applyButtons, _applyCustomButtonsDefinition, _applyCheckboxInfos, _applyModalFlag, _getDefaultPosition), Panel, ImmersiveFrame. CoreBase.js 의 WUXStandardButtonEnum, WUXStandardButtonRoleEnum, WUXCustomButtonRoleEnum. Windows_ko.js 의 번역. 호출부: AuthGenericCommands (AuthGenericDlgProgressbar), DELWebCommonControls (FormV2), CAT3DAnnotationBaseCmds. `e.dsModel.dialog.close()` 111 건. OOTB 패턴: ENXMeetingMgmt (RemoveMeeting, CreateMeetingDialog), ENXDecisionMgmt (RemoveDecision), ENOUserGroupMgmt (RemoveUsersGroup), ENXHistoryUX (HistoryDefaultDialog), ENOCharacteristicsApp (NewDialog). 사용 파일 수(2025): `DS/Windows/Dialog` 148, `DS/Windows/ImmersiveFrame` 134, `DS/UIKIT/Modal` 99, `DS/UIKIT/SuperModal` 83, `DS/TransientWidget/TransientWidget` 54, `UWA/Controls/Overlay` 11, `UWA/Controls/Popup` 10, `UWA/Controls/Lightbox` 10 (UWA 셋은 대부분 UWA 묶음 파일 자신). UIKIT.js 의 Modal / SuperModal 의존 모듈, UWA2/js/Controls/Popup.js, Overlay.js, Lightbox.js
 :::
@@ -222,7 +224,7 @@ function confirmDialog(title, message, callback) {
 confirmDialog('삭제', 'PRT-0001 을 삭제할까요?', function (ok) { console.log(ok); });
 ```
 
-X 버튼으로 닫힌 경우도 `close` 에서 처리합니다. UIKIT 에는 같은 일을 하는 `SuperModal.confirm` 이 있습니다 ([UIKIT](/controls/uikit#supermodal)).
+X 버튼으로 닫힌 경우도 `close` 에서 처리합니다. UIKIT 에는 같은 일을 하는 `SuperModal.confirm` 이 있습니다 ([UIKIT](/controls/uikit#supermodal)). 틀과 단추까지 묶어 둔 보조 함수는 [`DialogUtils.confirm`](/controls/dialog-utils#확인-묻기) 입니다.
 
 ## OOTB 앱의 다이얼로그 패턴
 
@@ -292,7 +294,7 @@ define('DS/MyApp/View/Dialog/RemoveItems', [
 ::: warning 열 때마다 만든 ImmersiveFrame 은 남습니다
 위 패턴(RemoveMeeting)은 열 때마다 `new ImmersiveFrame()` 을 `document.body` 에 붙이고, 다이얼로그를 닫아도 틀은 남겨 둡니다. 따라 만들 때는 위젯에 틀 하나를 만들어 두고 모든 다이얼로그가 같이 씁니다 ([샘플 04](https://github.com/LeeOuHyoun/3d-docs/blob/main/ControlsSample/04_dialog_grid.html) 가 이 방식).
 
-ENOSubscriptionMgmt (ViewSubscriptionsDialog) 처럼 `close` 이벤트에서 `immersiveFrame.destroy()` 를 부르는 OOTB 도 있습니다. 다만 `close()` 는 `close` 이벤트를 낸 뒤 다이얼로그를 `destroy()` 하고, 틀의 `destroy()` 도 안의 창을 `destroy()` 하므로 다이얼로그가 두 번 정리됩니다. 문제가 없는지는 확인하지 않았습니다 <Badge type="danger" text="검증 필요" />.
+ENOSubscriptionMgmt (ViewSubscriptionsDialog) 처럼 `close` 이벤트에서 `immersiveFrame.destroy()` 를 부르는 OOTB 도 있습니다. 이때 `close()` 는 `close` 이벤트를 낸 뒤 다이얼로그를 `destroy()` 하고, 틀의 `destroy()` 도 안의 창을 `destroy()` 하므로 다이얼로그가 두 번 정리됩니다. 2025, 2026 에서 실행해 보면 오류 없이 틀까지 정리되고, 뒤에 등록한 `close` 처리도 그대로 불립니다 (로컬 실행 확인). [DialogUtils](/controls/dialog-utils) 와 [gridDialog](/controls/grid-dialog) 가 이 방식입니다.
 :::
 
 ## 다이얼로그 안에 DataGridView 넣기 <Badge type="tip" text="로컬 실행 확인" />
