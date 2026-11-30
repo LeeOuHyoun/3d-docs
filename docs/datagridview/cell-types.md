@@ -221,7 +221,7 @@ CSS 를 OOTB 셀 요소(`.wux-tweakers-string`)에 걸지 않는 것은 OOTB 가
 
 <<< @/../DataGridViewSample/19_multiLinkHtml.html#click{js}
 
-- 샘플은 동작 대신 화면 아래 칸(`dump`)에 id 를 찍습니다. `DOC-0021` 을 누르면 `열기: OID-0021` 이 나옵니다. 찾기로 강조된 중에도 같습니다 (`<a>` 안에 `<mark>` 가 들어가므로 `closest` 로 `<a>` 를 찾음).
+- 샘플은 동작 대신 id 를 콘솔에 찍습니다. `DOC-0021` 을 누르면 `OID-0021` 이 찍힙니다. 찾기로 강조된 중에도 같습니다 (`<a>` 안에 `<mark>` 가 들어가므로 `closest` 로 `<a>` 를 찾음).
 - 더 필요한 값(타입 등)은 `data-*` 속성을 더 넣어 `dataset` 으로 읽습니다. 행 정보가 필요하면 `click` 이벤트의 두 번째 인자 `cellInfos.nodeModel` 을 씁니다.
 ## 행마다 다른 타입이나 목록
 
