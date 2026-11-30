@@ -67,6 +67,7 @@
        *   getCellValueForExport / getCellValueForCopy : 넣지 않으면 CSV 와 복사(Ctrl+C) 모두 링크 객체 배열이 JSON 으로 들어간다.
        *                      getAsCSV 는 머리글 행에도 부르고 이때 nodeModel 이 없다. undefined 면 머리글은 컬럼 text.
        *   className        : 링크를 줄마다 쌓는 CSS (위 linesCss). 빼면 링크가 옆으로 이어지고 사이에 '|' 가 들어간다.
+       *   getCellTooltip   : 넣지 않으면 툴팁도 링크 글자를 " | " 로 잇는다. 줄바꿈으로 이은 글자를 주면 줄마다 보인다.
        *   getRowHeightFunction : 줄 수 x 20px (CSS 의 line-height). autoRowHeightFlag 는 2026 에서 모든 행이 가장 높은 행과
        *                      같아지므로 쓰지 않는다. (2026 은 남는 링크를 다음 화면 갱신 때 숨겨서, 높이를 잴 때 앞 행의 링크가 남아 있음)
        */
@@ -106,6 +107,9 @@
             },
             getCellValueForCopy: function (cellInfos) {
               return getDocNos(cellInfos.nodeModel).join('\n');
+            },
+            getCellTooltip: function (cellInfos) {
+              return cellInfos.nodeModel ? { shortHelp: getDocNos(cellInfos.nodeModel).join('\n') } : undefined;
             }
           }
         ]

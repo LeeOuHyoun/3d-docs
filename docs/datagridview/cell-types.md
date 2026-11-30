@@ -182,6 +182,7 @@ getCellValueForCopy: function (cellInfos) {
 
 - 링크마다 `func` 를 주면 누른 링크의 `func` 만 불립니다. 어느 줄인지는 함수를 만들 때 묶어 둔 `docNo` 로 압니다. `DOC-0021` 을 누르면 `열기: DOC-0021 (PRT-0003 / 하우징)` 이 나옵니다.
 - 샘플은 내보내기와 복사에 빈 줄을 뺀 글자를 돌려줍니다 (`"DOC-0001, DOC-0002, DOC-0003"`, 복사는 줄바꿈으로 이어 붙임).
+- 툴팁은 그대로 두면 ` | ` 로 이어지므로 `getCellTooltip` 에서 `{ shortHelp: 줄바꿈으로 이은 글자 }` 를 돌려줘 줄마다 보이게 합니다. 머리글에서도 불리고 이때 `nodeModel` 이 없으므로 `undefined` 를 돌려줍니다.
 - 값이 바뀌면 `nodeModel.updateOptions({ grid: { docs: '...' } })` 만 부르면 링크와 행 높이가 같이 바뀝니다 (1 줄 ↔ 3 줄 확인). `resetRowHeights()` 는 부르지 않아도 됩니다.
 
 ::: warning 2026 에서는 autoRowHeightFlag 로 높이가 맞지 않습니다
