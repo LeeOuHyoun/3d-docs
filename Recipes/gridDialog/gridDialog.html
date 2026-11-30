@@ -12,107 +12,50 @@
     .module { width: 100%; height: 100%; margin: 0; }
     .module > .moduleHeader, .moduleFooter { display: none; }
     .gd-page { padding: 12px; font-family: sans-serif; font-size: 13px; }
-    .gd-actions { display: flex; gap: 6px; margin: 8px 0; }
-    .gd-output { margin: 0; padding: 8px; min-height: 40px; border: 1px solid #d1d4d4; background: #fafafa; white-space: pre-wrap; }
   </style>
   <script type="text/javascript">
   //<![CDATA[
     require(['UWA/Core', 'DS/Recipes/gridDialog/gridDialog', 'UWA/Element'], function (UWA, gridDialog) {
-      const PARTS = [
-        { id: 'p1', name: 'PRT-0001', title: '브라켓', state: 'IN_WORK', owner: '김철수' },
-        { id: 'p2', name: 'PRT-0002', title: '샤프트', state: 'FROZEN', owner: '이영희' },
-        { id: 'p3', name: 'PRT-0003', title: '하우징', state: 'RELEASED', owner: '박민수' },
-        { id: 'p4', name: 'PRT-0004', title: '커버', state: 'IN_WORK', owner: '김철수' },
-        { id: 'p5', name: 'PRT-0005', title: '베어링', state: 'RELEASED', owner: '최지훈' },
-        { id: 'p6', name: 'PRT-0006', title: '볼트', state: 'IN_WORK', owner: '이영희' }
-      ];
-      const COLUMNS = [
-        { text: '품번', dataIndex: 'name', width: 140 },
-        { text: '품명', dataIndex: 'title', width: 160 },
-        { text: '상태', dataIndex: 'state', width: 110 },
-        { text: '담당자', dataIndex: 'owner', width: 110 }
-      ];
-
       widget.addEvent('onLoad', function () {
-        const output = UWA.createElement('pre', { 'class': 'gd-output', text: '고른 행이 여기에 나옵니다.' });
-
         widget.setBody(UWA.createElement('div', {
           'class': 'gd-page',
           html: [
             {
-              'class': 'gd-actions',
-              html: [
-                {
-                  tag: 'button',
-                  text: '하나 고르기',
-                  events: {
-                    click: function () {
-                      // #region pickOne
-                      gridDialog.open({
-                        title: '부품 선택',
-                        columns: COLUMNS,
-                        rows: PARTS,
-                        onOk: function (picked, dialog) {
-                          console.log('확인 클릭', picked);
-                          dialog.close();
-                        },
-                        onCancel: function (dialog) {
-                          console.log('취소 클릭');
-                          dialog.close();
-                        }
-                      }).then(function (picked) {
-                        output.setText(picked ? '선택: ' + picked[0].name + ' ' + picked[0].title : '취소');
-                      });
-                      // #endregion pickOne
+              tag: 'button',
+              text: '부품 고르기',
+              events: {
+                click: function () {
+                  // #region open
+                  gridDialog.open({
+                    title: '부품 선택',
+                    columns: [
+                      { text: '품번', dataIndex: 'name', width: 140 },
+                      { text: '품명', dataIndex: 'title', width: 160 },
+                      { text: '상태', dataIndex: 'state', width: 110 },
+                      { text: '담당자', dataIndex: 'owner', width: 110 }
+                    ],
+                    rows: [
+                      { id: 'p1', name: 'PRT-0001', title: '브라켓', state: 'IN_WORK', owner: '김철수' },
+                      { id: 'p2', name: 'PRT-0002', title: '샤프트', state: 'FROZEN', owner: '이영희' },
+                      { id: 'p3', name: 'PRT-0003', title: '하우징', state: 'RELEASED', owner: '박민수' },
+                      { id: 'p4', name: 'PRT-0004', title: '커버', state: 'IN_WORK', owner: '김철수' },
+                      { id: 'p5', name: 'PRT-0005', title: '베어링', state: 'RELEASED', owner: '최지훈' },
+                      { id: 'p6', name: 'PRT-0006', title: '볼트', state: 'IN_WORK', owner: '이영희' }
+                    ],
+                    onOk: function (picked, dialog) {
+                      console.log('확인 클릭', picked);
+                      dialog.close();
+                    },
+                    onCancel: function (dialog) {
+                      console.log('취소 클릭');
+                      dialog.close();
                     }
-                  }
-                },
-                {
-                  tag: 'button',
-                  text: '여러 개 + 찾기 칸',
-                  events: {
-                    click: function () {
-                      // #region pickMany
-                      gridDialog.open({
-                        title: '부품 선택 (여러 개)',
-                        columns: COLUMNS,
-                        rows: PARTS,
-                        multiSelect: true,
-                        filter: '품번, 품명, 담당자',
-                        okLabel: '추가'
-                      }).then(function (picked) {
-                        output.setText(picked ? '선택 ' + picked.length + '개: ' + picked.map(function (row) { return row.name; }).join(', ') : '취소');
-                      });
-                      // #endregion pickMany
-                    }
-                  }
-                },
-                {
-                  tag: 'button',
-                  text: '서버에서 받아 오기',
-                  events: {
-                    click: function () {
-                      // #region pickServer
-                      gridDialog.open({
-                        title: '부품 선택 (서버 조회)',
-                        columns: COLUMNS,
-                        rows: function () {
-                          return new Promise(function (resolve) {
-                            setTimeout(function () { resolve(PARTS); }, 1000);
-                          });
-                        }
-                      }).then(function (picked) {
-                        output.setText(picked ? '선택: ' + picked[0].name : '취소');
-                      }, function (error) {
-                        output.setText('조회 실패: ' + error.message);
-                      });
-                      // #endregion pickServer
-                    }
-                  }
+                  });
+                  // #endregion open
                 }
-              ]
+              }
             },
-            output
+            { tag: 'p', text: '확인, 취소를 누르면 개발자 도구 콘솔에 결과가 나옵니다.' }
           ]
         }));
       });

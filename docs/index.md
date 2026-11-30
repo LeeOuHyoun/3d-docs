@@ -124,6 +124,7 @@ features:
 | 그리드 셀을 직접 그리거나 아래에 행 수를 보여주고 싶다 | [셀 직접 그리기](/datagridview/custom-cell) · [상태바](/datagridview/status-bar) |
 | 그리드 행 넣기, 찾기, 선택, 저장 결과 반영 코드를 줄이고 싶다 | [보조 함수 모음 (DataGridViewUtils)](/datagridview/utils) |
 | 확인 다이얼로그, 알림 메시지를 띄우고 싶다 | [다이얼로그](/controls/dialog) · [알림](/controls/notifications) |
+| 확인 창, 입력 창, 고르기 창을 한 줄로 띄우고 싶다 | [보조 함수 모음 (DialogUtils)](/controls/dialog-utils) |
 | 다이얼로그를 띄워 목록(그리드)에서 골라 받고 싶다 | [그리드 고르기 창 (gridDialog)](/controls/grid-dialog) |
 | 굵게, 목록, 링크 같은 서식이 있는 글을 입력받고 싶다 | [서식 있는 글 편집기 (CKEditor)](/controls/rich-text) |
 | 다른 앱(속성, 변경 조치)을 지금 화면 위에 창으로 열고 싶다 | [TransientWidget](/widget/transient-widget) |
