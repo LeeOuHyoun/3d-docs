@@ -15,7 +15,7 @@
 
     /* #region css */
     .doc-lines { height: 100%; overflow: auto; line-height: 20px; }
-    .doc-lines a { display: block; overflow: hidden; text-overflow: ellipsis; color: #368ec4; cursor: pointer; }
+    .doc-lines a { display: block; width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: #368ec4; cursor: pointer; }
     /* #endregion css */
   </style>
 </head>
@@ -70,6 +70,7 @@
        *   위 css           : <a> 를 한 줄에 하나씩 쌓고, 셀 높이를 넘으면 doc-lines 안에서 스크롤한다 (overflow: auto).
        *                      셀 글자는 줄 높이를 행 높이에서 물려받으므로 line-height 를 20px 로 정한다.
        *                      href 없는 <a> 는 링크 모양이 없으므로 url 셀 링크와 같은 색과 커서를 준다.
+       *                      <a> 폭은 글자만큼(width: fit-content)이라 링크 오른쪽 빈 곳을 눌러도 링크로 잡히지 않는다.
        *                      OOTB 셀 요소(.wux-tweakers-string)는 OOTB 규칙이 overflow: hidden 을 정해 두므로,
        *                      CSS 는 우리가 만든 doc-lines 에만 건다.
        *   getRowHeightFunction : 줄 수(최대 MAX_LINES) x 20px (CSS 의 줄 높이) + 6. 한 줄 이하면 undefined 로 기본 높이.
@@ -125,19 +126,17 @@
 
       /*
        * [3] 링크 클릭
-       *   HTML 로 그린 링크에는 func 가 없으므로 그리드의 click 이벤트로 받는다.
-       *   두 번째 인자 cellInfos 로 행을 알고, 누른 <a> 의 dataset.id 로 문서 id 를 안다. 글자는 문서 번호다.
-       *   열 때 더 필요한 값(타입 등)이 있으면 data-* 속성을 더 넣고 dataset 으로 읽는다.
+       *   HTML 로 그린 링크에는 func 가 없으므로 그리드의 click 이벤트로 받는다. 누른 <a> 의 dataset.id 가 문서 id 다.
+       *   dump 에 찍는 줄은 샘플 화면 표시다. 실제로는 이 자리에서 id 로 원하는 동작(이벤트)을 부른다.
        *   찾기(Ctrl+F) 로 강조되면 <a> 안에 <mark> 가 들어가므로 closest 로 <a> 를 찾는다.
+       *   더 필요한 값(타입 등)은 data-* 속성을 더 넣어 dataset 으로 읽는다. 행이 필요하면 두 번째 인자 cellInfos.nodeModel.
        */
       // #region click
-      grid.addEventListener('click', function (event, cellInfos) {
+      grid.addEventListener('click', function (event) {
         const link = event.target.closest('.doc-lines a');
-        if (!link || !cellInfos || !cellInfos.nodeModel) {
-          return;
+        if (link) {
+          document.getElementById('dump').textContent = '열기: ' + link.dataset.id;
         }
-        const node = cellInfos.nodeModel;
-        document.getElementById('dump').textContent = '열기: ' + link.dataset.id + ' (' + link.textContent + ', ' + node.options.label + ' / ' + node.getAttributeValue('title') + ')';
       });
       // #endregion click
 

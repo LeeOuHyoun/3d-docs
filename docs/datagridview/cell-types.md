@@ -200,7 +200,7 @@ getCellValueForCopy: function (cellInfos) {
 DataGridView.js: 컬럼 옵션 `allowUnsafeHTMLContent` (기본 `false`) 를 `shouldCellAllowUnsafeHTMLContentAt` (기본은 컬럼 값을 돌려줌) 으로 읽어 셀의 `semantics.allowUnsafeHTMLContent` 로 넘김. Tweakers.js 의 TweakerBase formatHTMLValue (`true` 면 `innerHTML`, 아니면 글자로 넣음). CollectionView.js 의 찾기 (`allowUnsafeHTMLContent` 컬럼이면 찾는 글자를 escape 하고, 태그 안에서 맞은 위치는 뺌). Utilities.js 의 getUnsafeHTMLContentValueToApply (컬럼에 값을 주지 않았을 때만 localStorage `WebUX_XSS` 를 봄).
 :::
 
-셀 글자는 줄 높이를 행 높이에서 물려받으므로(`.wux-tweakers-string { line-height: inherit }`) 우리 `div`(`doc-lines`)에 줄 높이 20px 를 줍니다. 셀 높이를 넘으면 이 `div` 안에서 스크롤합니다(`overflow: auto`). `href` 없는 `<a>` 는 링크 모양이 없으므로 `url` 셀 링크와 같은 색과 커서를 줍니다.
+셀 글자는 줄 높이를 행 높이에서 물려받으므로(`.wux-tweakers-string { line-height: inherit }`) 우리 `div`(`doc-lines`)에 줄 높이 20px 를 줍니다. 셀 높이를 넘으면 이 `div` 안에서 스크롤합니다(`overflow: auto`). `href` 없는 `<a>` 는 링크 모양이 없으므로 `url` 셀 링크와 같은 색과 커서를 줍니다. `<a>` 는 한 줄에 하나씩 놓되 폭은 글자만큼(`width: fit-content`)이라, 링크 오른쪽 빈 곳을 눌러도 링크로 잡히지 않습니다.
 
 CSS 를 OOTB 셀 요소(`.wux-tweakers-string`)에 걸지 않는 것은 OOTB 가 그 요소의 `overflow: hidden` 과 `display` 를 정해 두었기 때문입니다. 덮어도 선택자 우선순위나 CSS 를 읽는 순서에 따라 먹지 않을 수 있어서, CSS 는 우리가 만든 `div` 에만 겁니다.
 
@@ -217,11 +217,12 @@ CSS 를 OOTB 셀 요소(`.wux-tweakers-string`)에 걸지 않는 것은 OOTB 가
 - 툴팁은 따로 넣지 않아도, 넘치는 셀에는 전체 목록이 줄마다 나옵니다. 다 보이는 셀에는 툴팁이 없습니다.
 - 찾기(Ctrl+F)는 링크 글자만 `<mark>` 로 강조합니다. 태그 안의 글자(`data-id` 값 포함)는 건너뛰므로 `a`, `OID` 처럼 태그나 속성에만 있는 글자를 찾아도 걸리지 않고 링크도 깨지지 않습니다. 스크롤해야 보이는 문서도 찾기에 걸립니다 (`DOC-0005` 로 확인).
 
-링크를 누른 것은 그리드의 `click` 이벤트로 받습니다. 두 번째 인자 `cellInfos` 로 행을 알고, 누른 `<a>` 의 `dataset.id` 로 문서 id 를 압니다. 글자(문서 번호)만으로는 문서를 열 수 없어서 id 를 속성으로 넣어 둡니다. 열 때 더 필요한 값(타입 등)이 있으면 `data-*` 속성을 더 넣습니다.
+링크를 누른 것은 그리드의 `click` 이벤트로 받습니다. 누른 `<a>` 를 찾아 `dataset.id` 로 문서 id 를 읽고, 그 자리에서 원하는 동작(이벤트)을 부르면 됩니다. 글자(문서 번호)만으로는 문서를 열 수 없어서 id 를 속성으로 넣어 둡니다.
 
 <<< @/../DataGridViewSample/19_multiLinkHtml.html#click{js}
 
-- `DOC-0021` 을 누르면 `열기: OID-0021 (DOC-0021, PRT-0003 / 하우징)` 이 나옵니다. 찾기로 강조된 중에도 같습니다 (`<a>` 안에 `<mark>` 가 들어가므로 `closest` 로 `<a>` 를 찾음).
+- 샘플은 동작 대신 화면 아래 칸(`dump`)에 id 를 찍습니다. `DOC-0021` 을 누르면 `열기: OID-0021` 이 나옵니다. 찾기로 강조된 중에도 같습니다 (`<a>` 안에 `<mark>` 가 들어가므로 `closest` 로 `<a>` 를 찾음).
+- 더 필요한 값(타입 등)은 `data-*` 속성을 더 넣어 `dataset` 으로 읽습니다. 행 정보가 필요하면 `click` 이벤트의 두 번째 인자 `cellInfos.nodeModel` 을 씁니다.
 ## 행마다 다른 타입이나 목록
 
 컬럼 하나에서 행마다 셀 타입이나 콤보 목록이 달라야 하면 컬럼 함수 `getCellTypeRepresentation`, `getCellSemantics` 를 씁니다. 예제는 [컬럼 함수](/datagridview/cell-functions) 가이드, 전체 목록은 [컬럼 함수 레퍼런스](/datagridview/api/column-functions) 에 있습니다.
