@@ -172,7 +172,7 @@ getCellValueForCopy: function (cellInfos) {
 
 ### 줄마다 하나씩 (세로로)
 
-원래 값처럼 한 줄에 링크 하나씩 놓는 옵션은 없습니다. 컬럼에 `className` 을 주고 CSS 로 구분자를 줄바꿈으로 바꿉니다. 구분자 `span` 을 너비 100%, 높이 0 으로 만들면 그 자리에서 다음 줄로 넘어갑니다.
+원래 값처럼 한 줄에 링크 하나씩 놓는 옵션은 없습니다. 컬럼에 `className` 을 주고 CSS 로 링크를 세로로 쌓고 구분자 `span` 은 숨깁니다. 앱의 다른 CSS 에 덮이지 않도록 `!important` 를 붙입니다.
 
 <<< @/../DataGridViewSample/18_multiLink.html#linesCss{css}
 
