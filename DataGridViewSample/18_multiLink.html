@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>18. 한 셀에 링크 여러 개</title>
+  <link rel="stylesheet" type="text/css" href="../Core/wux.css" />
+  <script type="text/javascript" src="../AmdLoader/AmdLoader.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: sans-serif; }
+    .page { display: flex; flex-direction: column; height: 100%; padding: 12px; box-sizing: border-box; }
+    .page h2 { margin: 0 0 8px; font-size: 16px; }
+    .page p { margin: 0 0 8px; font-size: 12px; color: #555; }
+    #grid { position: relative; flex: 1; min-height: 320px; border: 1px solid #d1d4d4; }
+    #dump { height: 120px; margin: 8px 0 0; padding: 8px; overflow: auto; font-size: 12px; background: #f4f5f6; border: 1px solid #d1d4d4; }
+
+    /* #region linesCss */
+    .multi-link-lines .wux-tweakers-urlobject { flex-wrap: wrap; align-content: center; }
+    .multi-link-lines .wux-tweakers-string-label { line-height: 20px !important; }
+    .multi-link-lines .wux-tweakers-string-pipe { flex-basis: 100%; height: 0; margin: 0; overflow: hidden; }
+    /* #endregion linesCss */
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h2>18. 한 셀에 링크 여러 개 (줄바꿈으로 나뉜 값마다 링크)</h2>
+    <p>
+      원래 값은 줄바꿈으로 나뉜 문자열 하나입니다. 링크 컬럼은 이 값을 줄마다 나눠 링크 객체 배열로 돌려줍니다.
+      <button id="btnCsv">CSV 보기</button>
+      <a href="index.html">목록으로</a>
+    </p>
+    <div id="grid"></div>
+    <pre id="dump"></pre>
+  </div>
+
+  <script type="text/javascript">
+    require([
+      'DS/DataGridView/DataGridView',
+      'DS/TreeModel/TreeDocument',
+      'DS/TreeModel/TreeNodeModel'
+    ], function (DataGridView, TreeDocument, TreeNodeModel) {
+      'use strict';
+
+      /*
+       * [1] 데이터
+       *   docs 는 서버에서 받은 그대로의 문자열이다. 줄바꿈(\n 또는 \r\n)으로 문서 번호가 나뉘어 있다.
+       *   빈 줄, 앞뒤 공백, 빈 값도 섞어 두었다.
+       */
+      // #region data
+      const treeDocument = new TreeDocument();
+      treeDocument.prepareUpdate();
+      [
+        { label: 'PRT-0001', grid: { title: '브라켓', docs: 'DOC-0001\nDOC-0002\nDOC-0003' } },
+        { label: 'PRT-0002', grid: { title: '샤프트', docs: 'DOC-0010' } },
+        { label: 'PRT-0003', grid: { title: '하우징', docs: ' DOC-0020 \r\n\r\nDOC-0021\r\n' } },
+        { label: 'PRT-0004', grid: { title: '커버',   docs: '' } }
+      ].forEach(function (row) {
+        treeDocument.addRoot(new TreeNodeModel(row));
+      });
+      treeDocument.pushUpdate();
+      // #endregion data
+
+      /*
+       * [2] 그리드
+       *   typeRepresentation 'url' 셀은 값이 링크 객체 배열이면 항목마다 <a> 를 하나씩 그린다.
+       *   (Tweakers.js URLObjectViewModules 의 setValue. 값이 배열이 아니면 [값] 으로 감싼다)
+       *
+       *   가로   : 링크 사이에 구분자가 들어간다. 기본 '|', semantics.viewOptions.multipleValuesSeparator 로 바꾼다.
+       *            빈 문자열은 기본값 '|' 로 돌아간다.
+       *   줄마다 : 같은 값에 className 을 주고 CSS 로 구분자를 줄바꿈으로 바꾼다 (위 linesCss).
+       *            행 높이는 getRowHeightFunction 으로 줄 수 x 20px (CSS 의 line-height) 로 정한다.
+       *            autoRowHeightFlag 는 2026 에서 쓰지 않는다. 링크를 숨기는 처리가 다음 화면 갱신(requestAnimationFrame)으로
+       *            미뤄져서, 높이를 잴 때 앞 행의 링크가 남아 모든 행이 가장 높은 행과 같아진다. (로컬 실행 확인, 2025 는 정상)
+       */
+      // #region grid
+      const grid = new DataGridView({
+        treeDocument: treeDocument,
+        showColumnBorderFlag: true,
+        layoutOptions: {
+          getRowHeightFunction: function (rowID) {
+            const node = grid.model[rowID];
+            const lineCount = node ? getDocNos(node).length : 0;
+            return lineCount > 1 ? lineCount * 20 + 6 : undefined;
+          }
+        },
+        columns: [
+          { text: '품번', dataIndex: 'tree', width: 110 },
+          { text: '원래 값', dataIndex: 'docs', width: 140, typeRepresentation: 'multilineString' },
+          multiLinkColumn({
+            text: '문서 (가로)',
+            dataIndex: 'docLinks',
+            width: 260,
+            hyperlinkTarget: '_self',
+            semantics: { viewOptions: { multipleValuesSeparator: ',' } }
+          }, function (docNo) {
+            return { url: '#doc=', parameters: encodeURIComponent(docNo) };
+          }),
+          multiLinkColumn({
+            text: '문서 (줄마다 하나)',
+            dataIndex: 'docLines',
+            width: 160,
+            className: 'multi-link-lines'
+          }, function (docNo) {
+            return { func: function (args) { openDoc(docNo, args.context.nodeModel); } };
+          })
+        ]
+      });
+      grid.inject(document.getElementById('grid'));
+      // #endregion grid
+
+      /*
+       * [3] 여러 링크 컬럼 보조 함수
+       *   splitLines   : 줄바꿈으로 나누고 앞뒤 공백과 빈 줄을 버린다.
+       *   getLink      : 문서 번호 하나를 받아 { url, parameters } 또는 { func } 를 돌려준다. label 은 multiLinkColumn 이 붙인다.
+       *   func 는 누른 링크의 것만 불린다. 어느 줄인지는 getLink 에 넘긴 docNo 로 안다.
+       *   정렬 / 내보내기 / 복사는 값이 배열이라 글자를 따로 돌려준다.
+       *     getCellValueForSort 는 (nodeModel, dataIndex) 를 받는다.
+       *     getCellValueForExport 는 getAsCSV 가 머리글 행에도 부르고 이때 nodeModel 이 없다. undefined 면 머리글은 컬럼 text.
+       */
+      // #region multiLinkColumn
+      function splitLines(text) {
+        return String(text || '').split(/\r?\n/).map(function (line) {
+          return line.trim();
+        }).filter(Boolean);
+      }
+
+      function getDocNos(node) {
+        return splitLines(node.getAttributeValue('docs'));
+      }
+
+      function multiLinkColumn(column, getLink) {
+        return Object.assign({
+          typeRepresentation: 'url',
+          getCellValue: function (cellInfos) {
+            return getDocNos(cellInfos.nodeModel).map(function (docNo) {
+              return Object.assign({ label: docNo }, getLink(docNo, cellInfos.nodeModel));
+            });
+          },
+          getCellValueForSort: function (nodeModel) {
+            return getDocNos(nodeModel).join(', ');
+          },
+          getCellValueForExport: function (cellInfos) {
+            return cellInfos.nodeModel ? getDocNos(cellInfos.nodeModel).join(', ') : undefined;
+          },
+          getCellValueForCopy: function (cellInfos) {
+            return getDocNos(cellInfos.nodeModel).join('\n');
+          }
+        }, column);
+      }
+
+      function openDoc(docNo, node) {
+        document.getElementById('dump').textContent = '열기: ' + docNo + ' (' + node.options.label + ' / ' + node.getAttributeValue('title') + ')';
+      }
+      // #endregion multiLinkColumn
+
+      document.getElementById('btnCsv').addEventListener('click', function () {
+        document.getElementById('dump').textContent = grid.getAsCSV();
+      });
+    });
+  </script>
+</body>
+</html>

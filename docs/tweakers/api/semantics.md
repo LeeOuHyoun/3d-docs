@@ -59,7 +59,7 @@ semantics: {
 
 | 키 | 타입 | 기본값 | 대상 편집기 | 설명 |
 | --- | --- | --- | --- | --- |
-| <code>multipleValuesSeparator</code> | <code>string</code> | <code>'&#124;'</code> | 멀티 값 (allowMultipleValuesFlag) | 멀티 값 화면 표시 구분자. 앞뒤 공백이 자동으로 붙어 ',' → "A , B" 로 표시 |
+| <code>multipleValuesSeparator</code> | <code>string</code> | <code>'&#124;'</code> | 멀티 값 (allowMultipleValuesFlag), <code>url</code> 링크 배열 ([한 셀에 링크 여러 개](/datagridview/cell-types#한-셀에-링크-여러-개)) | 멀티 값 화면 표시 구분자. 앞뒤 공백이 자동으로 붙어 ',' → "A , B" 로 표시 |
 | <code>maxLength</code> | <code>number</code> | <code>-1</code> | 문자열 (한 줄, 확장 편집기) | 최대 입력 길이. -1 은 제한 없음 |
 | <code>resizableFlag</code> | <code>boolean</code> | <code>false</code> | 문자열 (여러 줄) | 입력 칸 크기 조절 허용 |
 | <code>newLineMode</code> | <code>string</code> | <code>'shiftEnter'</code> | 문자열 (여러 줄) | 줄바꿈 입력 키 |
