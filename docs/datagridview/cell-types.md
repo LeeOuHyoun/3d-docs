@@ -200,7 +200,7 @@ getCellValueForCopy: function (cellInfos) {
 DataGridView.js: 컬럼 옵션 `allowUnsafeHTMLContent` (기본 `false`) 를 `shouldCellAllowUnsafeHTMLContentAt` (기본은 컬럼 값을 돌려줌) 으로 읽어 셀의 `semantics.allowUnsafeHTMLContent` 로 넘김. Tweakers.js 의 TweakerBase formatHTMLValue (`true` 면 `innerHTML`, 아니면 글자로 넣음). CollectionView.js 의 찾기 (`allowUnsafeHTMLContent` 컬럼이면 찾는 글자를 escape 하고, 태그 안에서 맞은 위치는 뺌). Utilities.js 의 getUnsafeHTMLContentValueToApply (컬럼에 값을 주지 않았을 때만 localStorage `WebUX_XSS` 를 봄).
 :::
 
-셀 글자는 줄 높이를 행 높이에서 물려받으므로(`.wux-tweakers-string { line-height: inherit }`) 우리 `div`(`doc-lines`)에 줄 높이 20px 를 줍니다. 셀 높이를 넘으면 이 `div` 안에서 스크롤합니다(`overflow: auto`). `href` 없는 `<a>` 는 링크 모양이 없으므로 `url` 셀 링크와 같은 색과 커서를 줍니다. `<a>` 는 한 줄에 하나씩 놓되 폭은 글자만큼(`width: fit-content`)이라, 링크 오른쪽 빈 곳을 눌러도 링크로 잡히지 않습니다.
+셀 글자는 줄 높이를 행 높이에서 물려받으므로(`.wux-tweakers-string { line-height: inherit }`) 우리 `div`(`doc-lines`)에 줄 높이 20px 를 줍니다. 이 `div` 는 최대 3 줄(`max-height: 60px`, `MAX_LINES × 20`)까지만 커지고, 넘으면 그 안에서 스크롤합니다(`overflow: auto`). 높이를 감싼 OOTB 셀 요소에 맞추면(`height: 100%`), 그 요소가 한 줄 높이인 환경에서 링크가 하나만 보입니다. `href` 없는 `<a>` 는 링크 모양이 없으므로 `url` 셀 링크와 같은 색과 커서를 줍니다. `<a>` 는 한 줄에 하나씩 놓되 폭은 글자만큼(`width: fit-content`)이라, 링크 오른쪽 빈 곳을 눌러도 링크로 잡히지 않습니다.
 
 CSS 를 OOTB 셀 요소(`.wux-tweakers-string`)에 걸지 않는 것은 OOTB 가 그 요소의 `overflow: hidden` 과 `display` 를 정해 두었기 때문입니다. 덮어도 선택자 우선순위나 CSS 를 읽는 순서에 따라 먹지 않을 수 있어서, CSS 는 우리가 만든 `div` 에만 겁니다.
 
