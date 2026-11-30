@@ -48,7 +48,19 @@
                   events: {
                     click: function () {
                       // #region pickOne
-                      gridDialog.open({ title: '부품 선택', columns: COLUMNS, rows: PARTS }).then(function (picked) {
+                      gridDialog.open({
+                        title: '부품 선택',
+                        columns: COLUMNS,
+                        rows: PARTS,
+                        onOk: function (picked, dialog) {
+                          console.log('확인 클릭', picked);
+                          dialog.close();
+                        },
+                        onCancel: function (dialog) {
+                          console.log('취소 클릭');
+                          dialog.close();
+                        }
+                      }).then(function (picked) {
                         output.setText(picked ? '선택: ' + picked[0].name + ' ' + picked[0].title : '취소');
                       });
                       // #endregion pickOne

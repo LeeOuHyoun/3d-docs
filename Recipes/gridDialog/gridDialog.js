@@ -17,6 +17,7 @@ define('DS/Recipes/gridDialog/gridDialog', [
     const treeDocument = new TreeDocument();
     let rows = [];
     let picked;
+    let closed = false;
 
     const fill = (text) => {
       const keyword = _.toLower(_.trim(text));
@@ -47,11 +48,18 @@ define('DS/Recipes/gridDialog/gridDialog', [
     grid.inject(gridArea);
 
     const okButton = new Button({
-      label: options.okLabel,
+      label: options.okLabel || '확인',
       disabled: true,
       onClick: (e) => {
         picked = treeDocument.getSelectedNodes().map((node) => node.options.grid);
-        e.dsModel.dialog.close();
+        if (options.onOk) {
+          options.onOk(picked, e.dsModel.dialog);
+        } else {
+          e.dsModel.dialog.close();
+        }
+        if (!closed) {
+          picked = undefined;
+        }
       }
     });
     const updateOkButton = () => {
@@ -80,10 +88,20 @@ define('DS/Recipes/gridDialog/gridDialog', [
       resizableFlag: true,
       buttons: {
         Ok: okButton,
-        Cancel: new Button({ onClick: (e) => e.dsModel.dialog.close() })
+        Cancel: new Button({
+          label: options.cancelLabel || '취소',
+          onClick: (e) => {
+            if (options.onCancel) {
+              options.onCancel(e.dsModel.dialog);
+            } else {
+              e.dsModel.dialog.close();
+            }
+          }
+        })
       }
     });
     dialog.addEventListener('close', () => {
+      closed = true;
       grid.destroy();
       _.defer(() => frame.destroy());
       resolve(picked);

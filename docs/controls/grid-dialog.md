@@ -23,6 +23,7 @@ Windows.js 의 Dialog (`height` 로 내용 영역 높이를 정함, 표준 버�
 | 여러 개 고르기 | `gridDialog.open({ ..., multiSelect: true })` |
 | 위에 찾기 칸 두기 | `gridDialog.open({ ..., filter: '품번, 품명' })` |
 | 서버에서 받아 와서 보여 주기 | `gridDialog.open({ ..., rows: () => 조회함수() })` |
+| 확인 / 취소를 누를 때 할 일 넣기 | `gridDialog.open({ ..., onOk: (picked, dialog) => { ...; dialog.close(); }, onCancel: (dialog) => { ...; dialog.close(); } })` |
 | 확인 단추 글자 바꾸기 | `gridDialog.open({ ..., okLabel: '추가' })` |
 | 취소했는지 알기 | `picked` 가 `undefined` |
 
@@ -38,7 +39,7 @@ require(['DS/Recipes/gridDialog/gridDialog'], function (gridDialog) {
 
 ## open(options)
 
-다이얼로그를 열고 Promise 를 돌려줍니다. 사용자가 확인을 누르면 고른 행 배열로, 취소나 제목줄 X 로 닫으면 `undefined` 로 끝납니다.
+다이얼로그를 열고 Promise 를 돌려줍니다. 사용자가 확인을 누르면 고른 행 배열로, 취소, Esc, 제목줄 X 로 닫으면 `undefined` 로 끝납니다.
 
 | 옵션 | 값 | 설명 |
 | --- | --- | --- |
@@ -47,7 +48,10 @@ require(['DS/Recipes/gridDialog/gridDialog'], function (gridDialog) {
 | `rows` | 행 객체 배열, Promise, 또는 Promise 를 돌려주는 함수 | 행 객체는 `{ name: 'PRT-0001', title: '브라켓' }` 처럼 키와 값만 있으면 됩니다. Promise 면 받는 동안 그리드에 로딩 표시가 덮입니다 |
 | `multiSelect` | `true` / 없음 | `true` 면 여러 행을 고릅니다 (Ctrl, Shift). 없으면 한 행만 |
 | `filter` | 문자열 / `true` / 없음 | 위에 찾기 칸을 둡니다. 문자열이면 찾기 칸의 안내 글자입니다. 입력한 글자가 컬럼 값 어디든 들어 있는 행만 남깁니다 (대소문자 무시) |
-| `okLabel` | 문자열 | 확인 단추 글자. 없으면 표준 `Ok` 단추 글자 (한국어 화면 `확인`) |
+| `onOk` | `function (picked, dialog)` | 확인 단추를 누를 때 부릅니다. `picked` 는 고른 행 배열, `dialog` 는 이 다이얼로그. 창은 이 함수가 `dialog.close()` 로 닫습니다. 없으면 바로 닫힙니다 |
+| `onCancel` | `function (dialog)` | 취소 단추를 누를 때 부릅니다. 창은 이 함수가 `dialog.close()` 로 닫습니다. 없으면 바로 닫힙니다. Esc 를 눌러도 불립니다 (다이얼로그가 취소 단추를 누름). 제목줄 X 로 닫을 때는 불리지 않습니다 |
+| `okLabel` | 문자열 | 확인 단추 글자. 없으면 `확인` |
+| `cancelLabel` | 문자열 | 취소 단추 글자. 없으면 `취소` |
 | `width`, `height` | 숫자 (px) | 크기를 직접 정할 때. 없으면 OOTB 처럼 위젯 화면의 80% |
 
 돌려받는 값은 `rows` 에 넣은 행 객체 그대로입니다. 화면에 보이지 않는 키(`id` 같은)도 행 객체에 넣어 두면 그대로 돌아옵니다.
@@ -79,7 +83,9 @@ const COLUMNS = [
 ];
 ```
 
-### 하나 고르기
+### 하나 고르기와 확인 / 취소 단추 함수
+
+아래쪽 `확인`, `취소` 단추를 누를 때 할 일을 `onOk`, `onCancel` 에 넣습니다. 이 예제는 콘솔에 찍고 창을 닫습니다. OOTB 다이얼로그도 단추의 `onClick` 안에서 `dialog.close()` 를 직접 부릅니다.
 
 <<< @/../Recipes/gridDialog/gridDialog.html#pickOne{js}
 
@@ -99,7 +105,8 @@ OOTB(ENOSubscriptionMgmt 의 구독 목록 다이얼로그)와 같게 맞췄습�
 
 - 크기는 위젯 화면의 80% 입니다. 너비가 800 을 넘으면 810 으로 고정하고, 최소 675 × 500 입니다. 모서리를 끌어 크기를 바꾸면 그리드도 따라 커집니다.
 - 모달입니다. 열 때마다 `ImmersiveFrame` 을 `document.body` 에 붙이고, 닫을 때 그리드와 함께 정리합니다.
-- 확인 단추는 행을 하나 이상 고르기 전까지 꺼져 있습니다.
+- 아래쪽에 `확인`, `취소` 단추가 있습니다. 확인 단추는 행을 하나 이상 고르기 전까지 꺼져 있습니다.
+- `onOk` 에서 `dialog.close()` 를 부르지 않으면 창이 열린 채로 남습니다. 고른 값을 검사해서 잘못되었으면 알림만 띄우고 창을 두는 데 씁니다. 이때 `open` 의 Promise 는 아직 끝나지 않고, 나중에 취소하면 `undefined` 로 끝납니다.
 - 찾기 칸은 그리드 위 40px 자리에 둡니다 (OOTB 도 그리드를 `top` 으로 내려 툴바 자리를 둠).
 
 ## 주의
@@ -119,6 +126,9 @@ OOTB(ENOSubscriptionMgmt 의 구독 목록 다이얼로그)와 같게 맞췄습�
 | 고르기 전 / 후 | 확인 단추 꺼짐 → 켜짐. 한 행만 고르는 창에서 다른 행을 누르면 고른 행이 바뀜 |
 | 확인 | 고른 행 객체를 돌려받음. 다이얼로그와 ImmersiveFrame 이 모두 정리됨 |
 | 취소, 제목줄 X | `undefined` 를 돌려받음. ImmersiveFrame 이 정리됨 |
+| `onOk`, `onCancel` (데모의 하나 고르기) | 콘솔에 `확인 클릭 [고른 행]`, `취소 클릭` 이 찍히고 창이 닫힘. 단추 글자는 영어 화면에서도 `확인`, `취소` |
+| Esc, 제목줄 X 와 `onCancel` | Esc 는 `onCancel` 을 부름. 제목줄 X 는 부르지 않고 바로 닫힘. 둘 다 `undefined` 를 돌려받음 |
+| `onOk` 가 창을 닫지 않을 때 | 확인 뒤에도 창이 열려 있음. 이어서 취소하면 `undefined` 를 돌려받음 |
 | 여러 개 (Ctrl + 누르기) | 두 행을 돌려받음. 확인 단추 글자 `추가` |
 | 찾기 칸에 `김철` | 담당자가 김철수인 두 행만 남음, 지우면 다시 6행 |
 | 서버 조회 (1초 뒤 응답) | 받는 동안 로딩 표시, 받은 뒤 6행 |
