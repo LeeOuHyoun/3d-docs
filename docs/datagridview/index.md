@@ -81,6 +81,7 @@ require([
 | 컬럼 너비를 내용에 맞추기 | `grid.sizeAllColumnsToFit()` | 그리드 메서드 | [컬럼](/datagridview/api/grid-methods#컬럼) |
 | 만든 뒤에 컬럼 숨기기, 너비 / 고정 / 순서 바꾸기 | `grid.layout.setColumnVisibleFlag(...)` 등 | `grid.layout` | [레이아웃 메서드](/datagridview/api/layout-methods) |
 | 셀을 콤보, 날짜, 체크박스로 | `typeRepresentation`, `semantics` | 컬럼 옵션 | [셀 타입](/datagridview/cell-types) |
+| 한 셀에 링크 여러 개 (줄마다 링크) | `typeRepresentation: 'url'`, `getCellValue` (링크 객체 배열) | 컬럼 옵션, 컬럼 함수 | [한 셀에 링크 여러 개](/datagridview/cell-types#한-셀에-링크-여러-개) |
 | 행마다 셀 색, 툴팁, 아이콘 다르게 | `getCellClassName`, `getCellTooltip`, `getCellIcons` | 컬럼 함수 | [컬럼 함수](/datagridview/cell-functions) |
 | 셀에 버튼이나 직접 만든 DOM 넣기 | `onCellRequest` | 컬럼 함수 | [셀 직접 그리기](/datagridview/custom-cell) |
 | 행이 없을 때 문구 | `placeholder` | 그리드 옵션 | [데이터](/datagridview/api/grid-options#데이터) |
@@ -192,8 +193,9 @@ enovia2025 webapps 에서 DataGridView 를 쓰는 앱 파일 119개를 기준으
 | [15_serverSide.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/15_serverSide.html) | 행을 나눠 불러오기 (가짜 서버 5,000 행) | [서버 사이드 데이터](/datagridview/server-side) |
 | [16_findPrint.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/16_findPrint.html) | 찾기 막대, 페이지 나누기, 일괄 수정, 인쇄 | [찾기, 페이지, 일괄 수정, 인쇄](/datagridview/find-and-print) |
 | [17_mergedHeader.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/17_mergedHeader.html) | 단독 컬럼과 그룹을 섞은 2단 헤더 (가로 병합) | [헤더](/datagridview/header#단독-컬럼과-섞을-때-세로-병합-없음) |
+| [18_multiLink.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/18_multiLink.html) | 한 셀에 링크 여러 개 (가로, 줄마다 하나) | [셀 타입](/datagridview/cell-types#한-셀에-링크-여러-개) |
 
-01 ~ 05 는 ENOVIA 서버에서 동작을 확인했습니다. 06 ~ 10 은 원본 소스 분석으로 작성했고 아직 서버에서 확인하지 않았습니다. 11 ~ 17 은 ENOVIA 서버 없이 원본 webapps 를 내 PC 에서 띄워 동작을 확인했습니다 ([샘플을 내 PC 에서 실행하기](/guide/contributing#샘플을-내-pc-에서-실행하기)). 다르게 동작하면 원본 쪽이 맞습니다.
+01 ~ 05 는 ENOVIA 서버에서 동작을 확인했습니다. 06 ~ 10 은 원본 소스 분석으로 작성했고 아직 서버에서 확인하지 않았습니다. 11 ~ 18 은 ENOVIA 서버 없이 원본 webapps 를 내 PC 에서 띄워 동작을 확인했습니다 ([샘플을 내 PC 에서 실행하기](/guide/contributing#샘플을-내-pc-에서-실행하기)). 다르게 동작하면 원본 쪽이 맞습니다.
 
 ::: warning
 샘플은 `<3DSpace>/webapps/DataGridViewSample/` 에 두고 ENOVIA 서버 주소로 열어야 동작합니다.

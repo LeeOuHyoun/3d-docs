@@ -6,7 +6,7 @@
 
 컬럼의 `typeRepresentation` 으로 셀 모양과 편집기를 정합니다. 편집하려면 `editableFlag: true` 를 같이 넣습니다.
 
-샘플: [02_cellTypes.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/02_cellTypes.html)
+샘플: [02_cellTypes.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/02_cellTypes.html), [18_multiLink.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/18_multiLink.html) (한 셀에 링크 여러 개)
 
 ## 한눈에 보기
 
@@ -24,6 +24,7 @@
 | 실수 | `float` (또는 `double`) | 숫자 | `semantics.units` 로 단위 표시 |
 | 색상 | `color` | `'#rrggbb'` 를 넣으면 보이고, 편집 뒤 값은 `#` 없는 `'rrggbb'` | - |
 | 링크 | `url` | `{ label: '표시 글자', url: '주소' }` 또는 `{ label, func }` 객체 (문자열은 빈 칸) | `hyperlinkTarget` ([모든 행에 링크](#모든-행에-링크)) |
+| 한 셀에 링크 여러 개 | `url` | 링크 객체 배열 | `semantics.viewOptions.multipleValuesSeparator` ([한 셀에 링크 여러 개](#한-셀에-링크-여러-개)) |
 
 전체 목록은 [typeRepresentation](/datagridview/api/type-representation), 세부 설정은 [semantics](/tweakers/api/semantics) 에 있습니다.
 
@@ -107,6 +108,77 @@ Tweakers.js 의 TweakerURLObject (`hyperlinkTarget` 기본값 `'_blank'`) 와 �
 - 찾기(Ctrl+F)는 따로 넣지 않아도 셀에 보이는 `label` 로 찾습니다.
 - 링크를 누르면 그리드 `click` 이벤트도 같이 발생합니다. 같은 동작을 양쪽에서 처리하지 않도록 한쪽에서만 처리합니다.
 - 모양은 일반 글자로 두고 클릭만 받으려면 그리드 `click` 이벤트에서 `cellInfos.columnID` 로 컬럼을 구분하는 방법도 있습니다 ([셀 직접 그리기 › 클릭 처리](/datagridview/custom-cell#클릭-처리)).
+
+## 한 셀에 링크 여러 개
+
+값 하나에 여러 항목이 줄바꿈으로 들어 있을 때(`'DOC-0001\nDOC-0002'`) 줄마다 링크를 거는 방법입니다. HTML 을 직접 그리지 않고, `getCellValue` 가 **링크 객체 배열**을 돌려주면 됩니다. `url` 셀은 배열의 항목마다 링크(`<a>`)를 하나씩 그립니다. (로컬 실행 확인, 2025 · 2026)
+
+샘플: [18_multiLink.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/18_multiLink.html)
+
+::: info 근거
+Tweakers.js 의 URLObjectViewModules: setValue (값이 배열이 아니면 `[값]` 으로 감싸고, 항목마다 `a.wux-tweakers-string-label` 과 그 사이 구분자 `span.wux-tweakers-string-pipe` 를 만듦), 클릭 처리 (누른 링크의 순번으로 `value[순번].func` 를 부름), setViewOptions (`multipleValuesSeparator || '|'`). DataGridView.js 의 getRowHeightFromCellContents / `__computeRenderedCellDimension` (2026). wux.css 의 `.wux-tweakers-urlobject` (`display: inline-flex`). 호출부: CompareWidget2 (`url` 컬럼에 여러 값과 `multipleValuesSeparator`).
+:::
+
+### HTML 로 그리는 것과 비교
+
+| | 링크 객체 배열 (`url`) | HTML 직접 그리기 ([셀 직접 그리기](/datagridview/custom-cell)) |
+| --- | --- | --- |
+| 만드는 것 | `getCellValue` 하나 | 셀 내용 등록(`registerReusableCellContent`) + `onCellRequest` 에서 다시 채우기 |
+| 누른 링크 구분 | 링크마다 `url` 또는 `func` | 그리드 `click` 이벤트에서 누른 요소를 찾아 구분 |
+| 값에 `<`, `&` 가 있을 때 | 글자로 들어감 (`textContent`) | HTML 문자열로 넣으면 escape 를 직접 해야 함 |
+
+### 가장 간단한 방법
+
+`getCellValue` 에서 줄마다 나눠 링크 객체로 바꿉니다. 링크는 한 줄에 옆으로 이어지고, 사이에 구분자 `|` 가 들어갑니다.
+
+```js
+{
+  text: '문서',
+  dataIndex: 'docLinks',
+  typeRepresentation: 'url',
+  getCellValue: function (cellInfos) {
+    const text = cellInfos.nodeModel.getAttributeValue('docs') || '';
+    return text.split(/\r?\n/).map(function (line) {
+      return line.trim();
+    }).filter(Boolean).map(function (docNo) {
+      return { label: docNo, url: '/doc?id=', parameters: encodeURIComponent(docNo) };
+    });
+  }
+}
+```
+
+- 링크 하나의 키(`url`, `parameters`, `target`, `func`, `icon`)는 [모든 행에 링크](#모든-행에-링크) 의 표와 같습니다.
+- 구분자는 `semantics.viewOptions.multipleValuesSeparator` 로 바꿉니다. 빈 문자열(`''`)을 주면 기본값 `|` 로 돌아가므로, 구분자를 없애려면 CSS 로 숨깁니다.
+- `semantics.allowMultipleValuesFlag` 는 없어도 됩니다 (보기 전용일 때).
+
+### 줄마다 하나씩 (세로로)
+
+원래 값처럼 한 줄에 링크 하나씩 놓는 옵션은 없습니다. 컬럼에 `className` 을 주고 CSS 로 구분자를 줄바꿈으로 바꿉니다. 구분자 `span` 을 너비 100%, 높이 0 으로 만들면 그 자리에서 다음 줄로 넘어갑니다.
+
+<<< @/../DataGridViewSample/18_multiLink.html#linesCss{css}
+
+행 높이는 `getRowHeightFunction` 으로 줄 수에서 계산합니다. 링크 한 줄이 20px (위 CSS 의 `line-height`) 이므로 `줄 수 × 20 + 6` 입니다. 한 줄 이하이면 `undefined` 를 돌려 기본 높이로 둡니다.
+
+<<< @/../DataGridViewSample/18_multiLink.html#grid{js}
+
+::: warning 2026 에서는 autoRowHeightFlag 로 높이가 맞지 않습니다
+2026 은 남는 링크를 숨기는 처리를 다음 화면 갱신(`requestAnimationFrame`)으로 미룹니다. 그리드는 셀을 다시 쓰면서 높이를 바로 재므로, 앞 행의 링크가 남은 채로 재어져 모든 행이 가장 높은 행과 같아집니다 (링크 3, 1, 2, 0 개 행이 모두 62px). 2025 는 바로 숨겨서 행마다 맞게 나옵니다. 두 버전 모두 맞으려면 위처럼 `getRowHeightFunction` 을 씁니다.
+:::
+
+### 누른 링크 알기, 정렬, 내보내기, 복사
+
+<<< @/../DataGridViewSample/18_multiLink.html#multiLinkColumn{js}
+
+| 기능 | 하는 일 | 확인한 결과 |
+| --- | --- | --- |
+| `func` | 누른 링크의 `func` 만 불립니다. 인자의 `context.nodeModel` 이 그 행이고, 어느 줄인지는 함수를 만들 때 묶어 둔 값(`docNo`)으로 압니다 | `DOC-0021` 을 누르면 `열기: DOC-0021 (PRT-0003 / 하우징)` |
+| `getCellValueForSort` | 값이 배열이라 정렬할 글자를 따로 줍니다. 인자는 `(nodeModel, dataIndex)` 입니다 | 오름차순이면 빈 값, `DOC-0001, ...`, `DOC-0010`, `DOC-0020, ...` 순. 행 높이도 행을 따라 옮겨 감 |
+| `getCellValueForExport` | `getAsCSV()` 에 쓸 글자 | `"DOC-0001, DOC-0002, DOC-0003"` |
+| `getCellValueForCopy` | 셀을 고르고 Ctrl+C 할 때 클립보드에 넣을 글자 | 원래 모양대로 줄바꿈으로 이어 붙인 글자 |
+
+- 찾기(Ctrl+F)는 따로 넣지 않아도 링크 글자로 행을 찾습니다. 2026 은 맞은 링크 글자만 강조하고, 2025 는 링크 글자에 강조가 보이지 않았습니다.
+- 툴팁을 넣지 않으면 링크 글자를 ` | ` 로 이어 보여 줍니다 (`DOC-0001 | DOC-0002 | DOC-0003`).
+- 값이 바뀌면 `nodeModel.updateOptions({ grid: { docs: '...' } })` 만 부르면 링크와 행 높이가 같이 바뀝니다 (1 줄 ↔ 3 줄 확인). `resetRowHeights()` 는 부르지 않아도 됩니다.
 
 ## 행마다 다른 타입이나 목록
 
