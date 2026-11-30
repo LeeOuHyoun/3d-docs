@@ -301,6 +301,8 @@ ENOSubscriptionMgmt (ViewSubscriptionsDialog) 처럼 `close` 이벤트에서 `im
 
 샘플: [04_dialog_grid.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/ControlsSample/04_dialog_grid.html) (고르기 창, 찾기 칸 + 그리드)
 
+함수 한 줄로 여는 레시피는 [그리드 고르기 창 (gridDialog)](/controls/grid-dialog) 에 있습니다.
+
 <<< @/../ControlsSample/04_dialog_grid.html#pick{js}
 
 내용 요소의 CSS 는 아래와 같습니다.
