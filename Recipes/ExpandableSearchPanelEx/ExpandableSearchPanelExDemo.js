@@ -23,14 +23,6 @@ define('DS/Recipes/ExpandableSearchPanelEx/ExpandableSearchPanelExDemo', [
 
   const fetchLater = (value) => new Promise((resolve) => _.delay(resolve, 300, value));
 
-  const loadOptionItems = _.once(async (combo) => {
-    combo.elementsList = await fetchLater(OPTION_ITEMS);
-  });
-
-  const searchParts = (values) => fetchLater(_.filter(PARTS, (part) => _.includes(`${part.label} ${part.title}`, values.keyword.value)));
-
-  const handleSearch = (grid, values) => DataGridViewUtils.loadRows(grid, searchParts(values));
-
   const textField = (id) => ({ id, label: id, editor: Adapters.text() });
 
   const createRows = async () => {
@@ -39,7 +31,16 @@ define('DS/Recipes/ExpandableSearchPanelEx/ExpandableSearchPanelExDemo', [
     const rowFields = [
       [
         textField('item1'),
-        { id: 'select', label: '드롭다운', editor: Adapters.select({ onPreDropdown: loadOptionItems, placeholder: '선택' }) },
+        {
+          id: 'select',
+          label: '드롭다운',
+          editor: Adapters.select({
+            onPreDropdown: _.once(async (combo) => {
+              combo.elementsList = await fetchLater(OPTION_ITEMS);
+            }),
+            placeholder: '선택'
+          })
+        },
         { id: 'keyword', label: Adapters.select({ items: ['품번', '품명'] }), editor: Adapters.text() }
       ],
       [
@@ -81,7 +82,9 @@ define('DS/Recipes/ExpandableSearchPanelEx/ExpandableSearchPanelExDemo', [
     ExpandableSearchPanelEx.attachToGrid(grid, {
       rows: createRows,
       rowSteps: [1, 2, 4, 12],
-      onSearch: (values) => handleSearch(grid, values)
+      onSearch: (values) => DataGridViewUtils.loadRows(grid, fetchLater(
+        _.filter(PARTS, (part) => _.includes(`${part.label} ${part.title}`, values.keyword.value))
+      ))
     });
   };
 

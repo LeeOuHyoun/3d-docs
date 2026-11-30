@@ -55,32 +55,30 @@
       }
 
       /*
-       * [1] 행 하나를 Compass 가 읽는 객체 형식으로 바꾸기
-       *   - Compass 가 쓰는 키: objectId (없으면 무시), envId (플랫폼 id), serviceId, contextId (SecurityContext), objectType.
+       * [1] 선택이 바뀔 때마다 Compass 에 알리기 (W3DDrive 와 같은 방식)
+       *   - 고른 행마다 Compass 가 읽는 객체를 만듭니다. Compass 가 쓰는 키: objectId (없으면 무시), envId (플랫폼 id), serviceId, contextId (SecurityContext), objectType.
        *   - displayName 처럼 그 밖의 키는 Compass 가 보관만 합니다. 같은 항목을 3DXContent 의 items 에도 씁니다.
-       */
-      // #region item
-      function toCompassItem(row, contextId) {
-        return {
-          envId: widget.getValue('x3dPlatformId') || '',
-          serviceId: '3DSpace',
-          contextId: contextId || '',
-          objectId: row.objectId,
-          objectType: row.objectType,
-          displayName: row.displayName
-        };
-      }
-      // #endregion item
-
-      /*
-       * [2] 선택이 바뀔 때마다 Compass 에 알리기 (W3DDrive 와 같은 방식)
        *   - 하나라도 고르면 setObject (첫 항목) + setX3DContent (전체), 모두 풀리면 resetObject + resetX3DContent.
        */
-      // #region select
-      function publishSelection(items) {
+      function onSelectionChange() {
+        // #region item
+        const contextId = contextEditor.value;
+        const items = selected.map(function (row) {
+          return {
+            envId: widget.getValue('x3dPlatformId') || '',
+            serviceId: '3DSpace',
+            contextId: contextId || '',
+            objectId: row.objectId,
+            objectType: row.objectType,
+            displayName: row.displayName
+          };
+        });
+        // #endregion item
+        // #region select
         if (!items.length) {
           CompassPubSub.publish('resetObject');
           CompassPubSub.publish('resetX3DContent');
+          log('resetObject + resetX3DContent');
           return;
         }
         CompassPubSub.publish('setObject', items[0]);
@@ -91,29 +89,8 @@
           widgetId: widget.id,
           data: { items: items }
         });
-      }
-      // #endregion select
-
-      /*
-       * [3] Compass 에 앱 실행 요청하기
-       *   - 셋째 인자로 함수를 주면 launchAppCallback 응답이 이 요청 것일 때만 불립니다.
-       *   - response 는 성공이면 'COMPLETE', 실패면 'no_app' 같은 오류 이름입니다.
-       */
-      // #region launch
-      function launchApp(appId, onResult) {
-        CompassPubSub.publish('launchApp', { appId: appId, widgetId: widget.id }, function (result) {
-          onResult(result.response === 'COMPLETE', result);
-        });
-      }
-      // #endregion launch
-
-      function onSelectionChange() {
-        const contextId = contextEditor.value;
-        const items = selected.map(function (row) {
-          return toCompassItem(row, contextId);
-        });
-        publishSelection(items);
-        log(items.length ? 'setObject + setX3DContent ' + JSON.stringify(items[0]) : 'resetObject + resetX3DContent');
+        log('setObject + setX3DContent ' + JSON.stringify(items[0]));
+        // #endregion select
       }
 
       function toggleRow(row, tr) {
@@ -198,13 +175,20 @@
           onSelectionChange();
         }
 
+        /*
+         * [2] Compass 에 앱 실행 요청하기
+         *   - 셋째 인자로 함수를 주면 launchAppCallback 응답이 이 요청 것일 때만 불립니다.
+         *   - response 는 성공이면 'COMPLETE', 실패면 'no_app' 같은 오류 이름입니다.
+         */
+        // #region launch
         function onLaunch() {
           const appId = appIdEditor.value;
           log('launchApp ' + appId);
-          launchApp(appId, function (ok, result) {
-            log('launchAppCallback ' + (ok ? '성공' : '실패') + ' ' + JSON.stringify(result));
+          CompassPubSub.publish('launchApp', { appId: appId, widgetId: widget.id }, function (result) {
+            log('launchAppCallback ' + (result.response === 'COMPLETE' ? '성공' : '실패') + ' ' + JSON.stringify(result));
           });
         }
+        // #endregion launch
 
         widget.body.empty();
         page.inject(widget.body);

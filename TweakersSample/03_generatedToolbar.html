@@ -184,19 +184,6 @@
        *                      고른 뒤의 값은 2025 는 객체, 2026 은 value 문자열이라서 data.value || data 로 읽는다.
        */
       // #region menu
-      function exportItem(title) {
-        return {
-          type: 'PushItem',
-          title: title,
-          icon: { iconName: 'doc', fontIconFamily: 1 },
-          action: {
-            callback: function () {
-              view.log('메뉴 ' + title + ' 클릭');
-            }
-          }
-        };
-      }
-
       function menuEntries() {
         return [
           {
@@ -206,7 +193,22 @@
               typeRepresentation: 'functionMenuIcon',
               tooltip: '내보내기',
               icon: { iconName: 'export', fontIconFamily: 1 },
-              value: { menu: [exportItem('CSV'), exportItem('PDF')] }
+              value: {
+                menu: [
+                  {
+                    type: 'PushItem',
+                    title: 'CSV',
+                    icon: { iconName: 'doc', fontIconFamily: 1 },
+                    action: { callback: function () { view.log('메뉴 CSV 클릭'); } }
+                  },
+                  {
+                    type: 'PushItem',
+                    title: 'PDF',
+                    icon: { iconName: 'doc', fontIconFamily: 1 },
+                    action: { callback: function () { view.log('메뉴 PDF 클릭'); } }
+                  }
+                ]
+              }
             }
           },
           {

@@ -29,6 +29,7 @@ Menu/Menu.js (2025, 2026) 의 `DS/Menu/Menu` (`show`, `hide`, `buildView` 의 �
 | `forceTouchMode` | `false` | 터치용 큰 모양 |
 
 - 기준 요소를 받는 옵션은 없습니다. 버튼 아래에 열려면 버튼의 `getBoundingClientRect()` 로 `left`, `bottom` 을 구합니다. OOTB 도 `{ position: { x: pos.left, y: pos.top + 20 } }` 처럼 계산합니다.
+- 샘플의 `addButton(글자, 함수)` 는 WebUX `Button` 을 만들어 붙입니다. 함수가 받는 `e.dsModel` 이 그 버튼입니다.
 - 메뉴는 한 번에 하나입니다. 열린 채로 `Menu.show` 를 또 부르면 앞 메뉴를 닫고(앞 콜백의 `onHide`) 새로 엽니다.
 - 메뉴는 `document.body` 끝에 붙는 `div.wux-menu` (`position: absolute`, `z-index: 100000000`)입니다. 화면 밖으로 나가면 안으로 옮기고, 높이가 모자라면 위아래 스크롤 화살표가 생깁니다.
 - 폭은 내용에 맞추되 2025 는 160 ~ 320px, 2026 은 90 ~ 320px 입니다.

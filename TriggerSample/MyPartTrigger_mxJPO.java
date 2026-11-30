@@ -25,22 +25,24 @@ public class MyPartTrigger_mxJPO {
         if (!"TRUE".equalsIgnoreCase(connected)) {
             return 0;
         }
-        return block(context, "emxFramework.MyPart.Msg.CannotDeleteConnected");
+        MqlUtil.mqlCommand(context, "notice $1", label(context, "emxFramework.MyPart.Msg.CannotDeleteConnected"));
+        return 1;
     }
 
     public int checkTitle(Context context, String[] args) throws Exception {
-        if (!isMyPart(context, args[1])) {
+        if (!PropertyUtil.getSchemaProperty(context, "type_MyPart").equals(args[1])) {
             return 0;
         }
         String title = DomainObject.newInstance(context, args[0]).getInfo(context, "attribute[Title]");
         if (title != null && !title.trim().isEmpty()) {
             return 0;
         }
-        return block(context, "emxFramework.MyPart.Msg.TitleRequired");
+        MqlUtil.mqlCommand(context, "notice $1", label(context, "emxFramework.MyPart.Msg.TitleRequired"));
+        return 1;
     }
 
     public int syncChildState(Context context, String[] args) throws Exception {
-        if (!isMyPart(context, args[1])) {
+        if (!PropertyUtil.getSchemaProperty(context, "type_MyPart").equals(args[1])) {
             return 0;
         }
         DomainObject parent = DomainObject.newInstance(context, args[0]);
@@ -74,15 +76,6 @@ public class MyPartTrigger_mxJPO {
             ContextUtil.popContext(context);
         }
         return 0;
-    }
-
-    private boolean isMyPart(Context context, String type) throws Exception {
-        return PropertyUtil.getSchemaProperty(context, "type_MyPart").equals(type);
-    }
-
-    private int block(Context context, String key) throws Exception {
-        MqlUtil.mqlCommand(context, "notice $1", label(context, key));
-        return 1;
     }
 
     private String label(Context context, String key) {

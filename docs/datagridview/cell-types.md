@@ -89,8 +89,6 @@ Tweakers.js 의 TweakerURLObject (`hyperlinkTarget` 기본값 `'_blank'`) 와 �
 
 <<< @/../DataGridViewSample/02_cellTypes.html#linkCell{js}
 
-<<< @/../DataGridViewSample/02_cellTypes.html#linkHelpers{js}
-
 링크 객체의 키입니다.
 
 | 키 | 동작 |

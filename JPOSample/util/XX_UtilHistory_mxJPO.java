@@ -19,7 +19,11 @@ public class XX_UtilHistory_mxJPO {
     public XX_UtilHistory_mxJPO(Context context, String[] args) throws Exception {
     }
 
-    private static String withoutLabel(String value) {
+    private static String valueAt(StringList values, int index) {
+        if (values == null || index < 0 || index >= values.size()) {
+            return "";
+        }
+        String value = (String) values.get(index);
         String text = value == null ? "" : value.trim();
         String[] labels = { "time:", "user:", "state:" };
         for (String label : labels) {
@@ -28,13 +32,6 @@ public class XX_UtilHistory_mxJPO {
             }
         }
         return text;
-    }
-
-    private static String valueAt(StringList values, int index) {
-        if (values == null || index < 0 || index >= values.size()) {
-            return "";
-        }
-        return withoutLabel((String) values.get(index));
     }
 
     public MapList getHistoryRows(Context context, String[] args) throws Exception {

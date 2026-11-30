@@ -307,6 +307,7 @@ initDatas([model])
 | `destroyComponent()` | 탭마다 `destroyComponent`, 탭 막대 정리, 선택 구독 해제. **화면 요소는 남음** | IssueManagement |
 | `show(models)`, `centerIt()` | 팝업 / 도킹형 창을 보이고 `initDatas` / 팝업형 창을 가운데로. 일반 패널에서는 둘 다 아무것도 안 함 | |
 
+- 크기는 위젯 `onResize` 에서 `if (panel) { panel.onInnerResize(); }` 로 맞춥니다.
 - 정리 순서는 IssueManagement 와 같습니다: 모델 `destroy()`, `destroyComponent()`, 담는 요소 비우기. OOTB 정보 앱은 창 `unload` 때 `destroyComponent()` 를 부릅니다.
 
 ::: warning ALL 이 아닌 패널의 destroyComponent 는 오류가 납니다

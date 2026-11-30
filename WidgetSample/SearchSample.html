@@ -63,9 +63,11 @@
         return (text || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
       }
 
-      function platformId() {
-        return widget.getValue('x3dPlatformId') || undefined;
+      // #region precond
+      function typePrecond(types) {
+        return 'flattenedtaxonomies:(' + types.map(function (t) { return '"types/' + t + '"'; }).join(' OR ') + ')';
       }
+      // #endregion precond
 
       function renderTable(container, rows, columns) {
         container.empty();
@@ -109,75 +111,20 @@
       // #endregion socket
 
       /*
-       * [2] 옵션: 타입 제한은 precond, 여러 개 선택은 multiSel, 이미 받은 객체는 resourceid_not_in 으로 뺍니다.
-       *   - mode 가 'furtive' 여야 결과 아래에 취소 / OK 단추가 생기고 고른 값이 돌아옵니다.
-       */
-      // #region options
-      function typePrecond(types) {
-        return 'flattenedtaxonomies:(' + types.map(function (t) { return '"types/' + t + '"'; }).join(' OR ') + ')';
-      }
-
-      function objectOptions(title, types, multiSel, excludeIds) {
-        return {
-          app_socket_id: socketId,
-          widget_id: socketId,
-          mode: 'furtive',
-          title: title,
-          multiSel: multiSel,
-          precond: typePrecond(types),
-          default_with_precond: true,
-          default_search_criteria: '',
-          show_precond: false,
-          resourceid_not_in: excludeIds,
-          source: ['3dspace'],
-          tenant: platformId(),
-          idcard_activated: false,
-          recent_search: { types: types }
-        };
-      }
-      // #endregion options
-
-      /*
-       * [3] 사람 고르기: 타입 Person 에 활성 상태 조건을 더합니다. 받은 ds6w:identifier_value 가 로그인 이름입니다.
-       */
-      // #region person
-      function personOptions(title, multiSel) {
-        const options = objectOptions(title, ['Person'], multiSel, []);
-        options.precond = 'flattenedtaxonomies:"types/Person" AND current:"active"';
-        return options;
-      }
-      // #endregion person
-
-      /*
-       * [4] 열기: 같은 옵션을 RegisterContext(검색 규칙 저장)와 InContextSearch(3DSearch 열기, 첫 검색)에 보냅니다.
-       */
-      // #region open
-      function openSearch(options) {
-        const s = getSocket();
-        s.dispatchEvent('RegisterContext', options);
-        s.dispatchEvent('InContextSearch', options);
-      }
-      // #endregion open
-
-      /*
-       * [5] 받기: Selected_Objects_search 는 고른 결과 배열입니다 (하나도 고르지 않으면 오지 않음).
+       * [2] 받기: Selected_Objects_search 는 고른 결과 배열입니다 (하나도 고르지 않으면 오지 않음).
        *   - 'ds6w:label' 같은 표시 값은 HTML 이스케이프되어 있어 원래 값인 '이름_value' 키를 씁니다.
        */
       // #region receive
-      function toItem(obj) {
-        return {
-          id: obj.id,
-          label: obj['ds6w:label_value'],
-          name: obj['ds6w:identifier_value'],
-          type: obj['ds6w:type_value']
-        };
-      }
-
       function onSelected(objects) {
         const known = picked.map(function (p) { return p.id; });
-        objects.map(toItem).forEach(function (item) {
-          if (known.indexOf(item.id) === -1) {
-            picked.push(item);
+        objects.forEach(function (obj) {
+          if (known.indexOf(obj.id) === -1) {
+            picked.push({
+              id: obj.id,
+              label: obj['ds6w:label_value'],
+              name: obj['ds6w:identifier_value'],
+              type: obj['ds6w:type_value']
+            });
           }
         });
         renderPicked();
@@ -186,7 +133,7 @@
       // #endregion receive
 
       /*
-       * [6] OK / Apply / 취소는 InContextSearch_Response 의 selected_command 로 나눕니다.
+       * [3] OK / Apply / 취소는 InContextSearch_Response 의 selected_command 로 나눕니다.
        *   - selected_data 는 3DXContent 형식이고 취소에는 없습니다.
        */
       // #region response
@@ -198,7 +145,7 @@
       // #endregion response
 
       /*
-       * [7] 닫기와 해제
+       * [4] 닫기와 해제
        *   - 3DSearch 창이 닫히면 onCloseTransient 가 모든 소켓에 오므로 in_apps_search.widget_id 로 내 등록인지 봅니다.
        *   - 소켓을 버릴 때는 UnregisterContext, deleteSocket, disconnect 순서로 부릅니다.
        */
@@ -226,103 +173,6 @@
         socket = null;
       }
       // #endregion close
-
-      /*
-       * [8] 3DSearch 주소: Compass 의 3DSearch 주소 끝에 /federated 가 없으면 붙입니다 (3DSearch 화면 코드와 같은 방식).
-       */
-      // #region fed-url
-      function getFederatedUrl(callback) {
-        CompassServices.getServiceUrl({
-          serviceName: '3DSearch',
-          platformId: platformId(),
-          onComplete: function (url) {
-            if (typeof url !== 'string' || !url) {
-              callback(null);
-              return;
-            }
-            callback(url.lastIndexOf('/federated') === -1 ? url + '/federated' : url);
-          },
-          onFailure: function () {
-            callback(null);
-          }
-        });
-      }
-      // #endregion fed-url
-
-      /*
-       * [9] 글자로 검색: POST <3DSearch>/federated/search
-       *   - query 는 precond 와 같은 문법입니다. 사용자 입력에서 SearchWidget 의 ForbiddenChar 와 같은 글자를 뺍니다.
-       *   - login 에 3DSpace SecurityContext 를 넣습니다 (3DSearch 화면도 넣음).
-       */
-      // #region fed-search
-      function cleanText(text) {
-        return (text || '').replace(/["#$@%*,?\\<>[\]|:]/g, ' ').trim();
-      }
-
-      function federatedSearch(baseUrl, text, types, securityContext, callback) {
-        const words = cleanText(text);
-        const parts = [];
-        if (words) {
-          parts.push('([ds6w:label]:(*' + words + '*) OR [ds6w:identifier]:(*' + words + '*))');
-        }
-        if (types.length) {
-          parts.push(typePrecond(types));
-        }
-        const body = {
-          label: 'XXSearch-' + Date.now(),
-          query: parts.length ? parts.join(' AND ') : '#all',
-          select_predicate: ['ds6w:label', 'ds6w:identifier', 'ds6w:type', 'ds6wg:revision', 'ds6w:status', 'ds6w:modified'],
-          order_field: 'relevance',
-          order_by: 'desc',
-          nresults: 20,
-          start: '0',
-          source: ['3dspace'],
-          tenant: platformId(),
-          locale: widget.lang
-        };
-        if (securityContext) {
-          body.login = { '3dspace': { SecurityContext: securityContext } };
-        }
-        WAFData.authenticatedRequest(baseUrl + '/search', {
-          method: 'POST',
-          type: 'json',
-          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-          data: JSON.stringify(body),
-          onComplete: function (response) {
-            callback(null, response);
-          },
-          onFailure: function (error) {
-            callback(error);
-          }
-        });
-      }
-      // #endregion fed-search
-
-      /*
-       * [10] 응답 읽기: results[].attributes[] 의 name / value 를 객체로 바꿉니다.
-       *   - 같은 name 이 여러 번 오면 여러 값입니다. 소스별 오류는 성공 응답의 infos.sources[].error 에 옵니다.
-       */
-      // #region fed-parse
-      function toRows(response) {
-        return (response.results || []).map(function (result) {
-          const item = {};
-          (result.attributes || []).forEach(function (attr) {
-            const prev = item[attr.name];
-            item[attr.name] = prev === undefined ? attr.value : [].concat(prev, attr.value);
-          });
-          return item;
-        });
-      }
-
-      function sourceErrors(response) {
-        const sources = (response.infos && response.infos.sources) || [];
-        return sources.filter(function (s) {
-          return s.error;
-        }).map(function (s) {
-          return s.name + ' ' + (s.error.errorCode || '') + ' ' + (s.error.errorMessage || '');
-        });
-      }
-      // #endregion fed-parse
 
       function build() {
         const page = UWA.createElement('div', { 'class': 'ss-page' });
@@ -359,21 +209,66 @@
         renderPicked();
         renderTable(foundEl, [], FOUND_COLUMNS);
 
+        /*
+         * [5] 열기: 옵션을 만들어 같은 것을 RegisterContext(검색 규칙 저장)와 InContextSearch(3DSearch 열기, 첫 검색)에 보냅니다.
+         *   - 타입 제한은 precond, 여러 개 선택은 multiSel, 이미 받은 객체는 resourceid_not_in 으로 뺍니다.
+         *   - mode 가 'furtive' 여야 결과 아래에 취소 / OK 단추가 생기고 고른 값이 돌아옵니다.
+         */
+        // #region open
         function onOpenObjects() {
           const types = splitTypes(typesEditor.value);
           if (!types.length) {
             log('타입을 넣습니다.');
             return;
           }
-          const exclude = excludeToggle.checkFlag ? picked.map(function (p) { return p.id; }) : [];
-          openSearch(objectOptions(titleEditor.value, types, multiToggle.checkFlag, exclude));
+          const options = {
+            app_socket_id: socketId,
+            widget_id: socketId,
+            mode: 'furtive',
+            title: titleEditor.value,
+            multiSel: multiToggle.checkFlag,
+            precond: typePrecond(types),
+            default_with_precond: true,
+            default_search_criteria: '',
+            show_precond: false,
+            resourceid_not_in: excludeToggle.checkFlag ? picked.map(function (p) { return p.id; }) : [],
+            source: ['3dspace'],
+            tenant: widget.getValue('x3dPlatformId') || undefined,
+            idcard_activated: false,
+            recent_search: { types: types }
+          };
+          getSocket().dispatchEvent('RegisterContext', options);
+          getSocket().dispatchEvent('InContextSearch', options);
           log('InContextSearch ' + types.join(', '));
         }
+        // #endregion open
 
+        /*
+         * [6] 사람 고르기: 같은 옵션에서 precond 를 타입 Person 과 활성 상태 조건으로 바꿉니다. 받은 ds6w:identifier_value 가 로그인 이름입니다.
+         */
+        // #region person
         function onOpenPerson() {
-          openSearch(personOptions('Select people', multiToggle.checkFlag));
+          const options = {
+            app_socket_id: socketId,
+            widget_id: socketId,
+            mode: 'furtive',
+            title: 'Select people',
+            multiSel: multiToggle.checkFlag,
+            precond: 'flattenedtaxonomies:"types/Person" AND current:"active"',
+            default_with_precond: true,
+            default_search_criteria: '',
+            show_precond: false,
+            resourceid_not_in: [],
+            source: ['3dspace'],
+            tenant: widget.getValue('x3dPlatformId') || undefined,
+            idcard_activated: false,
+            recent_search: { types: ['Person'] }
+          };
+          getSocket().dispatchEvent('RegisterContext', options);
+          getSocket().dispatchEvent('InContextSearch', options);
           log('InContextSearch Person');
         }
+        // #endregion person
 
         function onRelease() {
           destroySocket();
@@ -385,25 +280,83 @@
           renderPicked();
         }
 
+        /*
+         * [7] 글자로 검색: POST <3DSearch>/federated/search
+         *   - 주소: Compass 의 3DSearch 주소 끝에 /federated 가 없으면 붙입니다 (3DSearch 화면 코드와 같은 방식).
+         *   - query 는 precond 와 같은 문법입니다. 사용자 입력에서 SearchWidget 의 ForbiddenChar 와 같은 글자를 뺍니다.
+         *   - login 에 3DSpace SecurityContext 를 넣습니다 (3DSearch 화면도 넣음).
+         *   - 응답 읽기: results[].attributes[] 의 name / value 를 객체로 바꿉니다. 같은 name 이 여러 번 오면 여러 값입니다.
+         *   - 소스별 오류는 성공 응답의 infos.sources[].error 에 옵니다.
+         */
+        // #region fed-search
         function onFederatedSearch() {
           const types = splitTypes(typesEditor.value);
-          getFederatedUrl(function (baseUrl) {
-            if (!baseUrl) {
-              log('3DSearch 주소를 얻지 못했습니다.');
-              return;
-            }
-            federatedSearch(baseUrl, textEditor.value, types, (contextEditor.value || '').trim(), function (error, response) {
-              if (error) {
-                log('federated search 실패: ' + (error.message || error));
+          const words = (textEditor.value || '').replace(/["#$@%*,?\\<>[\]|:]/g, ' ').trim();
+          const securityContext = (contextEditor.value || '').trim();
+          CompassServices.getServiceUrl({
+            serviceName: '3DSearch',
+            platformId: widget.getValue('x3dPlatformId') || undefined,
+            onComplete: function (url) {
+              if (typeof url !== 'string' || !url) {
+                log('3DSearch 주소를 얻지 못했습니다.');
                 return;
               }
-              const rows = toRows(response);
-              renderTable(foundEl, rows, FOUND_COLUMNS);
-              log('federated search ' + rows.length + ' / ' + (response.infos ? response.infos.nmatches : '?'));
-              sourceErrors(response).forEach(function (e) { log('소스 오류 ' + e); });
-            });
+              const baseUrl = url.lastIndexOf('/federated') === -1 ? url + '/federated' : url;
+              const parts = [];
+              if (words) {
+                parts.push('([ds6w:label]:(*' + words + '*) OR [ds6w:identifier]:(*' + words + '*))');
+              }
+              if (types.length) {
+                parts.push(typePrecond(types));
+              }
+              const body = {
+                label: 'XXSearch-' + Date.now(),
+                query: parts.length ? parts.join(' AND ') : '#all',
+                select_predicate: ['ds6w:label', 'ds6w:identifier', 'ds6w:type', 'ds6wg:revision', 'ds6w:status', 'ds6w:modified'],
+                order_field: 'relevance',
+                order_by: 'desc',
+                nresults: 20,
+                start: '0',
+                source: ['3dspace'],
+                tenant: widget.getValue('x3dPlatformId') || undefined,
+                locale: widget.lang
+              };
+              if (securityContext) {
+                body.login = { '3dspace': { SecurityContext: securityContext } };
+              }
+              WAFData.authenticatedRequest(baseUrl + '/search', {
+                method: 'POST',
+                type: 'json',
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+                data: JSON.stringify(body),
+                onComplete: function (response) {
+                  const rows = (response.results || []).map(function (result) {
+                    const item = {};
+                    (result.attributes || []).forEach(function (attr) {
+                      const prev = item[attr.name];
+                      item[attr.name] = prev === undefined ? attr.value : [].concat(prev, attr.value);
+                    });
+                    return item;
+                  });
+                  renderTable(foundEl, rows, FOUND_COLUMNS);
+                  log('federated search ' + rows.length + ' / ' + (response.infos ? response.infos.nmatches : '?'));
+                  ((response.infos && response.infos.sources) || []).forEach(function (s) {
+                    if (s.error) {
+                      log('소스 오류 ' + s.name + ' ' + (s.error.errorCode || '') + ' ' + (s.error.errorMessage || ''));
+                    }
+                  });
+                },
+                onFailure: function (error) {
+                  log('federated search 실패: ' + (error.message || error));
+                }
+              });
+            },
+            onFailure: function () {
+              log('3DSearch 주소를 얻지 못했습니다.');
+            }
           });
         }
+        // #endregion fed-search
 
         widget.body.empty();
         page.inject(widget.body);

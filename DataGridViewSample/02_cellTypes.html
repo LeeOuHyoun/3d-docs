@@ -205,56 +205,50 @@
            *   func             : 누르면 func({ context }) 호출. context 는 그 셀의 cellInfos 라 context.nodeModel 이 그 행
            *   (Tweakers.js TweakerURLObject, DataGridView.js 가 semantics.executionContext 에 cellInfos 를 넣음)
            *
+           *   값이 객체라서 정렬할 값(getCellValueForSort)과 내보낼 글자(getCellValueForExport)는 따로 돌려준다.
+           *     getCellValueForSort 는 cellInfos 가 아니라 (nodeModel, dataIndex) 를 받는다.
+           *     getCellValueForExport 는 getAsCSV 가 머리글 행에도 부르고 이때 nodeModel 이 없다. undefined 면 머리글은 컬럼 text.
+           *     넣지 않으면 정렬할 값이 없고, 내보내기는 링크 객체를 JSON 문자열로 쓴다. (아래 열기 컬럼)
+           *   찾기(Ctrl+F)는 따로 넣지 않아도 셀에 보이는 label 로 찾는다.
            *   링크를 누르면 그리드 click 이벤트도 같이 발생한다.
            */
           // #region linkCell
-          linkColumn({ text: '도면 (url 가공)', dataIndex: 'drawingLink', width: 150, hyperlinkTarget: '_self' }, drawingLabel, function (node) {
-            return { url: '#part=', parameters: encodeURIComponent(node.options.label) };
-          }),
-          linkColumn({ text: '열기 (func)', dataIndex: 'openAction', width: 130 }, openLabel, function () {
-            return { func: openRow };
-          })
+          {
+            text: '도면 (url 가공)',
+            dataIndex: 'drawingLink',
+            width: 150,
+            typeRepresentation: 'url',
+            hyperlinkTarget: '_self',
+            getCellValue: function (cellInfos) {
+              const partNo = cellInfos.nodeModel.options.label;
+              return { label: '도면 ' + partNo.replace('PRT-', 'DRW-'), url: '#part=', parameters: encodeURIComponent(partNo) };
+            },
+            getCellValueForSort: function (nodeModel) {
+              return nodeModel.options.label;
+            },
+            getCellValueForExport: function (cellInfos) {
+              return cellInfos.nodeModel ? '도면 ' + cellInfos.nodeModel.options.label.replace('PRT-', 'DRW-') : undefined;
+            }
+          },
+          {
+            text: '열기 (func)',
+            dataIndex: 'openAction',
+            width: 130,
+            typeRepresentation: 'url',
+            getCellValue: function (cellInfos) {
+              return {
+                label: cellInfos.nodeModel.getAttributeValue('title') + ' 열기',
+                func: function (args) {
+                  const node = args.context.nodeModel;
+                  document.getElementById('dump').textContent = '열기: ' + node.options.label + ' / ' + node.getAttributeValue('title');
+                }
+              };
+            }
+          }
           // #endregion linkCell
         ]
       });
       grid.inject(document.getElementById('grid'));
-
-      /*
-       * 링크 컬럼 보조 함수
-       *   값이 객체라서 정렬할 값(getCellValueForSort)과 내보낼 글자(getCellValueForExport)를 따로 돌려준다.
-       *     getCellValueForSort 는 cellInfos 가 아니라 (nodeModel, dataIndex) 를 받는다.
-       *     getCellValueForExport 는 getAsCSV 가 머리글 행에도 부르고 이때 nodeModel 이 없다.
-       *     문자열이 아닌 값을 돌려주면 머리글은 컬럼 text 를 쓴다. (DataGridView.js getAsCSV)
-       *     넣지 않으면 정렬할 값이 없고, 내보내기는 { label, url } 객체를 JSON 문자열로 쓴다.
-       *   찾기(Ctrl+F)는 따로 넣지 않아도 셀에 보이는 label 로 찾는다.
-       */
-      // #region linkHelpers
-      function linkColumn(column, getLabel, getLink) {
-        return Object.assign({
-          typeRepresentation: 'url',
-          getCellValue: function (cellInfos) {
-            return Object.assign({ label: getLabel(cellInfos.nodeModel) }, getLink(cellInfos.nodeModel));
-          },
-          getCellValueForSort: getLabel,
-          getCellValueForExport: function (cellInfos) {
-            return cellInfos.nodeModel ? getLabel(cellInfos.nodeModel) : undefined;
-          }
-        }, column);
-      }
-
-      function drawingLabel(node) {
-        return '도면 ' + node.options.label.replace('PRT-', 'DRW-');
-      }
-
-      function openLabel(node) {
-        return node.getAttributeValue('title') + ' 열기';
-      }
-
-      function openRow(args) {
-        const node = args.context.nodeModel;
-        document.getElementById('dump').textContent = '열기: ' + node.options.label + ' / ' + node.getAttributeValue('title');
-      }
-      // #endregion linkHelpers
 
       /*
        * [3] 편집 결과 확인용 (그리드 설정과는 무관)

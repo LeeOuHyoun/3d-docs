@@ -51,26 +51,22 @@
         document.getElementById(id).addEventListener('click', fn);
       }
 
-      function sub(eventName, fn) {
-        tokens.push(Events.subscribe({ event: eventName }, fn));
-      }
-
       /* [1] 'sample/name' 으로 구독, '/sample//name/' 으로 발행해도 같은 이벤트 */
-      sub('sample/name', function (data) { log('[1] 받음 data = ' + JSON.stringify(data)); });
+      tokens.push(Events.subscribe({ event: 'sample/name' }, function (data) { log('[1] 받음 data = ' + JSON.stringify(data)); }));
       on('btnName', function () {
         Events.publish({ event: '/sample//name/', data: { id: 'PRT-0001' } });
       });
 
       /* [2] 나중에 구독한 함수가 먼저 호출됨 */
-      sub('sample/order', function () { log('[2] 첫 번째로 구독한 함수'); });
-      sub('sample/order', function () { log('[2] 두 번째로 구독한 함수'); });
+      tokens.push(Events.subscribe({ event: 'sample/order' }, function () { log('[2] 첫 번째로 구독한 함수'); }));
+      tokens.push(Events.subscribe({ event: 'sample/order' }, function () { log('[2] 두 번째로 구독한 함수'); }));
       on('btnOrder', function () {
         Events.publish({ event: 'sample/order' });
       });
 
       /* [3] 구독 함수에서 예외가 나면 나머지는 호출되지 않음 */
-      sub('sample/error', function () { log('[3] 먼저 구독한 함수 (호출되지 않아야 함)'); });
-      sub('sample/error', function () { throw new Error('구독 함수 오류'); });
+      tokens.push(Events.subscribe({ event: 'sample/error' }, function () { log('[3] 먼저 구독한 함수 (호출되지 않아야 함)'); }));
+      tokens.push(Events.subscribe({ event: 'sample/error' }, function () { throw new Error('구독 함수 오류'); }));
       on('btnError', function () {
         try {
           Events.publish({ event: 'sample/error' });

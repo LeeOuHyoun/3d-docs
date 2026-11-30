@@ -212,72 +212,64 @@
       // #endregion delayed
 
       /*
-       * [응답 넘기기] dataSource 방식(C, D, E)이 같이 쓰는 함수
-       *   params.successCallback(rows, lastRow, numberOfChildren) : 객체 한 개가 아니라 인자 여러 개로 넘긴다.
-       *     rows             : 요청 범위의 행 객체 배열. { dataIndex: 값 } 모양. tree 가 트리 컬럼 값
-       *     lastRow          : -1 = 뒤에 행이 더 있음. 1 이상 = 이번이 마지막 묶음
-       *     numberOfChildren : 전체 행 수. virtuallyLoadAllModelItems: true 에서만 넘긴다 (없으면 예외).
-       *                        기본 방식에서 넘기면 스크롤 막대가 전체 길이가 되지만, 멀리 건너뛴 자리는 빈 행으로 남고 요청이 나가지 않는다.
-       *   params.failCallback() : 실패했거나 행이 0건일 때
-       */
-      // #region answer
-      function answer(params, result, sendTotal) {
-        if (!result.items.length) {
-          params.failCallback();
-          return;
-        }
-        const lastRow = result.total <= params.request.endRow + 1 ? result.total : -1;
-        if (sendTotal) {
-          params.successCallback(result.items, lastRow, result.total);
-        } else {
-          params.successCallback(result.items, lastRow);
-        }
-      }
-      // #endregion answer
-
-      /*
        * [방식 C] dataSource 기본 방식
        *   DataSourceBase 객체를 만들어 getModelItems 를 덮어쓰고 그리드 옵션 dataSource 에 넣는다. treeDocument 는 넣지 않는다.
        *   그리드가 행이 필요할 때 getModelItems(params) 를 부른다.
        *     params.request.startRow ~ endRow : 요청 범위 (endRow 행까지 포함)
        *     params.request.sortModel         : 지금 정렬 조건. 헤더를 눌러 정렬하면 행을 비우고 0행부터 다시 요청한다.
        *   그리드는 받은 행을 정렬하지 않는다. sortModel 대로 서버가 정렬해서 돌려준다.
+       *   응답은 params.successCallback(rows, lastRow) 로 넘긴다. 객체 한 개가 아니라 인자 여러 개다.
+       *     rows    : 요청 범위의 행 객체 배열. { dataIndex: 값 } 모양. tree 가 트리 컬럼 값
+       *     lastRow : -1 = 뒤에 행이 더 있음. 1 이상 = 이번이 마지막 묶음
+       *   실패했거나 행이 0건이면 params.failCallback() 을 부른다.
        */
       // #region dataSource
-      function createDataSource(sendTotal) {
+      function createDataSourceGrid() {
         const dataSource = new DataSourceBase();
         dataSource.numberOfRowsPerRequest = 200;
         dataSource.getModelItems = function (params) {
           const request = params.request;
           loadRows(request.startRow, request.endRow - request.startRow + 1, request.sortModel, keyword).then(function (result) {
-            answer(params, result, sendTotal);
+            if (!result.items.length) {
+              params.failCallback();
+              return;
+            }
+            const lastRow = result.total <= request.endRow + 1 ? result.total : -1;
+            params.successCallback(result.items, lastRow);
           }, function () {
             params.failCallback();
           });
         };
-        return dataSource;
-      }
-
-      function createDataSourceGrid() {
-        return new DataGridView({
-          dataSource: createDataSource(false),
-          columns: COLUMNS
-        });
+        return new DataGridView({ dataSource: dataSource, columns: COLUMNS });
       }
       // #endregion dataSource
 
       /*
        * [방식 D] 스크롤 막대를 처음부터 전체 길이로
-       *   virtuallyLoadAllModelItems: true 를 같이 주면 스크롤 막대가 전체 행 수에 맞춰지고,
-       *   멀리 건너뛰면 그 위치의 묶음만 요청한다. successCallback 의 세 번째 인자(전체 행 수)가 꼭 있어야 한다.
+       *   방식 C 와 다른 곳은 두 군데다.
+       *     그리드 옵션 virtuallyLoadAllModelItems: true
+       *     successCallback 의 세 번째 인자(전체 행 수). 이 방식에서는 꼭 넘겨야 한다 (없으면 예외).
+       *   스크롤 막대가 전체 행 수에 맞춰지고, 멀리 건너뛰면 그 위치의 묶음만 요청한다.
+       *   기본 방식(C)에서 세 번째 인자를 넘기면 스크롤 막대는 전체 길이가 되지만, 멀리 건너뛴 자리는 빈 행으로 남고 요청이 나가지 않는다.
        */
       // #region virtual
       function createVirtualGrid() {
-        return new DataGridView({
-          dataSource: createDataSource(true),
-          virtuallyLoadAllModelItems: true,
-          columns: COLUMNS
-        });
+        const dataSource = new DataSourceBase();
+        dataSource.numberOfRowsPerRequest = 200;
+        dataSource.getModelItems = function (params) {
+          const request = params.request;
+          loadRows(request.startRow, request.endRow - request.startRow + 1, request.sortModel, keyword).then(function (result) {
+            if (!result.items.length) {
+              params.failCallback();
+              return;
+            }
+            const lastRow = result.total <= request.endRow + 1 ? result.total : -1;
+            params.successCallback(result.items, lastRow, result.total);
+          }, function () {
+            params.failCallback();
+          });
+        };
+        return new DataGridView({ dataSource: dataSource, virtuallyLoadAllModelItems: true, columns: COLUMNS });
       }
       // #endregion virtual
 
@@ -312,11 +304,16 @@
           const keys = request.groupKeys;
           const parentId = keys.length ? keys[keys.length - 1] : null;
           loadChildRows(parentId, request.startRow, request.endRow - request.startRow + 1).then(function (result) {
+            if (!result.items.length) {
+              params.failCallback();
+              return;
+            }
             result.items.forEach(function (row) {
               row.stringIdentifier = row.tree;
               row.wux_group = row.hasChildren;
             });
-            answer(params, result);
+            const lastRow = result.total <= request.endRow + 1 ? result.total : -1;
+            params.successCallback(result.items, lastRow);
           }, function () {
             params.failCallback();
           });
@@ -324,18 +321,6 @@
         return new DataGridView({ dataSource: dataSource, columns: COLUMNS });
       }
       // #endregion children
-
-      /*
-       * [조건을 바꿔 처음부터 다시 불러오기] 방식 C, D
-       *   검색어 같은 조건은 변수(keyword)에 두고, 바뀌면 grid.resetTreeDocument() 를 부른다.
-       *   불러온 행과 선택이 모두 비워지고 0행부터 다시 요청한다. dataSource 그리드에서만 동작한다.
-       */
-      // #region reload
-      function search(text) {
-        keyword = text;
-        grid.resetTreeDocument();
-      }
-      // #endregion reload
 
       const builders = {
         infinite: createInfiniteGrid,
@@ -364,13 +349,21 @@
         });
       });
 
+      /*
+       * [조건을 바꿔 처음부터 다시 불러오기] 방식 C, D
+       *   검색어 같은 조건은 변수(keyword)에 두고, 바뀌면 grid.resetTreeDocument() 를 부른다.
+       *   불러온 행과 선택이 모두 비워지고 0행부터 다시 요청한다. dataSource 그리드에서만 동작한다.
+       */
+      // #region reload
       document.getElementById('btnSearch').addEventListener('click', function () {
         if (!grid.dataSource) {
           writeLog('검색은 dataSource 방식(C, D)에서 동작합니다.');
           return;
         }
-        search(document.getElementById('keyword').value);
+        keyword = document.getElementById('keyword').value;
+        grid.resetTreeDocument();
       });
+      // #endregion reload
 
       /*
        * [코드에서 다시 요청하기] 방식 B

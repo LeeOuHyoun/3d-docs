@@ -187,10 +187,6 @@
        *   3) 실패 : 편집 내용을 그대로 둔다. 다시 저장하거나 되돌리기를 누를 수 있다.
        */
       // #region saveAll
-      function hasState(node, state) {
-        return (node.getChangeStates() & state) !== 0;
-      }
-
       document.getElementById('btnSave').addEventListener('click', function () {
         if (!treeDocumentB.hasPendingChanges()) {
           writeLog('[B] 저장할 변경이 없습니다.');
@@ -198,7 +194,7 @@
         }
         const allNodes = treeDocumentB.getAllDescendants();
         const removedNodes = allNodes.filter(function (node) {
-          return hasState(node, WUXModelChangeStates.NodeToBeRemoved);
+          return (node.getChangeStates() & WUXModelChangeStates.NodeToBeRemoved) !== 0;
         });
         const changedNodes = allNodes.filter(function (node) {
           return node.getChangeStates() !== WUXModelChangeStates.Unchanged && removedNodes.indexOf(node) === -1;

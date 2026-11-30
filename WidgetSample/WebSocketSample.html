@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
   <title>WebSocket Sample</title>
   <meta name="author" content="sample" />
-  <meta name="description" content="WebSocket sample: connect a widget to an external WebSocket server with the browser WebSocket or the bundled socket.io-client 4.7.4" />
+  <meta name="description" content="WebSocket sample: connect a widget to an external WebSocket server with the browser WebSocket" />
   <meta name="autoRefresh" content="0" />
 
   <link rel="stylesheet" type="text/css" href="../c/UWA/assets/css/standalone.css" />
@@ -16,11 +16,6 @@
   <widget:preferences>
     <widget:preference name="x3dPlatformId" type="hidden" defaultValue=""></widget:preference>
     <widget:preference name="serverUrl" type="text" label="WebSocket server" defaultValue=""></widget:preference>
-    <widget:preference name="client" type="list" label="Client" defaultValue="native">
-      <widget:option value="native" label="WebSocket (browser)"></widget:option>
-      <widget:option value="socketio" label="socket.io-client 4.7.4"></widget:option>
-    </widget:preference>
-    <widget:preference name="socketPath" type="text" label="socket.io path" defaultValue="/socket.io"></widget:preference>
     <widget:preference name="passportService" type="text" label="3DPassport service (token)" defaultValue=""></widget:preference>
   </widget:preferences>
 
@@ -36,12 +31,11 @@
   //<![CDATA[
     require([
       'UWA/Core',
-      'DS/DSNodeSocketioClient_4.7.4/DSNodeSocketioClient_4.7.4',
       'DS/PlatformAPI/PlatformAPI',
       'DS/WAFData/WAFData',
       'DS/Controls/Button',
       'DS/Controls/LineEditor'
-    ], function (UWA, io, PlatformAPI, WAFData, Button, LineEditor) {
+    ], function (UWA, PlatformAPI, WAFData, Button, LineEditor) {
       'use strict';
 
       const MAX_TRIES = 10;
@@ -115,97 +109,56 @@
 
       /*
        * [3] 브라우저 WebSocket: 다시 연결은 직접 만듭니다 (1, 2, 4 ... 최대 30 초 간격, MAX_TRIES 번).
-       *   - 메시지는 문자열만 오가므로 { type, data } JSON 으로 주고받습니다. 연결되면 먼저 auth 를 보냅니다.
+       *   - 메시지는 문자열만 오가므로 { type, data } JSON 으로 주고받습니다.
+       *   - 연결될 때마다(다시 연결 포함) 토큰을 새로 받아 auth 로 먼저 보냅니다 (OOTB 의 new_user, login 과 같은 순서).
+       *   - 직접 닫았거나 새 연결로 바꾼 소켓은 event.target 이 지금의 socket 이 아니므로 다시 열지 않습니다.
        */
       // #region native
-      function openNative(url, handlers) {
-        let socket = null;
-        let timer = null;
-        let tries = 0;
-        let closedByUser = false;
+      let socketUrl = '';
+      let socket = null;
+      let timer = null;
+      let tries = 0;
 
-        function connect() {
-          socket = new WebSocket(url);
-          socket.onopen = function () {
-            tries = 0;
-            handlers.onOpen();
-          };
-          socket.onmessage = function (event) {
-            handlers.onMessage(event.data);
-          };
-          socket.onerror = function () {
-            handlers.onError('error');
-          };
-          socket.onclose = function (event) {
-            handlers.onClose(event.code + ' ' + (event.reason || ''));
-            if (!closedByUser && tries < MAX_TRIES) {
-              timer = setTimeout(connect, Math.min(30000, 1000 * Math.pow(2, tries++)));
+      function openSocket() {
+        socket = new WebSocket(socketUrl);
+        socket.onopen = function (event) {
+          tries = 0;
+          setState('연결됨');
+          log('open');
+          getAccessToken().then(function (token) {
+            if (token && socket === event.target) {
+              socket.send(JSON.stringify({ type: 'auth', data: { token: token, tenant: widget.getValue('x3dPlatformId') } }));
+              log('auth 보냄');
             }
-          };
-        }
-
-        connect();
-        return {
-          isOpen: function () { return socket.readyState === WebSocket.OPEN; },
-          send: function (type, data) { socket.send(JSON.stringify({ type: type, data: data })); },
-          ensure: function () {
-            if (!closedByUser && socket.readyState === WebSocket.CLOSED) {
-              clearTimeout(timer);
-              tries = 0;
-              connect();
-            }
-          },
-          close: function () {
-            closedByUser = true;
-            clearTimeout(timer);
-            socket.close(1000, 'widget closed');
+          }, function (error) {
+            log('토큰 실패: ' + error.message);
+          });
+        };
+        socket.onmessage = function (event) {
+          log('받음 ' + (typeof event.data === 'string' ? event.data : JSON.stringify(event.data)));
+        };
+        socket.onerror = function () {
+          log('error');
+        };
+        socket.onclose = function (event) {
+          log('close ' + event.code + ' ' + (event.reason || ''));
+          if (event.target !== socket) {
+            return;
+          }
+          setState('끊김');
+          if (tries < MAX_TRIES) {
+            timer = setTimeout(openSocket, Math.min(30000, 1000 * Math.pow(2, tries++)));
           }
         };
       }
       // #endregion native
 
       /*
-       * [4] socket.io-client 4.7.4 (DS/DSNodeSocketioClient_4.7.4): OOTB 와 같이 transports 를 websocket 하나로 둡니다.
-       *   - 다시 연결은 socket.io 가 합니다. 이벤트 이름으로 주고받으므로 JSON 으로 감쌀 필요가 없습니다.
-       *   - path 는 서버 설정과 같아야 합니다 (socket.io 기본 '/socket.io', RTDriver 는 '/socketio.rtc').
-       */
-      // #region socketio
-      function openSocketIo(url, handlers) {
-        const socket = io(url, {
-          path: String(widget.getValue('socketPath') || '/socket.io'),
-          transports: ['websocket'],
-          reconnection: true,
-          reconnectionAttempts: MAX_TRIES,
-          reconnectionDelayMax: 30000,
-          timeout: 10000
-        });
-        socket.on('connect', handlers.onOpen);
-        socket.on('message', handlers.onMessage);
-        socket.on('connect_error', function (error) { handlers.onError(error.message); });
-        socket.on('disconnect', handlers.onClose);
-        socket.io.on('reconnect_attempt', function (count) { handlers.onError('reconnect_attempt ' + count); });
-        return {
-          isOpen: function () { return socket.connected; },
-          send: function (type, data) { socket.emit(type, data); },
-          ensure: function () {
-            if (!socket.connected && !socket.active) {
-              socket.connect();
-            }
-          },
-          close: function () { socket.disconnect(); }
-        };
-      }
-      // #endregion socketio
-
-      /*
-       * [5] 연결, 인증, 정리
-       *   - 연결될 때마다(다시 연결 포함) 토큰을 새로 받아 auth 로 보냅니다 (OOTB 의 new_user, login 과 같은 순서).
+       * [4] 연결, 정리
        *   - 탭이 다시 보이거나 네트워크가 돌아오면 끊긴 연결을 다시 엽니다 (NotificationManager 의 visibilitychange, online).
        *   - 위젯을 지우거나 페이지를 떠날 때 pagehide 에서 닫습니다. 설정을 바꾸면 닫고 다시 엽니다.
        */
       // #region connect
-      let client = null;
-
       function connect() {
         disconnect();
         const serverUrl = widget.getValue('serverUrl');
@@ -213,50 +166,27 @@
           log('설정에서 WebSocket server 를 넣습니다.');
           return;
         }
-        const url = toSocketUrl(serverUrl);
-        const open = widget.getValue('client') === 'socketio' ? openSocketIo : openNative;
+        socketUrl = toSocketUrl(serverUrl);
+        tries = 0;
         setState('연결 중');
-        log('connect ' + url + ' (' + widget.getValue('client') + ')');
-        const current = open(url, {
-          onOpen: function () {
-            setState('연결됨');
-            log('open');
-            getAccessToken().then(function (token) {
-              if (token && client === current) {
-                current.send('auth', { token: token, tenant: widget.getValue('x3dPlatformId') });
-                log('auth 보냄');
-              }
-            }, function (error) {
-              log('토큰 실패: ' + error.message);
-            });
-          },
-          onMessage: function (data) {
-            log('받음 ' + (typeof data === 'string' ? data : JSON.stringify(data)));
-          },
-          onError: function (text) {
-            log(text);
-          },
-          onClose: function (reason) {
-            if (client === current) {
-              setState('끊김');
-            }
-            log('close ' + reason);
-          }
-        });
-        client = current;
+        log('connect ' + socketUrl);
+        openSocket();
       }
 
       function disconnect() {
-        if (client) {
-          client.close();
-          client = null;
+        if (socket) {
+          clearTimeout(timer);
+          socket.close(1000, 'widget closed');
+          socket = null;
           setState('닫음');
         }
       }
 
       function ensureConnected() {
-        if (client && !document.hidden) {
-          client.ensure();
+        if (socket && !document.hidden && socket.readyState === WebSocket.CLOSED) {
+          clearTimeout(timer);
+          tries = 0;
+          openSocket();
         }
       }
 
@@ -283,12 +213,12 @@
         logEl = UWA.createElement('div', { 'class': 'ws-log' }).inject(page);
 
         function onSend() {
-          if (!client || !client.isOpen()) {
+          if (!socket || socket.readyState !== WebSocket.OPEN) {
             log('연결되어 있지 않습니다.');
             return;
           }
           const text = String(messageEditor.value || '');
-          client.send('message', text);
+          socket.send(JSON.stringify({ type: 'message', data: text }));
           log('보냄 ' + text);
         }
 

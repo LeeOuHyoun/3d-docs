@@ -160,7 +160,8 @@ UWA2/js/Widget.js, Environment.js, Environments/Frame.js, Environments/Standalon
 | [TopBarSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/TopBarSample.html) | 상단 바 메뉴에 항목, 하위 메뉴, 배지 넣기 | [대시보드 상단 바](/widget/top-bar) |
 | [3DPlaySample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/3DPlaySample.html) | physicalid 의 3D / 2D 미리 보기, 3DPlay 앱으로 열기 | [3D / 2D 미리 보기](/widget/3dplay) |
 | [LifecycleSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/LifecycleSample.html) | 갈 수 있는 state, promote / demote, 개정, 소유자 넘기기, OOTB 성숙도 창 | [성숙도 변경, 개정](/rest-api/lifecycle) |
-| [WebSocketSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WebSocketSample.html) | 브라우저 WebSocket / socket.io 로 연결, 보내기와 받기, 3DPassport 토큰, 다시 연결 | [실시간 통신 (WebSocket)](/widget/websocket) |
+| [WebSocketSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WebSocketSample.html) | 브라우저 WebSocket 으로 연결, 보내기와 받기, 3DPassport 토큰, 다시 연결 | [실시간 통신 (WebSocket)](/widget/websocket) |
+| [WebSocketIoSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WebSocketIoSample.html) | 같은 화면을 socket.io-client 4.7.4 로 | [실시간 통신 (WebSocket)](/widget/websocket#socket-io-client-4-7-4) |
 
 ::: warning
 샘플은 `<3DSpace>/webapps/WidgetSample/` 에 두고 ENOVIA 서버 주소로 열어야 동작합니다. 단독 실행에서는 Compass 응답이 없어 5 초 뒤 webapps 주소로 3DSpace 주소를 계산합니다. 단독 실행은 jsdom 과 모의 서버(enovia2025 webapps 파일 + 가짜 pno/person 응답)에서 NLS 요청 순서, 설정 라벨 번역, onLoad / onRefresh, SecurityContext 목록까지 확인했습니다. 실제 서버와 3DDashboard 안에서는 아직 확인하지 않았습니다. 다르게 동작하면 원본 쪽이 맞습니다.

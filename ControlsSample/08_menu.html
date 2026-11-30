@@ -64,22 +64,18 @@
         return e.dsModel.getContent().getBoundingClientRect();
       }
 
-      function showMenu(items, config) {
-        Menu.show(items, config, {
+      addButton('기본 메뉴', function (e) {
+        const rect = buttonRect(e);
+        Menu.show(basicItems(), { position: { x: rect.left, y: rect.bottom } }, {
           onShow: function () { log('onShow'); },
           onHide: function (byAction) { log('onHide (항목을 눌러 닫힘: ' + (byAction === true) + ')'); }
         });
-      }
+      });
 
-      function openBasic(e) {
+      addButton('오른쪽 정렬 (layout)', function (e) {
         const rect = buttonRect(e);
-        showMenu(basicItems(), { position: { x: rect.left, y: rect.bottom } });
-      }
-
-      function openRightAligned(e) {
-        const rect = buttonRect(e);
-        showMenu(basicItems(), { position: { x: rect.right, y: rect.bottom }, layout: 'topright' });
-      }
+        Menu.show(basicItems(), { position: { x: rect.right, y: rect.bottom }, layout: 'topright' });
+      });
       // #endregion show
 
       /*
@@ -114,15 +110,6 @@
       // #region check
       const view = { thumbnail: true, sort: 'name' };
 
-      function sortItem(value, title) {
-        return {
-          type: 'RadioItem',
-          title: title,
-          state: view.sort === value ? 'selected' : 'unselected',
-          action: { callback: function () { view.sort = value; log('정렬: ' + value); } }
-        };
-      }
-
       function viewItems() {
         return [
           {
@@ -133,10 +120,25 @@
           },
           { type: 'SeparatorItem' },
           { type: 'TitleItem', title: '정렬' },
-          sortItem('name', '이름순'),
-          sortItem('date', '수정일순')
+          {
+            type: 'RadioItem',
+            title: '이름순',
+            state: view.sort === 'name' ? 'selected' : 'unselected',
+            action: { callback: function () { view.sort = 'name'; log('정렬: name'); } }
+          },
+          {
+            type: 'RadioItem',
+            title: '수정일순',
+            state: view.sort === 'date' ? 'selected' : 'unselected',
+            action: { callback: function () { view.sort = 'date'; log('정렬: date'); } }
+          }
         ];
       }
+
+      addButton('체크 / 라디오', function (e) {
+        const rect = buttonRect(e);
+        Menu.show(viewItems(), { position: { x: rect.left, y: rect.bottom } });
+      });
       // #endregion check
 
       /*
@@ -178,6 +180,11 @@
           }
         ];
       }
+
+      addButton('하위 메뉴', function (e) {
+        const rect = buttonRect(e);
+        Menu.show(exportItems(), { position: { x: rect.left, y: rect.bottom } });
+      });
       // #endregion submenu
 
       /*
@@ -209,23 +216,11 @@
         });
       }
 
-      function openColumns(e) {
+      addButton('열어 둔 채 바꾸기', function (e) {
         const rect = buttonRect(e);
-        showMenu(columnItems(), { position: { x: rect.left, y: rect.bottom }, doNotHideOnAction: true });
-      }
+        Menu.show(columnItems(), { position: { x: rect.left, y: rect.bottom }, doNotHideOnAction: true });
+      });
       // #endregion keepOpen
-
-      addButton('기본 메뉴', openBasic);
-      addButton('오른쪽 정렬 (layout)', openRightAligned);
-      addButton('체크 / 라디오', function (e) {
-        const rect = buttonRect(e);
-        showMenu(viewItems(), { position: { x: rect.left, y: rect.bottom } });
-      });
-      addButton('하위 메뉴', function (e) {
-        const rect = buttonRect(e);
-        showMenu(exportItems(), { position: { x: rect.left, y: rect.bottom } });
-      });
-      addButton('열어 둔 채 바꾸기', openColumns);
 
       /*
        * [6] 오른쪽 클릭 메뉴 (ContextualMenu)

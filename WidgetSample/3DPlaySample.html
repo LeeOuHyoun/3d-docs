@@ -80,68 +80,7 @@
       // #endregion space-url
 
       /*
-       * [2] 3DSpace 객체를 3DPlay 입력(asset)으로 만들기
-       *   - provider 'EV6' 는 3DSpace 객체입니다. physicalid, serverurl 이 문자열이 아니면 BadUrl 오류가 납니다.
-       *   - dtype(타입 이름)으로 열 화면(3D / 도면 / 문서)을 고릅니다. 없으면 3D 로 봅니다.
-       *   - requiredAuth, requestsOptions 는 OOTB(EditPropWidget, SNResultUX) 와 같은 값입니다.
-       */
-      // #region asset
-      function buildAsset(spaceUrl, physicalId, type, securityContext) {
-        const asset = {
-          provider: 'EV6',
-          serverurl: spaceUrl,
-          physicalid: physicalId,
-          dtype: type,
-          tenant: widget.getValue('x3dPlatformId'),
-          requiredAuth: 'passport',
-          requestsOptions: { authentication: 'passport' }
-        };
-        if (securityContext) {
-          asset.contextId = securityContext;
-        }
-        return asset;
-      }
-      // #endregion asset
-
-      /*
-       * [3] 미리 보기 만들기와 닫기 (EditPropWidget 3DPlayFacet 과 같은 순서: 이전 것 dispose → 비우기 → new)
-       *   - usage 'preview' 는 가벼운 미리 보기 화면, loading 'autoplay' 는 스플래시를 누르지 않고 바로 불러옵니다.
-       *   - callbacks 의 묶음 / 이름은 대소문자를 가리지 않습니다.
-       *   - 돌려받은 객체는 바로 오지만 화면(experience)은 ExperienceReady 뒤에 준비됩니다.
-       */
-      // #region create
-      function showPreview(state, container, asset) {
-        closePreview(state, container);
-        state.player = new Player3DPlayWeb({
-          container: container,
-          input: { asset: asset, usage: 'preview' },
-          options: {
-            loading: 'autoplay',
-            callbacks: {
-              experience: {
-                ExperienceReady: function () { log('ExperienceReady'); },
-                Error: function () { log('experience Error'); }
-              },
-              asset: {
-                LoadingFinished: function (data) { log('LoadingFinished ' + data.time + ' ms'); },
-                LoadingError: function () { log('asset LoadingError'); }
-              }
-            }
-          }
-        });
-      }
-
-      function closePreview(state, container) {
-        if (state.player) {
-          state.player.dispose();
-          state.player = null;
-        }
-        container.empty();
-      }
-      // #endregion create
-
-      /*
-       * [4] 3DPlay 앱으로 열기: TransientWidget 으로 3DPlay 앱(X3DPLAW_AP)을 열고 X3DContentId 에 3DXContent 를 문자열로 넘깁니다.
+       * [2] 3DPlay 앱으로 열기: TransientWidget 으로 3DPlay 앱(X3DPLAW_AP)을 열고 X3DContentId 에 3DXContent 를 문자열로 넘깁니다.
        *   - DMUPlayMarker, CAT3DAnnotationUtils 와 같은 방식입니다 (version '0.1' 도 OOTB 값).
        *   - 3DPlay 앱은 widget.getValue('X3DContentId') 를 읽어 data.items 의 객체를 엽니다.
        */
@@ -166,7 +105,6 @@
       // #endregion transient
 
       function build() {
-        const state = { player: null };
         const page = UWA.createElement('div', { 'class': 'tp-page' });
 
         const idEditor = new LineEditor({ placeholder: 'physicalid (32자리 16진수)', sizeInCharNumber: 36 });
@@ -197,17 +135,74 @@
           };
         }
 
+        /*
+         * [3] 미리 보기 닫기: 만든 것이 있으면 dispose 하고 담는 요소를 비웁니다. 미리 보기와 닫기 단추가 같이 씁니다.
+         */
+        // #region close
+        let player = null;
+
+        function closePreview() {
+          if (player) {
+            player.dispose();
+            player = null;
+          }
+          viewer.empty();
+        }
+        // #endregion close
+
+        /*
+         * [4] 미리 보기: 3DSpace 객체를 3DPlay 입력(asset)으로 만들고, 이전 것을 닫은 뒤 새로 만듭니다 (EditPropWidget 3DPlayFacet 과 같은 순서: 이전 것 dispose → 비우기 → new).
+         *   - provider 'EV6' 는 3DSpace 객체입니다. physicalid, serverurl 이 문자열이 아니면 BadUrl 오류가 납니다.
+         *   - dtype(타입 이름)으로 열 화면(3D / 도면 / 문서)을 고릅니다. 없으면 3D 로 봅니다.
+         *   - requiredAuth, requestsOptions 는 OOTB(EditPropWidget, SNResultUX) 와 같은 값입니다.
+         *   - usage 'preview' 는 가벼운 미리 보기 화면, loading 'autoplay' 는 스플래시를 누르지 않고 바로 불러옵니다.
+         *   - callbacks 의 묶음 / 이름은 대소문자를 가리지 않습니다.
+         *   - 돌려받은 객체는 바로 오지만 화면(experience)은 ExperienceReady 뒤에 준비됩니다.
+         */
         function onShow() {
           const input = readInput();
           if (!input) { return; }
           getSpaceUrl().then(function (spaceUrl) {
             log('3DSpace ' + spaceUrl + ' / ' + input.physicalId + ' (' + input.type + ')');
-            showPreview(state, viewer, buildAsset(spaceUrl, input.physicalId, input.type, input.securityContext));
+            // #region asset
+            const asset = {
+              provider: 'EV6',
+              serverurl: spaceUrl,
+              physicalid: input.physicalId,
+              dtype: input.type,
+              tenant: widget.getValue('x3dPlatformId'),
+              requiredAuth: 'passport',
+              requestsOptions: { authentication: 'passport' }
+            };
+            if (input.securityContext) {
+              asset.contextId = input.securityContext;
+            }
+            // #endregion asset
+            // #region create
+            closePreview();
+            player = new Player3DPlayWeb({
+              container: viewer,
+              input: { asset: asset, usage: 'preview' },
+              options: {
+                loading: 'autoplay',
+                callbacks: {
+                  experience: {
+                    ExperienceReady: function () { log('ExperienceReady'); },
+                    Error: function () { log('experience Error'); }
+                  },
+                  asset: {
+                    LoadingFinished: function (data) { log('LoadingFinished ' + data.time + ' ms'); },
+                    LoadingError: function () { log('asset LoadingError'); }
+                  }
+                }
+              }
+            });
+            // #endregion create
           });
         }
 
         function onClose() {
-          closePreview(state, viewer);
+          closePreview();
           log('dispose');
         }
 

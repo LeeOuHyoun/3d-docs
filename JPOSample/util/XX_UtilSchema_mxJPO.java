@@ -26,14 +26,9 @@ public class XX_UtilSchema_mxJPO {
         return PropertyUtil.getSchemaProperty(context, symbolicName);
     }
 
-    private static Map getPolicyAndCurrent(Context context, String objectId) throws Exception {
-        DomainObject part = DomainObject.newInstance(context, objectId);
-        return part.getInfo(context, StringList.create(DomainConstants.SELECT_POLICY, DomainConstants.SELECT_CURRENT));
-    }
-
     public String toActualName(Context context, String[] args) throws Exception {
         Map programMap = (Map) JPO.unpackArgs(args);
-        return schema(context, (String) programMap.get("symbolicName"));
+        return PropertyUtil.getSchemaProperty(context, (String) programMap.get("symbolicName"));
     }
 
     public String toSymbolicName(Context context, String[] args) throws Exception {
@@ -45,7 +40,8 @@ public class XX_UtilSchema_mxJPO {
 
     public Boolean isReleased(Context context, String[] args) throws Exception {
         Map programMap = (Map) JPO.unpackArgs(args);
-        Map info = getPolicyAndCurrent(context, (String) programMap.get("objectId"));
+        DomainObject part = DomainObject.newInstance(context, (String) programMap.get("objectId"));
+        Map info = part.getInfo(context, StringList.create(DomainConstants.SELECT_POLICY, DomainConstants.SELECT_CURRENT));
         String policy = (String) info.get(DomainConstants.SELECT_POLICY);
         String current = (String) info.get(DomainConstants.SELECT_CURRENT);
         String release = PropertyUtil.getSchemaProperty(context, "policy", policy, SYM_STATE_RELEASE);
@@ -54,7 +50,8 @@ public class XX_UtilSchema_mxJPO {
 
     public String getCurrentStateSymbolicName(Context context, String[] args) throws Exception {
         Map programMap = (Map) JPO.unpackArgs(args);
-        Map info = getPolicyAndCurrent(context, (String) programMap.get("objectId"));
+        DomainObject part = DomainObject.newInstance(context, (String) programMap.get("objectId"));
+        Map info = part.getInfo(context, StringList.create(DomainConstants.SELECT_POLICY, DomainConstants.SELECT_CURRENT));
         String policy = (String) info.get(DomainConstants.SELECT_POLICY);
         String current = (String) info.get(DomainConstants.SELECT_CURRENT);
         return FrameworkUtil.reverseLookupStateName(context, policy, current);

@@ -236,9 +236,9 @@
        *   - customButtonsDefinition 항목에 secondaryActions 를 주면 DropdownButton (분할 버튼) 으로 만들어집니다.
        */
       // #region dontask
-      function confirmDelete(onAnswer) {
+      addButton('etcButtons', '2026 다시 묻지 않음', function () {
         if (Dialog.getCheckBoxInfoStateInPreferences && Dialog.getCheckBoxInfoStateInPreferences('sample-delete-confirm') === true) {
-          onAnswer(true, '저장된 다시 묻지 않음');
+          log('삭제 확인: true (저장된 다시 묻지 않음)');
           return;
         }
         const dlg = new Dialog({
@@ -253,20 +253,17 @@
               label: '삭제',
               emphasize: 'primary',
               role: 'validate',
-              onClick: function () { dlg.close(); onAnswer(true, '삭제'); },
+              onClick: function () { dlg.close(); log('삭제 확인: true (삭제)'); },
               secondaryActions: [
-                { label: '하위까지 삭제', onClick: function () { dlg.close(); onAnswer(true, '하위까지 삭제'); } }
+                { label: '하위까지 삭제', onClick: function () { dlg.close(); log('삭제 확인: true (하위까지 삭제)'); } }
               ]
             },
-            { label: '취소', role: 'escape', onClick: function () { dlg.close(); onAnswer(false, '취소'); } }
+            { label: '취소', role: 'escape', onClick: function () { dlg.close(); log('삭제 확인: false (취소)'); } }
           ]
         });
-      }
+      });
       // #endregion dontask
 
-      addButton('etcButtons', '2026 다시 묻지 않음', function () {
-        confirmDelete(function (ok, how) { log('삭제 확인: ' + ok + ' (' + how + ')'); });
-      });
       addButton('etcButtons', '다시 묻기로 되돌리기', function () {
         try {
           const all = JSON.parse(localStorage.getItem('wux-windows-window') || '{}');

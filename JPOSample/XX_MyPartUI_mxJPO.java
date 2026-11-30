@@ -30,20 +30,6 @@ public class XX_MyPartUI_mxJPO {
         return PropertyUtil.getSchemaProperty(context, symbolicName);
     }
 
-    private static short toLevel(String expandLevel) {
-        if ("All".equalsIgnoreCase(expandLevel)) {
-            return 0;
-        }
-        if (UIUtil.isNullOrEmpty(expandLevel)) {
-            return 1;
-        }
-        try {
-            return Short.parseShort(expandLevel);
-        } catch (NumberFormatException e) {
-            return 1;
-        }
-    }
-
     @com.matrixone.apps.framework.ui.ProgramCallable
     public MapList getRelatedDocuments(Context context, String[] args) throws Exception {
         Map programMap = (Map) JPO.unpackArgs(args);
@@ -61,7 +47,17 @@ public class XX_MyPartUI_mxJPO {
     public MapList expandMyPartStructure(Context context, String[] args) throws Exception {
         Map programMap = (Map) JPO.unpackArgs(args);
         String objectId = (String) programMap.get("objectId");
-        short level = toLevel((String) programMap.get("expandLevel"));
+        String expandLevel = (String) programMap.get("expandLevel");
+        short level = 1;
+        if ("All".equalsIgnoreCase(expandLevel)) {
+            level = 0;
+        } else if (UIUtil.isNotNullAndNotEmpty(expandLevel)) {
+            try {
+                level = Short.parseShort(expandLevel);
+            } catch (NumberFormatException e) {
+                level = 1;
+            }
+        }
         DomainObject parent = DomainObject.newInstance(context, objectId);
         MapList children = parent.getRelatedObjects(context, schema(context, SYM_REL_MY_PART_STRUCTURE),
                 schema(context, SYM_TYPE_MY_PART), new StringList(DomainConstants.SELECT_ID),

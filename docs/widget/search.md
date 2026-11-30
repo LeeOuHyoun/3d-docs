@@ -268,17 +268,19 @@ closeTransient, onCloseTransient ◀── 모든 소켓에
 
 <<< @/../WidgetSample/SearchSample.html#socket{js}
 
-### 옵션 만들기 (타입 제한, 여러 개 선택, 받은 객체 빼기)
+### 열기 (타입 제한, 여러 개 선택, 받은 객체 빼기)
 
-<<< @/../WidgetSample/SearchSample.html#options{js}
+단추를 누르면 옵션을 그 자리에서 만들어 `RegisterContext` 와 `InContextSearch` 에 같이 보냅니다. `typePrecond` 는 타입 배열로 [precond](#precond) 를 만드는 도우미입니다 (글자로 검색에서도 씀).
 
-`widget.getValue('x3dPlatformId')` 는 [PlatformAPI](/widget/platform-api) 의 `getWidgetTenant()` 와 같은 값입니다 ([플랫폼 id](/widget/space-url#플랫폼-id)).
-
-### 열기
+<<< @/../WidgetSample/SearchSample.html#precond{js}
 
 <<< @/../WidgetSample/SearchSample.html#open{js}
 
+`widget.getValue('x3dPlatformId')` 는 [PlatformAPI](/widget/platform-api) 의 `getWidgetTenant()` 와 같은 값입니다 ([플랫폼 id](/widget/space-url#플랫폼-id)).
+
 ### 사람 고르기
+
+옵션은 같고 `title`, `precond`, `resourceid_not_in`, `recent_search` 만 다릅니다.
 
 <<< @/../WidgetSample/SearchSample.html#person{js}
 
@@ -367,17 +369,11 @@ closeTransient, onCloseTransient ◀── 모든 소켓에
 HTTP 는 성공(`onComplete`)인데 `infos.sources[i].error` 에 오류가 들어 있을 수 있습니다. 결과가 비었으면 이것부터 봅니다.
 :::
 
-### 예제: 주소 얻기
+### 예제: 글자로 검색
 
-<<< @/../WidgetSample/SearchSample.html#fed-url{js}
-
-### 예제: 검색
+검색 단추 처리 하나에 주소 얻기, 요청 본문 만들기, 응답 읽기가 차례로 들어 있습니다. 응답은 `results[].attributes[]` 를 행 객체로 바꾸고, 소스별 오류(`infos.sources[].error`)를 따로 남깁니다.
 
 <<< @/../WidgetSample/SearchSample.html#fed-search{js}
-
-### 예제: 응답 읽기
-
-<<< @/../WidgetSample/SearchSample.html#fed-parse{js}
 
 ### SearchApi 로 부르기
 

@@ -26,6 +26,10 @@
 
 <<< @/../WidgetSample/3DPlaySample.html#create{js}
 
+`closePreview` 는 이전 것을 `dispose()` 하고 요소를 비웁니다. 닫기 단추도 같은 함수를 부릅니다.
+
+<<< @/../WidgetSample/3DPlaySample.html#close{js}
+
 - `DS/3DPlayHelper/3DPlayHelper` 는 함수 `Player3DPlayWeb` 을 돌려줍니다. 같은 이름의 전역 함수이기도 합니다. 함수가 객체를 돌려주므로 OOTB 처럼 `new` 로 불러도 되고 그냥 불러도 같습니다.
 - 돌려받는 객체는 바로 오지만 실제 화면(experience)은 비동기로 만들어집니다. 화면을 다루는 코드는 `ExperienceReady` 콜백 뒤에 둡니다.
 - 3DSpace 주소(`serverurl`)는 [3DSpace 주소와 SecurityContext](/widget/space-url#서버-주소-3dspace) 의 방법으로 얻습니다 (샘플의 `getSpaceUrl`).
@@ -143,10 +147,10 @@ experience 객체에는 `play`, `pause`, `getScreenShot`, `clearView`, `getScena
 SNResultUX 는 3D 화면을 보이기 전에 `DS/3DPlaySupport/AssetSupport` 로 볼 수 있는 타입인지 확인합니다.
 
 ```js
-require(['DS/3DPlaySupport/AssetSupport'], function (AssetSupport) {
+require(['DS/3DPlaySupport/AssetSupport', 'DS/3DPlayHelper/3DPlayHelper'], function (AssetSupport, Player3DPlayWeb) {
   AssetSupport.checkSupport(asset, {}, function (supported) {
     if (supported) {
-      showPreview(state, viewer, asset);
+      player = new Player3DPlayWeb({ container: viewer, input: { asset: asset, usage: 'preview' }, options: { loading: 'autoplay' } });
     } else {
       viewer.setText('3D 로 볼 수 없는 타입입니다');
     }

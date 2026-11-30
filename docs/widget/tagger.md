@@ -58,7 +58,7 @@ require(['DS/TagNavigatorProxy/TagNavigatorProxy'], function (TagNavigatorProxy)
 
 <<< @/../WidgetSample/TaggerSample.html#tags{js}
 
-키는 행 id(주제, subject), 값은 그 행의 태그 배열입니다.
+키는 행 id(주제, subject), 값은 그 행의 태그 배열입니다. 샘플의 `subjectId(row)` 는 `'pid://' + row.id` 입니다 ([행 id](#행-id-주제)).
 
 | 태그 키 | 필수 | 설명 |
 | --- | --- | --- |
@@ -206,7 +206,13 @@ setSubjectsTags, setTags, focusOnSubjects, unfocus, unsetTags, configurePredicat
 
 ## 숨길 때, 닫을 때
 
+목록을 가리고 다시 보일 때:
+
 <<< @/../WidgetSample/TaggerSample.html#lifecycle{js}
+
+위젯이 닫히거나 다시 읽힐 때 (proxy 를 만든 자리에서 한 번 걸어 둠):
+
+<<< @/../WidgetSample/TaggerSample.html#unload{js}
 
 | 상황 | OOTB 처리 |
 | --- | --- |

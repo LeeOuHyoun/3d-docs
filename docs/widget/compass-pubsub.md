@@ -74,6 +74,8 @@ Compass 는 이 밖에 `resetQuadrant`, `activatePlay`, `resetPlay` 도 받습�
 | `objectType` | O | 타입 이름 |
 | `displayName`, `displayType`, `displayIcon`, `displayPreview`, `objectRootId` | | 보관만 함 (W3DDrive 가 넣음) |
 
+샘플은 선택이 바뀔 때 고른 행마다 이렇게 만듭니다.
+
 <<< @/../WidgetSample/CompassSample.html#item{js}
 
 ### 3DXContent
@@ -105,6 +107,8 @@ W3DDrive 는 3DSpace 위젯일 때 `version: '1.0'`, `source: 'X3DCSMA_AP'`, 아
 - 그래서 `setObject` 는 "사용자가 Compass 를 열어 앱을 누르면 이 객체를 넘겨 달라" 는 뜻입니다. 위젯이 앱을 고르지 않습니다.
 
 ## 선택이 바뀔 때
+
+[객체 형식](#객체-형식) 에서 만든 `items` 를 이어서 보냅니다.
 
 <<< @/../WidgetSample/CompassSample.html#select{js}
 

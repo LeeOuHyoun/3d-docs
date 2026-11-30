@@ -32,19 +32,15 @@
       'use strict';
 
       // #region columns
-      function single(text, dataIndex, width) {
-        return { text: text, dataIndex: dataIndex + 'Group', children: [{ text: '', dataIndex: dataIndex, width: width }] };
-      }
-
       const columns = [
-        single('No', 'no', 50),
-        single('Source', 'source', 90),
-        single('Part Code', 'partCode', 120),
-        single('Part Name', 'partName', 140),
-        single('Part Spec', 'partSpec', 140),
-        single('SOP', 'sop', 100),
-        single('적용모델', 'model', 100),
-        single('업체', 'vendor', 100),
+        { text: 'No', dataIndex: 'noGroup', children: [{ text: '', dataIndex: 'no', width: 50 }] },
+        { text: 'Source', dataIndex: 'sourceGroup', children: [{ text: '', dataIndex: 'source', width: 90 }] },
+        { text: 'Part Code', dataIndex: 'partCodeGroup', children: [{ text: '', dataIndex: 'partCode', width: 120 }] },
+        { text: 'Part Name', dataIndex: 'partNameGroup', children: [{ text: '', dataIndex: 'partName', width: 140 }] },
+        { text: 'Part Spec', dataIndex: 'partSpecGroup', children: [{ text: '', dataIndex: 'partSpec', width: 140 }] },
+        { text: 'SOP', dataIndex: 'sopGroup', children: [{ text: '', dataIndex: 'sop', width: 100 }] },
+        { text: '적용모델', dataIndex: 'modelGroup', children: [{ text: '', dataIndex: 'model', width: 100 }] },
+        { text: '업체', dataIndex: 'vendorGroup', children: [{ text: '', dataIndex: 'vendor', width: 100 }] },
         {
           text: 'SQCI',
           dataIndex: 'sqciGroup',
@@ -70,7 +66,7 @@
             { text: '검사자', dataIndex: 'shipInspector', width: 100 }
           ]
         },
-        single('Remark', 'remark', 160)
+        { text: 'Remark', dataIndex: 'remarkGroup', children: [{ text: '', dataIndex: 'remark', width: 160 }] }
       ];
       // #endregion columns
 
