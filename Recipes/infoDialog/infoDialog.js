@@ -2,8 +2,8 @@ define('DS/Recipes/infoDialog/infoDialog', [
   'UWA/Core',
   'DS/Windows/Dialog',
   'DS/Windows/ImmersiveFrame',
-  'DS/Controls/ModalLoader'
-], (UWA, Dialog, ImmersiveFrame, ModalLoader) => {
+  'DS/UIKIT/Mask'
+], (UWA, Dialog, ImmersiveFrame, Mask) => {
   'use strict';
 
   const open = ({ title, rows, ...dialogOptions }) => {
@@ -23,21 +23,17 @@ define('DS/Recipes/infoDialog/infoDialog', [
       ...dialogOptions
     });
     dialog.addEventListener('close', () => frame.destroy());
-    dialog.addEventListener('visibilityChange', () => dialog.getCustomButtons()[0].getContent().focus());
 
-    ModalLoader.displayModalLoader(content);
+    Mask.mask(content);
     Promise.resolve(rows).then((list) => {
-      const table = UWA.createElement('table', { styles: { width: '100%', borderCollapse: 'collapse' } });
-      list.forEach(({ label, value }) => {
-        UWA.createElement('tr', {
-          html: [
-            { tag: 'td', text: label, styles: { width: '110px', minWidth: '110px', padding: '10px', color: '#8e8e8e', font: '12px arial', whiteSpace: 'nowrap', verticalAlign: 'top' } },
-            { tag: 'td', text: value, styles: { padding: '10px', wordBreak: 'break-word' } }
-          ]
-        }).inject(table);
-      });
-      table.inject(content);
-    }).finally(() => ModalLoader.removeModalLoader(content));
+      UWA.createElement('div', {
+        styles: { display: 'grid', gridTemplateColumns: 'minmax(110px, max-content) 1fr' },
+        html: list.flatMap(({ label, value }) => [
+          { tag: 'div', text: label, styles: { padding: '10px', font: '12px arial', whiteSpace: 'nowrap' } },
+          { tag: 'div', text: value, styles: { padding: '10px', wordBreak: 'break-word' } }
+        ])
+      }).inject(content);
+    }).finally(() => Mask.unmask(content));
     return dialog;
   };
 
