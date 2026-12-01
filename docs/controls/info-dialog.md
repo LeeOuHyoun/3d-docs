@@ -64,6 +64,7 @@ Windows.js 의 Dialog (`width`, `height` 를 주지 않으면 내용 크기에 �
 | 라벨 칸 | 110px, 값과 같은 색 `rgb(61, 61, 61)`, `opacity: 1`, 12px arial, 테두리 없음 |
 | `width` 없이 열기 (짧은 값 2줄) | 206 × 172 |
 | 실패한 Promise | 가리개 사라짐, 빈 창, 콘솔에 오류 |
+| `height: 400` 으로 로딩 | 내용 div 가 `height: 100%` 로 영역 전체를 채워 "로드 중..." 이 가운데 (없으면 위쪽 80px 에 붙음) |
 | `닫기`, Esc, 제목줄 X (로딩 중, 로딩 뒤) | 모두 닫힘, ImmersiveFrame 정리됨 |
 
 ## 전체 소스

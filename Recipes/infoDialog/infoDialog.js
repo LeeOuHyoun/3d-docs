@@ -7,7 +7,7 @@ define('DS/Recipes/infoDialog/infoDialog', [
   'use strict';
 
   const open = ({ title, rows, ...dialogOptions }) => {
-    const content = UWA.createElement('div', { styles: { position: 'relative', minHeight: '80px' } });
+    const content = UWA.createElement('div', { styles: { position: 'relative', minHeight: '80px', height: '100%' } });
 
     const frame = new ImmersiveFrame();
     frame.inject(document.body);
