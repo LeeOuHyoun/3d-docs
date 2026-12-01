@@ -291,6 +291,7 @@ const WEBAPPS_SIDEBAR = [
           { text: '다이얼로그 (Windows)', link: '/controls/dialog' },
           { text: '보조 함수 모음 (DialogUtils)', link: '/controls/dialog-utils' },
           { text: '그리드 고르기 창 (gridDialog)', link: '/controls/grid-dialog' },
+          { text: '정보 보기 창 (infoDialog)', link: '/controls/info-dialog' },
           { text: '창 묶기, 붙이기, 위치 저장', link: '/controls/window-layout' },
           { text: '분할 레이아웃 (DockingElement)', link: '/controls/docking-element' },
           { text: '속성 패널 (EditPropWidget)', link: '/controls/properties-panel' },

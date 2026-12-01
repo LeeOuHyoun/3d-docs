@@ -146,6 +146,7 @@ webapps 2025 전체에서 모듈 이름이 나오는 횟수입니다. 많이 쓰
 | [다이얼로그](/controls/dialog) | 무엇으로 띄울까 (Dialog / UIKIT / TransientWidget / UWA), Dialog 열기 / 닫기, 표준 버튼, OOTB 패턴, ImmersiveFrame, Panel |
 | [보조 함수 모음 (DialogUtils)](/controls/dialog-utils) | 다이얼로그를 한 줄로 띄우는 보조 함수 3개 (확인 묻기, 내용을 넣은 창, 목록에서 고르기). 틀, `확인` / `취소` 단추, 닫힐 때 정리를 알아서 처리 |
 | [그리드 고르기 창 (gridDialog)](/controls/grid-dialog) | 다이얼로그 안 그리드에서 행을 고르고 `확인` / `취소` 단추 함수로 받는 레시피. OOTB 와 같은 크기와 정리 |
+| [정보 보기 창 (infoDialog)](/controls/info-dialog) | 다이얼로그에 `라벨 : 값` 을 테두리 없는 두 칸 표로 보여 주는 레시피. `닫기` 단추 하나 |
 | [UIKIT](/controls/uikit) | Mask, Button, Text, Toggle, Select, Alert, Modal, SuperModal, Tooltip, Popover, Spinner, Scroller, DropdownMenu, Iconbar, Form |
 | [알림 메시지](/controls/notifications) | 화면 오른쪽 위에 뜨는 알림 (Notifications) |
 | [WebUX 컨트롤 API](/controls/api/webux-controls) | 컨트롤별 속성, 기본값, 이벤트 |
