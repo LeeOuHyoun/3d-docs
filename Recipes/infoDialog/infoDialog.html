@@ -29,13 +29,17 @@
                   infoDialog.open({
                     title: '부품 정보',
                     width: 420,
-                    rows: [
-                      { label: '품번', value: 'PRT-0001' },
-                      { label: '품명', value: '브라켓' },
-                      { label: '상태', value: 'IN_WORK' },
-                      { label: '담당자', value: '김철수' },
-                      { label: '설명', value: '엔진 마운트용 브라켓. 재질은 SPCC, 두께 2.3 mm 이며 표면은 아연 도금 처리합니다.' }
-                    ]
+                    rows: new Promise(function (resolve) {
+                      setTimeout(function () {
+                        resolve([
+                          { label: '품번', value: 'PRT-0001' },
+                          { label: '품명', value: '브라켓' },
+                          { label: '상태', value: 'IN_WORK' },
+                          { label: '담당자', value: '김철수' },
+                          { label: '설명', value: '엔진 마운트용 브라켓. 재질은 SPCC, 두께 2.3 mm 이며 표면은 아연 도금 처리합니다.' }
+                        ]);
+                      }, 1000);
+                    })
                   });
                   // #endregion open
                 }
