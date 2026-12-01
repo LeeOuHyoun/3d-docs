@@ -9,7 +9,7 @@ define('DS/Recipes/gridDialog/gridDialog', [
 ], (UWA, Dialog, ImmersiveFrame, Button, DataGridView, TreeDocument, TreeNodeModel) => {
   'use strict';
 
-  const open = ({ title, columns, rows, onOk, onCancel }) => {
+  const open = ({ title, columns, rows, onOk, onCancel, width, height }) => {
     const treeDocument = new TreeDocument();
     treeDocument.prepareUpdate();
     rows.forEach((row) => treeDocument.addRoot(new TreeNodeModel({ grid: row })));
@@ -27,8 +27,8 @@ define('DS/Recipes/gridDialog/gridDialog', [
       content,
       immersiveFrame: frame,
       modalFlag: true,
-      width: Math.min(view.width * 0.8, 810),
-      height: view.height * 0.8,
+      width: width ?? Math.min(view.width * 0.8, 810),
+      height: height ?? view.height * 0.8,
       minWidth: 675,
       minHeight: 500,
       resizableFlag: true,
