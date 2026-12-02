@@ -11,7 +11,7 @@
  *
  * @module DS/Recipes/DataGridViewUtils
  */
-define('DS/Recipes/DataGridViewUtils', ['DS/lodash-4.18.1/lodash', 'DS/DataGridView/DataGridView', 'DS/TreeModel/TreeDocument', 'DS/TreeModel/TreeNodeModel'], (_, DataGridView, TreeDocument, TreeNodeModel) => {
+define('DS/Recipes/DataGridViewUtils', ['DS/lodash-4.18.1/lodash', 'UWA/Core', 'DS/UIKIT/Mask', 'DS/DataGridView/DataGridView', 'DS/TreeModel/TreeDocument', 'DS/TreeModel/TreeNodeModel'], (_, UWA, Mask, DataGridView, TreeDocument, TreeNodeModel) => {
   'use strict';
 
   /**
@@ -506,18 +506,27 @@ define('DS/Recipes/DataGridViewUtils', ['DS/lodash-4.18.1/lodash', 'DS/DataGridV
 
   const run = (task) => Promise.resolve().then(() => (_.isFunction(task) ? task() : task));
 
+  const maskCounts = new WeakMap();
+
   /**
-   * 작업이 끝날 때까지 그리드에 로딩 표시를 덮는다. 로딩 표시는 띄울 때와 같은 문구로 지워야 없어진다.
+   * 작업이 끝날 때까지 그리드를 담은 요소에 UIKIT Mask 로딩 표시를 덮는다. 겹쳐 부르면 마지막 작업이 끝날 때 지운다.
+   * 그리드 루트는 position: absolute 라서 Mask 가 붙이는 position: relative 를 받으면 높이가 무너지므로 부모에 덮는다.
    * @template T
    * @param {GridTarget} target
    * @param {Promise<T>|function(): (T|Promise<T>)} task
-   * @param {string} [text] 로딩 문구
+   * @param {string} [text] 로딩 문구. 빼면 번역된 기본 문구 (한국어 화면 '로드 중...')
    * @returns {Promise<T>}
    */
   const withLoader = (target, task, text) => {
-    const grid = getGrid(target);
-    grid.displayModalLoader(text);
-    return run(task).finally(() => grid.removeModalLoader(text));
+    const el = UWA.extendElement(getGrid(target).getContent().parentNode);
+    maskCounts.set(el, (maskCounts.get(el) || 0) + 1);
+    Mask.mask(el, text);
+    return run(task).finally(() => {
+      maskCounts.set(el, maskCounts.get(el) - 1);
+      if (!maskCounts.get(el)) {
+        Mask.unmask(el);
+      }
+    });
   };
 
   const loadSeqByDoc = new WeakMap();

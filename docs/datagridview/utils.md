@@ -12,7 +12,7 @@ DataGridView 화면을 만들 때 되풀이되는 처리(행 넣기와 바꾸기
 소스: [DataGridViewUtils.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/DataGridViewUtils.js) ([전체 소스](#전체-소스))
 
 ::: info 근거
-Recipes/DataGridViewUtils.js 와 그 안에서 부르는 원본 함수. Controls.js 의 `DS/Controls/Abstract` `_preBuildView` (그리드 DOM 에 넣는 `dsModel`, `wux-controls-abstract` 클래스), `DS/Controls/ModalLoader`, `DS/Controls/Loader` 의 on / off. CollectionView.js 의 selectNodeModel, ensureNodeModelVisible, addEventListener, getActiveCellID, displayModalLoader. DataGridView.js 의 getNodeModelAt, getAsCSV, setNodeModelValue, DataGridViewLayout.setColumnVisibleFlag, `sortModel`. TreeModel.js 의 TreeDocument (withTransactionUpdate, empty, onPreExpand, setFilterModel, setUseChangeTransactionMode, acceptChanges) 와 TreeNodeModel (생성자, addChild, `_addChildNode`, updateOptions, setAttribute, remove, show / hide, getChangeStates, getNodeSource). Selection.js 의 XSO.onChange. 동작은 2025, 2026 원본 webapps 를 내 PC 에서 띄워 함수 39개를 모두 실행해 확인했습니다 ([확인 상태](#확인-상태)).
+Recipes/DataGridViewUtils.js 와 그 안에서 부르는 원본 함수. Controls.js 의 `DS/Controls/Abstract` `_preBuildView` (그리드 DOM 에 넣는 `dsModel`, `wux-controls-abstract` 클래스), UIKIT.js 의 `DS/UIKIT/Mask` (mask / unmask, `.masked` 클래스). CollectionView.js 의 selectNodeModel, ensureNodeModelVisible, addEventListener, getActiveCellID, `_applyHeight` (그리드 루트의 `position: absolute`). DataGridView.js 의 getNodeModelAt, getAsCSV, setNodeModelValue, DataGridViewLayout.setColumnVisibleFlag, `sortModel`. TreeModel.js 의 TreeDocument (withTransactionUpdate, empty, onPreExpand, setFilterModel, setUseChangeTransactionMode, acceptChanges) 와 TreeNodeModel (생성자, addChild, `_addChildNode`, updateOptions, setAttribute, remove, show / hide, getChangeStates, getNodeSource). Selection.js 의 XSO.onChange. 동작은 2025, 2026 원본 webapps 를 내 PC 에서 띄워 함수 39개를 모두 실행해 확인했습니다 ([확인 상태](#확인-상태)).
 :::
 
 ## 불러오기
@@ -31,6 +31,7 @@ define('DS/MyApp/PartListView', ['DS/Recipes/DataGridViewUtils'], function (Grid
 | --- | --- |
 | `DS/lodash-4.18.1/lodash` | lodash. **원본 webapps 에는 없습니다.** 프로젝트에 넣어 둔 lodash 의 모듈 이름으로 바꿉니다 |
 | `DS/DataGridView/DataGridView`, `DS/TreeModel/TreeDocument`, `DS/TreeModel/TreeNodeModel` | 원본 모듈 |
+| `UWA/Core`, `DS/UIKIT/Mask` | 원본 모듈. 로딩 표시(`loadRows`, `withLoader`)에 씁니다. 화면에 `UIKIT.css` 가 있어야 보입니다 ([로딩 표시](#로딩-표시-csv-내려받기)) |
 
 - 다른 폴더에 두면 파일 첫 줄 `define('DS/Recipes/DataGridViewUtils', ...)` 의 이름도 폴더에 맞게 바꿉니다. 이름이 맞지 않으면 오류 없이 `undefined` 가 들어옵니다 ([define / require 쓰는 법](/amd/#define-require-쓰는-법)).
 - 파일을 따로 두면 처음 한 번 `Recipes/Recipes.js` 를 찾는 404 가 콘솔에 남습니다. 동작에는 문제가 없습니다 ([로더가 묶음 파일을 찾는 방법](/amd/#로더가-묶음-파일을-찾는-방법)).
@@ -387,7 +388,10 @@ const downloaded = GridUtils.downloadCSV('partGrid', 'parts.csv', { onlySelected
 | `withLoader(target, task, text?)` | `task` (함수 또는 Promise)가 끝날 때까지 그리드에 로딩 표시를 덮고, 성공하든 실패하든 지움 | Promise. `task` 의 결과나 실패를 그대로 전달 |
 | `downloadCSV(target, fileName?, options?)` | 그리드 내용을 CSV 파일로 내려받음. `fileName` 기본값은 `'export.csv'`. `options` 는 [getAsCSV 옵션](/datagridview/api/grid-methods#툴바-그룹-내보내기) | 내려받았으면 `true` |
 
-- `withLoader` 는 겹쳐 불러도 됩니다. 마지막 작업이 끝날 때 로딩 표시가 없어집니다.
+- 로딩 표시는 UIKIT [Mask](/controls/uikit#mask) 입니다. 화면에서 `Mask.mask` 로 띄우는 것과 같은 모양이고, `text` 를 빼면 번역된 기본 문구(한국어 화면 `로드 중...`)가 나옵니다. `loadRows` 도 같습니다.
+- 그리드 자체가 아니라 **그리드를 담은 요소(그리드의 부모)** 를 가립니다. 그리드는 `position: absolute` 라서 Mask 가 붙이는 `position: relative` 를 받으면 높이가 무너지기 때문입니다. 부모 안에 툴바 같은 다른 요소가 같이 있으면 그것도 가려집니다.
+- 화면에 `UIKIT.css` 가 없으면 로딩 표시가 보이지 않습니다. 위젯 html 에 `<link rel="stylesheet" type="text/css" href="../UIKIT/UIKIT.css" />` 처럼 넣습니다 (경로는 위젯 위치에 맞게). 이 모듈이 직접 불러오지 않는 것은 `UIKIT.css` 가 페이지 전체 글꼴도 바꾸기 때문입니다.
+- `withLoader` 는 겹쳐 불러도 됩니다. 마지막 작업이 끝날 때 로딩 표시가 없어집니다. 문구는 마지막에 부른 것이 보입니다.
 - `onlySelectedRows: true` 인데 선택한 행이 없으면 내려받지 않고 `false` 를 돌려줍니다.
 - CSV 에는 **화면에 펼쳐져 보이는 행** 만 나갑니다. 접힌 하위 행은 빠지고, 선택된 채 접혀 있는 행은 빈 줄로 나갑니다. 모두 내보내려면 먼저 `treeDocument.expandAll()` 로 펼칩니다.
 - 파일은 BOM 이 붙은 UTF-8 이라 엑셀에서 한글이 깨지지 않습니다.
@@ -452,6 +456,7 @@ target 칸의 `Grid` 는 그리드, DOM 요소, DOM id 만 받습니다. `Doc` �
 - 2025, 2026 원본 webapps 를 ENOVIA 서버 없이 내 PC 에서 띄우고, 실제 DataGridView 에 함수 39개를 모두 실행해 이 페이지에 적은 동작을 확인했습니다 (Edge, 한국어 화면). lodash 는 4.18.1 배포 파일 `lodash.js` 를 `webapps/lodash-4.18.1/` 에 그대로 넣어 불렀습니다.
 - 하위 행이 없는 3,000 행에서 `setRows`, 조건으로 1,500 행 선택, `updateRows` 3,000 행은 각각 0.05 초 안쪽이었습니다. 하위 행이 9개씩 달린 3,000 행 트리의 `setRows` 는 0.15 초 안쪽이었습니다.
 - `loadRows` 를 겹쳐 불렀을 때(느린 요청 뒤에 빠른 요청, 그 반대, 앞 요청이 실패한 경우)와 `setChildrenLoader` 로 불러오는 중에 다시 펼쳤을 때, 실패한 뒤 다시 펼쳤을 때, 불러오는 중에 행을 통째로 바꿨을 때를 같은 방법으로 확인했습니다 (2026-11-27 에 이 두 함수를 고침).
+- 2026-12-02 에 로딩 표시를 원본 `displayModalLoader` 에서 UIKIT `Mask` 로 바꾸고, `UIKIT.css` 를 읽은 위젯 페이지에서 `loadRows` 의 로딩 중 / 끝남 / 겹쳐 부르기 / 실패, `withLoader` 문구 지정, 로딩 중에도 그리드 크기가 그대로인지를 2025, 2026 에서 다시 확인했습니다.
 - 확인하지 않은 것: ENOVIA 서버와 3DDashboard 위젯 안에서의 실행, 터치 모드, `dataSource` 로 행을 나눠 불러오는 그리드 ([서버 사이드 데이터](/datagridview/server-side)).
 
 ## 전체 소스

@@ -194,7 +194,7 @@ loadRows().then(function (rows) {
 ```
 
 ::: warning 띄울 때와 같은 문구로 지웁니다
-`displayModalLoader('불러오는 중...')` 뒤에 `removeModalLoader()` 처럼 문구를 빼고 부르면 로딩 표시가 지워지지 않고 남습니다. 문구를 양쪽 다 빼면 같은 기본 문구가 쓰여서 지워집니다 ([Loader, ModalLoader](/controls/webux-controls#loader-modalloader)). 이 과정을 묶은 함수는 [보조 함수 모음](/datagridview/utils#로딩-표시-csv-내려받기) 의 `withLoader` 입니다. (로컬 실행 확인)
+`displayModalLoader('불러오는 중...')` 뒤에 `removeModalLoader()` 처럼 문구를 빼고 부르면 로딩 표시가 지워지지 않고 남습니다. 문구를 양쪽 다 빼면 같은 기본 문구가 쓰여서 지워집니다 ([Loader, ModalLoader](/controls/webux-controls#loader-modalloader)). (로컬 실행 확인) [보조 함수 모음](/datagridview/utils#로딩-표시-csv-내려받기) 의 `withLoader` 는 이 로딩 표시 대신 UIKIT `Mask` 모양을 씁니다.
 :::
 
 ## 행을 나눠 불러오기
