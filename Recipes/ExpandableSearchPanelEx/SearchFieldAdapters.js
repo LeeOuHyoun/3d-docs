@@ -5,10 +5,11 @@ define('DS/Recipes/ExpandableSearchPanelEx/SearchFieldAdapters', [
   'DS/Controls/Toggle',
   'DS/Controls/ButtonGroup',
   'DS/Controls/ComboBox',
+  'DS/Controls/Button',
   'DS/Tweakers/TweakerDate',
   'DS/Recipes/personPicker/personPicker',
   'UWA/Element'
-], (UWA, _, LineEditor, Toggle, ButtonGroup, ComboBox, TweakerDate, personPicker) => {
+], (UWA, _, LineEditor, Toggle, ButtonGroup, ComboBox, Button, TweakerDate, personPicker) => {
   'use strict';
 
   const formatDate = (date) => (_.isDate(date)
@@ -112,20 +113,32 @@ define('DS/Recipes/ExpandableSearchPanelEx/SearchFieldAdapters', [
     to.addEventListener('change', () => {
       from.maxValue = to.value;
     });
+    const reset = () => {
+      from.value = undefined;
+      to.value = undefined;
+    };
     return {
       content: UWA.createElement('div', {
         'class': 'espx-date-range',
         html: [
           { 'class': 'espx-date', html: [from] },
           { tag: 'span', 'class': 'espx-date-separator', text: '~' },
-          { 'class': 'espx-date', html: [to] }
+          {
+            'class': 'espx-date-end',
+            html: [
+              { 'class': 'espx-date', html: [to] },
+              new Button({
+                displayStyle: 'lite',
+                icon: { iconName: 'clear', fontIconFamily: WUXManagedFontIcons.Font3DS },
+                tooltipInfos: { shortHelp: '지우기' },
+                onClick: reset
+              })
+            ]
+          }
         ]
       }),
       getValue: () => ({ from: formatDate(from.value), to: formatDate(to.value) }),
-      reset: () => {
-        from.value = undefined;
-        to.value = undefined;
-      }
+      reset
     };
   };
 
