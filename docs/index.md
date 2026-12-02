@@ -126,6 +126,7 @@ features:
 | 확인 다이얼로그, 알림 메시지를 띄우고 싶다 | [다이얼로그](/controls/dialog) · [알림](/controls/notifications) |
 | 확인 창, 입력 창, 고르기 창을 한 줄로 띄우고 싶다 | [보조 함수 모음 (DialogUtils)](/controls/dialog-utils) |
 | 다이얼로그를 띄워 목록(그리드)에서 골라 받고 싶다 | [그리드 고르기 창 (gridDialog)](/controls/grid-dialog) |
+| 다이얼로그에 라벨과 값을 표로 보여 주고 싶다 | [정보 보기 창 (infoDialog)](/controls/info-dialog) |
 | 굵게, 목록, 링크 같은 서식이 있는 글을 입력받고 싶다 | [서식 있는 글 편집기 (CKEditor)](/controls/rich-text) |
 | 다른 앱(속성, 변경 조치)을 지금 화면 위에 창으로 열고 싶다 | [TransientWidget](/widget/transient-widget) |
 | 객체 속성을 OOTB 화면 그대로 내 위젯 안에서 보이고 편집하고 싶다 | [속성 패널 (EditPropWidget)](/controls/properties-panel) |

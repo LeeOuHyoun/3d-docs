@@ -23,7 +23,7 @@ Windows.js 의 Dialog (`height` 로 내용 영역 높이를 정함, 표준 버�
 
 ## open(options)
 
-다섯 개 모두 넣습니다.
+`width`, `height`, `minWidth`, `minHeight` 를 뺀 다섯 개는 모두 넣습니다.
 
 | 옵션 | 값 | 설명 |
 | --- | --- | --- |
@@ -32,12 +32,16 @@ Windows.js 의 Dialog (`height` 로 내용 영역 높이를 정함, 표준 버�
 | `rows` | 행 객체 배열 | `{ name: 'PRT-0001', title: '브라켓' }` 처럼 키와 값만 있으면 됩니다. 화면에 보이지 않는 키(`id` 같은)도 넣어 두면 그대로 돌아옵니다 |
 | `onOk` | `function (picked, dialog)` | `확인` 단추를 누를 때. `picked` 는 고른 행 객체 배열이고, 고르지 않았으면 `[]` 입니다. 창은 `dialog.close()` 로 닫습니다 |
 | `onCancel` | `function (dialog)` | `취소` 단추나 Esc 를 누를 때. 창은 `dialog.close()` 로 닫습니다 |
+| `width` | 숫자 (px) | 생략 가능. 다이얼로그 너비. 빼면 위젯 화면의 80% (810 이하) |
+| `height` | 숫자 (px) | 생략 가능. 내용 영역 높이(제목줄 제외). 빼면 위젯 화면의 80% |
+| `minWidth` | 숫자 (px) | 생략 가능. 끌어서 줄일 수 있는 최소 너비. 빼면 675 와 `width` 중 작은 값 |
+| `minHeight` | 숫자 (px) | 생략 가능. 끌어서 줄일 수 있는 최소 바깥 높이(제목줄 포함). 빼면 500 과 `height` 중 작은 값 |
 
 ## 화면 동작
 
 OOTB(ENOSubscriptionMgmt 의 구독 목록 다이얼로그)와 같게 맞췄습니다.
 
-- 크기는 위젯 화면의 80% 이고 너비는 810 을 넘지 않습니다. 최소 675 × 500 입니다. 모서리를 끌어 크기를 바꾸면 그리드도 따라 커집니다.
+- 크기는 `width`, `height` 를 주지 않으면 위젯 화면의 80% 이고 너비는 810 을 넘지 않습니다. 최소 크기는 `minWidth`, `minHeight` 를 주지 않으면 675 × 500 이고, 그보다 작은 `width`, `height` 를 주면 그 값까지 줄어듭니다. 모서리를 끌어 크기를 바꾸면 그리드도 따라 커집니다.
 - 모달입니다. 열 때마다 `ImmersiveFrame` 을 `document.body` 에 붙이고, 닫히면 그리드와 함께 정리합니다.
 - 행을 누르면 그 행이 골라지고, Ctrl / Shift 로 여러 행을 고릅니다. 셀이 아니라 행이 골라지도록 그리드에 `cellSelection: 'none'` 을 줍니다. 빼면 행을 눌러도 `picked` 가 `[]` 입니다.
 - Esc 는 다이얼로그가 `취소` 단추를 누르므로 `onCancel` 이 불립니다. 제목줄 X 는 `onCancel` 없이 바로 닫힙니다.
