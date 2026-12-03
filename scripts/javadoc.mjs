@@ -8,7 +8,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'build', 'javadoc')
 const LIB = process.argv[2] || join(ROOT, '..', 'ootbSource', 'enovia2025', '3dspace', 'WEB-INF', 'lib')
 const JDK = join(process.env.JAVA_HOME || 'C:/Program Files/Eclipse Adoptium/jdk-21.0.5.11-hotspot', 'bin')
-const SITE = 'https://leeouhyoun.github.io/3d-docs'
+const SITE = 'http://localhost:5173/3d-docs'
 const JARS = ['eMatrixServletRMI.jar=matrix/db/,matrix/util/', 'xerinfra.jar', 'framework.jar', 'common.jar', 'pnocommon.jar', 'engineering.jar']
 const RECEIVERS = {
   obj: 'com.matrixone.apps.domain.DomainObject',
