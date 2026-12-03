@@ -2,10 +2,6 @@
 
 화면을 나누고 묶는 `DS/Controls/*` 컨트롤입니다. 접는 영역(Accordeon), 탭(Tab, TabBar), 툴바, 경로 줄, 단계 표시 등을 다룹니다. 만들기, 속성, 이벤트 규칙은 [WebUX 컨트롤](/controls/webux-controls#공통-사용법) 과 같습니다. 전체 키는 [레이아웃 컨트롤 API](/controls/api/layout) 에 있습니다.
 
-::: info 근거
-Controls.js (2025, 2026) 의 Accordeon (`_addItem`, `handleEvents`), Tab (`add`, `_applyValue`, `_handleEvents`), TabBar (`add`, `_closeListener`, `_hasButtonAChevron`, `_pinTab`, `removeTab`), Toolbar (`add`, `_onResize`), Breadcrumb, GroupBox, Flyout, BadgesContainer, Scroller, Stack, LayerSet, Deck, 2026 의 Stepper, DropdownButton, ModeChooser. Core.js 의 BaseComponent (setter, `setProperties`). Core/wux.css. 호출부: ClassificationProp, CADExportConfig, ENXESignature, ENORouteMgmt, MePreferencesDialog, CfgBaseUX, ENOXCADTemplate, Layouts(GridEngine)
-:::
-
 ## 무엇을 쓸까
 
 | 모듈 | 쓰는 곳 | 앱 사용 모듈 수 (2025) | API |

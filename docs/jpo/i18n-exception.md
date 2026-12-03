@@ -2,10 +2,6 @@
 
 화면에 보이는 문구는 문자열 리소스 (`*StringResource*.properties`) 에서 읽고, 실패는 예외로 알리고, 추적은 서버 로그로 남깁니다.
 
-::: info 근거
-jpo 폴더 호출 수: `EnoviaResourceBundle.getProperty(` 3,862, `i18nNow.getI18nString(` 188, `EnoviaResourceBundle.getFrameworkStringResourceProperty(` 121, `printStackTrace()` 1,940, `System.out.println` 1,409, `DebugUtil.debug` 413. 시그니처는 xerinfra.jar `EnoviaResourceBundle`, `i18nNow`, `FrameworkException`, `DebugUtil`, eMatrixServletRMI.jar `MatrixException` 기준
-:::
-
 샘플: [XX_MyPartAction_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/XX_MyPartAction_mxJPO.java) (FrameworkException 과 문자열 리소스 메시지), [MyPartTrigger_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/TriggerSample/MyPartTrigger_mxJPO.java) (트리거 차단 메시지)
 
 ## 다국어
@@ -53,10 +49,6 @@ String icon = EnoviaResourceBundle.getProperty(context, "emxFramework.smallIcon.
 | 폼, 범위, 저장 | `paramMap.get("languageStr")` 또는 `requestMap.get("languageStr")` |
 | 어디서나 | `context.getLocale()`. 언어 문자열은 `context.getLocale().getLanguage()`. `context.getSession().getLanguage()` 는 `ko-KR,ko;q=0.9` 같은 브라우저 헤더 값이 그대로 올 수 있음 |
 
-::: info 근거
-xerinfra.jar `EnoviaResourceBundle` 의 `getProperty` 오버로드 4 개와 `get*I18NString` 메서드. 사용 예: emxECPartBase_mxJPO.java:10520-10530 (`getProperty(context, "emxEngineeringCentralStringResource", context.getLocale(), ...)`), `getProperty(context, "ProgramCentral", strKey, strLanguage)` 567 건, `getProperty(context,"emxFramework.smallIcon." + ...)`. common/emxCreateProcess.jsp:344-352. 동작은 바이트코드 기준: `getProperty(Context, String, String, String)` 은 언어를 `Locale` 로 바꿔 `getProperty(Context, String, String, Locale)` 를 부르고, 이 메서드가 `<suite>.StringResourceFileId` → `eServiceSuite<suite>.StringResourceFileId` 설정을 읽음 (properties/emxSystem.properties:773 `eServiceSuiteFramework.StringResourceFileId`). `getProperty(Context, String, Locale, String)` 은 테넌트 문자열 리소스에서 찾고, 없으면 `en` 으로 다시 찾고, 그래도 없으면 `ResourceBundle.getString`, 이것이 실패하면 키를 돌려줌
-:::
-
 ## 예외
 
 ### 계층
@@ -103,10 +95,6 @@ try {
 경고창은 JavaScript 문자열로 들어갑니다. 직접 만든 JSP 에서 예외 문구를 `alert` 로 보여 줄 때는 `XSSUtil.encodeForJavaScript` 로 감쌉니다 (`emxAEFSubmitJPO.jsp` 가 그렇게 함). 따옴표나 줄바꿈이 들어간 문구가 스크립트를 깨뜨리지 않습니다.
 :::
 
-::: info 근거
-xerinfra.jar `FrameworkException` (상위 `matrix.util.MatrixException`), eMatrixServletRMI.jar `MatrixException` (상위 `java.lang.Exception`). common/emxCreateProcess.jsp:222-258 (`1500789` → `emxFramework.Common.NotUniqueMsg`, `System Error: #5000001:` 잘라 내기, `java.lang.Exception:` 제거), common/emxFormEditProcess.jsp:292-295 (`System Error: #5000001: java.lang.Exception:`), common/emxLifecycleProcess.jsp:97-102, 164-171 (오류 코드 `5000001` 이면 `#5000001:` 뒤만 표시), common/emxAEFSubmitJPO.jsp:40-50
-:::
-
 ## 로그
 
 | 방법 | 건수 | 출력 |
@@ -128,7 +116,3 @@ public class XX_MyPartUI_mxJPO {
 - OOTB 일부 (`ENOGLSFormulationTypeUIBase` 등) 와 사용자 정의 JPO 는 slf4j 를 씁니다. 3dspace 의 `WEB-INF/lib` 에 `slf4j-api.jar`, `slf4j-ext.jar` (`XLogger`), `logback-classic.jar` 가 들어 있어 따로 jar 를 넣지 않아도 됩니다. 로그 설정 파일은 분석한 소스에 없으므로 출력 위치는 서버에서 확인합니다.
 - `System.out.println` 은 레벨 구분 없이 항상 찍혀서 운영 로그가 커집니다. 새 코드는 slf4j 를 씁니다.
 - 열 function 처럼 행 수만큼 도는 곳에서 행마다 로그를 찍지 않습니다.
-
-::: info 근거
-xerinfra.jar `DebugUtil.debug` 바이트코드 (`_debug` 확인 후 `System.out.println`). ENOGLSFormulationTypeUIBase_mxJPO.java:28-32 (`XLoggerFactory.getXLogger`). `import org.slf4j.Logger` 1 개 파일 (emxCommonDocumentBase_mxJPO.java), `org.slf4j.ext.XLogger` 8 개 파일. 3dspace/WEB-INF/lib 의 `slf4j-api.jar`, `slf4j-ext.jar`, `logback-classic.jar`, `logback-core.jar`
-:::

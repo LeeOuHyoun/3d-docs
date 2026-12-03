@@ -2,10 +2,6 @@
 
 객체 하나를 카드(그림, 제목, 부제, 설명, 상태 아이콘)로 보여 주는 `DS/Controls/Responsive*View`, 라벨 트리 `DS/Controls/TreeBase` / `TreeNodeBase`, 앞뒤로 뒤집는 `Tile`, 옛 `ThumbnailView` / `TileView` 를 다룹니다. 여러 객체를 타일로 늘어놓는 목록은 `DS/CollectionView/Responsive*CollectionView` 가 이 카드 컨트롤을 셀로 써서 그립니다.
 
-::: info 근거
-Controls.js 의 ResponsiveViewAdaptor (publishedProperties, `_applyPicture`, `_displayAllStatusBarIcons`, `_applyOnContextMenuBuildCallback`, `_setCtxMenuCB`, `_applyViewWidth`, handleEvents), ResponsiveTileView, ResponsiveThumbnailView (`_applyProgressValueData`), ResponsiveTextualTileView, ViewBase, ThumbnailView, TileView, TileCellView, ThumbnailCellView, Tile, TreeBase (`_loadModel`, on* 구독 함수), TreeNodeBase (addChild, expand, collapse, `_bindBehaviors`, search), TreeNode, Tree. CollectionView.js 의 ResponsiveCollectionView (getLabel 등 getter), ResponsiveTilesCollectionView (onCellRequest), ResponsiveThumbnailsCollectionView, TreeDocument 모델 제공자의 getPropertyValue. Core.js 의 BaseComponent.setProperties. UWA2 의 Class.js, Class/Options.js. 호출부: CfgAuthoringContextUX, CompareCommon, ENOXIDCard, ENOXModelListView, ENXMeetingMgmt, ENXDataGrid, ENORouteMgmt, 3DPlayApp, VCXWebGUI, WebUtils, SceneGraphTree
-:::
-
 ## 무엇을 쓸까
 
 | 하고 싶은 일 | 모듈 | 앱 사용 파일 |

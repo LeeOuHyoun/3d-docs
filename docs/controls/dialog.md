@@ -6,10 +6,6 @@
 
 확인 창, 내용을 넣은 창, 고르기 창을 함수 한 줄로 띄우는 보조 모듈은 [보조 함수 모음 (DialogUtils)](/controls/dialog-utils) 에 있습니다.
 
-::: info 근거
-Windows.js 의 Window (publishedProperties, _applyButtons, getDefaultButtonLabel, close, keydown / keyup 처리), Dialog (_applyButtons, _applyCustomButtonsDefinition, _applyCheckboxInfos, _applyModalFlag, _getDefaultPosition), Panel, ImmersiveFrame. CoreBase.js 의 WUXStandardButtonEnum, WUXStandardButtonRoleEnum, WUXCustomButtonRoleEnum. Windows_ko.js 의 번역. 호출부: AuthGenericCommands (AuthGenericDlgProgressbar), DELWebCommonControls (FormV2), CAT3DAnnotationBaseCmds. `e.dsModel.dialog.close()` 111 건. OOTB 패턴: ENXMeetingMgmt (RemoveMeeting, CreateMeetingDialog), ENXDecisionMgmt (RemoveDecision), ENOUserGroupMgmt (RemoveUsersGroup), ENXHistoryUX (HistoryDefaultDialog), ENOCharacteristicsApp (NewDialog). 사용 파일 수(2025): `DS/Windows/Dialog` 148, `DS/Windows/ImmersiveFrame` 134, `DS/UIKIT/Modal` 99, `DS/UIKIT/SuperModal` 83, `DS/TransientWidget/TransientWidget` 54, `UWA/Controls/Overlay` 11, `UWA/Controls/Popup` 10, `UWA/Controls/Lightbox` 10 (UWA 셋은 대부분 UWA 묶음 파일 자신). UIKIT.js 의 Modal / SuperModal 의존 모듈, UWA2/js/Controls/Popup.js, Overlay.js, Lightbox.js
-:::
-
 ## 무엇으로 띄울까
 
 ENOVIA 에서 "창을 띄우는" 방법은 다섯입니다. OOTB 앱의 새 화면은 대부분 `DS/Windows/Dialog` 를 씁니다.

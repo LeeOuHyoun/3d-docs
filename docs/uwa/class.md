@@ -4,10 +4,6 @@ ENOVIA 화면 코드 대부분이 `UWA/Class` 로 클래스를 만듭니다. `ex
 
 샘플: [02_class.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/UWASample/02_class.html)
 
-::: info 근거
-UWA2/js/Class.js, Class/Options.js, Class/Events.js, Class/Listener.js, Class/Timed.js, Class/Debug.js, Dispatcher.js. 호출부: `"UWA/Class"` 2,970 건 / 757 파일, `this._parent(` 7,701 건
-:::
-
 ## 만들기
 
 ```js

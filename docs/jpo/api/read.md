@@ -2,10 +2,6 @@
 
 객체와 관계의 값을 읽는 메서드입니다. 무엇을 읽을지는 select 문자열로 정하고, 값은 모두 문자열로 옵니다. 예제의 `part`, `relStructure` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다.
 
-::: info 근거
-시그니처와 동작은 xerinfra.jar `DomainObject`, `DomainRelationship`, `FrameworkUtil`, eMatrixServletRMI.jar `BusinessObject`, `ObjectWithSelectDataHolder` class 파일 (javap) 기준. 건수는 jpo 폴더 바로 아래 1,615 개 파일에서 센 호출 수: `DomainObject.newInstance(` 3,957, `new DomainObject(` 2,331, `.getInfo(context` 4,127 (그중 여러 id 형태 375), `.getRelatedObjects(context` 1,369, `.isKindOf(context` 678, `.getAttributeValue(context` 496, `DomainObject.findObjects(context` 360, `.getInfoList(context` 305, `BusinessObject.getSelectBusinessObjectData(` 168, `DomainRelationship.getInfo(context` 89
-:::
-
 샘플: [XX_ObjectApi_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/XX_ObjectApi_mxJPO.java) 의 `getPartInfo`, `getChildParts`, `getObjectsInfo`, `findLatestParts` ([메서드별 설명](/jpo/api/#샘플-jpo))
 
 ## 한눈에 보기
@@ -109,10 +105,6 @@ StringList docIdsOfFirst = (StringList) ((Map) rows.get(0)).get(select);
 - `getRelatedObjects` 결과처럼 `String` 과 `StringList` 가 섞여 오는 값은 `instanceof StringList` 로 나눠 받습니다 ([여러 값 select](/jpo/domain-object#여러-값-select)).
 - `state`, `format.file.name`, `grantee` 같은 몇몇 select 는 `multiSelects` 에 넣지 않아도 `getInfo(context, selects)`, 여러 객체 `getInfo`, `findObjects` 에서 `StringList` 로 옵니다. `DomainConstants.NEW_MULTI_VALUE_LIST` 에 미리 들어 있기 때문입니다.
 
-::: info 근거
-서버가 준 값은 `ObjectWithSelectDataHolder` 에 select → 문자열로 들어가고, 값이 여러 개면 `\u0007` 로 이어져 있음 (`getSelectData` 는 그대로, `getSelectDataList` 는 `SelectConstants.parseToStringList` 로 자름). `DomainObject.getInfo(Context, StringList, Collection, boolean)` 은 `multiSelects` 와 `NEW_MULTI_VALUE_LIST` 에 없는 키의 값을 목록의 첫 요소 (`get(0)`) 로 바꾸고 (`multiSelects` 가 `null` 이면 `NEW_MULTI_VALUE_LIST` 도 합치지 않음), `getInfo(Context, String)` 은 `multiSelects` 자리에 `null` 을 넘김. `getInfo(Context, StringList)` 는 select 목록에 `id`, `type` 을 더해 부름. `FrameworkUtil.toMap(BusinessObjectWithSelect, Collection)` (여러 객체 `getInfo`) 과 `toMapList(QueryIterator, Collection)` (`findObjects`) 은 `multiSelects` 에 있으면 `getSelectDataList`, 없으면 `getSelectData`. `getRelatedObjects` 는 `ExpandParams.setIsList(false)` 로 펼쳐서 `getHashtable` 이 `\u0007` 이 든 값만 `StringList` 로 바꿈. `getInfoList` 는 결과가 `null` 이면 `new StringList()`. OOTB 가 `FrameworkUtil.split(값, "\7")` 로 자르는 곳 17 건
-:::
-
 ### 속성 읽기
 
 | 메서드 | 하는 일 | 돌려받는 것 |
@@ -195,10 +187,6 @@ if (part.isKindOf(context, typePart) && !part.isLastRevision(context)) {
 - 객체 없이 타입 이름만 있으면 `mxType.isOfParentType(context, 타입, 상위타입)` 을 씁니다 ([스키마 이름](/jpo/api/util/schema)).
 - select 로도 읽을 수 있습니다: `type.kindof[타입]`, `last.id`, `previous.id`, `next.id`, `revisions`.
 
-::: info 근거
-xerinfra.jar `DomainObject.isKindOf(Context, String)` 은 타입이 `null` 이면 `false`, 아니면 MQL `print bus $1 select $2 dump` 로 `type.kindof[타입]` 을 읽어 `TRUE` 인지 봄. `getLastRevision` 은 `getRevisions(context)` 목록의 마지막 요소
-:::
-
 ## OOTB 에 남아 있는 방식: open / close
 
 OOTB 코드에는 객체를 `open` 한 뒤 `context` 없는 getter 로 읽고 `close` 하는 형태가 많이 남아 있습니다. OOTB 코드를 읽을 때 알아 두고, 새 코드는 `getInfo(context, selects)` 를 씁니다.
@@ -223,10 +211,6 @@ bo.close(context);
 ```
 
 `DomainObject` 의 `getName(context)`, `getId(context)` 는 이 open → getter → close 를 한 번에 해 주는 메서드입니다.
-
-::: info 근거
-jpo 폴더 `.open(context)` 679 건 (`Query`, `Role` 등을 여는 것 포함), `new BusinessObject(` 523 건 (그중 타입, 이름, 리비전, vault 를 넘기는 형태 72 건), `"print bus $1 $2 $3 select` 30 건. eMatrixServletRMI.jar `BusinessObject.open(Context)`: id 가 있으면 `open`, 없으면 `openTNRV(session, type, name, revision, vault, ...)` 를 서버에 부르고 받은 name, type, revision, vault, objectid 를 필드에 넣음. 예: emxECPartBase_mxJPO.java:7692-7697 (`getLastRevision` 뒤 `open`, `getObjectId()`, `getRevision()`, `close`), emxClassificationBase_mxJPO.java:151 (`new BusinessObject(type, name, revision, context.getVault().getName())`). xerinfra.jar `DomainObject.getName(Context)` 은 `openObject` → `getName()` → `closeObject`
-:::
 
 ## 관계 따라가기 (getRelatedObjects)
 
@@ -305,10 +289,6 @@ for (Object o : children) {
 | `obj.getRelatedObject(context, rel, isFrom, objectSelects, relSelects)` | 바로 연결된 것 중 첫 번째 하나. `isFrom` 이 `true` 면 자식 쪽, `false` 면 부모 쪽 | `Map`. 없으면 `null` |
 | `obj.getInfoList(context, "from[관계].to.id")` | 자식 id 만 필요할 때. 부모는 `to[관계].from.id` | `StringList` |
 
-::: info 근거
-xerinfra.jar `DomainObject.getRelatedObjects` 는 인자 개수가 다른 형태 9 개가 모두 18 개 인자 형태로 모임. 그 안에서 `objectSelects` 에 `type` 이 없으면 더하고 `getExpansionIterator` 로 펼친 뒤 `FrameworkUtil.toMapList(ExpansionIterator, ...)` 로 바꿈. `toMapList` 는 객체 값 Hashtable 에 관계 값을 `put` 하고 `level` (`Integer.toString(getLevel())`), `relationship` (`getTypeName()`) 을 넣음. `relPattern` 이 `null` / `""` 면 `"*"`, `typePattern` 은 static `ENABLE_TYPE_PATTERN_NULL_AS_ALL` (`emxFramework.enableTypePattern_NULL_as_ALL`) 이 `true` 일 때만 `"*"`. `limit` 은 `short` 로 바꿔 `ExpandParams.setLimit`. `getRelatedObject` 는 `getRelatedObjects(context, rel, "*", objectSelects, relSelects, !isFrom, isFrom, (short) 1, null, null)` 결과의 첫 행이고, 행이 없으면 `null`. 호출 예: emxCommonDocumentUIBase_mxJPO.java:142-160
-:::
-
 ## 검색 (findObjects)
 
 타입, 이름, 조건으로 객체를 찾습니다. MQL `temp query` 와 같습니다. 인자 개수가 다른 세 형태를 많이 씁니다.
@@ -347,10 +327,6 @@ MapList found = DomainObject.findObjects(context, typePart, "P-*", "*", "*", nul
 
 ::: tip where 를 꼭 좁힙니다
 5 개, 9 개 형태는 개수 제한이 없습니다. 결과가 많을 수 있는 타입이면 where 로 좁히거나 11 개 형태의 `limit` 을 줍니다.
-:::
-
-::: info 근거
-xerinfra.jar `DomainObject.findObjects` 는 인자 개수가 다른 형태 11 개가 모두 `(Context, type, name, revision, owner, vault, where, queryName, expandType, selects, limit, ...)` 형태로 모임. 5 개 형태는 name / revision / owner / queryName 에 `null`, expandType 에 `true`, limit 에 `0` 을 넘김. 안에서 `null` 패턴은 `"*"`, vault 가 `null` 이면 `VaultUtil.getSearchVaultPattern(context)`, `selects` 에 `type` 이 없으면 더하고 `matrix.db.Query` 의 `getIterator` 로 실행한 뒤 `FrameworkUtil.toMapList(QueryIterator, Collection)` 으로 바꿈
 :::
 
 ## 관계 값 읽기

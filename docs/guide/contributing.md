@@ -61,10 +61,6 @@
 ## 자주 쓰는 표기
 
 ````md
-::: info 근거
-DataGridView.js 의 DataGridViewLayout.getDefaultCellHeight
-:::
-
 ::: tip
 도움말
 :::

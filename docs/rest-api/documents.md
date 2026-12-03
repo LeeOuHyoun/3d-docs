@@ -2,10 +2,6 @@
 
 `/resources/v1/modeler/documents` 는 소스에서 가장 많이 쓰는 3DSpace REST 입니다 (80 건, 20 개 모듈). 문서 객체와 그 안의 파일을 만들고, 읽고, 고치고, 내려받습니다. 응답은 [A 계열 (Foundation 형식)](/rest-api/#응답-형식-a-업무-객체) 입니다.
 
-::: info 근거
-DocumentManagement/DocumentManagement.js (`DocumentFoundationAjax` 1~186행, `IndependentServiceBase` 187~388행, 문서 서비스 678행~), VCXWebPlatform `WSInformation` (엔드포인트 표), `runRequest`, `updateDocument`, `createDocument`, `checkinTicket`. ENOXAttachmentsUX (부모 기준 조회), DocumentCommonInfra (`$definition=true`)
-:::
-
 ## 엔드포인트
 
 `{docId}` 는 문서 id, `{fileId}` 는 파일 id, `{versionId}` 는 파일 버전 id 입니다. 앞에는 `/resources/v1/modeler/documents` 가 붙습니다.

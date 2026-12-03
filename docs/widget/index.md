@@ -4,10 +4,6 @@
 
 샘플: [WidgetSample](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WidgetSample.html) (설정, 이벤트, `i18n!` / `css!`, 3DSpace 주소와 SecurityContext)
 
-::: info 근거
-UWA2/js/Widget.js, Environment.js, Environments/Frame.js, Environments/Standalone.js, c/UWA/js/UWA_Standalone_Alone.js. 위젯 HTML 226 개 (`xmlns:widget` 포함, 예: ENORouteMgmt/ENOROUTApp.html, EditPropWidget/EditPropWidget.html, 3DDashboardGettingStarted.html). 호출 횟수: `widget.getValue(` 3,177, `widget.setValue(` 1,207, `widget.body` 1,222, `widget.id` 1,458, `widget.lang` 700
-:::
-
 ## 실행 환경
 
 같은 위젯 HTML 이 두 가지 방식으로 실행됩니다.

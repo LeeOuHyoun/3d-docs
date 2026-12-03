@@ -4,10 +4,6 @@
 
 샘플: [02_class.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/UWASample/02_class.html) (merge / extend / clone / is 비교)
 
-::: info 근거
-UWA2/js/Core.js, Utils.js, String.js, Array.js, Json.js, Utils/Client.js. Core.js 를 node 에서 직접 실행해 결과를 확인함. 호출 횟수(근사): `is` 약 24,000, `createElement` 약 6,300, `clone` 약 1,800, `extend` 약 1,300, `merge` 약 1,000
-:::
-
 ## 한눈에
 
 DS/Utilities 의 비슷한 함수(UUID, 깊은 비교, debounce)와 고르는 기준은 [공통 유틸](/amd/utilities#같은-일을-하는-함수) 을 봅니다.

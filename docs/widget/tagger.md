@@ -2,10 +2,6 @@
 
 `DS/TagNavigatorProxy/TagNavigatorProxy` 는 위젯 목록의 행마다 6W 태그(무엇 / 누가 / 언제 / 어디서 ...)를 붙여 3DDashboard 의 **태그 창(6W Tagger)** 에 보이게 하고, 사용자가 태그를 고르면 그 결과를 위젯에 알려 주는 모듈입니다. 위젯은 받은 결과로 자기 목록을 거릅니다.
 
-::: info 근거
-TagNavigatorProxy/TagNavigatorProxy.js (위젯 쪽: `TagNavigatorProxy.createProxy`, `AbstractTagger6WProxy`, `Tagger6WProxy`, `Tagger6WProxyWithFilteringServices`), TagNavigator/TagNavigator.js (태그 창 쪽: InterCom 서버 `com.ds.tagger6w`, `TaggerProxy`, `TaggerProxyWithFilteringServices`, `Predicate`, `TagValue`), TopFrame/TopFrame.js (`_initTagNavigator`). 모듈을 쓰는 앱 27 개. 호출부: Foundation / Foundation2 (`WidgetTagNavInit`, `TaggerAggregator`, `TNProxyFilterOnServerHelper`), ENOProjectMgmtCommonComponents, ENOPartMgt (`PartContentsCollection`), W3DContentApp, ENXSBGridConnector (`6WTag.js`), IPClassifyUX, ENOFilterBIUX, SNResultUX, 3DPlayUtils. 문자열 집계 (webapps 전체, 같은 이름의 다른 객체 포함): `TagNavigatorProxy.createProxy(` 10, `.setSubjectsTags(` 31, `.addSubjectsTags(` 7, `"onFilterChange"` 31, `"onFilterSubjectsChange"` 18. `filteringMode` 값: `"WithFilteringServices"` 13 폴더, `"FilteringOnServer"` 11 폴더
-:::
-
 샘플: [TaggerSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/TaggerSample.html) (작은 목록에 태그 붙이기, 태그 창에서 고르면 목록 거르기, activate / deactivate, die). 3DDashboard 에서만 동작합니다. 단독 실행에서는 태그 창이 없어 `proxyIsReady` 도, 필터 이벤트도 오지 않습니다.
 
 ## 만들기

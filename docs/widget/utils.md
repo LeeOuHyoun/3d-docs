@@ -11,10 +11,6 @@ title: 위젯 보조 함수 모음 (WidgetUtils)
 
 소스: [WidgetUtils.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/WidgetUtils.js) ([전체 소스](#전체-소스))
 
-::: info 근거
-Recipes/WidgetUtils.js 와 그 안에서 부르는 원본 함수. WAFData/WAFData.js (`authenticatedRequest` 의 `onFailure` / `onTimeout` / `onPassportError`, `invalid_grant` 재전송, `license:error`), i3DXCompass.js 의 `getServiceUrl`, WidgetServices/WidgetServices.js (`getTenantID`, `getLanguage`, `getUrlParameter`, `__getServiceUrlAsync`, `SecurityContextServices`), ENOXWidgetPreferences.js (자격 목록 요청, 라벨, 정렬), UWA2/js/Widget.js 와 Environment.js (`setValue` 의 `onUpdateValue`, `isEdit`, 설정 창의 `endEdit`), Notifications.js, UWAUtils/UWAUtils.js (`WUXUWAUtils2` 의 `singleton`, 속성 setter). 동작은 2025, 2026 원본 webapps 를 내 PC 에서 띄우고 가짜 Compass, 가짜 3DSpace 응답으로 함수 21개를 모두 실행해 확인했습니다 ([확인 상태](#확인-상태)).
-:::
-
 ## 불러오기
 
 `WidgetUtils.js` 를 `<3DSpace>/webapps/Recipes/` 에 넣으면 모듈 이름이 `DS/Recipes/WidgetUtils` 가 됩니다 ([모듈 이름과 파일](/amd/#모듈-이름과-파일)). 화면 모듈의 의존성에 넣어 받습니다.

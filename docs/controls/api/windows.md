@@ -11,10 +11,6 @@ const dlg = new Dialog({ title: '승인', content: el, modalFlag: true, buttons:
 dlg.addEventListener('close', function () { console.log('닫힘'); });
 ```
 
-::: info 근거
-Windows.js (2025: 10,547 줄, 2026: 10,728 줄) 의 모듈 12개 publishedProperties / prototype / `fire("...")` / `_fireAndBroadcast("...")`. CoreBase.js 의 WebUXGlobalEnums (WUXStandardButtonEnum, WUXStandardButtonRoleEnum, WUXCustomButtonRoleEnum, WUXDockAreaEnum, WUXSnapAreaEnum, WUXWindowGroupTypeEnum). Utilities.js 의 saveDataInLocalPreferences / getDataFromLocalPreferences. 2026 은 enovia2026_webapps 의 같은 파일. 사용 파일 수(2025, Windows 폴더 밖): Dialog 148, ImmersiveFrame 134, Panel 54, DockingElement 7, DockingElementForImmersiveFrame 2, WindowManager 1, WindowGroup / WindowGroupAsTab / WindowGroupAsGrid / ImmersiveWindow / WindowActivator 0
-:::
-
 ## 모듈과 상속
 
 | 모듈 | 부모 | 하는 일 | 직접 쓰는 일 |

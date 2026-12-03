@@ -2,10 +2,6 @@
 
 JPO 에서 사용자에게 3DEXPERIENCE 알림 (IconMail) 과 메일을 보내는 방법입니다. 받는 사람, 제목, 본문, 객체 링크를 넘기는 법과 보내는 사람을 정하는 법을 다룹니다. 예제의 `part` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다. 화면에 경고창 문구를 띄우는 `notice` 는 메일이 아니라 [MQL 실행, 환경 변수](/jpo/api/util/mql) 에 있습니다.
 
-::: info 근거
-xerinfra.jar (`MailUtil`, `MessageUtil`, `framework.ui.UINavigatorUtil`), eMatrixServletRMI.jar (`IconMail`, `com.matrixone.util.MxMessageBase`, `matrix.util.StringResource`) class 파일 (javap) 기준. `MailUtil` 은 대부분 OOTB JPO `emxMailUtil` 을 `JPO.invoke` 로 부르기만 하므로, 실제로 보내는 일은 OOTB JPO 원본 `emxMailUtilBase_mxJPO.java`, `emxNotificationUtilBase_mxJPO.java` 로 확인했습니다. 건수는 OOTB JPO 에서 센 호출 수: `MailUtil.getObjectLinkURI(` 23, `MailUtil.setAgentName(` 13, `MailUtil.sendMessage(` 12, `MailUtil.sendNotification(` 10, `MailUtil.setTreeMenuName(` 9, `MailUtil.getBaseURL(` 4, `MailUtil.getAgentName(` 1, `MailUtil.setBaseURL(` 1, `emxMailUtil_mxJPO.sendNotification(` 15, `emxMailUtil_mxJPO.sendNotificationToUser(` 15, `emxNotificationUtil_mxJPO.getObjectLinkHTML(` 37, `emxNotificationUtil_mxJPO.objectNotification(` 24, `emxNotificationUtil_mxJPO.sendJavaMail(` 9
-:::
-
 샘플: [XX_UtilMail_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/util/XX_UtilMail_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 한눈에 보기
@@ -29,13 +25,9 @@ xerinfra.jar (`MailUtil`, `MessageUtil`, `framework.ui.UINavigatorUtil`), eMatri
 | 클라우드 | `true` | 알림 없이 메일만 보냄 (`MxMessage.sendJavaMail(context, false)`, 서버의 SMTP 설정 사용) |
 | 클라우드 | `false` | 아무것도 보내지 않고 끝남 (예외 없음) |
 
-- `IconMail.send` 의 세 번째 값은 서버 쪽 `bosIconMail.send` 로 그대로 넘어갑니다. OOTB 는 메일을 따로 보낼 때 이 값에 `false` 를 넣습니다 (`MxMessageBase.sendJavaMail` 은 알림을 `false` 로 보낸 뒤 메일을 따로 보냄). 그래서 "메일도 함께" 로 보이지만 서버 동작은 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
+- `IconMail.send` 의 세 번째 값은 서버에 그대로 넘어갑니다. OOTB 는 메일을 따로 보낼 때 이 값에 `false` 를 넣습니다 (`MxMessageBase.sendJavaMail` 은 알림을 `false` 로 보낸 뒤 메일을 따로 보냄). 그래서 "메일도 함께" 로 보이지만 서버 동작은 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
 - 메일 주소는 받는 사람 Person 의 메일 주소를 씁니다. 메일 서버 설정은 서버 쪽 (`MxMessageSupport.getSendMailInfo`) 에서 읽습니다.
 - 이 프로젝트처럼 SMTP 로 직접 보내는 방법은 [메일](/server-java/mail) 에 있습니다.
-
-::: info 근거
-emxMailUtilBase_mxJPO.java `sendMail(…, emailAlso)`: 처음에 `isCloud && !emailAlso` 면 `return`. `new IconMail().create(context)` 뒤 받는 사람, 객체, 본문을 넣고, `isCloud` 면 `msg.sendJavaMail(context, false)`, 아니면 `mail.send(context, subject, emailAlso)`. eMatrixServletRMI.jar `IconMail.send(Context, String, boolean)` 은 `bosIconMail.send(subject, boolean)` 호출, `send(Context, String)` 은 `true` 로 부름. `MxMessageBase.sendJavaMail(Context, boolean)`: 값이 `true` 면 `IconMail` 을 만들어 `send(context, subject, false)` 한 뒤, 언제나 `sendJavaMail(context)` (SMTP 정보는 `getSendMailInfo`). emxNotificationUtilBase_mxJPO.java `sendJavaMail` 의 주석 `//Send mail only using IconMail` 뒤 `iconMail.send(context, subject, false)`
-:::
 
 ## 알림 보내기
 
@@ -81,10 +73,6 @@ MailUtil.sendMessage(context, toList, null, null, "Review request: P-0001", "Ple
 | `new MxMessage()` + `sendJavaMail(context, false)` | 메일만 보냄. 클라우드에서 JPO 가 쓰는 길 |
 | MQL `send mail` | OOTB JPO 에서 쓰는 곳이 없음 (주석에만 나옴). 문법과 동작은 확인 못 함 |
 | `MessageUtil` | 보내는 메서드가 없음. 문구 만들기 (`getMessage`, `getString`) 만 있음 |
-
-::: info 근거
-xerinfra.jar `MailUtil.sendMessage(7 개)` → `(8 개, true)`. 8 개 형태: `ContextUtil.pushContext(context)` 뒤 `toList`, `ccList`, `bccList`, `subject`, `message`, `objectIdList`, `emailAlso` 를 Map 에 담아 `JPO.invoke(context, "emxMailUtil", null, "sendMessage", JPO.packArgs(map))`, 예외는 `new FrameworkException(e)`, `finally` 에서 `popContext`. emxMailUtilBase_mxJPO.java `sendMessage(…, emailAlso)`: 제목이 `null`/`""` 면 `return`, `MX_TREE_MENU` 를 읽고 지움, `getBaseURL` 과 `objectIdList` 가 있으면 `"\n"` 뒤 id 마다 `"\n" + MailUtil.getObjectLinkURI(...)` (+ `&treeMenu=`, + `&tenant=`). `sendMail`: `print User $1 select $2 dump` (`isaperson`), `print person $1 select $2 dump` (`iconmailenabled`), `PersonUtil.getEmail`, 객체마다 `new BusinessObject(id).open(context)`, 제목 `getBytes("UTF-8").length > 255` 면 `FrameworkUtil.getUtf8TruncatedString(subject, 250) + "..."`, 보내는 사람 `pushContext` 뒤 보내고 `popContext` (`try`/`finally` 없음). OOTB 호출 예: emxCommonTaskBase_mxJPO.java (`setAgentName(context, context.getUser())` 다음 `sendMessage`), emxLifecycleBase_mxJPO.java (8 개 형태, `emxFramework.Routes.EnableMails` 값을 `emailAlso` 로)
-:::
 
 ## 받는 사람 언어로 알림 보내기
 
@@ -139,10 +127,6 @@ MailUtil.sendNotification(context, new StringList("user01"), null, null,
 | `emxMailUtil_mxJPO.sendNotificationToUser(context, args)` | 쉼표로 이은 받는 사람, 키와 값 개수를 `String[]` 에 차례로 담아 넘기는 형태. 안에서 `sendNotification` 을 부름 |
 | `MessageUtil.getMessage(...)` 로 만든 문구 + [sendMessage](#알림-보내기) | 받는 사람 언어를 고르지 않음. 한 언어로 보내도 될 때는 이쪽이 단순함 |
 
-::: info 근거
-xerinfra.jar `MailUtil.sendNotification(12 개)` → `(13 개, true)`. `(…, boolean)` 과 `(…, String)` 형태는 키 이름 `toList`, `ccList`, `bccList`, `subjectKey`, `subjectKeys`, `subjectValues`, `messageKey`, `messageKeys`, `messageValues`, `objectIdList`, `companyName` 에 `emailAlso` 또는 `basePropFileName` 을 더해 `JPO.invoke(context, "emxMailUtil", null, "sendNotification", ...)` (push 없음). emxMailUtilBase_mxJPO.java `sendNotification`: `basePropFileName` 이 있으면 그 파일, 없으면 `MessageUtil.getBundleName(context)` (`emxFrameworkStringResource`). 받는 사람마다 `PropertyUtil.getAdminProperty(context, "user", 이름, PersonUtil.PREFERENCE_ICON_MAIL_LANGUAGE)` (값 `IconMailLanguagePreference`), 비면 `PersonUtil.getLanguageDefault`. 제목은 `MessageUtil.getMessage(context, null, subjectKey, subjectKeys, subjectValues, companyName, locale, bundle)`: `getString` → `EnoviaResourceBundle.getProperty(context, bundle, locale, key)` (`companyName` 은 쓰지 않음, 예외면 키), `substituteValues`, `StringResource.format(문구, keys, values)`. `StringResource.format` 은 키마다 `indexOf("<" + 키 + ">")` 한 번만 찾아 바꿈. 위 `<키>` 표는 로컬 실행으로 확인 (eMatrixServletRMI.jar `StringResource.format`). 링크는 `baseurl + "?objectId=" + id` (+ `&tenant=`), Inbox Task 면 `break` 뒤 `getInboxTaskMailMessage`. properties/emxFrameworkStringResource.properties (`emxFramework.Routes.Mail.Subject = Route <Name> can not be started`). OOTB 호출 예: emxCommonIssueBase_mxJPO.java (`messageKeys = {"type", "name"}`), enoECMChangeUtilBase_mxJPO.java (키 대신 만든 문구를 넘김)
-:::
-
 ## 보내는 사람 정하기
 
 알림의 보내는 사람을 바꿉니다. `sendMessage` 는 User Agent 로 보내므로, 실제 사용자 이름으로 보이게 하려면 먼저 부릅니다.
@@ -161,10 +145,6 @@ String agent = MailUtil.getAgentName(context);
 - 보낼 때 이 값이 있고 지금 사용자와 다르면 그 사용자로 바꿔 (`pushContext`) 보내고 되돌립니다.
 - 분석한 `emxSystem.properties` 의 `emxFramework.NotificationAgent` 는 빈 값입니다. 그래서 정하지 않으면 지금 context 사용자 (`sendMessage` 는 User Agent) 가 보낸 것으로 보입니다.
 - 클라우드에서는 설정 `emxFramework.NotificationAgent` 에 값이 있으면 이 값보다 그 값을 먼저 씁니다.
-
-::: info 근거
-xerinfra.jar `MailUtil.setAgentName` / `getAgentName` 은 `JPO.invoke(context, "emxMailUtil", null, "setAgentName" / "getAgentName", ...)`. emxMailUtilBase_mxJPO.java `setAgentName`: 값이 `null`/`""` 가 아니면 `context.setCustomData("emxMailUtilBase.NotificationAgentName", 값)`, 아니면 `removeFromCustomData`. `getAgentName`: custom data, 없으면 `EnoviaResourceBundle.getProperty(context, "emxFramework.NotificationAgent")` (`mailConfigurationsLoaded` 는 `true` 로 바뀌는 곳이 없음). `sendMail`: `agentName` 이 비지 않고 `context.getUser()` 와 다르면 `emxContextUtil.pushContext(context, {agentName})`. properties/emxSystem.properties (`emxFramework.NotificationAgent =`). OOTB 호출 예: emxCommonTaskBase_mxJPO.java, emxProjectHoldAndCancelBase_mxJPO.java (`getAgentName` 으로 읽어 다시 `setAgentName`)
-:::
 
 ## 객체 링크 주소 만들기
 
@@ -189,7 +169,7 @@ String link = UIUtil.isNullOrEmpty(baseURL) ? "" : MailUtil.getObjectLinkURI(con
 
 - base URL 은 서버 (JVM) 의 static Map 에 테넌트별로 들어 있습니다. 사용자가 화면으로 처음 들어올 때 `common/emxClientSideInfoProcessing.jsp` 가 `MailUtil.setMailConfigurations` 로 한 번 넣습니다. 서버를 다시 띄운 뒤 아무도 화면에 들어오지 않았으면 `""` 이므로, 스케줄러처럼 화면 없이 도는 JPO 에서는 비어 있을 수 있습니다.
 - 넣는 값은 `UINavigatorUtil.notificationURL` 이 만든 `<서버 주소><페이지 경로>common/emxNavigator.jsp` 입니다. 설정 `emxFramework.EnableURLNotification` 이 `false` 면 `""` 입니다 (분석한 값은 `true`).
-- 위 표의 서버 주소와 테넌트 값은 예시입니다. 결과는 바이트코드의 문자열 연결로 확인했습니다.
+- 위 표의 서버 주소와 테넌트 값은 예시입니다.
 
 **같은 일을 하는 다른 메서드**
 
@@ -198,10 +178,6 @@ String link = UIUtil.isNullOrEmpty(baseURL) ? "" : MailUtil.getObjectLinkURI(con
 | `emxNotificationUtil_mxJPO.getObjectLink(context, objectId)` | 안에서 `getBaseURL` 이 비지 않을 때 `MailUtil.getObjectLinkURI` 를 그대로 부름. JPO 클래스 |
 | `emxNotificationUtil_mxJPO.getObjectLinkHTML(context, text, objectId)` | 위 링크를 `<a href='…'>text</a>` 로 감쌈. `text` 를 HTML 이스케이프하지 않음 |
 | 주소를 `"…?objectId=" + id` 로 직접 이어 붙이기 | 테넌트 값을 빠뜨림 |
-
-::: info 근거
-xerinfra.jar `MailUtil.getObjectLinkURI`: `uri = baseURL`, `objectId` 가 `isNotNullAndNotEmpty` 면 `uri + "?objectId=" + objectId`, `context.getTenant()` 가 비지 않으면 `uri` 에 `?` 가 있을 때 `"&tenant="`, 없을 때 `"?tenant="` 를 붙임 (BootstrapMethods `\u0001?objectId=\u0001`, `\u0001&tenant=\u0001`, `\u0001?tenant=\u0001`). `getBaseURL` → `JPO.invoke(…, "getBaseURL", null, String.class)`. emxMailUtilBase_mxJPO.java `getBaseURL` → `getTenantProperty(context, 1)`: static `_TENANT_URL` 에 테넌트 (`context.getTenant()`, 비면 `_GLOBAL_NO_TENANT_`) 가 없으면 `""`. `setMailConfigurations` 는 테넌트 값이 아직 없을 때만 넣고, `setBaseURL` 은 이미 있을 때만 바꿈. common/emxClientSideInfoProcessing.jsp (세션의 `emxCommonAppInitialized` 가 거짓일 때 `UINavigatorUtil.notificationURL(context, request, null, null, false)` 로 만든 주소를 `setMailConfigurations`). xerinfra.jar `UINavigatorUtil.notificationURL`: `emxFramework.EnableURLNotification` 이 `false` 면 `""`, 아니면 `ematrix.proxy.server` (없으면 요청의 서버 경로) + `ematrix.page.path` + `eServiceSuiteFramework.CommonDirectory` (`common`) + `eServiceSuiteFramework.ApplicationStartPage` (`emxNavigator.jsp`). emxNotificationUtilBase_mxJPO.java `getObjectLink`, `getObjectLinkHTML`
-:::
 
 ## 샘플 JPO
 

@@ -2,10 +2,6 @@
 
 객체를 다른 조직, 협업공간, 사람과 함께 쓰게 하는 소유권 공유 (multiple ownership) 와, 로그인 사용자나 다른 사용자가 객체에 어떤 권한을 가졌는지 확인하는 메서드입니다. 예제의 `part` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다.
 
-::: info 근거
-xerinfra.jar (`DomainAccess`, `AccessUtil`, `FrameworkUtil`, `DomainObject`) class 파일 (javap) 기준. 건수는 OOTB JPO 에서 센 호출 수: `DomainAccess.createObjectOwnership(` 131, `DomainAccess.deleteObjectOwnership(` 57, `DomainAccess.getAccessSummaryList(` 22, `DomainAccess.getLogicalNames(` 21, `DomainAccess.hasObjectOwnership(` 15, `DomainAccess.createObjectOwnershipForUserGroups(` 15, `DomainAccess.getPhysicalAccessMasksForPolicy(` 15, `DomainAccess.getPhysicalAccessMasks(` 9, `DomainAccess.getOwnerAccessName(` 8, `DomainAccess.getReaderAccessName(` 4, `DomainAccess.clearMultipleOwnership(` 3, select `current.access[` 265, `FrameworkUtil.hasAccess(` 6, `AccessUtil.hasAccess(` 4, `.setPrimaryOwnership(` 47, `.revokeAccess(` 5
-:::
-
 샘플: [XX_UtilAccess_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/util/XX_UtilAccess_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 한눈에 보기
@@ -84,10 +80,6 @@ DomainAccess.createObjectOwnership(context, objectId, "MyOrg", "MyCollabSpace", 
 | `DomainAccess.createObjectOwnership(context, objectId, organization, project, access, comment, replace, policy, ownerships)` | 정책 이름과 지금 항목 목록을 미리 넘겨 조회를 줄이는 형태. OOTB 1 건 |
 | `obj.setPrimaryOwnership(context, project, organization)` | 공유를 더하지 않고 객체 자체의 협업공간, 조직을 바꿈 ([setPrimaryOwnership](/jpo/api/domain-object#setprimaryownership)) |
 
-::: info 근거
-xerinfra.jar `DomainAccess.createObjectOwnership(Context, String, String, String, String, String)` 은 같은 인자에 `false` 를 붙여 7 개 형태를 부름. 7 개 형태: 조직, 협업공간이 `null`, `""`, `"ADMINISTRATION"` 이면 `-`, comment 가 `null` 이면 `""`. `getPhysicalAccessMasks(context, objectId, access)` 로 실제 권한을 얻고, private `getObjectOwnership` 으로 `ownership[조직|협업공간|comment]` 와 `...access` 를 읽음. `replace` 가 참이고 앞의 값이 `true` 면 private `deleteAndCreateObjectOwnership` (`modify bus $1` + ` remove ownership $2 $3 for $4 as ...` + ` add ownership ... as ...`, 양쪽 권한에서 private `removeReadShowAccess` 로 `read`, `show` 를 뺌). 아니면 `"modify bus $1 add ownership $2 $3 for $4 as"` 에 권한마다 ` $n` 과 `,` 를 붙여 (recipe `\u0001 $\u0001`, `\u0001,`) `MqlUtil.mqlCommand(context, 명령, 인자 List)`. `createObjectOwnershipForUserGroups` 는 `createObjectOwnership(context, objectId, null, group, access, comment, false)`. 로컬 실행: `COMMENT_*` 상수 값. OOTB 예: emxDomainAccessBase_mxJPO.java, emxRouteTemplateBase_mxJPO.java
-:::
-
 ## 사람과 공유
 
 객체를 사람 한 명과 공유합니다. 담당자, 검토자에게 권한을 줄 때 OOTB 가 가장 많이 쓰는 형태입니다. 데이터를 바꿉니다.
@@ -113,10 +105,6 @@ DomainAccess.createObjectOwnership(context, objectId, personId, "Read", DomainAc
 | `DomainAccess.createObjectOwnership(context, new String[] {objectId, personId, access, comment})` | 배열로 넘기는 형태. 안에서 같은 일 |
 | `DomainAccess.createObjectOwnership(context, objectId, "", userName + "_PRJ", access, comment)` | 결과가 같음. 사람 이름을 이미 알 때 Person 조회를 한 번 줄임 |
 
-::: info 근거
-xerinfra.jar `DomainAccess.createObjectOwnership(Context, String, String, String, String)` 과 `(…, boolean)`: `DomainObject.newInstance(context, personId).getInfo(context, "name") + "_PRJ"` (recipe `\u0001_PRJ`) 를 협업공간, `null` 을 조직으로 `createObjectOwnership(context, objectId, null, 이름_PRJ, access, comment, replace)`. `(…, boolean, boolean)` 은 첫 `boolean` 이 참이면 `ContextUtil.pushContext` 뒤, 둘째 `boolean` 을 넘겨 6 개 형태를 부르고 `popContext` (예외 때도). `(Context, String[])` 은 길이가 4 일 때만 같은 일. OOTB 예: emxDomainAccessBase_mxJPO.java, emxProgramCentralUtilBase_mxJPO.java
-:::
-
 ## 다른 객체의 권한 물려받기
 
 폴더 안 문서처럼, 한 객체가 다른 객체 (`fromId`) 를 가리키는 공유 항목을 더합니다. 데이터를 바꿉니다.
@@ -139,10 +127,6 @@ DomainAccess.createObjectOwnership(context, doc.getObjectId(context), objectId, 
 | 메서드 | 쓰지 않는 이유 |
 | --- | --- |
 | `DomainAccess.createObjectOwnershipwithPolicy(context, objectId, fromId, comment, policy)` | 정책 이름을 넘겨 `print bus ... select policy` 를 줄인 형태. 안에서 `createObjectOwnership(context, objectId, fromId, comment, false, policy)` 를 부름 |
-
-::: info 근거
-xerinfra.jar `DomainAccess.createObjectOwnership(Context, String, String, String)` 은 `false` 를 붙여 5 개 형태를 부름. 5 개 형태: protected `getAccessMasksInheritanceLimit(context, objectId)` (`print bus $1 select policy dump` 를 슈퍼유저로 읽고 `DomainAccess` 페이지 설정의 `accessMasksInheritanceLimit`) 가 비지 않으면 `"modify bus $1 add ownership bus $2 for $3 as $4"` (recipe `\u0001 as $4`), 아니면 `"modify bus $1 add ownership bus $2 for $3"` 를 `MqlUtil.mqlCommand(context, 명령, runAsUserAgent, ...)`. 페이지 설정은 `print page $1 select content dump` (`DomainAccess`) 의 XML 을 읽어 `CacheUtil` (`policy_logical_mappings`) 에 담아 둠. OOTB 예: emxDomainAccessBase_mxJPO.java
-:::
 
 ## 공유 거두기
 
@@ -168,10 +152,6 @@ DomainAccess.deleteObjectOwnership(context, doc.getObjectId(context), objectId, 
 | --- | --- |
 | `obj.removePrimaryOwnership(context)` | 공유 항목이 아니라 객체 자체의 조직, 협업공간을 비움 ([removePrimaryOwnership](/jpo/api/domain-object#removeprimaryownership)) |
 
-::: info 근거
-xerinfra.jar `DomainAccess.deleteObjectOwnership(Context, String, String, String, String)` 은 `false` 를 붙여 부름. 6 개 형태: 조직, 협업공간, comment 를 만들 때처럼 바꾼 뒤 `hasObjectOwnership(context, objectId, 조직, 협업공간, comment)` 가 참이면 `mqlCommand(context, "modify bus $1 remove ownership $2 $3 for $4", boolean, ...)`. `(Context, String, String, String)` 은 `false` 를 붙여 부르고, 5 개 형태는 `hasObjectOwnership(context, objectId, fromId, comment)` 가 참이면 `System.out.println(mqlCommand(context, "modify bus $1 remove ownership bus $2 for $3", boolean, ...))`. 예외는 앞의 두 형태가 `Exception`, 뒤의 두 형태가 `FrameworkException`
-:::
-
 ## 공유했는지 확인
 
 | 쓸 메서드 | 넘기는 값 | 돌려받는 것 |
@@ -193,10 +173,6 @@ boolean shared = DomainAccess.hasObjectOwnership(context, objectId, "", "gdhong_
 | 메서드 | 쓰지 않는 이유 |
 | --- | --- |
 | `DomainAccess.getObjectOwnershipAccess(context, objectId, organization, project, comment)` | 있는지가 아니라 위 `.access` select 값을 돌려줌. OOTB 미사용 |
-
-::: info 근거
-xerinfra.jar `DomainAccess.hasObjectOwnership(Context, String, String, String, String)`: 조직, 협업공간이 `null`, `""`, `"ADMINISTRATION"` 이면 `-`, comment `null` 은 `""`. `mqlCommand(context, "print bus $1 select $2 dump", objectId, "ownership[" + 조직 + "|" + 협업공간 + "|" + comment + "]")` (recipe `ownership[\u0001|\u0001|\u0001]`) 가 `"true".equalsIgnoreCase`. 4 개 형태는 `ownership[\u0001|\u0001]`. `getObjectOwnershipAccess` 는 `ownership[\u0001|\u0001|\u0001].access`
-:::
 
 ## 공유 목록 읽기
 
@@ -237,10 +213,6 @@ for (Object o : rows) {
 | `DomainAccess.getAccessSummaryList(context, objectId, boolean)` | 위 형태가 `false` 로 부르는 형태. `true` 면 물려받은 항목을 합치는 처리가 더 있음 |
 | `DomainAccess.getOwnershipAccessBasedOnOneLevel(context, objectId)` | 물려받은 항목을 한 단계만 펼쳐 읽는 다른 목록. OOTB 2 건 |
 
-::: info 근거
-xerinfra.jar `DomainAccess.getAccessSummaryList(Context, String, boolean)`: `readXMLPolicyDomainAccessSettings` 뒤 private `getAccessSummaryList` 결과를 `name` 오름차순, `accessLen` 내림차순으로 정렬해 같은 이름의 행을 합침. private 형태: `print bus $1 select exists dump` 가 `true` 일 때 `print bus $1 select type  name revision policy owner organization project $2 ... $10 dump $11` (`ownership.businessobject`, `id`, `ownership.businessobjectcount`, `ownership.organizationcount`, `ownership.organization`, `ownership.project`, `ownership.access`, `ownership.comment`, `ownership.project.isaprojectgroup`, `|`) 를 읽고, 객체 자신의 조직, 협업공간을 `All`, `Primary` 로 목록 0 번에 넣음. 행마다 `id` 는 recipe `\u0001:\u0001:\u0001:\u0001` (객체 id, 조직, 협업공간, comment), `access` 는 `getLogicalName(context, 정책, 권한, ...)` 의 결과 Map (`access`, `accessId`) 을 `putAll`. emxDomainAccessBase_mxJPO.java 는 표의 행 id 를 `:` 로 잘라 `deleteObjectOwnership(context, busId, organization, project, comment)` 에 넘김
-:::
-
 ## 공유를 모두 지우기
 
 객체의 공유 항목 (물려받기 포함) 을 모두 지웁니다. 데이터를 바꿉니다.
@@ -261,10 +233,6 @@ DomainAccess.clearMultipleOwnership(context, objectId);
 | 메서드 | 쓰지 않는 이유 |
 | --- | --- |
 | `DomainAccess.clearInheritedOwnership(context, objectId)` | 물려받기 항목 (칸이 둘) 만 지움 |
-
-::: info 근거
-xerinfra.jar `DomainAccess.clearMultipleOwnership(Context, String)`: `ContextUtil.startTransaction(context, true)`, `mqlCommand(context, "print bus $1 select ownership dump $2", objectId, ",")` 를 `StringUtil.split(값, ",")`, 항목마다 `StringUtil.split(항목, "|")` 의 크기가 3 이상이면 5 개 인자, 2 이상이면 4 개 인자 `deleteObjectOwnership`. 끝에 `commitTransaction`, 예외면 `abortTransaction` 후 `FrameworkException`. `clearInheritedOwnership` 은 크기가 2 인 항목만
-:::
 
 ## 쓸 수 있는 권한 이름
 
@@ -304,10 +272,6 @@ DomainAccess.createObjectOwnership(context, objectId, "MyOrg", "MyCollabSpace", 
 | `DomainAccess.getPhysicalAccessMasksForPolicy(context, policy, access)`, `getPhysicalAccessMasks(context, objectId, access, policy)` | 정책 이름으로 받는 형태. `getPhysicalAccessMasks` 가 안에서 부름 |
 | `DomainAccess.getLogicalName(context, objectId, masks)` | 반대 방향 (실제 권한 목록 → 논리 이름) |
 
-::: info 근거
-xerinfra.jar `DomainAccess.getLogicalNames(Context, String)` 은 `DomainObject.newInstance(context, objectId).getInfo(context, "policy")` 를 `getLogicalNamesForPolicy` 에 넘김. 그 메서드는 private `readXMLPolicyDomainAccessSettings` (Map) 에서 정책 → 없으면 `Default` 의 `logicalNamesList`. `getReaderAccessName` 은 `get(0)`, `getOwnerAccessName` 은 `get(size() - 1)` (목록이 비거나 없으면 예외). `getPhysicalAccessMasks(Context, String, String)` 은 `print bus $1 select policy dump` 뒤 `getPhysicalAccessMasksForPolicy`: 정책 → 없으면 `Default` 의 Map 에서 이름을 찾고, 없으면 `access.replaceAll(", ", ",")` (상수 바이트 `2c 20`). 정책이 `Workspace`, `Workspace Vaults`, `Workspace Template`, `Template Workspace Vault`, `Document Release`, `Document` 또는 페이지의 `Controlled Folder` 묶음이면 먼저 `updateLogicalMappingforDefaultTypes`. 로컬 실행: `DomainConstants.DOMAIN_ACCESS_MASK` 의 `toString()` 이 `Basic`, `Read`, `Read Write`, `Add`, `Remove`, `Add Remove`, `Full`, `Viewer`, `Reader`, `Author`, `Owner` 이고, `updateLogicalMappingforDefaultTypes` 가 위 표의 값을 돌려줌. OOTB 예: emxDomainAccessBase_mxJPO.java (`getReaderAccessName`, `getLogicalNames`), emxProjectFolderBase_mxJPO.java (`getOwnerAccessName`)
-:::
-
 ## 로그인 사용자의 권한 확인
 
 로그인 사용자가 지금 상태에서 그 객체에 그 권한 (`modify`, `fromconnect` ...) 을 가졌는지 봅니다. 권한 이름은 [Policy 권한 목록](/schema/policy#권한-목록) 의 이름입니다.
@@ -338,10 +302,6 @@ MapList children = part.getRelatedObjects(context, relStructure, "*",
 | `AccessUtil.hasReadAccess(obj.getAccessMask(context))` 등 (`hasReadWriteAccess`, `hasAddAccess`, `hasRemoveAccess`, `hasAddRemoveAccess`, `hasWorkspaceLeadAccess`, `hasContentRemoveAccess`) | `matrix.db.Access` 의 권한이 Workspace 권한 묶음을 모두 가졌는지. 예: `hasReadWriteAccess` 는 `read`, `show`, `checkout`, `checkin`, `modify`, `lock` |
 | `AccessUtil.checkAccess(access)` | 위 묶음 가운데 가장 큰 것의 이름 (`Workspace Lead`, `Add Remove`, `Remove`, `Add`, `Read Write`, `Read`, `None`) |
 
-::: info 근거
-xerinfra.jar `FrameworkUtil.hasAccess(Context, BusinessObject, String)`: `mqlCommand(context, "print bus $1 select $2 dump", bo.getObjectId(), "current.access[" + access.toLowerCase() + "]")` (recipe `current.access[\u0001]`), `MatrixException` 이면 `bo.open` 뒤 다시, `trim().equalsIgnoreCase("TRUE")`. `StringList` 형태는 `StringUtil.join(list, ",")`. `hasAccessForStateName` 은 `state[\u0001].access` 를 읽어 `All` 이나 그 권한이 있는지. `AccessUtil.hasReadAccess(Access)` 는 `hasReadAccess`, `hasShowAccess`, `hasCheckoutAccess`, `hasReadWriteAccess` 는 거기에 `hasCheckinAccess`, `hasModifyAccess`, `hasLockAccess`. `checkAccess(Access)` 는 큰 묶음부터 차례로 확인. OOTB 예: emxCommonPartBase_mxJPO.java (`FrameworkUtil.hasAccess`), emxLibraryCentralCommonBase_mxJPO.java (`AccessUtil.hasReadWriteAccess(doObj.getAccessMask(context))`)
-:::
-
 ## 다른 사용자의 권한 확인
 
 알림을 보내기 전처럼, 여러 사람이 객체에 그 권한을 가졌는지 한 번에 봅니다.
@@ -360,10 +320,6 @@ ArrayList withoutRead = AccessUtil.hasAccess(context, objectId, persons, accesse
 - 사람마다 그 사람으로 `pushContext` 한 뒤 `print bus <id> select exists dump |` 가 `FALSE` 면 권한 없음, `current.access` 가 `all` 이면 권한 있음, 아니면 `current.access` 글자에 각 권한 이름이 들어 있는지 (`indexOf`) 봅니다. 끝나면 `popContext` 합니다.
 - 권한 이름을 글자 포함으로 찾으므로, 다른 권한 이름의 일부가 되는 이름을 넘기지 않습니다.
 - 사람 수만큼 context 를 바꾸고 MQL 을 두 번씩 실행합니다.
-
-::: info 근거
-xerinfra.jar `AccessUtil.hasAccess(Context, String, ArrayList, ArrayList)`: `ContextUtil.pushContext(context)` 뒤 사람마다 `pushContext(context, 사람, "", context.getVault().getName())`, `mqlCommand(context, "print bus $1 select $2 dump $3", false, objectId, "exists", "|")` 가 `FALSE` 면 목록에 더함. 아니면 `current.access` 가 `all` (trim, 대소문자 무시) 이면 통과, 아니면 권한마다 `indexOf` 가 0 보다 작으면 목록에 더함. 사람마다 `popContext`, 끝에 한 번 더 `popContext`. 예외는 `FrameworkException(e.toString())`. OOTB 예: emxCommonSubscriptionBase_mxJPO.java, emxSubscriptionUtilBase_mxJPO.java
-:::
 
 ## 객체의 조직, 협업공간, 소유자 바꾸기
 
@@ -399,10 +355,6 @@ part.setPrimaryOwnership(context, PersonUtil.getDefaultProject(context, user), P
 | --- | --- |
 | `AccessUtil.revokeAccess(context, objects, grantors)` | 슈퍼유저로 `BusinessObject.revokeAccessRights` 를 부름. OOTB 미사용 |
 | `AccessUtil.grantAccess(context, objects, accessList, grantor)` | 주는 쪽. `grantor` 로 (비면 슈퍼유저로) `BusinessObject.grantAccessRights`. OOTB 미사용 |
-
-::: info 근거
-xerinfra.jar `AccessUtil.revokeAccess(Context, BusinessObjectList, StringList)` 는 `pushContext` 뒤 `BusinessObject.revokeAccessRights`, `popContext`. `grantAccess(Context, BusinessObjectList, AccessList, String)` 은 grantor 가 있으면 `pushContext(context, grantor, null, vault)`, 없으면 `pushContext(context)` 뒤 `BusinessObject.grantAccessRights`. `DomainObject` 의 세 메서드는 [소유권, 접근 권한](/jpo/api/domain-object#소유권-접근-권한) 의 근거 그대로
-:::
 
 ## 샘플 JPO
 

@@ -2,10 +2,6 @@
 
 프로젝트는 스키마와 UI 정의를 `mql/` 폴더에 **객체 하나당 파일 하나** 로 둡니다. 폴더 번호는 실행 순서이고, 파일마다 같은 헤더 템플릿과 팀 규칙이 들어 있습니다. 이 페이지는 그 구조와 규칙을 정리합니다. 이름과 값은 일반 예(`XX` 접두어)로 바꿨습니다.
 
-::: info 근거
-`mql/` 폴더 구조와 파일 수, 각 폴더의 템플릿(`Attribute_Sample.mql`, `Type_Sample.mql`, `Policy_Sample.mql`, `RelationshipSample.mql`, `Trigger_Sample.mql`), 정의 파일의 헤더와 property 블록, `mql/97.prod-mql/template-date.mql` 와 월별 폴더, `mql/98.migration/dev`, `mql/98.migration/prd`, `mql/13.generator/*.mql`, `mql/99.config/*.xml`, `mql/14.tcl/*.tcl` (`mod prog`), `*.tcl.code` (`# Custmizing Start` ~ `End` 블록: 날짜 prefix 계산, `mql get env 4` 번호 초기화), `properties/emxSystem.properties` (`emxFramework.HelpAbout.Version.R427`)
-:::
-
 ## 폴더 구조
 
 | 폴더 | 내용 | 파일 수 |

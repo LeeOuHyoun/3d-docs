@@ -2,10 +2,6 @@
 
 위젯에서 지금 언어를 얻는 방법, 날짜와 숫자를 사용자 언어로 쓰는 방법, 사용자가 3DDashboard 의 "Me" 메뉴에서 정한 환경설정(Me preferences)을 읽는 방법을 정리합니다. 번역 문자열 파일(`i18n!`)은 [플러그인](/amd/plugins), REST 요청의 언어 / 시간대 값은 [REST API](/rest-api/), 위젯 자신의 설정 값은 [위젯 설정](/widget/preferences) 을 봅니다.
 
-::: info 근거
-UWPClientCode/UWPClientCode.js 의 `DS/UWPClientCode/I18n`, AmdLoader.js 의 `i18n` 플러그인 (`getLocale`, `getSupportedLanguages`), UWA2/js/Utils/Client.js (`Locale`), Widget.js (`lang`), Core/Core.js (`WUX.currentLanguage`, `currentFormatsLanguage`), Utilities.js 의 `DS/Utilities/DateUtils`, `Utils.getDecimalSeparator`, MePreferencesClientAPI/MePreferencesClientAPI.js, MePreferencesClientUtilities/*.js, MePreferencesClientCacheMgr/*.js, MePreferencesUIElements/MePreferencesModalDialog.js, WebappsUtils.js 의 `DS/WebappsUtils/BetaOptions`, TransientWidget/Controller/Transient.js, WebSystem/WebSystem.js 의 `DS/WebSystem/Nls`. 2026: Utilities.js 의 `DS/Utilities/LanguageUtils`, `NumberUtils`, `DateUtils`. 앱 수 (모듈 문자열이 나오는 폴더): I18n 22, Nls 21, MePreferencesClientAPI 14. 호출 수 (의존성 위치와 인자 이름을 맞춰 셈): I18n `replace` 44, `getCurrentLanguage` 42, `setCurrentLanguage` 2, `getSupportedLanguages` 1. 이 모듈에는 `get`, `compose`, `bind` 가 없으므로 문자열 집계의 `I18n.get(` 등은 다른 I18n 객체입니다. MePreferencesClientAPI `readPreferences` 8, `getMePreferencesDialog` 5 (문자열 `readPreferences(` 는 40 앱. 3D 앱은 CATWebUXPreferences 같은 감싼 모듈로 부름). 호출부: CAT3DWInfra, CfgBaseUX, EffectivityWebExternalJS, ENORouteMgmt, PIMwebPropertiesTabs, DELWebOERCommonUtils, ENO3DUtils, VisuMePreferences, ENOXPackageCommonUXInfra (2026)
-:::
-
 ## 한눈에
 
 | 하고 싶은 일 | 쓸 것 | 절 |

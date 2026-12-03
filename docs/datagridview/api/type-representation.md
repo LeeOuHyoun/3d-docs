@@ -10,10 +10,6 @@ title: typeRepresentation
 { text: '진행률', dataIndex: 'progress', typeRepresentation: 'progress', editableFlag: true }
 ```
 
-::: info 근거
-Tweakers/assets/defaultTypeRepresentations.json, typeTemplates.json
-:::
-
 ::: tip
 자주 쓰는 타입의 실제 컬럼 예제는 [셀 타입](/datagridview/cell-types) 가이드에 있습니다.
 :::

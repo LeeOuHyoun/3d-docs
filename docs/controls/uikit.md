@@ -6,10 +6,6 @@
 
 샘플: [03_feedback.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/ControlsSample/03_feedback.html)
 
-::: info 근거
-UIKIT.js 의 Mask, Input, Input/Button, Input/Text, Input/Toggle, Input/Select, Alert, Modal, SuperModal, Tooltip, Popover, Spinner, Scroller, Menu, Dropdown, DropdownMenu, Iconbar, Form. UIKIT.css 의 `.alert`, `.masked`, `.mask`. UWA2/js/Controls/Abstract.js. 호출부: `Mask.mask(this.contentDiv)` 50 건, `t.mask(widget.body)` 11 건, Alert `.add({ className: "error", message ... })` 65 건
-:::
-
 ## 공통 사용법
 
 ```js

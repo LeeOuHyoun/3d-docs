@@ -2,10 +2,6 @@
 
 `UWA/Promise` 는 브라우저 기본 Promise 를 감싼 클래스입니다. `then` / `catch` / `await` 는 기본 Promise 와 같고, deferred 같은 몇 가지 기능이 더 있습니다.
 
-::: info 근거
-UWA2/js/Promise.js, UWA2/js/Internal/Polyfill/Promise.js. 호출부: `"UWA/Promise"` 의존성 622 건 / 252 파일, `Promise.deferred(` 149 건
-:::
-
 ## 만들기
 
 ```js

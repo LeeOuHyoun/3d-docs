@@ -4,10 +4,6 @@
 
 샘플: [01_standalone.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/TweakersSample/01_standalone.html)
 
-::: info 근거
-Tweakers.js 의 TweakerBase, TweakerString / Number / Boolean / Date / Enum, TypeRepresentationFactory.generateView. Controls.js 의 Abstract (fire, addEventListener). 호출부: DocumentCreateNew CreateForm, DataGridViewCustomViewsDialog, ParameterizationSkeleton, Form, VCXGUIInfrastructure. 샘플은 원본 webapps 파일을 로컬에서 띄워 실행 확인 (3DSpace 서버에서는 미확인).
-:::
-
 ## 직접 만들기
 
 편집기 클래스를 `new` 로 만들고 `inject` 로 붙입니다. `inject` 는 자기 자신을 돌려주므로 이어서 쓸 수 있습니다.

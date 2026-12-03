@@ -4,10 +4,6 @@
 
 샘플: [06_docking_element.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/ControlsSample/06_docking_element.html)
 
-::: info 근거
-Windows.js 의 DockingElement (publishedProperties, addContent, replaceContent, getResizeInfos, __shouldCollapserBeVisible, _saveCollapseDockingZoneFlagInPreferences, 경계 끌기 / 접기 막대 처리, `fire("dockStartResize" / "dockIsResizing" / "dockResize" / "collapse" / "expand" / "dimensionsChanged")`, COLLAPSER_STYLE). 호출부: Skeleton (`DS/Skeleton/SkeletonLayout`. 왼쪽 / 오른쪽 DockingElement 를 겹쳐 3단 화면), SNResultUX (오른쪽 정보 패널), SpecTree (위쪽), IPClassifyActive, CollectionView, Tree, VCXWebTimeline (7 파일). 로컬 실행: 2025, 2026 webapps 를 `npm run samples` 로 띄워 Edge 로 확인
-:::
-
 ## 3단 레이아웃
 
 DockingElement 하나는 둘로만 나눕니다. 셋으로 나누려면 하나의 나머지 영역에 다른 DockingElement 를 넣습니다. OOTB `DS/Skeleton/SkeletonLayout` 이 이 방식입니다. OOTB ENX 앱의 3단 화면은 `DS/ENOXTriptych` 를 씁니다. 고르는 기준은 [ENOVIA 공용 화면 틀](/controls/enox-components#고르는-기준) 을 봅니다.

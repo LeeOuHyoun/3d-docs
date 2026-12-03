@@ -2,10 +2,6 @@
 
 JPO 에서 `DomainObject`, `MqlUtil` 다음으로 자주 쓰는 보조 클래스입니다. 빈 값 검사, HTML 이스케이프, 로그인 사용자 정보, 날짜 변환, 타입과 상태 이름 처리, 서버 캐시를 모았습니다.
 
-::: info 근거
-jpo 폴더 바로 아래 1,615 개 파일의 호출 수 (메서드별 건수는 각 절의 표). 시그니처와 동작은 xerinfra.jar (`UIUtil`, `StringUtil`, `FrameworkUtil`, `XSSUtil`, `PersonUtil`, `eMatrixDateFormat`, `mxType`, `CacheUtil`, `DomainAccess`), pnocommon.jar (`com.matrixone.apps.common.Person`, `ComponentsUtil`) class 파일의 바이트코드 기준
-:::
-
 ## 한눈에 보기
 
 | 하고 싶은 일 | 쓰는 것 | 건수 |
@@ -41,10 +37,6 @@ String joined = FrameworkUtil.join(ids, "|");
 - 요청 값에는 `"null"` 문자열이 들어오는 경우가 있습니다 ([공통](/jpo/args#공통)). `UIUtil.isNullOrEmpty` 는 이것까지 빈 값으로 보므로 `"null".equals` 를 따로 확인하지 않아도 됩니다.
 - `split`, `join` 은 `FrameworkUtil` 의 상위 클래스 `StringUtil` 에 있는 메서드입니다.
 
-::: info 근거
-xerinfra.jar `UIUtil.isNullOrEmpty(String)`: `null` 이거나 `trim().length() == 0` 이거나 `"null".equalsIgnoreCase(s)` 이면 참. `isNotNullAndNotEmpty` 는 `!isNullOrEmpty`. `FrameworkUtil extends StringUtil` (`split(String, String)`, `join(StringList, String)`, `join(String[], String)`), `FrameworkUtil.findAndReplace(String, String, String)`
-:::
-
 ## HTML 이스케이프
 
 `programHTMLOutput` 열이나 필드처럼 JPO 가 HTML 을 만들어 돌려줄 때, 값을 넣는 자리에 맞는 함수로 감쌉니다.
@@ -66,10 +58,6 @@ result.add("<span title=\"" + XSSUtil.encodeForHTMLAttribute(context, title) + "
 
 - 내보내기와 인쇄 중에는 HTML 을 만들지 않고 글자만 돌려줍니다 ([표 열 function](/jpo/args#표-열-function)).
 - 직접 만든 JSP 에서 예외 문구를 `alert` 로 보여 줄 때도 `encodeForJavaScript` 를 씁니다 ([예외](/jpo/i18n-exception#예외)).
-
-::: info 근거
-xerinfra.jar `XSSUtil` (`encodeForHTML(Context, String)`, `encodeForHTMLAttribute(Context, String)`, `encodeForURL(Context, String)`, `encodeForJavaScript(Context, String)`, `encodeForXML(Context, String)`). 건수는 jpo 폴더 호출 수
-:::
 
 ## 현재 사용자
 
@@ -93,10 +81,6 @@ boolean isLeader = PersonUtil.hasAssignment(context, PropertyUtil.getSchemaPrope
 
 ::: warning pushContext 안에서는 User Agent 기준입니다
 `getPersonObjectID(context)`, `getFullName(context)`, `getAssignments(context)` 는 `context.getUser()` 로 사용자를 정합니다. `pushContext` 안에서 부르면 User Agent 의 값이 나옵니다. 실제 사용자 정보는 push 전에 구해 둡니다 ([pushContext](/jpo/transaction-context#슈퍼유저로-바꾸기-pushcontext)).
-:::
-
-::: info 근거
-xerinfra.jar `PersonUtil` 바이트코드: `getPersonObjectID(Context)`, `getFullName(Context)`, `getAssignments(Context)` 가 `context.getUser()` 로 얻은 이름으로 `(Context, String)` 메서드를 부름. `hasAssignment` 는 `getAssignments(context).contains(역할)` 이 거짓이면 `getChildrenUser(context, 역할)` 의 하위 역할로 다시 확인. `getActiveSecurityContext` 는 `context.getRole()` 이 `ctx::` 로 시작하면 그 뒤를 돌려줌. pnocommon.jar `Person extends DomainObject` (`getPerson(Context)`)
 :::
 
 ## 날짜
@@ -144,10 +128,6 @@ String dbInput = eMatrixDateFormat.getFormattedInputDate(context, userValue, tz,
 - `timeZone` 은 폼과 생성 / 편집 처리에서는 `requestMap`, 표 열 function 에서는 `paramList` 에서 꺼냅니다 (`get("timeZone")` 145 건).
 - `localeObj` 는 보통 `Locale` 객체이지만 `emxCreate.jsp` 처럼 문자열을 넣는 화면도 있어 `instanceof Locale` 로 확인합니다 (`get("localeObj")` 91 건). 없으면 `context.getLocale()` 을 씁니다.
 
-::: info 근거
-properties/emxSystem.properties:1278-1279, 1290. xerinfra.jar `eMatrixDateFormat.setEMatrixDateFormat(Context)` 가 `eServiceSuites.eMatrixDateFormat`, `eServiceSuites.eMatrixInputDateFormat`, `emxFramework.DateTime.DisplayFormat` (`SHORT` / `MEDIUM` / `LONG` / `FULL`), `emxFramework.DateTime.DisplayTime` 을 읽고, `getEMatrixDisplayDateFormat()` 은 그 결과 `int` 를 돌려줌. jpo 폴더: `new SimpleDateFormat(eMatrixDateFormat.getEMatrixDateFormat(), Locale.US)` 67 건, `(new Double((String) requestMap.get("timeZone"))).doubleValue()` 형태의 시간대 변환, `(Locale) requestMap.get("localeObj")`
-:::
-
 ## 타입과 상태 이름
 
 | 메서드 | 건수 | 내용 |
@@ -162,10 +142,6 @@ properties/emxSystem.properties:1278-1279, 1290. xerinfra.jar `eMatrixDateFormat
 
 - `mxType.isOfParentType` 은 두 이름이 같으면 바로 `true`, 다르면 `print type` MQL 로 확인합니다. 반복문 안에서 같은 타입을 여러 번 물으면 그만큼 서버를 부릅니다.
 - 심볼릭 이름 자체는 [심볼릭 이름](/jpo/domain-object#심볼릭-이름) 을 봅니다.
-
-::: info 근거
-xerinfra.jar `mxType.isOfParentType(Context, String, String)` (같은 이름이면 참, 아니면 `MqlUtil.mqlCommand(context, "print type $1 select $2 dump", ...)` 결과가 `true` 인지), `FrameworkUtil.getAliasForAdmin(Context, String, String, boolean)` → `PropertyUtil.getAliasForAdmin`, `lookupStateName(Context, String, String)`, `reverseLookupStateName(Context, String, String)`, `isSuiteRegistered(Context, String, boolean, String, String)`, `getRanges(Context, String)`. 호출 형태: `getAliasForAdmin(context, "type", ..., true)` 51 건, `"policy"` 17 건
-:::
 
 ## 서버 전체 캐시 (CacheUtil)
 
@@ -187,10 +163,6 @@ if (icons == null) {
 값은 서버 (JVM) 의 static Map 에 테넌트별로 들어갑니다. 요청이나 사용자에 따라 달라지는 값 (권한, 언어별 문구) 을 넣으면 다른 사용자에게 그대로 보입니다. 서버를 여러 대로 돌리면 서버마다 따로 쌓입니다. 바뀔 수 있는 값은 `removeCacheObject` 로 비울 때를 정해 둡니다.
 :::
 
-::: info 근거
-xerinfra.jar `CacheUtil.setCacheObject(Context, String, Object)`: `_lock` 으로 동기화하고 `getTenantMap(context)` 에 put, static `_GLOBAL_CACHE` 에 테넌트 이름으로 보관. `getCacheObject(Context, String)` 은 같은 Map 에서 get
-:::
-
 ## 그 밖에
 
 | 클래스 / 메서드 | 건수 | 내용 |
@@ -200,7 +172,3 @@ xerinfra.jar `CacheUtil.setCacheObject(Context, String, Object)`: `_lock` 으로
 | `MailUtil.sendNotification`, `sendMessage` | 12, 13 | OOTB 알림. 이 프로젝트는 메일을 SMTP 로 직접 보냄 ([메일](/server-java/mail)) |
 | `FrameworkProperties.getProperty(context, 키)` <Badge type="warning" text="폐기" /> | 137 | 안에서 `EnoviaResourceBundle.getProperty(context, 키)` 를 그대로 부름 |
 | `ComponentsUtil.i18nStringNow(키, 언어)` | 140 | context 없이 `i18nNow` 로 문자열 리소스를 읽는 예전 형태. 새 코드는 [EnoviaResourceBundle](/jpo/i18n-exception#문자열-리소스) |
-
-::: info 근거
-xerinfra.jar `DomainAccess.createObjectOwnership` 오버로드 10 개 (호출 예: `createObjectOwnership(context, objectId, personId, access, DomainAccess.COMMENT_MULTIPLE_OWNERSHIP, true, true)`), `FrameworkProperties.getProperty(Context, String)` 바이트코드 (`EnoviaResourceBundle.getProperty` 호출), pnocommon.jar `ComponentsUtil.i18nStringNow(String, String)` (`new i18nNow().GetString(...)`)
-:::

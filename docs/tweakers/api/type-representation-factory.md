@@ -12,10 +12,6 @@ factory.registerEnum('partStatus', ['작업중', '승인']);
 factory.generateView('승인', { typePath: 'partStatus' }).then(function (tweaker) { tweaker.inject(el); });
 ```
 
-::: info 근거
-Tweakers.js 의 TypeRepresentationFactory, TypeRepresentationDirectory. DataGridView.js 의 getTypeRepresentationFactory
-:::
-
 ## 생성자 옵션
 
 | 키 | 기본값 | 설명 |

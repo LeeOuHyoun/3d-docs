@@ -2,10 +2,6 @@
 
 고친 것의 종류에 따라 서버에 해야 하는 일이 다릅니다. MQL 은 실행하면 끝나지만 UI 정의는 캐시를 비워야 보이고, 커스텀 Java 와 일부 properties 는 서버를 다시 시작해야 합니다. 이 페이지는 "무엇을 고쳤으면 무엇을 해야 하는가" 를 한곳에 모읍니다.
 
-::: info 근거
-mql/97.prod-mql, 98.migration, 99.config, 19.program 폴더. 3dspace/common/emxReloadCache.jsp 와 프로젝트가 복사해 고친 Reload Cache JSP. mql/06.command 의 Reload Cache command 정의. resources/custom/migration 의 실행 bat. resources/custom 의 properties 머리말과 메일 템플릿(.vm) 머리말. 3dspace/WEB-INF/web.xml. xerinfra.jar `com.matrixone.apps.framework.ui.CacheManager` 바이트코드 (`getAppServerList` 의 `list page MCS_InstanceNumber_*`, `resetRemoteAPPServerCache`, `resetRMIServerCache` 의 단일 서버 분기), jpo/emxReloadCacheServerInfo_mxJPO.java (`APP_SERVER_LIST`, `RMI_SERVER_LIST`). JPO 를 서버에 넣고 컴파일하는 명령은 소스 폴더에 예가 없습니다
-:::
-
 ## 한눈에 보기
 
 | 고친 것 | 반영 방법 | 재시작 |

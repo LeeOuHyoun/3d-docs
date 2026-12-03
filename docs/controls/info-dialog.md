@@ -12,10 +12,6 @@ title: 정보 보기 창 (infoDialog)
 
 소스: [infoDialog.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/infoDialog/infoDialog.js) · [infoDialog.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/infoDialog/infoDialog.html) (바로 열어 보는 위젯) · [전체 소스](#전체-소스)
 
-::: info 근거
-Windows.js 의 Dialog (`width`, `height` 를 주지 않으면 내용 크기에 맞춤, `customButtonsDefinition` 은 `emphasize` 를 덮어쓰지 않음, `role: 'escape'` 단추는 Esc 로 눌림, `resizableFlag`, `close` 이벤트, 활성화될 때 `_setFocus` 가 Esc 단추에 포커스), ImmersiveFrame. UIKIT.js 의 Mask (`mask` / `unmask`, 글자를 주지 않으면 번역된 "로드 중..."), UIKIT.css 의 `.mask`, `.masked`. 라벨 칸의 폭, 글꼴, 여백은 OOTB ENOUserGroupMgmt 의 멤버 추가 창(`add-member-table`: 첫 칸 `width: 110px`, `font: 12px arial`, 칸 `padding: 10px`)을 따랐습니다. OOTB 의 라벨 색 `#8e8e8e` 은 흐려 보여서 쓰지 않고, 값과 같은 색(UIKIT.css 의 `#3d3d3d`)으로 둡니다. 구조는 기존 화면들과 맞춰 `div` + CSS grid 로 했습니다. 동작은 2025, 2026 원본 webapps 를 내 PC 에서 띄워 확인했습니다 ([확인 상태](#확인-상태)).
-:::
-
 ## 쓰는 법
 
 `require(['DS/Recipes/infoDialog/infoDialog'], function (infoDialog) { ... })` 로 불러와서 `infoDialog.open` 을 부릅니다. 데모 위젯의 단추 처리 그대로입니다.

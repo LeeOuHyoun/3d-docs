@@ -2,10 +2,6 @@
 
 `/resources/enorelnav/v2/navigate/...` 는 객체 하나에서 출발해 관계로 이어진 객체를 돌려주는 3DSpace 서비스입니다. 하위 구조, 상위(사용처, where-used), 첨부 문서, 변경 조치처럼 관계 종류를 이름(패턴)으로 골라 받습니다. 3DEXPERIENCE 의 "관계" 앱(ENORIPE_AP)과 관계 탐색 그래프(SNNavigationMap, 요청 이름 `RelationalExplorer`)가 이것으로 그립니다.
 
-::: info 근거
-ENORIPE_Relations/ENORIPE_Relations.js (`setup` 의 getEcosystem 주소, `_getDetail`, `_prepareURI`, `_getNlsData`, `_getProfiles`, `_parseRelations`, `_setPreferences`, `createPromise`), SNNavigationMap/SNNavigationMap.js (`getRelationsCount`, `getEcosystem`, `setPreferences`, `getDetails`, `clear`, `getPatterns`, `getProfiles`, `getSynchroStatus`, `_getEcosystemByLevel`, `switchRelationsDirection`, `createPromise`), ENORIPE_Columns (`WSRelations.getCount`, `getDetail`, `getrelationprofiles`, `_buildNode`, assets/ColumnsDefinition.json), PIMwebUX (`getEnoviaModelRelations`), DMUwebR3Mapp / DMUwebR3Mctrl, PlatformServicesData, CompareWidget2 (`Ecosystem`), SNNavigationMap/assets/nls (패턴 번역). 집계: 2025 `enorelnav/v2/navigate` 20 회 7 개 모듈, 예전 `enorelnav/navigate` 8 회 6 개 모듈. 2026 은 enovia2026_webapps 같은 방식
-:::
-
 ## 엔드포인트
 
 앞에는 `<3DSpace>/resources/enorelnav/` 가 붙고 끝에 `?tenant=<플랫폼 id>` 가 붙습니다. **모두 POST 이고 본문은 JSON** 입니다.

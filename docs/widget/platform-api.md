@@ -2,10 +2,6 @@
 
 `DS/PlatformAPI/PlatformAPI` 는 3DDashboard 가 가진 정보(로그인 사용자, 현재 테넌트, 대시보드 설정)를 위젯에 전달하고, 위젯 사이 메시지(publish / subscribe)를 보내는 모듈입니다. 모듈 이름 사용 746 건 / 314 파일.
 
-::: info 근거
-PlatformAPI/PlatformAPI.js 전체 (297 줄), MessageBus/MessageBus.js, Tenant/Tenant.js. 호출부 집계(`PlatformAPI.xxx(` 형태): `publish` 34, `getUser` 31, `subscribe` 16, `getTenant` 12, `getApplicationConfiguration` 9, `getWidgetTenant` 9, `unsubscribe` 5. 2026 PlatformAPI.js 와 비교함
-:::
-
 ## 동작 방식
 
 대부분의 함수는 **대시보드 최상위 창** 에 이미 로드된 `DS/UWPClientCode/PublicAPI` 를 동기 `require` 로 꺼내 그 결과를 복사(`UWA.clone`)해 돌려줍니다.

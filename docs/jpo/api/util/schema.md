@@ -2,10 +2,6 @@
 
 심볼릭 이름과 실제 이름을 서로 바꾸고, 객체 없이 타입, 정책, 속성 같은 관리 객체의 정보를 읽는 메서드입니다. 예제의 `part` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다.
 
-::: info 근거
-xerinfra.jar (`PropertyUtil`, `FrameworkUtil`, `mxType`, `mxAttr`, `mxBus`, `UOMUtil`, `DomainObject`, `DomainRelationship`, `com.matrixone.apps.cache` 의 `CacheManager`, `SymbolicNameCache`, `ReverseSymbolicNameCache`, `TypePolicyCache`), eMatrixServletRMI.jar (`BusinessType`, `AttributeType`, `Unit`) class 파일 (javap) 기준. 건수는 OOTB JPO 에서 센 호출 수: `PropertyUtil.getSchemaProperty(` 5,105, `FrameworkUtil.getAliasForAdmin(` 199, `FrameworkUtil.lookupStateName(` 171, `mxType.isOfParentType(` 140, `DomainObject.getAttributeSelect(` 93, `PropertyUtil.getAdminProperty(` 34, `FrameworkUtil.getRanges(` 34, `FrameworkUtil.reverseLookupStateName(` 27, `UOMUtil.isAssociatedWithDimension(` 25, `mxType.getPolicies(` 20, `FrameworkUtil.getPolicyClassification(` 19
-:::
-
 샘플: [XX_UtilSchema_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/util/XX_UtilSchema_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 한눈에 보기
@@ -65,10 +61,6 @@ if (typePart.isEmpty()) {
 | --- | --- |
 | `PropertyUtil.getSchemaProperty(symbolicName)` <Badge type="warning" text="폐기" /> | 폐기. context 를 받지 않아 안에서 context 를 따로 얻어 (`ContextUtil.runInAnonymousContext`) 같은 캐시를 읽음. OOTB 에 743 건 남아 있음 |
 
-::: info 근거
-`getSchemaProperty(Context, String)` 은 `CacheManager.getValue(context, SYMBOLIC_NAMES, [이름])` 이 `null` 이면 `""`, `FrameworkException` 은 `printStackTrace` 뒤 `""`. `CacheManager.getValue` 는 테넌트 (`context.getTenant()`, 없으면 `globalUser`) 별 `ConcurrentHashMap` 에서 찾고, 없으면 `SymbolicNameCache.populateCache` 를 부름. `SymbolicNameCache.isFullCache()` 가 `false` 라 못 찾을 때마다 다시 부름. `populateCache` 는 이름이 비면 아무것도 하지 않고, 아니면 MQL `print program $1 select $2 dump` (`eServiceSchemaVariableMapping.tcl`, `property[이름].to`) 결과를 `split(" ")` 해 두 번째 조각부터 이어 붙여 `trim` 한 값이 비지 않을 때만 캐시에 넣음. `cacheSymbolicNames(Context)` 는 `CacheManager.clearTenant(context, SYMBOLIC_NAMES)`. OOTB 호출은 emxCompanyBase_mxJPO.java, emxPropertyUtilBase_mxJPO.java 뿐. `getSchemaProperty(String)` 은 `Deprecated`, `runInAnonymousContext` 안에서 같은 `CacheManager.getValue` 를 부름
-:::
-
 ### 심볼릭 이름으로 바꾸기
 
 | 쓸 메서드 | 넘기는 값 | 돌려받는 것 |
@@ -99,10 +91,6 @@ String symbolicPolicy = FrameworkUtil.getAliasForAdmin(context, "policy", (Strin
 | `PropertyUtil.getAliasForAdmin(context, adminType, name, useCache)` <Badge type="warning" text="폐기" /> | 폐기. `FrameworkUtil.getAliasForAdmin` 이 안에서 그대로 부름 |
 | `DomainObject.getAliasForName(context, name, useCache)` <Badge type="warning" text="폐기" /> | 폐기. `getAliasForAdmin(context, "attribute", name, useCache)` 를 그대로 부름 ([getAliasForName](/jpo/api/domain-object#getaliasforname)) |
 | `FrameworkUtil.getTypeRegistrationName(context, type, servletContext)` <Badge type="warning" text="폐기" /> | 폐기. `ServletContext` 는 쓰지 않고 `type` 으로 같은 캐시를 읽음. 오류면 `null` |
-
-::: info 근거
-`FrameworkUtil.getAliasForAdmin` 은 `PropertyUtil.getAliasForAdmin` (`Deprecated`) 을 그대로 부름. `PropertyUtil.getAliasForAdmin` 은 종류나 이름이 `UIUtil.isNullOrEmpty` 면 `null`, 아니면 `CacheManager.getValue(context, REVERSE_SYMBOLIC_NAMES, !useCache, [종류, 이름])` (세 번째 인자가 `true` 면 캐시를 다시 채움). `ReverseSymbolicNameCache.isFullCache()` 는 `false`. `populateCache` 는 MQL `list $1 $2` 결과가 있으면 `list property to $1 $2 on program $3` 결과를 `split(" ")` 한 첫 조각을 캐시에 넣고, `FrameworkException` 이면 `System.out.println`. `getTypeRegistrationName` 은 `Deprecated`, `CacheManager.getValue(context, REVERSE_SYMBOLIC_NAMES, ["type", 이름])`, `FrameworkException` 이면 `null`. 호출 형태: `getAliasForAdmin(context, "type", ...)` 59, `"policy"` 26, `"attribute"` 5, `"relationship"` 5. `getAliasForAdmin` 은 `UIUtil` 이 `jakarta` 를 찾지 못해 로컬 실행이 막혀 바이트코드로만 확인함
-:::
 
 ## 상태 이름
 
@@ -143,10 +131,6 @@ boolean released = current.equals(release);
 | `PropertyUtil.getSchemaProperty("policy", policy, symbolicState)` <Badge type="warning" text="폐기" /> | 폐기. `context` 를 `null` 로 위 메서드를 부름 (안에서 context 를 따로 얻음) |
 | `PropertyUtil.getAdminProperty(context, "policy", policy, symbolicState)` | 같은 `property[이름].value` 를 읽는 일반 메서드 ([관리 객체의 property](#관리-객체의-property)). 상태 이름은 OOTB 대로 `getSchemaProperty` 로 통일 |
 
-::: info 근거
-`getSchemaProperty(Context, String, String, String)`: 세 인자 중 하나라도 `null` 이나 길이 0 이면 `""` (로컬 실행으로도 확인). 아니면 `"종류|이름|property"` 키로 static `_TNPPropertyHash` 를 찾고, 없으면 MQL `print $1 "$2" select $3 dump;` (`property[이름].value`) 를 부름 (`context` 가 `null` 이면 `runInAnonymousContext`). 결과가 `null` 이 아니면 넣음. `Exception` 은 잡아서 `null`. `_TNPPropertyHash` 는 static 초기화 말고는 비우는 코드가 없고, 키에 테넌트가 없음. `lookupStateName` 은 정책이나 상태가 `null` 이나 `""` 이면 `null` (로컬 실행으로도 확인), 아니면 MQL `print policy $1 select $2 dump $3` (`property[state_Release]`, `|`) 결과에서 ` value` 뒤 글자를 돌려주고, 결과가 비면 `null`, `MatrixException` 은 `FrameworkException` 으로 던짐. 없는 property 를 select 했을 때 MQL 이 빈 값을 돌려주는지는 서버에서 확인하지 못함 (OOTB `getPolicyClassification` 도 빈 결과를 "property 없음" 으로 처리). 호출 형태: `getSchemaProperty(context, "policy", ...)` 187, `getSchemaProperty("policy", ...)` 103
-:::
-
 ### 심볼릭 상태 이름으로 바꾸기
 
 | 쓸 메서드 | 넘기는 값 | 돌려받는 것 |
@@ -167,10 +151,6 @@ String symbolicState = FrameworkUtil.reverseLookupStateName(context,
 - 담아 두지 않아 부를 때마다 MQL `print policy 정책 select property dump |` 를 부릅니다. `이름 value 값` 모양의 property 중 값이 `state` 와 같은 첫 property 의 이름을 돌려줍니다. 이름에 `BaselineMapped` 가 들어간 property 는 건너뜁니다.
 - 못 찾으면 안에서 예외를 만들지만 던지지 않고 `null` 을 돌려줍니다. 정책이 없어 MQL 이 실패해도 `null` 입니다.
 - 상태를 비교할 때는 이 메서드보다 [실제 상태 이름으로 바꾸기](#실제-상태-이름으로-바꾸기) 로 바꾼 이름과 `current` 를 비교하는 쪽이 서버를 덜 다녀옵니다.
-
-::: info 근거
-`reverseLookupStateName`: `policy` 나 `state` 가 `null` 이면 `null` (로컬 실행으로도 확인). MQL `print policy $1 select $2 dump $3` (`property`, `|`) 결과를 `StringTokenizer(결과, "|")` 로 나눠, 조각마다 첫 공백 앞을 이름, 첫 공백 위치 + 7 (` value `) 다음을 값으로 봄. 값이 `state` 와 같고 이름에 `BaselineMapped` 가 없으면 그 이름. 결과가 비면 `emxFramework.FrameworkUtil.Error_GetSymbolicName` 문구로 `FrameworkException` 을 던지지만, 같은 메서드의 `MatrixException` catch (`FrameworkException` 은 `MatrixException` 의 하위 클래스) 가 받아 새 `FrameworkException` 을 만들기만 하고 버린 뒤 결과를 돌려줌
-:::
 
 ## 관리 객체의 property
 
@@ -205,10 +185,6 @@ PropertyUtil.removeAdminProperty(context, "type", typePart, "MyVersioning");
 | `PropertyUtil.getSchemaProperty(context, adminType, name, property)` | 같은 `property[이름].value` 를 읽지만 비우지 않는 별도 캐시에 담아 `setAdminProperty` 로 바꿔도 그대로. 상태 이름에만 씀 |
 | `FrameworkUtil.getPolicyClassification(context, policy)` | `PolicyClassification` 만 읽음. 담아 두지 않아 부를 때마다 MQL, 값이 비면 `FrameworkException` |
 
-::: info 근거
-`getAdminProperty`: 종류가 `null` 이면 `person`, 이름이 `null` 이면 `context.getUser()`. `loadAdminProperties` 는 키 (`PersonUtil.getTenant(context) + ":" + 종류 + ":" + 이름`) 가 static `_AdminPropertyCache` 에 없으면 MQL `print $1 "$2" select $3 $4 dump $5` (`property.name`, `property.value`, `~|~`) 결과를 `split("~\\|~")` 해 앞 절반을 이름, 뒤 절반을 값으로 담음. 그 Map 에 없는 property 는 `print $1 "$2" select $3 dump` (`property[이름].value`) 결과를 담음. `setAdminProperty` 는 `value.equals(getAdminProperty(...))` 를 먼저 부르고 (그래서 `null` 이면 `NullPointerException`), `"null"` 이면 끝. 다르면 `MqlUtil.mqlCommand(context, "modify $1 \"$2\" property \"$3\" value \"$4\"", true, ...)` (`true` 는 `pushContext` / `popContext`), 캐시를 고치고 `CacheManager.hasAppCacheServerList` 면 `updateRemoteAPPServerAdminCache`, 끝으로 `updateRMIAdminCache`. `removeAdminProperty` 는 슈퍼유저로 `print ... select property[이름] dump` 가 비지 않으면 `modify $1 "$2" remove property "$3"` 뒤 이 서버 캐시에서만 지움. `getPolicyClassification` 은 MQL `print policy $1 select $2 dump` (`property[PolicyClassification].value`) 를 `trim` 한 값이 비면 `emxFramework.FrameworkUtil.Error_GetPolicy` 문구로 `FrameworkException`. OOTB 호출: `setAdminProperty` 2, `removeAdminProperty` 0
-:::
-
 ## 타입 정보
 
 객체 없이 타입 이름으로 상속 관계, 정책, 속성을 읽습니다. 타입 이름은 실제 이름을 넘깁니다. MQL 에서 보는 방법은 [상속 확인](/schema/admin#상속-확인) 에 있습니다.
@@ -239,10 +215,6 @@ boolean isPart = mxType.isOfParentType(context, typeSubPart, typePart);
 | --- | --- |
 | `obj.isKindOf(context, type)` | 객체가 있을 때 쓰는 DomainObject 메서드 (객체 id 로 MQL). 타입 이름만 있을 때는 쓸 수 없음 |
 
-::: info 근거
-`mxType.isOfParentType`: `type.equals(parentType)` 이면 `true` (그래서 `type` 이 `null` 이면 `NullPointerException`, `Exception` catch 가 `FrameworkException` 으로 감쌈), 아니면 MQL `print type $1 select $2 dump` (`parentType`, `derivative[` + type + `]`) 결과를 `equalsIgnoreCase("true")`. OOTB `.isKindOf(` 671, select `type.kindof[` 325
-:::
-
 ### 맨 위 타입
 
 | 쓸 메서드 | 넘기는 값 | 돌려받는 것 |
@@ -263,10 +235,6 @@ String topType = FrameworkUtil.getBaseType(context, typeSubPart, null);
 - 결과를 서버 메모리 (static `Hashtable`) 에 담고 비우지 않습니다. 같은 타입은 처음 한 번만 MQL 을 부릅니다.
 - OOTB 는 결과를 맨 위 타입 이름 하나로 비교합니다 (emxPartMarkupBase_mxJPO.java 의 `sTopLevelType.equals(TYPE_PART)`, emxQuickFileAccessBase_mxJPO.java 의 `strRootType`). 서버에서 `kindof` 가 값 하나만 돌려주는지는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
 - 객체가 있으면 select `type.kindof` 를 다른 값과 함께 `getInfo` 로 읽습니다 (OOTB emxExtendedHeaderBase_mxJPO.java).
-
-::: info 근거
-`getBaseType`: static `BASE_TYPES` 를 `synchronized` 로 감싸 `get(type)` (그래서 `type` 이 `null` 이면 `Hashtable.get` 의 `NullPointerException`), 없으면 `type` 이 비었을 때 `""` (담지 않음), 아니면 MQL `print type $1 select $2 dump` (`kindof`) 결과를 담음. `MatrixException` 은 `FrameworkException` 으로 던짐. `Vault` 인자는 읽지 않음
-:::
 
 ### 정책 목록
 
@@ -295,10 +263,6 @@ for (Object o : policies) {
 | `obj.getPolicies(context)` <Badge type="warning" text="폐기" /> | 폐기. 객체의 타입으로 `mxType.getPolicies(context, type, false)` 를 부름 ([getPolicies](/jpo/api/domain-object#getpolicies)) |
 | `FrameworkUtil.getPolicyNames(context, type)` | 이름만 돌려줌 (MQL `print type 타입 select policy dump \|` 를 테넌트별로 담아 둠). OOTB 에서 부르지 않음 |
 
-::: info 근거
-`mxType.getPolicies`: `new BusinessType(type, context.getVault())` 를 `open`, `false` 면 `getPolicies(context)`, `true` 면 `getPoliciesForPerson(context, false)`. 정책마다 `Policy.open` 뒤 `name` (`getName`), `description` (`getDescription(context)`), `revision` (`getFirstInSequence`), MQL `print Policy $1 select $2 dump $3` 로 `format` (`FrameworkUtil.split` 한 `StringList`), `defaultformat`, `store`, 그리고 `Policy.close`. `FrameworkUtil.getPolicyNames` 는 `CacheManager.getValue(context, TYPE_POLICY, [type])`, `TypePolicyCache.populateCache` 는 MQL `print type $1 select $2 dump $3` (`policy`, `|`) 를 `StringUtil.split` 해 담음. OOTB 호출: `mxType.getPolicies(..., false)` 12, `(..., true)` 8
-:::
-
 ### 기본 정책
 
 | 쓸 메서드 | 넘기는 값 | 돌려받는 것 |
@@ -320,10 +284,6 @@ String firstRevision = (String) defaultPolicy.get("revision");
 | 메서드 | 쓰지 않는 이유 |
 | --- | --- |
 | `obj.getDefaultPolicy(context, type)` | 안에서 `mxType.getDefaultPolicy(context, type, false)` 의 `name` 만 꺼냄. 객체 변수가 있어야 부를 수 있음 ([getDefaultPolicy](/jpo/api/domain-object#getdefaultpolicy)) |
-
-::: info 근거
-`mxType.getDefaultPolicy`: `getPolicies(context, type, boolean)` 이 비지 않으면 `get(0)`, 비면 `null`. `Exception` 은 `FrameworkException` 으로 던짐. `DomainObject.getDefaultPolicy` 는 `mxType.getDefaultPolicy(context, type, false)` 가 `null` 이 아니면 `get("name")`
-:::
 
 ### 속성 목록
 
@@ -354,10 +314,6 @@ for (Object o : attributes) {
 | `DomainObject.getTypeAttributes(context, type)` <Badge type="tip" text="protected" /> | `protected`. 안에서 `mxType.getAttributes(context, type)` 를 그대로 부름 |
 | `DomainObject.getTypeAttributeNames(context, type)` <Badge type="tip" text="protected" /> | `protected`. 이름만 (`BusinessType.getAttributeTypes`) |
 
-::: info 근거
-`mxType.getAttributes(Context, String)` 은 `getAttributes(context, type, false)`. 세 인자 형태는 `startTransaction(context, false)`, `BusinessType.open` 뒤 `getAttributeTypes(context)` 를 돌며 `AttributeType.open`, `name` (`toString`), `type` (`getDataType`), `description`, `default` (`getDefaultValue`), `choices` (`getChoices`) 를 넣고, `true` 면 `"string".equalsIgnoreCase(getDataType())` 일 때 MQL `print attribute $1 select $2 dump` (`multiline`), 아니면 `"false"`. 끝에 `BusinessType.close`, `commitTransaction`. `DomainObject.getTypeAttributes` 는 `mxType.getAttributes(context, type)` 만 부름
-:::
-
 ### 속성이 있는지
 
 | 쓸 메서드 | 넘기는 값 | 돌려받는 것 |
@@ -370,10 +326,6 @@ boolean hasStatus = FrameworkUtil.isAttributeOnType(context, typePart, attrStatu
 
 - 담아 두지 않고 MQL `print type 타입 select attribute dump |` 한 번으로 이름만 봅니다. `mxType.getAttributes` 로 목록을 받아 찾는 것보다 서버를 덜 다녀옵니다.
 - 타입이 없으면 MQL 오류로 `FrameworkException` 입니다.
-
-::: info 근거
-`isAttributeOnType`: MQL `Print type $1 select $2 dump $3` (`attribute`, `|`) 결과가 비지 않으면 `StringTokenizer(결과, "|")` 조각을 `trim` 해 `equals(attribute)`. `MatrixException` 은 `FrameworkException` 으로 던짐. OOTB emxECOBase_mxJPO.java
-:::
 
 ## 속성 정보
 
@@ -399,10 +351,6 @@ StringList statusRanges = FrameworkUtil.getRanges(context, attrStatus);
 | --- | --- |
 | `mxAttr.getChoices(context, attribute)` | 같은 코드 (`AttributeType.open` → `getChoices()` → `close`). 예외가 `FrameworkException` 으로 바뀌지 않고 `MatrixException` 으로 남음 |
 
-::: info 근거
-`FrameworkUtil.getRanges`: `new AttributeType(attribute)` 를 `open`, `getChoices()`, `close`. `MatrixException` 은 `FrameworkException` 으로 던짐. `mxAttr.getChoices` 는 같은 세 호출을 `throws MatrixException` 으로. OOTB 호출: `mxAttr.getChoices(` 3
-:::
-
 ### 속성 select 만들기
 
 | 쓸 메서드 | 넘기는 값 | 돌려받는 것 |
@@ -425,10 +373,6 @@ String status = (String) info.get(statusSelect);
 | 메서드 | 쓰지 않는 이유 |
 | --- | --- |
 | `DomainRelationship.getAttributeSelect(attribute)` | 만드는 문자열이 `attribute[이름].value` 로 다름 (로컬 실행). 섞어 쓰면 결과 Map 의 키가 달라짐 |
-
-::: info 근거
-`DomainObject.getAttributeSelect`: `null` 이면 `"ERROR: NULL ATTRIBUTE"`, 아니면 `"attribute[" + 이름 + "]"`. `DomainObject` 는 static 초기화에서 `jakarta.servlet` 을 찾지 못해 로컬 실행이 막혀 바이트코드로만 확인함. `DomainRelationship.getAttributeSelect("My Quantity")` 는 `attribute[My Quantity].value`, `null` 이면 `ERROR: NULL ATTRIBUTE` (로컬 실행으로 확인). OOTB 호출: `DomainObject.getAttributeSelect(` 93, `DomainRelationship.getAttributeSelect(` 63
-:::
 
 ## 단위가 있는 속성
 
@@ -470,10 +414,6 @@ if (UOMUtil.isAssociatedWithDimension(context, attrLength)) {
 | 메서드 | 쓰지 않는 이유 |
 | --- | --- |
 | `UOMUtil.getSystemunit(context, null, attribute, null)` | 객체 id 와 단위계가 비면 `getDBunit` 과 같은 기본 단위를 돌려줌. OOTB 화면 코드가 이 형태로 씀 |
-
-::: info 근거
-`isAssociatedWithDimension`, `getDBunit`, `getDimensionUnits` 는 private `getDimension` (`new AttributeType(이름).getDimension(context)`, 이름이 빈 dimension 은 `null`, `Exception` 은 버림) 을 씀. `getDBunit` 은 `Dimension.getDefaultUnit(context).getName()`, `getDimensionUnits` 는 `Dimension.getUnits(context, true)` 의 이름. `getInputunit(Context, String, String)` 은 private `getValue` 로 `new BusinessObject(id)` 를 열고 `getAttributesWithUnits(context, [속성], false, "")` 의 `getInputunit()`. `convertToDefaultUnit` 은 `unit.equals(getDBunit(...))` 면 그대로, 아니면 `Dimension.getUnits(context)` 에서 이름이 같은 `Unit` 의 `normalize(value)`, `Exception` 은 버리고 `value`. eMatrixServletRMI.jar `Unit.normalize` 는 `value.replace(',', '.')` 를 `Double.valueOf` 해 `* _dmultiplier + _doffset` 을 `String.valueOf`. 표의 숫자 모양은 같은 계산을 로컬 실행해 확인 (`Unit` 은 서버가 준 값으로만 만들어져 직접 실행하지 못함). `getSystemunit(context, id, 속성, 단위계)` 는 id 가 비고 단위계가 `null`, `""`, `As Entered` 면 `getDefaultUnit(context).getName()`
-:::
 
 ## 객체의 값 읽고 바꾸기
 
@@ -532,10 +472,6 @@ int position = states.indexOf(info.get(DomainConstants.SELECT_CURRENT)) + 1;
 | `mxBus.promote`, `mxBus.demote` | `obj.promote(context)`, `obj.demote(context)` |
 | `mxBus.gotoTargetState(context, obj, state)` (2) | `obj.setState(context, state)` 와 같은 일 |
 | `mxBus.lock`, `mxBus.unlock` | `obj.lock(context)`, `obj.unlock(context)` (`BusinessObject` 메서드) |
-
-::: info 근거
-`mxBus` 의 메서드는 모두 `getBusinessObject(obj)` (id 문자열이면 `new BusinessObject(id)`, 아니면 `BusinessObject` 로 변환) 뒤 닫혀 있으면 열고, 같은 일을 하는 `BusinessObject` 메서드를 부른 뒤 자기가 연 것만 닫음. `setAttributeValues` 는 `mxAttr.createAttributeList(map)` (값을 `(String)` 으로 변환) 뒤 `setAttributes`. `FrameworkUtil.toAttributeList` (DomainObject `setAttributeValues` 가 씀) 는 `String`, `StringList` 값만 넣고 나머지는 건너뜀 (로컬 실행: `Integer`, `null` 값은 빠짐). `getAttributeDetails` 의 키는 `mxBus.SEL_ATTRIBUTE_*` 상수. `FrameworkUtil.getCurrentState` 는 `getStates(context)` 를 돌며 `isCurrent()`, `getCurrentStateName` 은 id 가 비거나 결과가 비면 `MatrixException` 을 `FrameworkException` 으로, `getCurrentStateOfBusObj` 는 MQL `print bus $1 select $2 dump $3` (`state.current`, `|`) 에서 `TRUE` 까지 센 수, `getLastRevision` 은 `new BusinessObject(id).getRevisions(context)` 의 마지막 요소의 `getObjectId()`, `isRevisedBusObj` 는 `getPreviousRevision(context).getTypeName()` 이 `""` 이 아닌지, `getRelAttribute` 는 `Relationship.getAttributes(context)` 를 돌며 `getName().equals`. OOTB 호출: `FrameworkUtil.getAttribute(` 5, `getCurrentState(` 8, `mxBus.` 메서드 4 (`expand`, `getCurrentState`, `setAttributeValue`, `setOwner` 각 1)
-:::
 
 ## 샘플 JPO
 

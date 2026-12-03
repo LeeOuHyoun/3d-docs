@@ -2,10 +2,6 @@
 
 화면에 타입 이름, 속성 이름을 사용자 언어로 보이거나, 속성 값 목록(range), 하위 타입, 붙일 수 있는 확장을 보일 때 쓰는 방법을 모읍니다. 화면 코드는 주로 `DS/FedDictionaryAccess/FedDictionaryAccessAPI` 를 부르고, 타입 계층과 속성 정의는 `/resources/dictionary/...` REST 를 직접 부릅니다.
 
-::: info 근거
-FedDictionaryAccess/FedDictionaryAccess.js (`FedDicoUtils` 5행, `RequestUtils` 544행, `FedDictionaryAccess3DSpace` 1226행, `FedDictionaryAccessAPI` 1855행~), SixwDictionaryAccess.js (`SixwDicoUtils.getServiceBaseURL`, assets/SixwDicoSettings.json), SearchDictionaryAccess.js (`getElementsNLSNames`, `getAttributesNlsValues`). 호출부: ENOChgServices (`fetchCASubTypes`, `fetchNLSForSubType`), ENOX3DSpaceAttributesMgt (`dictionaryServices`), ENOXGridCusto (`WSAdmin.getTypeInfo`, `DictionaryAccessAPI`), DocumentCommonInfra, IssueServices / IssueComponents (`getSubTypesAllAttributes`), DELPPWDicoServices (`_retrieveDicoType`), DMUwebR3Mapp, EditPropWidget, E6WCommonApps (`fetchParentTypes`, `loadSubTypes`), ENORouteTemplateMgmt, ParameterizationSkeleton. 집계: `FedDictionaryAccessAPI` 를 쓰는 앱 37 개, `dictionary/getTypeInfo` 27 회 18 개 모듈 (`/resources/` 로 시작하는 것 21 회), `collabServices/attributes/op/read` 16 회 13 개 모듈. 2026 은 enovia2026_webapps 같은 방식
-:::
-
 ## 무엇을 쓸지
 
 | 하고 싶은 일 | 방법 | 자세히 |

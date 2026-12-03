@@ -2,10 +2,6 @@
 
 `MqlUtil.mqlCommand` 는 JPO 안에서 MQL 명령을 그대로 실행합니다. `DomainObject` 에 없는 기능 (관계 정보, 정책, 역할 목록, 환경 변수, 트리거 끄기 ...) 이나 결과를 문자열 한 줄로 받고 싶을 때 씁니다.
 
-::: info 근거
-jpo 폴더 `MqlUtil.mqlCommand(` 2,365 건. 시그니처와 동작은 xerinfra.jar `com.matrixone.apps.domain.util.MqlUtil` class 파일 (public `mqlCommand` 13 개, `mqlCommandStream` 2 개) 의 바이트코드 기준
-:::
-
 샘플: [XX_MyPartAction_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/XX_MyPartAction_mxJPO.java) (mqlCommand 의 $1 인자, notice, print bus)
 
 ## 기본 형태
@@ -19,10 +15,6 @@ MqlUtil.mqlCommand(context, "modify bus $1 owner $2", objectId, newOwner);
 - 명령 안의 `$1`, `$2` ... 를 뒤의 인자로 채웁니다. 값에 공백이나 따옴표가 있어도 안전합니다.
 - 결과는 `String` 입니다. MQL 이 끝에 붙이는 줄바꿈을 빼려고 **마지막 한 글자를 잘라서** 돌려줍니다. 결과가 빈 문자열이면 그대로 돌려줍니다.
 - 명령이 실패하면 MQL 오류 문구 (마찬가지로 끝 한 글자를 자름) 를 담은 `FrameworkException` 을 던집니다.
-
-::: info 근거
-xerinfra.jar `MqlUtil` 의 private `mqlCommand(Context, String, boolean, boolean, boolean, String[])`: `MQLCommand.executeCommand` 가 실패하면 `getError()`, 성공하면 `getResult()` 를 받아 길이가 0 보다 크면 `substring(0, length - 1)`. 줄바꿈인지는 확인하지 않고 한 글자를 자름
-:::
 
 ::: warning 문자열을 이어 붙이지 않습니다
 `"print bus " + id + " select name dump"` 처럼 값을 이어 붙이면 MQL 인젝션 위험이 있고, 이름에 공백이 있으면 깨집니다. OOTB 는 2011 년 무렵 `$1` 형태로 고쳤다는 주석 (`Mql Injection:parameterized Mql`) 을 곳곳에 남겼습니다. 새 코드는 항상 `$1` 을 씁니다.
@@ -59,10 +51,6 @@ MqlUtil.mqlCommand(context, "list role $1", true, "*");
 
 ::: warning true 를 습관처럼 넣지 않습니다
 OOTB 에 `true` 형태가 465 건 있어 따라 쓰기 쉽습니다. `true` 는 그 명령 하나만 권한 검사를 건너뜁니다. 사용자 권한으로 해야 하는 수정 (`modify bus ...`) 에 넣으면 권한이 없는 사용자도 수정할 수 있게 됩니다.
-:::
-
-::: info 근거
-xerinfra.jar `MqlUtil`: `mqlCommand(Context, String, boolean, String[])` → `mqlCommand(Context, false, String, boolean, String[])` → `mqlCommand(Context, String, boolean, boolean, boolean, String[])`. 마지막 메서드가 첫 boolean 이 참이면 `ContextUtil.pushContext` 를 부르고 finally 에서 `ContextUtil.popContext`. `mqlCommand(Context, String, boolean)` 도 같은 방식. 오류 시 `MQLCommand.getError()` 로 `FrameworkException` 생성
 :::
 
 ## 많이 쓰는 명령
@@ -116,10 +104,6 @@ StringList values = FrameworkUtil.split(out, "|");
 - 메시지는 바로 뜨지 않고 context 의 클라이언트 작업 목록 (`context.getClientTasks()`) 에 쌓입니다. 화면 JSP 가 요청이 끝날 때 꺼내서 보여 줍니다 (`emxCreateProcess.jsp` 등).
 - 트리거에서 진행을 막을 때는 `notice` 로 이유를 남기고 `1` 을 돌려줍니다 ([트리거](/trigger/)).
 
-::: info 근거
-emxContextUtilBase_mxJPO.java:192-226 (`mqlError`, `mqlNotice`, `mqlWarning` 이 각각 `"error $1"`, `"notice $1"`, `"warning $1"` 실행), common/emxCreateProcess.jsp:229-237 (`context.getClientTasks()` 로 메시지 꺼냄)
-:::
-
 ## 트리거 / 히스토리 끄기
 
 ```java
@@ -149,10 +133,6 @@ try {
 | `MqlUtil.mqlCommand(context, "get env $1", "OBJECTID")` | 트리거 안에서 매크로 값 읽기 |
 
 생성 화면 프레임워크는 연결 직전에 `MX_ALLOW_POV_STAMPING` 을 `"true"` 로 두고 끝나면 `"false"` 로 되돌립니다. 다른 코드에 신호를 보내는 용도로 씁니다.
-
-::: info 근거
-xerinfra.jar `PropertyUtil.setRPEValue` / `getRPEValue` 바이트코드 (`"set env global $1 $2"`, `"set env $1 $2"`, `"get env global $1"`, `"get env $1"`). common/emxCreateProcess.jsp:206, 218. emxCommonCompleteTaskBase_mxJPO.java:135 (`get env $1`, `MX_TASK_AUTO_COMPLETE`)
-:::
 
 ## DomainObject 와 나눠 쓰기
 

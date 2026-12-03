@@ -11,10 +11,6 @@ const btn = new Button({ value: '저장', className: 'primary', events: { onClic
 btn.addEvent('onClick', function () { console.log('두 번째'); });
 ```
 
-::: info 근거
-UIKIT.js 각 모듈의 `defaultOptions`, `dispatchEvent("...")` 호출, 메서드 정의. UWA2/js/Controls/Abstract.js (inject, getContent, destroy). 2026 은 enovia2026_webapps 의 UIKIT.js
-:::
-
 - 옵션은 `defaultOptions` 와 깊게 합쳐져 `this.options` 에 들어갑니다. 표의 "-" 기본값은 `defaultOptions` 에 없지만 코드가 읽는 키입니다.
 - 이벤트는 옵션 `events: { onXxx: fn }` 또는 `x.addEvent('onXxx', fn)` 으로 받습니다. 인자는 이벤트마다 다릅니다 (대개 브라우저 이벤트).
 - 모든 컨트롤에 `inject(el, where?)`, `getContent()`, `destroy()`, `addEvent` / `removeEvent` 가 있습니다.

@@ -12,10 +12,6 @@ tab.add({ label: '속성', value: 'props', content: propsDiv, isSelected: true }
 tab.addEventListener('change', function (e) { console.log(e.dsModel.value[0]); });
 ```
 
-::: info 근거
-Controls.js (2025, 2026) 의 Accordeon, Tab, TabBar, Toolbar, Breadcrumb, GroupBox, Flyout, BadgesContainer, Scroller, Stack, LayerSet, Deck 과 2026 의 Stepper, DropdownButton, ModeChooser. 각 모듈의 `publishedProperties`, `_apply...` 함수, `fire("...")` 호출, prototype 메서드. CoreBase.js 의 `TOOLBAR_POSITIONS`. Core.js 의 BaseComponent (setter, setProperties). Core/wux.css 의 클래스. 호출부: ClassificationProp, CADExportConfig, ENXESignature, ENORouteMgmt, MePreferencesDialog, CfgBaseUX, ENOXCADTemplate, Layouts(GridEngine)
-:::
-
 - 표의 키는 생성자 옵션과 속성 이름입니다. `ctrl.키 = 값` 또는 `ctrl.setProperties({ ... })` 로 바꿉니다.
 - `Abstract` 를 상속하는 컨트롤은 [Abstract](/controls/api/webux-controls#abstract) 의 속성(`disabled`, `visibleFlag`, `tooltipInfos` 등)도 모두 가집니다.
 - Scroller, Stack, LayerSet, Deck 은 `UWA/Controls/Abstract` 계열입니다. 속성 표가 없고 생성 옵션(`options`)만 있습니다.

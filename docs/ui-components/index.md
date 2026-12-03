@@ -2,10 +2,6 @@
 
 3DSpace 의 고전 화면(AEF, Application Exchange Framework)은 JSP 를 직접 짜서 만들지 않습니다. **command, menu, table, webform, channel, portal** 같은 admin 객체를 MQL 로 정의하면, 프레임워크 JSP(`emxIndentedTable.jsp`, `emxForm.jsp` ...)가 그 정의를 읽어 화면을 그립니다. 개발자가 하는 일은 대부분 이 객체를 만들고, **setting** 으로 동작을 정하고, 데이터가 필요하면 JPO 메서드를 연결하는 것입니다.
 
-::: info 근거
-`mql/06.command` (346 파일), `07.menu` (146), `08.table` (96), `09.webform` (50), `10.channel` (33), `11.portal` (22), `21.page`, 각 폴더의 `*_Sample.mql` 템플릿. 화면 쪽: `3dspace/common/emxIndentedTable.jsp`, `emxTable.jsp`, `emxForm.jsp`, `emxPortal.jsp`, `emxPortalDisplay.jsp`, `emxTree.jsp`, `emxNavigator.jsp`, `scripts/emxUICore.js`, `scripts/emxUIToolbar.js`. setting 키를 읽는 쪽: `WEB-INF/lib/framework.jar`, `xerinfra.jar` 의 `com/matrixone/apps/framework/ui/UI*.class` 문자열 상수
-:::
-
 ## 구성 요소 한눈에
 
 | 객체 | 역할 | 화면에서 보이는 모습 | 프로젝트 폴더 | 문서 |

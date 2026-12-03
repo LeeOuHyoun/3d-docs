@@ -2,10 +2,6 @@
 
 3DSpace 의 데이터는 두 층으로 나뉩니다. **스키마(admin 객체)** 는 "어떤 종류의 데이터가 어떤 칸을 갖고, 어떤 상태를 거치며, 누가 무엇을 할 수 있는가" 를 정합니다. **데이터(business object, connection)** 는 그 스키마에 맞춰 실제로 만들어진 객체와 연결입니다. 스키마는 MQL 로 정의하고, 프로젝트에서는 `mql/` 폴더에 객체 하나당 파일 하나로 관리합니다.
 
-::: info 근거
-`mql/01.attribute/*.mql`, `mql/02.type/*.mql`, `mql/03.policy/*.mql`, `mql/04.relationship/*.mql`, `mql/05.role/*.mql`, `mql/20.rule/*.mql`, `mql/13.generator/*.mql`, 각 폴더의 `*_Sample.mql` 템플릿. 코드 쪽: `jpo/emxChangeBase_mxJPO.java`, `jpo/emxECOBase_mxJPO.java`, `jpo/com/dassault_systemes/enovia/geographyconfiguration/ui/CountryBase_mxJPO.java` 의 `PropertyUtil.getSchemaProperty`, `properties/emxFrameworkStringResource_ko.properties`
-:::
-
 ## 두 층
 
 | 층 | 무엇 | 예 | 만드는 명령 |

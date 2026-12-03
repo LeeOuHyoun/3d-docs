@@ -2,10 +2,6 @@
 
 3DSpace REST 를 부를 때 헤더 `SecurityContext` 에 "어떤 역할로, 어느 조직, 어느 협업공간에서" 일하는지를 넣습니다. 같은 사용자라도 이 값에 따라 보이는 객체와 할 수 있는 일이 달라집니다.
 
-::: info 근거
-DELWeb3DUtils `getSecurityContextPromise`, DELPPWServices (보안 컨텍스트 목록과 선호값 선택), ENOPartMgt/scripts/PartUtility.js `retrieveSecurityContext`, DocumentManagement `_prepareService`, Foundation/Foundation.js `ajaxRequest`, ENOCharacteristicsApp/utils/RequestUtil.js
-:::
-
 샘플: [WidgetSample.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WidgetSample.js) (pno/person 응답으로 SecurityContext 목록 만들기), [02_drag_drop.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/EventsSample/02_drag_drop.html) (선호 SecurityContext 읽기)
 
 ## 형식

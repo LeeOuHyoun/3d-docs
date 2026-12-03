@@ -2,10 +2,6 @@
 
 webapps 에는 DS 코드 말고도 오픈소스(일부 상용) 라이브러리가 들어 있습니다. 대부분 DS 가 만든 작은 AMD 래퍼(`DS/폴더/모듈`)로 감싸져 있어서 위젯에서 `require` 로 바로 부를 수 있습니다. 이 페이지는 위젯에서 부를 이름, 버전, OOTB 에서 쓰는 앱 수, 주의할 점을 쓰임별로 정리합니다. 모듈 이름 규칙과 `require.config` 는 [AMD 로딩](/amd/) 에 있습니다.
 
-::: info 근거
-래퍼 파일: Handlebars/Handlebars.js, CKEditor/CKEditor.js (2026 VENCKEditor/4.25.1/ckeditor.js 의 `licenseKey` 검사), vue/vue.js, vuex/vuex.js, Vuetify/Vuetify.js, vuekit/vuekit.js, vuekit3/VUEKIT.umd.js, ReactLoader/ReactLoader.js, React18Loader/React18Loader.js, ReactRedux/ReactRedux.js, ReactRouterDom/ReactRouterDom.js, ENO6WPlugins/ENO6WPlugins.js, ENOjquery/ENOjquery.js, ENOjqueryUI/jQueryUI.js, WebjQueryLib/WebjQueryLib.js, 3DXHighcharts/3DXHighcharts.js, VENHighChart/UIHighCharts.js, SMAHighcharts/SMAHighcharts.js, PDFjs/PDFjs.js, PDFLib/PDFLib.js, ZipJS2/ZipJS2.js, D3js_external, D3Cola, DagreShim (LayoutLib/1.0.0/layout.min.js), Leaflet/LeafletLoader.js, VENMathjs/VENMathjs.js, VENMathjs2/VENMathjs2.js, ENODOMPurify/ENODOMPurify.js, DSNodeSocketioClient_4.7.4, DSVideoJS, WUXRichText/WUXRichText.js. 버전은 각 라이브러리 파일의 머리 주석과 `version` 문자열에서 읽었습니다. 사용 예: TopBar, 3DPlayWidgetViews (Vue 2 + vuekit), SNSearchUX, MPFView (Vue 3 `createApp`), DELReactAppBooter (React 18), ENORouteMgmt (CKEditor), 3DPlay2DExperience (PDF.js), SMAMpaResultsChartsWebUI (Plotly). 앱 수는 `"DS/폴더/..."` 큰따옴표 문자열이 나오는 .js 파일을 webapps 최상위 폴더로 묶어 센 폴더 수입니다 (자기 폴더는 빼고, vuekit 이나 vuex 같은 래퍼 폴더도 1 로 셈). 2025 는 enovia2025 webapps, 2026 은 enovia2026_webapps 에서 같은 방식으로 셌습니다
-:::
-
 ::: warning OOTB 라이브러리는 업그레이드 때 바뀝니다
 webapps 의 라이브러리는 DS 가 자기 앱을 위해 넣은 것입니다. 2025 와 2026 을 비교하면 같은 이름 안의 버전이 바뀌거나 폴더가 통째로 없어진 경우가 있습니다. 커스텀 위젯이 여기에 기대면 업그레이드 뒤 바로 깨질 수 있습니다.
 

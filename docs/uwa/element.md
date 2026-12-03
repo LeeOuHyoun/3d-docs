@@ -4,10 +4,6 @@
 
 샘플: [01_element.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/UWASample/01_element.html)
 
-::: info 근거
-UWA2/js/Element.js, Event.js, Dispatcher.js. 호출부: `UWA.createElement(` 5,288 건 / 284 파일. 예: CfgConfigurationContextUX, CfgAuthoringContextUX, SocialToolbar
-:::
-
 ## createElement
 
 ```js

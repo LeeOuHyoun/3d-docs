@@ -2,10 +2,6 @@
 
 `com.matrixone.apps.domain.DomainObject` 에 선언된 메서드를 모두 모아 **하는 일, 넘기는 값, 돌려받는 것** 으로 정리한 사양서입니다. 자주 쓰는 메서드를 하고 싶은 일 순서로 보려면 [객체 조회](/jpo/api/read), [객체 생성, 수정](/jpo/api/write), [객체 삭제, 연결 끊기](/jpo/api/delete) 를 먼저 봅니다. 예제의 `part`, `relStructure` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다.
 
-::: info 근거
-enovia2025 `3dspace/WEB-INF/lib/xerinfra.jar` 의 `DomainObject` class 파일을 `javap` 로 읽어 시그니처, 폐기 표시 (`Deprecated`), 동작을 확인했습니다. 다룬 범위는 이 클래스에 직접 선언된 public, protected 메서드와 생성자 (이름 123 개, 형태 194 개) 입니다. 상속받은 `BusinessObject` 메서드는 자주 쓰는 `promote`, `demote` 만 넣었습니다. 예제는 같은 jar 로 컴파일해 확인했고, 서버에서 실행해 보지는 않았습니다.
-:::
-
 샘플: [XX_DomainObjectApi_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/XX_DomainObjectApi_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 먼저 알아 둘 것
@@ -417,10 +413,6 @@ try {
 - id 가 바뀔 때는 `setId` 가 알아서 부르므로 `clear()` 다음 `setId(id)` (OOTB `emxResourcePlanTemplateBase_mxJPO.java`) 의 `clear()` 는 같은 id 를 다시 넣을 때만 차이가 납니다.
 - OOTB 의 `.clear()` 는 대부분 `StringList`, `MapList`, `Map` 의 것입니다.
 
-::: info 근거
-xerinfra.jar `DomainObject` 바이트코드. 생성자는 `BusinessObject` 생성자에 넘기고 캐시 필드를 `null`, `LICENSE_RESERVED_APPS` 를 빈 배열로 둠. eMatrixServletRMI.jar `BusinessObject(String)` 은 id 를 `_objectId` 와 이름 칸에 넣고, `BusinessObject(BusinessObject)` 는 id, 이름, 타입, 리비전, vault 를 복사. `newInstance` 는 모두 private `newInstance(context, id, type, app, interface)` 로 모임: 문자열을 `DecoratedOid` 로 풀어 타입이 있으면 그대로 쓰고, 없으면 `FrameworkUtil.isObjectId` 가 참일 때만 `FrameworkUtil.getType(context, new BusinessObject(id))` (open → `getBusinessType` → close), 거짓이면 그 문자열을 타입으로 씀. interface 를 주면 `print bus $1 select $2 dump` 로 `interface[이름]` 이 `TRUE` 인지 봄. 클래스는 `FrameworkUtil.lookupObject(context, "type", 타입, DomainObject.class, app)` → `lookupClassName` (위 순서, 파일마다 `BusinessType.getParent` 로 상위 타입, 없으면 `com.matrixone.apps.domain.DomainObject`). id 가 있으면 `String` 생성자, 없으면 인자 없는 생성자로 만듦. `getId()` 는 `getObjectId()` 가 `null` 이면 예외, `getId(Context)` 는 `openObject` → `getObjectId()` → `closeObject`. `setId` 는 id 가 다르면 `clear()` 뒤 `setObjectId`. `clear()` 는 `_cacheMap`, `_revisions`, `_objectSelectList`, `_relationshipSelectList` 를 `null` 로 하고 `close`. `BusinessObject.close` 는 연결 핸들만 `null` 로 함. `getObject` 는 `newInstance(Context, String)` / `newInstance(Context, BusinessObject)` 만 부름. 매핑: properties `emxCommonMappingFile.properties` (`type_Part=com.matrixone.apps.common.Part`), engineering.jar `emxEngineeringMappingFile.properties` (`type_Part=com.matrixone.apps.engineering.Part`). OOTB 예: emxCPNProductDataLifecycleBase_mxJPO.java (`BusinessObject` 형태), emxProjectTemplateBase_mxJPO.java (인자 4 개), emxECPartBase_mxJPO.java (`openObject` / `closeObject`)
-:::
-
 ## 기본 정보
 
 이름, 타입, 상태 같은 기본 값을 읽는 메서드입니다. 이름, 타입, 리비전, 상태를 읽는 getter 는 모두 폐기되었고 [getInfo](#getinfo) 로 대신합니다.
@@ -546,10 +538,6 @@ id 하나로 physicalid, 타입, 이름, Title, V_Name 을 한 번에 읽습니�
 4. 없으면 메시지를 정규식 `" [A-Za-z]+:"` 로 자른 조각: 조각이 다섯 개 이상이면 세 번째, 메시지에 `System Error` 가 있으면 두 번째 (그 안에 `java.lang.Exception:` 이 있으면 그 뒤), 아니면 첫 번째. 자르다 실패하면 메시지 그대로
 
 - 메시지가 `null` 이면 `""` 로 봅니다. `throws MatrixException` 으로 선언되어 있습니다.
-
-::: info 근거
-xerinfra.jar `DomainObject` 바이트코드. `getName(Context)`, `getRevision(Context)` 는 `openObject` → `BusinessObject.getName()` / `getRevision()` → `closeObject`, `getType(Context)` 는 `openObject` → `FrameworkUtil.getType` → `closeObject`. `getCurrentState` / `getState` 는 `openObject` 뒤 `getStates(context)` 를 돌며 `State.isCurrent()` / `getName().equalsIgnoreCase`. `getPolicies` 는 `mxType.getPolicies(context, getTypeName(), false)` (키는 xerinfra.jar `mxType` 바이트코드). `getObjectDetails` 는 `new DomainObject(id).getInfo(context, [physicalid, type, name, SELECT_ATTRIBUTE_TITLE, SELECT_ATTRIBUTE_VNAME])`. `getBasicInfo` 는 `"print bus $1 select $2 $3 $4 $5 $6 dump $7"` 를 `new StringTokenizer(결과, "|~|")` 로 자르고, 속성은 `FrameworkUtil.toMap(Context, AttributeList)`. `getImageObject` 는 `getInfo(context, SELECT_IMAGE_HOLDER_ID)` 가 `null` 이 아니면 `(Image) newInstance(context, id)`. `getErrorMessage` 는 `Context.updateClientTasks` / `getClientTasks` / `clearClientTasks` 뒤 위 순서. OOTB 예: emxImageManagerBase_mxJPO.java, emxCPDUtilBase_mxJPO.java (`getImageObject`), emxENCActionLinkAccessBase_mxJPO.java (`getCurrentState` 를 `getInfo` 로 바꾼 주석)
-:::
 
 ## 값 읽기
 
@@ -689,10 +677,6 @@ Map info = part.getInfo(context, selects);
 | --- | --- | --- |
 | `DomainObject.getAliasForName(context, name, useCache)` | `name`: 속성의 실제 이름. `useCache`: `true` 면 캐시에서 찾음, `false` 면 캐시를 다시 채운 뒤 찾음 | `String`. 속성의 심볼릭 이름 (`attribute_...`). 없거나 `name` 이 비었으면 `null` |
 
-::: info 근거
-xerinfra.jar `DomainObject` 바이트코드. `getInfo(Context, String)` → `getInfo(Context, String, true)` → `getObjectSelectList(1)` 에 select 를 넣고 `getInfo(Context, StringList, null, boolean)`. `getInfo(Context, StringList, boolean)` 은 `selects` 가 `null` 이면 `getObjectSelectList(2)`, 아니면 `new StringList(selects)` 에 `id`, `type` 을 더하고 `multiSelects` 자리에 `NEW_MULTI_VALUE_LIST` 를 넘김. `getInfo(Context, StringList, Collection, boolean)` 은 `openObject` → `select(context, selects, substitute)` → `getHashtable()` (eMatrixServletRMI.jar `BusinessObjectWithSelect` 는 `_list = true` 라 값이 모두 `SelectConstants.parseToStringList` 의 `StringList`) → `multiSelects` 가 있으면 `NEW_MULTI_VALUE_LIST` 를 더한 목록에 없는 키를 `get(0)` 으로 바꿈 → `closeObject`. static `getInfo` 는 `BusinessObject.getSelectBusinessObjectData(context, ids, selects, substitute)` (→ `QueryParams.setSubstitute`, `bosQuerySt.substituteIndxName`) 뒤 `FrameworkUtil.toMapList`. 3 개 인자 형태는 `toMapList(list)` = `toMapList(list, NEW_MULTI_VALUE_LIST)`, `multiSelects` 형태는 `multiSelects` 가 `null` 이면 `toMapList(list, null)` 이라 모두 `getSelectData` (`\u0007` 로 이어진 `String`). `NEW_MULTI_VALUE_LIST` 는 `DomainConstants.getMulValList()`. `getInfoList` 는 `getInfo(context, selectList, [select], substitute)` 의 값이 `null` 이면 빈 목록에 `"키 = 값"` 을 더함. `getBusinessObjectData` 는 `FrameworkUtil.getSelectData(context, id, selects, false)` 로 select 마다 `print $1 $2 select $3 dump $4` (`bus`, id, select, `|MXDELIM|`). `isKindOf` 는 `type == null` 이면 `false`, 아니면 `MqlUtil.mqlCommand(context, "print bus $1 select $2 dump", getId(), "type.kindof[" + type + "]")` 가 `TRUE` 인지 (`equalsIgnoreCase`). `getObjectSelectList`, `getRelationshipSelectList` 는 필드 `_objectSelectList`, `_relationshipSelectList` 를 처음에 `new SelectList(size)` 로 만들고 이후엔 `clear()` + `ensureCapacity(size)` (`SelectList(int)` 는 `StringList()` 만 부름). `getBusSelectList` 는 `getObjectSelectList(size)`. `getAliasForName` 은 `FrameworkUtil.getAliasForAdmin(context, "attribute", name, useCache)` → `PropertyUtil.getAliasForAdmin` → `CacheManager.getValue(context, REVERSE_SYMBOLIC_NAMES, !useCache, ...)` (그 boolean 이 `true` 면 캐시를 다시 채움). OOTB 사용 예: `getInfo(context, select, true)` ENOPeriodicReviewUIBase_mxJPO.java, `getObjectSelectList` emxECRBase_mxJPO.java, emxECPartBase_mxJPO.java, `getRelationshipSelectList` emxECRBase_mxJPO.java
-:::
-
 ## 속성
 
 이 객체의 속성 값과 속성 정보를 읽는 메서드, 속성 select 를 만드는 메서드입니다. 속성 이름은 모두 실제 이름 (`PropertyUtil.getSchemaProperty` 로 바꾼 이름) 을 넘깁니다.
@@ -815,10 +799,6 @@ String status = (String) info.get(statusSelect);
 
 - 거른 뒤 `ContextUtil.pushContext(context)` 로 super user 가 되고, 줄어들었으면 `StringList` 형태는 `~` 로, `List` 형태는 행 안을 `~`, 행 사이를 `;` 로 이어 붙여 `attrName` 에 씁니다. 끝에 `popContext` 합니다.
 
-::: info 근거
-xerinfra.jar `DomainObject` 바이트코드. `getAttributeValue` 는 `getInfo(context, getAttributeSelect(name))`. `getAttributeSelect` 는 `null` 이면 `"ERROR: NULL ATTRIBUTE"`, 아니면 `"attribute[" + name + "]"`. `getAttribute` 는 `openObject` → `getAttributes(context).getAttributes()` 를 돌며 `getName().equalsIgnoreCase(name)` → `closeObject`. `getAttributeMap(Context)` 는 `getAttributes(context).getAttributes()`, `getAttributeMap(Context, true)` 는 `getAttributeValues(context, true)` 의 `AttributeList` 를 돌며 `isMultiVal()` 이면 `getValueList()`, 아니면 `getValue()` 를 `getName()` 키로 넣음. `getAttributeMap(Context, false)` 는 `getAttributeMap(Context)`. eMatrixServletRMI.jar `BusinessObject.getAttributes(Context)` 는 `KNLDeprecated.isDeprecated(context, MX_DEPRECATE_HIDDEN)` 를, `getAttributeValues(Context, StringList, boolean)` 은 `boolean || isDeprecated(...)` 를 서버에 넘김. `getAttributeDetails` 는 `FrameworkUtil.toMap(Context, AttributeList)` 로 속성마다 `type` (`getAttributeDataType`), `name`, `choices`, `multiline`, `value` 를 넣음. `getAttributeNames` 는 `getAttributes(context)` 의 이름. `getTypeAttributeNames` 는 `new BusinessType(type, context.getVault())` 를 `open` 해 `getAttributeTypes` 의 이름. `getTypeAttributes` 는 `mxType.getAttributes(context, type)` (안에서 `ContextUtil.startTransaction(context, false)` 뒤 `BusinessType` 의 `AttributeType` 마다 `name`, `type`, `description`, `default`, `choices`, 끝에 commit). `validateSelectedAttributes` 는 `getTypeAttributeNames(context, type)` 에 있는 것만 남기고 (`List` 형태는 `PropertyUtil.getSchemaProperty(context, 첫 값)`), `pushContext` 뒤 크기가 다르면 `FrameworkUtil.join` 결과로 `setAttributeValue(context, attrName, ...)`, `finally` 에서 `popContext`. OOTB 사용 예: `getAttributeMap(context, true)` emxProjectTemplateBase_mxJPO.java, emxMilestonesBase_mxJPO.java, `getAttributeDetails` emxCommonDocumentBase_mxJPO.java, `getTypeAttributeNames` emxProjectTemplateBase_mxJPO.java
-:::
-
 ## 검색
 
 타입, 이름, 조건으로 객체를 찾는 static 메서드입니다. 자주 쓰는 세 형태와 결과 모양은 [검색 (findObjects)](/jpo/api/read#검색-findobjects) 에 있고, 여기서는 모든 형태의 인자 순서와 기본값을 정리합니다.
@@ -929,10 +909,6 @@ if (DomainObject.multiLevelRecursionCheck(context, objectId, childId, relStructu
 }
 DomainRelationship.connect(context, part, relStructure, new DomainObject(childId));
 ```
-
-::: info 근거
-xerinfra.jar `DomainObject.findObjects`: 10 개 형태가 값을 채워 15 개 인자 형태 `(Context, type, name, revision, owner, vault, where, queryName, expandType, selects, limit, searchFormat, searchText, multiSelects, orderBy)` 를 부름 (14 개 형태를 거치는 것 포함, 그때 `orderBy` 는 `new StringList()`). 15 개 형태는 `ContextUtil.isTransactionActive` 가 `false` 면 `startTransaction(context, false)`, `null` 인 type / name / revision / owner / searchFormat 은 `"*"`, where / searchText 는 `""`, vault 는 `VaultUtil.getSearchVaultPattern(context)`, selects 에 `type` 이 없으면 더함. `queryName` 이 있으면 `new Query(queryName)`, 없으면 `new Query()` 를 `open` 한 뒤 `setBusinessObjectType`, `setBusinessObjectName`, `setBusinessObjectRevision`, `setOwnerPattern`, `setVaultPattern`, `setWhereExpression`, `setExpandType`, `setObjectLimit`, `setSearchFormat`, `setSearchText` (eMatrixServletRMI.jar `QueryParamsBase` 에서 `expandTypes`, `limit`, `fullTextFormat`, `fullTextSearch` 로 들어감. `limit` 초기값 `0`). `multiSelects` 가 있으면 `NEW_MULTI_VALUE_LIST` 를 더해 `getIterator(context, selects, (short) 1000, orderBy)` → `FrameworkUtil.toMapList(QueryIterator, Collection)` (목록에 있는 키만 `getSelectDataList`) → `Query.close`, commit. 13 개 인자 형태에만 `Deprecated`. `querySelect` 두 형태도 `Deprecated` 이고 `mapList`, `boolean` 을 버리고 13 개 인자 `findObjects` 를 부름. `multiLevelRecursionCheck`: `getInfo(context, {fromId, toId}, [id 또는 revisions.id])` 두 행의 `values()` 를 `retainAll`, 이어서 `newInstance(context, toId).getRelatedObjects(context, rel, "*", selects, null, false, true, (short) 0, null, null, 0)` 의 행마다 `retainAll`. `rel` 은 `PropertyUtil.getSchemaProperty` 결과가 비지 않으면 그것을 씀. emx / ENO 파일의 `findObjects` 호출: 5 개 인자 122, 9 개 73, 11 개 69, 13 개 18, 그 밖 15. 예: emxProductBase_mxJPO.java (쉼표로 이은 타입), emxDashboardDocumentsBase_mxJPO.java (7 개 형태, `-originated`, `-modified`), emxECPartBase_mxJPO.java (15 개 형태, `-modified`), emxAppContentBase_mxJPO.java (13 개 형태, 포맷 다음 검색 글자)
-:::
 
 ## 관계 따라가기
 
@@ -1104,10 +1080,6 @@ boolean isUsed = part.hasRelatedObjects(context, relStructure, false);
 | 형태 | 넘기는 값 | 돌려받는 것 |
 | --- | --- | --- |
 | `obj.getParentInfo(context, level, selects, relPattern)` | `level`: 몇 단계까지 (`int`). `selects`: 객체 select. `relPattern`: 관계 이름 | `MapList`. 부모 쪽 객체 행 |
-
-::: info 근거
-xerinfra.jar `DomainObject.getRelatedObjects` 9 개 형태의 호출 관계: 10 개 → 13 개 `Pattern` (`null, null, null`) → 14 개 `Pattern` (`limit` `0`), 11 개 → 14 개 `Pattern` (`null, null, null`), 13 개 `String` → 14 개 `String` (`limit` `0`), 14 개 `String` → 18 개, 14 개 `Pattern` → 18 개 (`(short) limit, true, false, (short) 1000, includeType, includeRel, includeMap, null`), 19 개 → 20 개 (`(short) 0`), 20 개 → 18 개. 14 개 `String` 은 `objectSelects` 에 `id`, `type`, 복사한 `relSelects` 에 `id[connection]` 을 더하고 패턴 문자열을 `new Pattern(...)` 으로 바꾸는데, 12 번째 (`includeRel`) 를 18 개 형태의 16 번째, 13 번째 (`includeType`) 를 15 번째에 넘김. 18 개 형태는 `objectSelects` 를 복사해 `type` 을 더하고 `ContextUtil.isTransactionActive` 가 아니면 `startTransaction(context, false)`, `BusinessObject.getExpansionIterator(..., limit, checkHidden, preventDuplicates, pageSize, false)` → `ExpandParams` 의 `setLimit`, `setCheckHidden`, `setPreventDuplicates`, `setPageSize`, `setIsList(false)`, `setDerivedTypes(true)`. eMatrixServletRMI.jar `ExpandParams.RECURSE_TO_ALL = 0`, 생성자의 `limit` 기본값 `0`. `FrameworkUtil.toMapList(ExpansionIterator, short, Pattern, Pattern, Map, String)` 은 `limit` 가 `0` 이면 결과 목록 초기 크기를 `10000` 으로 잡고, 관계 이름 (`getTypeName()`) 을 `includeRel`, 행의 `type` 값을 `includeType` 으로 `Pattern.match`, 관계 값을 `relKeyPrefix + 키` 로 넣은 뒤 `level`, `relationship` 을 넣고 `includeMap` 값과 행 값을 `toUpperCase()` 해서 비교. `matrix.util.Pattern.match` 는 쉼표로 나눠 하나라도 맞으면 `true`, `*`, `?` 지원, 대소문자 구분 기본값 `true`. 20 개 형태는 `FrameworkUtil.isSuiteRegistered(context, "appVersionEffectivityFramework", ...)` 일 때 `exec program ConfigFiltering_InitFilter`, `execute[ConfigFiltering_ApplyFilter ...]` 식을 where 앞에 `&&` 로 붙이고 끝나면 `ConfigFiltering_ReleaseFilter`. `getRelatedObject` 는 결과 `size()` 가 `0` 보다 크면 `get(0)`, 아니면 `null`. `hasRelatedObjects` 는 `"from[" + rel + "]"` / `"to[" + rel + "]"` 를 `mxBus.print` (`BusinessObject.select`) 로 읽어 `"TRUE".equalsIgnoreCase`. `expandSelect` (13 개) 는 `useCache && cache != null` 이면 `cache` 를 돌려줌. 폐기 표시는 `Deprecated: true` 기준 (`getRelatedObjects` 10 개, 13 개 두 형태, `expandSelect` 3 개, `getObjects`, `getParentInfo`, `getRelationship`, `hasObjects`). 18 개 형태 인자 주석 (`check hidden`, `prevent duplicates`, `page size`, `includeType, includeRelationship, postPatterns, relKeyPrefix`): emxProgramObjectMigrationBase_mxJPO.java. 19 개 형태에 컴파일된 effectivity 식을 넘기는 예: emxECPartBase_mxJPO.java. 20 개 형태 예: emxProductLineBase_mxJPO.java
-:::
 
 ## 연결
 
@@ -1345,18 +1317,6 @@ part.setRelatedObject(context, relPartDocument, true, null);
 | --- | --- | --- |
 | `obj.setRelationship(context, rel, isFrom, id)` | [setRelatedObject](#setrelatedobject) 와 같음 | `DomainRelationship`. [setRelatedObject](#setrelatedobject) 와 같음 |
 
-::: info 근거
-xerinfra.jar `DomainObject` 바이트코드:
-- `addToObject(context, relType, id)` → `DomainRelationship.connect(context, this, relType, new DomainObject(id))`, `addFromObject` → `connect(context, new DomainObject(id), relType, this)`. 폐기 `addToObjects(context, rel, other)` → `connect(context, this, rel, other)`, 폐기 `addFromObjects(context, rel, other)` → `connect(context, other, rel, this)`.
-- `addFromObjects(context, relType, ids)` → `DomainRelationship.connect(context, this, relType, true, ids)`, protected `addToObjects(context, relType, ids)` → 같은 메서드에 `false`.
-- `addRelatedObject` / `addRelatedObjects` 는 `isFrom` 이면 `addFrom...`, 아니면 `addTo...` 를 부름. `connect(context, rel, other, isFrom)` → `addRelatedObjects(context, rel, other, isFrom)`, `connectTo` → `addToObjects`, `connectFrom` → `addFromObjects`, `setRelationship` → `setRelatedObject`.
-- `DomainRelationship.connect(context, from, relType, to)`: 두 객체 `openObject`, `ContextUtil.startTransaction(context, true)`, `from.connect(context, relType, true, to)`, `commitTransaction`, `closeObject`. `connect(context, obj, relType, isFrom, ids)`: `startTransaction` 한 번 안에서 id 마다 `obj.connect(context, relType, isFrom, 상대)` 후 `HashMap` 에 `id → Relationship.getName()`. 예외면 `abortTransaction` 후 `FrameworkException`. `DomainRelationship.connect` 형태에는 폐기 표시가 없음.
-- eMatrixServletRMI.jar `BusinessObject.connect(context, relType, isFrom, other)` 는 `isFrom` 을 `ConnectParameters.setFrom` 으로 넘기고, 돌려받은 `Relationship` 생성자가 `isFrom` 이 `true` 면 호출한 객체를 `_from`, 상대를 `_to` 로 둠. 이름 (`getName()`) 에는 서버가 돌려준 관계 id 가 들어감.
-- `createAndConnect` 5 / 6 인자 → 9 인자 `(context, type, name, revision, policy, vault, rel, other, isFrom)`: `startTransaction`, vault 가 `null` 이면 `getDefaultVault(context, other)` (`other.getVault()`, 비면 `other` 를 열어 읽음. `other` 가 `null` 이면 `context.getVault()`), `createObject(context, type, name, revision, policy, vault)`, `other` 와 `rel` 이 둘 다 있으면 `connect(context, rel, other, isFrom)`, `commitTransaction`. `createObject` 는 이름이 `null` 이거나 trim 후 `""` 면 `getDefaultName`, policy / revision / vault 는 `null` 일 때만 `getDefaultPolicy` / `getDefaultRevision` / `getDefaultVault`.
-- `setRelatedObject`: `getRelatedObject(context, rel, isFrom, [id], [id[connection]])` 로 찾음. 있으면 새 id 가 `null` 일 때 `DomainRelationship.disconnect(context, relId)`, 다를 때 `DomainRelationship.setFromToObject(context, relId, !isFrom, new DomainObject(id))` (`modify connection $1 to $2` / `modify connection $1 from $2`). 없으면 `connect(context, new RelationshipType(rel), isFrom, new DomainObject(id))` (`BusinessObject`). 트랜잭션 호출 없음.
-- OOTB 호출 예: emxCPDUtilBase_mxJPO.java (`createAndConnect` 5 인자, `false`), emxBuildBase_mxJPO.java (6 인자), emxCommonDownloadBase_mxJPO.java (9 인자), emxPartMasterMigrationBase_mxJPO.java (`addRelatedObjects(context, relType, true, toObjectIds)`), emxBOMPartManagementBase_mxJPO.java (`addRelatedObject(..., true, id)`), emxLocationBase_mxJPO.java (`setRelatedObject(..., true, null)` 뒤 새 id)
-:::
-
 ## 생성, 복제
 
 빈 객체 변수로 새 객체를 만들거나 지금 객체의 복사본을 만드는 메서드와, 그때 쓰는 이름, 정책, 리비전, vault 기본값을 정하는 메서드입니다. 쓰는 법 요약은 [생성](/jpo/api/write#생성) 에 있습니다.
@@ -1539,10 +1499,6 @@ String namedId = named.getObjectId(context);
 
 - 한 트랜잭션 안에서 `createObject`, `setAttributeValues` 뒤 파일을 옮깁니다. 클래스 `com.matrixone.fcs.http.HttpPreCheckin` 을 찾으면 MQL `modify businessobject $1 move from $2 all` (새 객체 id, 이 객체 id) 로 모두 옮기고, 못 찾으면 이 객체의 첫 파일 하나만 서버 임시 폴더로 checkout 해 새 객체에 checkin 합니다 (이 객체의 파일은 남음).
 
-::: info 근거
-xerinfra.jar `DomainObject` 바이트코드 (javap). `createObject(6 개)`: `name` 을 trim 하고 `null` / `""` 면 `getDefaultName`, `policy == null` 이면 `getDefaultPolicy(context, type)`, `revision == null` 이면 `getDefaultRevision(context, policy)`, `vault == null` 이면 `getDefaultVault(context, null)`, 그 뒤 `startTransaction(context, true)` → `BusinessObject.create(context, type, name, revision, policy, vault)` → `commitTransaction`, 예외면 `abortTransaction`. `createObject(7 개)` 는 7 번째 `Map` 을 읽지 않고 6 개 형태를 부르며 예외를 `new FrameworkException(e.toString())` 으로 바꿈. eMatrixServletRMI.jar `BusinessObject.create(Context, CreateParameters)` 가 결과의 `objectid`, `name`, `revision`, `vault` 를 이 변수의 필드에 넣음. `getDefaultName` → `getUniqueName(context)`. `getDefaultPolicy` → `mxType.getDefaultPolicy(context, type, false)` 의 `"name"` (`mxType.getPolicies` 의 `BusinessType.getPolicies` 첫 항목). `getDefaultRevision` → `new Policy(policy).open` → `getFirstInSequence`. `getDefaultVault` → `bo.getVault()` 또는 `context.getVault().getName()`. `getUniqueName(String, int)`: `static volatile byte counter` 를 1 늘리고 음수면 0, `length == 0` 이면 `prefix + counter + new Date().getTime()`, 아니면 시각 문자열의 뒤 `length` 자리. `getUniqueName(String)` → `(prefix, 0)`, `getShortUniqueName(String)` → `(prefix, 10)`, `getUniqueName(Context)` / `getShortUniqueName(Context)` 는 `EnoviaResourceBundle.getProperty(context, "emxFramework." + 클래스이름 + ".autoName")`, 기본 `auto_`. 인자 없는 두 형태는 `Deprecated` 이고 `(Context) null` 을 넘김. `getAutoGeneratedName`: `MqlUtil.mqlCommand(context, "execute program $1 ... $9", [eServicecommonNumberGenerator.tcl, generator, series, " " x5, Yes])`, `|` 로 자른 첫 값이 `1` 이면 `CreatingObjectName`, 두 번째 값 반환. `cloneObject(context, name)` → `(name, null, null, true)` → `(…, true, true)`, `(name, rev, vault)` → `(…, true)` → `(…, true, true)`, `(…, copyFiles)` → `(…, copyFiles, true)`. 6 개 형태: 마지막 인자가 `true` 면 `PropertyUtil.getAdminProperty(context, "type", 타입, "AutoGeneratedObjectName")` 이 `true` 일 때 `UICache.getObjectGenerator(context, 심볼릭타입, "")` 로 채번기를 찾아 `getAutoGeneratedName(context, 채번기, "")` 로 이름을 덮어씀. 복사는 `BusinessObject.clone(context, null, name, rev, vault, copyFiles)` 이고 안에서 `CloneParameters.setCopyFiles(copyFiles)`, `setCopyHistory(false)`. `cloneWithFileMove` → `newInstance(context).createObject(…)`, `setAttributeValues`, FCS 클래스가 있으면 MQL `move from`, 없으면 `backupFile` (`checkout bus $1 server format $2 file $3 directory $4`, `checkin bus $1 server $2 $3 $4 $5` 에 `store "…"`). OOTB 호출 예: emxCPNProductDataBase_mxJPO.java (`getAutoGeneratedName(context, typeAlias, "A")` 뒤 `cloneObject(context, name, revision, vault, copyFiles)`), emxBuildBase_mxJPO.java (`getUniqueName("DF_")`), emxProjectFolderBase_mxJPO.java (`getUniqueName(이름 + "_", 12)`), emxCommonDocumentUIBase_mxJPO.java (`getShortUniqueName`), emxLibraryCentralCreateInterfaceBase_mxJPO.java (`new DomainObject().getDefaultRevision(context, 정책)`), emxPersonBase_mxJPO.java (`getDefaultVault(context, person)`)
-:::
-
 ## 값 수정
 
 이미 있는 객체의 속성, 설명, 이름, 소유자, 정책, vault 를 바꾸는 메서드입니다. 쓰는 법 요약과 예제는 [값 수정](/jpo/api/write#값-수정) 에 있습니다.
@@ -1676,10 +1632,6 @@ vault 를 바꿉니다.
 | 형태 | 넘기는 값 | 돌려받는 것 |
 | --- | --- | --- |
 | `obj.editBasicInfo(context, info)` | `info`: 키 → 값 `Map`. 키가 `description` (대소문자 무시) 이면 설명, 그 밖의 키는 모두 속성의 실제 이름으로 봄 (`name`, `owner` 도 속성 이름). 값은 `String` | `void` |
-
-::: info 근거
-xerinfra.jar `DomainObject` 바이트코드 (javap). 모두 `openObject` / `closeObject` 로 감싸고 `startTransaction` 은 부르지 않음. `setAttributeValue` → `new AttributeList(1)` 에 `Attribute(new AttributeType(attr), value)` 를 담아 `setAttributes`. `setAttributeValues(Context, Map)` → `FrameworkUtil.toAttributeList(map)` (값이 `String` 이면 `Attribute(type, String)`, `StringList` 면 `Attribute(type, StringList)`, 그 밖은 건너뜀) → `LatticeObject.setAttributeValues(Context, AttributeList)` → `BusinessObject.setAttributes` (eMatrixServletRMI.jar, `bosBusinessObject.setAttributeValues` 한 번, 크기 검사 없음). `resetAttributes` → `getAttributes(context).getAttributes()` 를 돌며 `AttributeType.open` / `getDefaultValue`, `""` 이고 `getChoices` 가 있으면 첫 값, `setAttributes`. `setDescription` / `setOwner` → `BusinessObject.setDescription` / `setOwner` (기본 정보 필드에 넣기) → `update(context)`. `setName` → `null` 이면 `ObjectNameCantBeNull`, `getName()` 과 같으면 건너뜀, 아니면 `change(context, getTypeName(), 새이름, getRevision(), getVault(), getPolicy(context).getName())` 뒤 `setName(String)`. `setPolicy` → `change(context, type, name, revision, vault, 새정책)`, `setVault` → `change(context, type, name, revision, 새vault, policy)`. `changeOwner` / `changePolicy` / `changeVault` (`Deprecated`) → `setOwner` / `setPolicy` / `setVault`. `editBasicInfo` (`Deprecated`) → 키가 `description` (`equalsIgnoreCase`) 면 `setDescription`, 아니면 `AttributeList` 에 담아 `setAttributeValues(context, AttributeList)`. OOTB 호출 예: emxCommonPartBase_mxJPO.java (`setPolicy`), emxECSearchMassUpdateBase_mxJPO.java (`setVault`), emxChangeBase_mxJPO.java (`changeOwner`)
-:::
 
 ## 리비전
 
@@ -1847,10 +1799,6 @@ String nextId = next.getObjectId(context);
 BusinessObject docNext = doc.reviseObject(context, "B", true);
 ```
 
-::: info 근거
-xerinfra.jar `DomainObject`: `isLastRevision` 은 `getObjectId()` 를 읽고 `ContextUtil.pushContext` → `getLastRevision` → `newInstance(context, BusinessObject).getId()` 와 `equals` → `popContext`. `getLastRevision`, `getFirstRevision` 은 `openObject` → `getRevisions(context)` 의 마지막 / 첫 요소 (비면 `null`) → `closeObject`. `getPreviousRevision` 은 `openObject` → `super.getPreviousRevision(context)` → `closeObject` 이고, eMatrixServletRMI.jar `BusinessObject.getPreviousRevision` 은 서버가 준 값으로 `new BusinessObject(...)` 를 돌려줌. `getRevisions(Context, StringList, boolean)` 은 `Deprecated`, boolean 이 `true` 이고 필드 `_revisions` 가 있으면 그것을 돌려주고, 아니면 리비전마다 `mxBus.print(context, bo, selects, NEW_MULTI_VALUE_LIST)`. `getMajorRevisions` 는 `MqlUtil.mqlCommand(context, "PRINT BUS $1 SELECT $2 DUMP $3", id, "majorids[].bestsofar.id", "~")`. `getRevisionsInfo(context, selects, multiSelects)` 는 4 개 형태에 `true`. 4 개 형태는 `selects` + `multiSelects` 를 합치고 `getPolicy(context)` 의 `hasMinorSequence` 가 `false` 이고 `hasMajorSequence` 가 `true` 면 `getMajorRevisions`, 아니면 `getRevisions(context)`. 각 리비전 id 로 `getSelectBusinessObjectData(context, ids, 합친목록, boolean)` 을 한 번 부르고, 행마다 `type` / `name` / `revision` / `id` (`getTypeName()`, `getName()`, `getRevision()`, `getObjectId()`) 와 `selects` 는 `getSelectData`, `multiSelects` 는 `getSelectDataList` 를 넣음. `createRevision` 은 `Deprecated`, `getLastRevision` → `getNextSequence` → `getDefaultVault(context, null)` (= `context.getVault().getName()`) → `revise(context, 다음리비전, vault)` → `getInfo(context, [type, name, revision, id])`. `reviseObject(context, withFiles)` 는 `reviseObject(context, null, withFiles)`. 3 개 형태: `getLastRevision`, `revision` 이 `null` 이면 `getNextSequence` (eMatrixServletRMI.jar 에서 `nextMinorSequence`), `getDefaultVault(context, this)`, `startTransaction(context, true)`, `revise(context, null, revision, vault, withFiles)` (`ReviseParameters.setInheritFiles(withFiles)`), `commitTransaction`. `revise(context, rev, vault)` 는 `setInheritFiles(true)` 로 이어짐. emx / ENO 파일 호출: `getLastRevision` 33, `getRevisionsInfo` 31 (모두 3 개 인자), `getPreviousRevision` 19, `isLastRevision` 10, `getRevisions` (3 개 인자) 7, `reviseObject` 6 (모두 2 개 인자), `createRevision` 1, `getMajorRevisions` 0
-:::
-
 ## 상태, 서명
 
 정책의 상태를 옮기고, 상태 사이의 서명과 객체에 걸린 Route 를 읽는 메서드입니다. 상태 이름은 모두 실제 이름입니다 (심볼릭 이름이 아님).
@@ -2012,10 +1960,6 @@ for (Object o : signatures) {
 - 객체 id 로 서버에 promote / demote 를 요청하고, 돌아온 메시지를 context 의 client task 에 쌓습니다. Java 쪽에서 트랜잭션을 따로 열지 않습니다.
 - 정책의 상태 트리거가 걸립니다 ([라이프사이클과 promote](/trigger/lifecycle)). 여러 단계를 한 번에 옮기려면 [setState](#setstate) 를 씁니다.
 
-::: info 근거
-xerinfra.jar `DomainObject.setState(context, state)` → `setState(context, state, true)`. 세 인자 형태: `getStates` 에서 `equalsIgnoreCase` 로 목표 위치, `isCurrent()` 로 처음 위치, 차이가 양수면 (세 번째 인자가 `false` 일 때 `LifeCycleUtil.checksToPromoteObject` 뒤) `promote`, 음수면 `demote`, 단계마다 `getInfo(context, "current")` 확인, 반환은 위치 차이. `checksToPromoteObject` 는 `getRelatedObjects(Object Route, Route)` 에 관계 where (Route Base Policy / State 가 지금 정책, 상태의 심볼릭 이름. 속성 `emxFramework.AdHocRoutesBlockLifecycle` 이 참이면 Ad Hoc 도) 와 객체 where (`current` 가 `Define` 또는 `In Process`) 를 주고 결과가 있으면 예외. `promoteWithBL` / `demoteWithBL` → private `promoteDemoteWithBL(context, "Promote" / "Demote")`: `BLInput(context, 객체, current, BLSignature, BLToState)` 로 `BusinessLogic.invokeBLCheck` / `invokeBLAction` 을 리플렉션 호출. `getNextStateSignature` 는 `getCurrentState().getBranches()` 의 `StateBranch.getSignatures()` 에서 `isApproved()` 를 찾음 (eMatrixServletRMI.jar `StateBranch.getSignatures` 는 `getSignatures(context, 부모 상태, 분기 이름)`). `getSignaturesDetails` 는 `BusinessObject.getSignatures(context, from, to)`. `getRouteInfoForStates` / `Branches` 는 `expandSelect(Object Route, Route, from 쪽, 1 단계)` 의 관계 속성으로 키를 만듦. `BusinessObject.promote` / `demote` 는 서버 호출 결과를 `Context.addClientTasks`. 호출 예: emxLifecycleBase_mxJPO.java (`getSignaturesDetails`), emxWorkspaceMdlRelationBase_mxJPO.java (`setState(context, state, false)`), emxECOBase_mxJPO.java (`gotoState`, `getApprovalsInfo`)
-:::
-
 ## 삭제
 
 객체를 지우는 메서드입니다. 관계 끊기와 함께 쓰는 법은 [객체 삭제, 연결 끊기](/jpo/api/delete) 에 있습니다.
@@ -2077,10 +2021,6 @@ DomainObject.deleteObjects(context, docIdList.toStringArray());
 | 형태 | 넘기는 값 | 돌려받는 것 |
 | --- | --- | --- |
 | `obj.confirmDelete(context, recursive, list)` | `recursive`: 쓰지 않음. `list`: 지울 객체를 모으는 `BusinessObjectList` | `void` |
-
-::: info 근거
-xerinfra.jar `DomainObject.delete(context)` → `deleteObject(context)`, `delete(context, b)` → `deleteObject(context, b)`, `deleteObject(context)` → `deleteObject(context, false)`. `deleteObject(context, b)`: `openObject`, `startTransaction(context, true)`, `confirmDelete(context, b, list)`, `list.size() > 1` 이면 목록마다 `MqlUtil.mqlCommand(context, "delete bus $1", id)`, 아니면 `remove(context)`, `commitTransaction`, `closeObject`. 예외는 `abortTransaction` 후 `new Exception(e.getMessage())`. `deleteObjects(context, String[])`: `ContextUtil.startTransaction(context, true)`, `new DomainObject()` 에 `setId` + `deleteObject(context)` 반복, `ContextUtil.commitTransaction`, 예외면 `ContextUtil.abortTransaction` 후 `new Exception(e.getMessage())`. `confirmDelete` 는 `list.add(this)` 만 함. 하위 클래스: pnocommon.jar `Organization.confirmDelete` (`getBusinessUnits` 결과가 있고 `b` 가 `false` 면 `BusinessUnitContainsBusinessUnits` 예외). 호출 예: emxCommonDocumentBase_mxJPO.java (`deleteObject(context, true)`), emxChangeBase_mxJPO.java (`deleteObjects`)
-:::
 
 ## 트랜잭션, 권한 전환
 
@@ -2152,10 +2092,6 @@ DomainObject 에 남아 있는 트랜잭션, 사용자 전환 메서드입니다
 | 형태 | 넘기는 값 | 돌려받는 것 |
 | --- | --- | --- |
 | `DomainObject.popContext(context)` | 없음 | `void` |
-
-::: info 근거
-xerinfra.jar `DomainObject`: `startTransaction(context, b)` → `ContextUtil.startTransaction(context, b)`, `commitTransaction` → `ContextUtil.commitTransaction`, `abortTransaction` → `ContextUtil.abortTransaction` (throws 없음), static `setSavePoint` → `ContextUtil.setSavePoint`, protected static `pushContext(context)` / `pushContext(context, user, password, vault)` / `popContext` → `ContextUtil` 의 같은 메서드. `ContextUtil.startTransaction(context, b)` → `(context, b, false)`: 횟수가 0 보다 크면 올리고 `true`, 아니면 `isTransactionActive` 가 참일 때 `false`, 아니면 `Context.start` 후 횟수 1 과 `true`. `abortTransaction` 은 횟수를 줄여 0 일 때 `Context.abort`, 예외는 잡아서 `printStackTrace(System.err)`. `setSavePoint` 는 MQL `set transaction savepoint $1`, `abortSavePoint` 는 `abort transaction $1`. `pushContext(context, user, password, vault)` 는 `user` 가 비면 `person_UserAgent`, `vault` 가 `null` 이면 `context.getVault()`
-:::
 
 ## 파일
 
@@ -2315,10 +2251,6 @@ doc.removePrimaryOwnership(context);
 - `null` 만 "넘기지 않음" 으로 봅니다. `""` 는 그대로 select 와 MQL 에 들어갑니다.
 - 객체를 열고 닫습니다. 트랜잭션은 열지 않습니다.
 
-::: info 근거
-xerinfra.jar `DomainObject`: `getAllFiles` 는 `getFiles(context)` 를 돌며 `File.getFormat()` 이 앞 파일과 다르면 새 `HashMap` 에 `format` 을 넣고, `getName()` 이 비지 않으면 `String.valueOf(번호)` 키에 이름을 넣음 (번호는 포맷마다 1 부터). `getAllFormatFiles` 는 이름이 비지 않은 파일마다 `format`, `filename`. 둘 다 예외를 `MatrixException(e.toString())` 으로 던짐. `checkinFromServer` 5 개 형태: format 이 `null` 이면 `FORMAT_GENERIC`, `PersonUtil.getPersonObject(context).getInfo(context, SELECT_COMPANY_STORE)` 가 비지 않으면 `PropertyUtil.getSchemaProperty` 로 바꿔 6 개 형태를 부름. 6 개 형태: store 가 `null` 이면 `""`, 파일 이름마다 `new matrix.db.File(context.createWorkspace() + "/" + 이름, format)` 을 `FileList` 에 담아 `BusinessObject.checkinFromServer(context, unlock, append, format, store, FileList)` 를 부름 (이 상속 메서드에는 `Deprecated` 가 붙어 있음). eMatrixServletRMI.jar 쪽은 `FcsSupport.isCheckinEligible` 이 `false` 면 `"Non suported on non-fcs stores"`, 파일마다 `new BusinessObjectProxy(id, format, 이름, append, unlock)` (필드 `_append`, `_lockUnlock`) 를 만들어 `CheckinStart.doItFromServer` → `FcsClient.checkin` → `CheckinEnd.doIt`. `backupFile` 은 `File.createTempFile("domain", null)` 의 상위 폴더 아래 `backup/<이름>` 을 만들고 `getInfo(context, [format.file.name, format.file.format])`, `checkout bus $1 server format $2 file $3 directory $4`, store 가 있으면 `store "<store>"` 를 넣어 `checkin bus $1 server $2 $3 $4 $5`. `setPrimaryOwnership(context, project, organization)` 은 4 개 형태에 `true`. 4 개 형태: `ContextUtil.startTransaction(context, true)`, `MqlUtil.mqlCommand(context, "print role $1 select $2 dump;", true, organization, "isanorg")`, 같은 명령으로 `project`, `"isaproject"`, `mqlCommand(context, "mod bus $1 project $2 organization $3", asSuperUser, id, project, organization)`. `MqlUtil.mqlCommand(Context, String, boolean, String...)` 의 boolean 은 `true` 면 `ContextUtil.pushContext` 뒤 실행. `removePrimaryOwnership` 은 `mqlCommand(context, "mod bus $1 project $2 organization $3;", id, "", "")`. `TransferOwnership` 은 private `isValidOwnership` (`PersonUtil.getProjects(context, owner, organization).contains(project)`) 뒤 role 확인, `mqlCommand(context, "mod bus $1 project $2 organization $3 owner $4", false, id, project, organization, owner)`. `revokeAccess` 는 `openObject` 뒤 위 표의 select 를 `getInfo(context, select)` 로 읽어 `"true"` 면 `mqlCommand(context, 명령, true, ...)`, `closeObject`. emx / ENO 파일 호출: `setPrimaryOwnership` 34 (3 개 인자 29, 4 개 인자 5, 4 개 인자는 모두 `false`), `checkinFromServer` 22 (모두 6 개 인자), `removePrimaryOwnership` 11, `revokeAccess` 5, `getAllFormatFiles` 4, `getAllFiles` 1, `TransferOwnership` 1 (emxDomainAccessBase_mxJPO.java)
-:::
-
 ## 그 밖에
 
 라이선스 확인용 목록, 디버그 출력, 객체별 캐시입니다. OOTB JPO 에서는 쓰지 않습니다.
@@ -2391,10 +2323,6 @@ xerinfra.jar `DomainObject`: `getAllFiles` 는 `getFiles(context)` 를 돌며 `F
 | `setCachedData(key, value)` | `key`, `value`: 담을 키와 값 | 없음 |
 
 - 객체 변수마다 따로 있는 `HashMap` 입니다. 서버에 저장되지 않고, [clear](#clear) 와 id 가 바뀌는 [setId](#setid) 가 비웁니다.
-
-::: info 근거
-xerinfra.jar `DomainObject` 바이트코드. `get/setLicenseReservedAPPS` 는 `LICENSE_RESERVED_APPS` 필드를 읽고 쓰기만 함. 이 필드를 읽는 다른 곳은 lib 폴더 jar 중 framework.jar `UIFormCommon.createObject` 하나 (`getLicenseReservedAPPS()` 가 비어 있지 않으면 `FrameworkLicenseUtil.checkLicenseReserved`). `debug` 3 개는 static `_debug` 가 `true` 일 때 `System.out.print` / `println`, `setDebug` 는 `_debug` 에 대입. xerinfra.jar `DebugUtil.debug` 1 ~ 3 개, `DebugUtil.setDebug` 는 같은 모양이고 폐기 표시 없음. `getCachedData` / `setCachedData` 는 `_cacheMap` (`HashMap`, 처음 넣을 때 만듦) 의 `get` / `put`
-:::
 
 ## 샘플 JPO
 

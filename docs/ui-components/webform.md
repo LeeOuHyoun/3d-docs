@@ -4,10 +4,6 @@
 
 샘플: [03_webform_portal.mql](https://github.com/LeeOuHyoun/3d-docs/blob/main/UIComponentSample/03_webform_portal.mql)
 
-::: info 근거
-`mql/09.webform/Form_Sample.mql`, 프로젝트 form 50 파일 (field 848 개), `PMCProjectTaskViewForm.mql`, `PMCProjectTaskCreateForm.mql`. 화면: `3dspace/common/emxForm.jsp` (`mode` 처리), `emxCreate.jsp`, `emxCreateProcess.jsp` (`submitAction`), `emxCreateBody.xsl` (`Group Name`), `scripts/emxUIFormHandler.js` (`FillProperties`), `emxFormViewDisplay.jsp`, `emxFormEditDisplay.jsp` (`isGroupHolderField` → 다음 `getFieldGroupCount` 개 필드를 한 `<tr>` 에). 키 목록: `framework.jar` 의 `UIFormCommon.class`, `UIForm.class` 문자열 상수. JPO 예: `jpo/emxProjectSpaceBase_mxJPO.java` 의 `getProjectPolicyRange`
-:::
-
 ## form 정의
 
 ```text

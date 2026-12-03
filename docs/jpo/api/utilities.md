@@ -2,10 +2,6 @@
 
 JPO 안에서 쓰는 공통 기능 (util) 을 기능별로 정리한 페이지 모음의 첫 페이지입니다. ENOVIA 에는 같은 일을 하는 util 메서드가 클래스마다 따로 있는 경우가 많아서, 일마다 **쓸 메서드를 하나로 정하고** 나머지는 "같은 일을 하는 다른 메서드" 로 정리했습니다. 객체를 읽고 쓰는 메서드는 [객체 조회](/jpo/api/read), [객체 생성, 수정](/jpo/api/write), [DomainObject 메서드 사양](/jpo/api/domain-object) 에 있습니다.
 
-::: info 근거
-enovia2025 `3dspace/WEB-INF/lib` 의 xerinfra.jar (`com.matrixone.apps.domain.util`, `com.matrixone.apps.framework.ui`, `com.matrixone.apps.framework.lifecycle`), eMatrixServletRMI.jar (`matrix.db.JPO`, `matrix.util.StringList`), m1jsystem.jar (`StringUtils`) class 파일을 javap 로 읽어 확인했습니다. JSP 화면용 (화면 그리기, 화면 환경설정), 서버 관리, 라이선스, 특정 앱 전용 메서드는 뺐고, 뺀 메서드는 각 페이지 끝 "다루지 않은 메서드" 에 이름만 남겼습니다. Context 가 필요 없는 메서드 일부는 OOTB jar 로 로컬 실행해 결과를 확인했습니다. 서버에서 실행해 보지는 않았습니다.
-:::
-
 ## 페이지
 
 | 페이지 | 다루는 일 |
@@ -27,7 +23,7 @@ enovia2025 `3dspace/WEB-INF/lib` 의 xerinfra.jar (`com.matrixone.apps.domain.ut
 ## 쓸 메서드를 고른 기준
 
 1. 폐기 (`Deprecated`) 가 아닌 것
-2. 바이트코드로 본 동작이 바르고 함정이 적은 것
+2. 동작이 바르고 함정이 적은 것
 3. 다른 후보들이 안에서 부르는 쪽 (원래 구현)
 4. OOTB JPO 에서 많이 쓰는 것
 

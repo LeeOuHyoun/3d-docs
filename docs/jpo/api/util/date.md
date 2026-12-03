@@ -2,10 +2,6 @@
 
 DB 에 문자열로 들어 있는 날짜 값을 `Date` 로 읽고, `Date` 를 DB 값으로 만들고, DB 값과 사용자 화면의 날짜를 서로 바꾸는 방법입니다. 예제의 `part` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다.
 
-::: info 근거
-xerinfra.jar (`eMatrixDateFormat`, `DateUtil`, `PersonUtil`, `PropertyUtil`, `UINavigatorUtil`, `FormatUtil`, `FrameworkUtil`), framework.jar (`UITableCommon`, `UIFormCommon`, `UISearch`), eMatrixServletRMI.jar (`matrix.util.DateFormatUtil`) class 파일 (javap) 기준. `eMatrixDateFormat` 은 jakarta.servlet 이 없어 로컬에서 실행하지 않았고, 안에서 부르는 JDK 의 `SimpleDateFormat`, `DateFormat` 과 `DateUtil` 은 로컬 실행으로 확인했습니다 (JDK 21, 시간대 `Asia/Seoul`). 건수는 OOTB JPO 에서 센 호출 수: `eMatrixDateFormat.getJavaDate(` 263, `getEMatrixDateFormat(` 104, `getFormattedInputDate(` 97, `getFormattedDisplayDateTime(` 62, `getEMatrixDisplayDateFormat(` 56, `getFormattedInputDateTime(` 43, `getFormattedDisplayDate(` 28, `DateUtil.computeDuration(` 24, `get("timeZone")` 145, `get("localeObj")` 91
-:::
-
 샘플: [XX_UtilDate_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/util/XX_UtilDate_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 배경 설명은 가이드의 [날짜](/jpo/utils#날짜) 에 있습니다.
@@ -47,10 +43,6 @@ int displayFormat = eMatrixDateFormat.getEMatrixDisplayDateFormat();
 - `isTimeDisplay()` 는 설정을 읽지 않고 담아 둔 값만 돌려줍니다. 다른 메서드가 설정을 읽기 전이면 처음 값 `true` 입니다.
 - `setEMatrixDateFormat(형식)`, `setInputDateFormat(형식)` 은 이 static 필드를 바꿔 서버 전체의 형식을 바꿉니다. JPO 에서 부르지 않습니다.
 
-::: info 근거
-properties/emxSystem.properties:1278-1279, 1290-1291. xerinfra.jar `eMatrixDateFormat.getEMatrixDateFormat()`, `getInputDateFormat()`: static 필드가 `null` 이거나 빈 문자열이면 `setEMatrixDateFormat((Context) null)` 을 부르고 필드를 돌려줌. `getEMatrixDisplayDateFormat()` 은 필드가 0 일 때 같은 일을 함. `setEMatrixDateFormat(Context)` 는 네 설정을 `EnoviaResourceBundle.getProperty(context, 키)` 로 읽어 `SHORT` 3, `MEDIUM` 2, `LONG` 1, `FULL` 0, 그 밖은 2 로 넣고, `DisplayTime` 이 `false` 면 `displayTime` 을 거짓으로 둠 (읽다 난 `Exception` 은 콘솔에 찍고 넘어감). static 초기값: 두 형식 `""`, `displayTime` 참, `iDateTimeDisplayFormat` 0
-:::
-
 ## DB 날짜 값을 Date 로
 
 날짜 속성, `modified` 같은 DB 값을 비교하거나 계산하려면 `java.util.Date` 로 바꿉니다.
@@ -91,10 +83,6 @@ if (UIUtil.isNotNullAndNotEmpty(dueValue)) {
 | `new SimpleDateFormat(eMatrixDateFormat.getEMatrixDateFormat(), Locale.US).parse(value)` | `getJavaDate` 가 안에서 같은 형식으로 읽음. 시간 없는 값 (`"11/23/2026"`) 은 `ParseException` |
 | `matrix.util.DateFormatUtil.parseGeneric(value)` (eMatrixServletRMI.jar) | DB 형식이 아니라 `yyyy/MM/dd'@'HH:mm:ss:z` (GMT) 형식을 읽음. OOTB JPO 호출 0 |
 
-::: info 근거
-xerinfra.jar `eMatrixDateFormat.getJavaDate(String)`: `new SimpleDateFormat(getEMatrixDateFormat(), Locale.US).parse(value, new ParsePosition(0))`, 결과가 `null` 이면 `new Date(value)` 를 `Calendar.getInstance(Locale.US)` 에 넣었다 꺼내 돌려줌. `getJavaDate(String, Locale)` 은 그 Locale 의 `SimpleDateFormat` → `DateFormatUtil.getGenericDateFormat()` (eMatrixServletRMI.jar, `yyyy/MM/dd'@'HH:mm:ss:z`, `Locale.US`, GMT) → `new Date(value)` 순서. 표의 결과는 같은 JDK 호출 (`SimpleDateFormat.parse(value, new ParsePosition(0))`, `new Date(value)`) 을 같은 값으로 로컬 실행해 확인
-:::
-
 ## Date 를 DB 날짜 값으로
 
 날짜 속성에 넣을 값은 DB 날짜 형식의 문자열로 만듭니다. `eMatrixDateFormat` 에는 `Date` 를 DB 형식으로 바꾸는 메서드가 없어서 `SimpleDateFormat` 을 씁니다.
@@ -128,10 +116,6 @@ part.setAttributeValue(context, attrDueDate, dbFormat.format(new Date()));
 | `new SimpleDateFormat(eMatrixDateFormat.getEMatrixDateFormat())` | 서버 기본 Locale 을 씀. 한국어 Locale 서버에서 `오후` 가 들어감 |
 | `matrix.util.DateFormatUtil.formatDate(context, date)` (eMatrixServletRMI.jar) | DB 형식 설정이 아니라 MQL 환경 변수 `MX_NORMAL_DATETIME_FORMAT` 을 읽어 만듦 (값이 없으면 `EEE MMM d, yyyy hh:mm:ss a z`). 부를 때마다 환경 변수를 읽음. OOTB JPO 호출 0 |
 
-::: info 근거
-xerinfra.jar `eMatrixDateFormat` 에 `Date` 를 받아 DB 형식 문자열을 돌려주는 public 메서드가 없음 (`getDateValue` 는 화면 날짜를 돌려줌). eMatrixServletRMI.jar `DateFormatUtil.formatDate(Context, Date)` → `initDateFormat(context)` → `Environment.getValue(context, "MX_NORMAL_DATETIME_FORMAT")`. 표의 결과는 로컬 실행으로 확인. OOTB JPO: `new SimpleDateFormat(eMatrixDateFormat.getEMatrixDateFormat(), Locale.US)` 60 건, Locale 없이 12 건, 다른 Locale 5 건
-:::
-
 ## 시간대와 Locale 얻기
 
 화면 날짜와 DB 값을 바꾸는 메서드는 사용자의 시간대 (`tz`) 와 Locale 을 받습니다. 화면에서 부른 JPO 는 받은 Map 에서 꺼냅니다.
@@ -145,10 +129,6 @@ xerinfra.jar `eMatrixDateFormat` 에 `Date` 를 받아 DB 형식 문자열을 �
 - `eMatrixDateFormat` 은 이 값에 `-3600000` 을 곱해 UTC 와의 차이 (밀리초) 로 씁니다. `-9` 이면 `GMT+9:00` 입니다.
 - 사용자가 환경설정에서 시간대를 골라 두었으면 Context 를 받는 메서드는 `tz` 보다 그 설정 (Person 의 property `preference_TimeZone`) 을 먼저 씁니다.
 - `localeObj` 가 없으면 `context.getLocale()` (세션의 Locale) 을 씁니다. `common/emxCreate.jsp` 는 `requestMap` 에 `localeObj` 를 문자열 (`request.getLocale().toString()`) 로 다시 넣기도 하므로, 형을 확신할 수 없으면 `instanceof Locale` 로 확인합니다 (아래 예제).
-
-::: info 근거
-common/scripts/emxClientSideInfo.js:31-35 (`x.getTimezoneOffset()/60`, 일광 절약 시간이면 `+= 1`, `timeZoneOffset` 으로 전송). xerinfra.jar `UINavigatorUtil.processClientSideData` 가 받은 XML 의 `timeZoneOffset` 을 Map 에 넣어 `initializeUserSession` 을 부르고, `initializeUserSession` 이 세션 속성 `timeZone` 에 넣음. common/emxCreate.jsp:83, 173-174 (세션 `timeZone`, `localeObj` 에 `request.getLocale()`), 297 (`requestMap.put("localeObj", request.getLocale().toString())`). eMatrixServletRMI.jar `Context.getLocale()` 은 `getSession().getLocale()`. OOTB JPO: `requestMap.get("timeZone")` 79 건, `programMap` 20 건, `paramMap` 13 건, `paramList` 9 건, `requestMap.get("localeObj")` 52 건, `paramList` 13 건
-:::
 
 ## DB 날짜 값을 화면 날짜로
 
@@ -204,10 +184,6 @@ public String getModifiedDisplay(Context context, String[] args) throws Exceptio
 | `getFormattedDisplayDate(value, tz)` | 위와 같고 Locale 이 `Locale.US` 로 고정 |
 | `getDateValue(context, millis, tz, locale)` | 밀리초 문자열을 DB 형식으로 만든 뒤 쓸 메서드를 날짜만 (`false`) 으로 부름. `tz` 도 문자열. 실패하면 콘솔에 찍고 `""` |
 
-::: info 근거
-xerinfra.jar `eMatrixDateFormat.getFormattedDisplayDateTime(Context, String, boolean, int, double, Locale)` 은 `context.getUser()` 를 넣어 `(Context, String user, ...)` 를 부름. 그 메서드는 `PersonUtil.getActualTimeZonePreference(context, user)` 가 비면 Context 없는 5 인자 형태로 넘기고, 있으면 `DateFormat.getDateTimeInstance(format, format, locale)` (`showTime` 거짓이면 `getDateInstance(format, locale)`) 에 `TimeZone.getTimeZone(설정)` 을 넣어 `getJavaDate(value, locale)` 을 format. 5 인자 형태는 `tz * -3600000.0` 으로 `GMT+h:mm` 시간대를 만들어 format (서버 시간대의 일광 절약 시간만큼 보정). `PersonUtil.getActualTimeZonePreference` → `getTimeZonePreference` (`PropertyUtil.getAdminProperty(context, "person", user, "preference_TimeZone")`), `getDaylightSavingPreference` 가 `No` 면 `getDayLightTimeZoneValue`. `PropertyUtil.loadAdminProperties` 가 `MqlUtil.mqlCommand` 로 `print person "..." select property.name property.value dump` 를 읽어 static Map 에 둠. framework.jar `UITableCommon`, `TableService`, `lzDate`, `UIChart`, `RenderPDF` 가 이 6 인자 형태를 부름. 표의 모양은 `DateFormat.getDateInstance` / `getDateTimeInstance` 를 로컬 실행해 확인. OOTB JPO 는 `getFormattedDisplayDateTime(context, ...)` 50 건 / 전체 62 건
-:::
-
 ## 화면 입력을 DB 날짜 값으로
 
 사용자가 화면 (날짜 고르기) 에서 넣은 날짜를 날짜 속성에 저장할 때 씁니다. 프레임워크의 폼 저장 (`UIFormCommon`) 도 같은 메서드로 날짜 필드 값을 바꿉니다.
@@ -260,10 +236,6 @@ public Boolean updateDueDate(Context context, String[] args) throws Exception {
 | `getFormattedInputDateTime(date, time, tz)` | 날짜를 `/` 로 잘라 연도만 고치고 DB 입력 형식으로 읽음 (화면 형식이 아님) |
 | `getFormattedInputDateTime(date, time, int)`, `(context, date, time, int)` <Badge type="warning" text="폐기" /> | 시간대가 `int` |
 
-::: info 근거
-xerinfra.jar `eMatrixDateFormat.getFormattedInputDate(Context, String, double, Locale)` → `getFormattedInputDateTime(context, value, adjustTimeStringForInputFormat(""), getEMatrixDisplayDateFormat(), tz, locale)`. `adjustTimeStringForInputFormat("")` 은 입력 형식에 `hh` / `HH` 가 있을 때 `a` 가 있으면 `12:00:00 PM`, 없으면 `12:00:00`. `getFormattedInputDateTime(Context, String, String, int, double, Locale)` 은 `PersonUtil.getActualTimeZonePreference(context)` 가 비면 Context 없는 형태로, 있으면 그 시간대의 `DateFormat.getDateInstance(format, locale).parse(date)` 에 시, 분, 초를 더해 서버 시간대 `Calendar` 로 꺼냄. Context 없는 형태는 `getDateInstance(format, locale).parse(date)` 에 12 시간을 더하고 `tz * -3600000.0` 의 `SimpleTimeZone` 과 서버 시간대의 `getRawOffset()` 으로 옮김. 결과는 `월/일/연` (`\u0001/\u0001/\u0001`, 입력 형식이 `dd` 로 시작하면 `일/월/연`, `yyyy` 로 시작하면 `연/월/일`) + 공백 + `hh:mm:ss AM` (10 미만은 앞에 0) 을 이어 붙임. 폐기 표시는 `javap -v` 의 `Deprecated: true`. framework.jar `UIFormCommon.commitFields`, `updateFiledValues` 가 `isDateField` 면 `getFormattedInputDate(Context, String, double, Locale)` 를 부르고, `UISearch` 가 `getFormattedInputDateTime(Context, String, String, double, Locale)` 을 부름. 날짜 해석 표는 `DateFormat.getDateInstance(DateFormat.MEDIUM, locale).parse` 를 로컬 실행해 확인. OOTB JPO 는 `getFormattedInputDate(context, ...)` 81 건 / 97 건, `getFormattedInputDateTime(context, ...)` 38 건 / 43 건
-:::
-
 ## 토, 일을 뺀 일수
 
 `DateUtil` 은 근무일 달력이 아니라 **토요일, 일요일만 빼는** 고정 규칙으로 셉니다. 공휴일, 회사 달력은 보지 않습니다. OOTB 에서는 주로 Program Central (작업, 프로젝트, 시간 기록) 이 씁니다.
@@ -305,10 +277,6 @@ Date finish = DateUtil.computeFinishDate(new Date(start.getTime()), 5 * 86400000
 | 메서드 | 쓰지 않는 이유 |
 | --- | --- |
 | `DateUtil.computeFinishDate(date, years, months)` | 토, 일을 보지 않고 연, 월만 더함 (`Calendar.add`). 0 이하는 무시. 1/31 에 1 달이면 2/28 |
-
-::: info 근거
-xerinfra.jar `DateUtil.computeDuration(Date, Date)`: `Calendar.DAY_OF_WEEK` 로 시작이 토 (7) 면 +2 일, 일 (1) 이면 +1 일, 끝이 일이면 -2 일, 토면 -1 일을 넘긴 `Date` 에 `setTime` 으로 넣고, 날 수 차이에서 7 일마다 2 일과 남은 날의 주말을 빼서 1 을 더함 (0 이하면 1). `computeFinishDate(Date, long)` / `computeStartDate(Date, long)`: 밀리초가 86400000 보다 클 때만 일수로 나누고, 5 일마다 2 일과 남은 주말을 더해 `(일수 - 1) × 하루` 를 더하거나 뺌. `computeFinishDate(Date, int, int)` 는 양수일 때만 `Calendar.add(YEAR / MONTH)`. 표는 로컬 실행 (시간대 `Asia/Seoul`) 으로 확인. 공휴일이나 달력 객체를 읽는 코드는 없음. OOTB 예: emxTaskBase_mxJPO.java, emxWeeklyTimeSheetBase_mxJPO.java
-:::
 
 ## 예: 소유자와 수정한 날
 

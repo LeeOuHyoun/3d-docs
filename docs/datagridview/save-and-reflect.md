@@ -6,10 +6,6 @@
 
 샘플: [09_save.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/09_save.html) (가짜 저장 함수로 셀 단위 저장, 모아서 저장, 저장 실패를 재현)
 
-::: info 근거
-TreeModel.js 의 TreeNodeModel.updateOptions / setValuesAsReference / acceptChanges / cancelChanges / removeChild (변경 트랜잭션 모드의 삭제 표시), TreeDocument.setUseChangeTransactionMode, DataGridView.js 의 setNodeModelValue. 호출부: ENOXEngineer, ENOXAlternateSubstitute (setCellValue), PADServices, ENXNav (setUseChangeTransactionMode), ENOCharacteristicsApp (acceptChanges).
-:::
-
 ## 응답 값으로 행 값 바꾸기
 
 ```js

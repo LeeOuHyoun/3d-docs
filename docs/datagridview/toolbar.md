@@ -4,10 +4,6 @@
 
 샘플: [03_toolbar.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/03_toolbar.html), [ToolbarActions.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/ToolbarActions.js)
 
-::: info 근거
-DataGridView.js 의 setToolbar, Tweakers.js 의 GeneratedToolbar. 호출부: ENOChgGovernanceUX, CfgBaseUX, ParameterizationSkeleton, IssueComponents.
-:::
-
 ## 툴바 만들기
 
 `setToolbar` 가 툴바 객체를 돌려주면, 그 화면 요소(`getContent()`)를 원하는 위치에 붙입니다.

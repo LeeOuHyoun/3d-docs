@@ -4,10 +4,6 @@
 
 샘플: [12_header.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/12_header.html), [17_mergedHeader.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/17_mergedHeader.html) (단독 컬럼과 그룹을 섞은 2단 헤더)
 
-::: info 근거
-DataGridView.js 의 DataGridViewLayout (`_applyColumnHeaderHeight`, `getColumnHeaderHeight`, `getHeaderContainerHeight`, `_computeColumnHeadersHeight`, `setColumnOrGroupProperties`, `setColumnGroupExpandedFlag`), ColumnModel (`setColumns`, `_isColumnDisplayedByHierarchy`), DataGridViewColumnHeaderCell (`buildColumnGroupExpander`, `_applyCustomHeader`), DataGridView (`DefaultOnColumnHeaderRequest`, `getCellDefaultTooltip`). 헤더 밖의 `text` 사용: `_createFirstColumnsVisibilityContextualMenu`, `_buildMassUpdateDialogAttributes`, `getAsCSV`, DataGridViewCustomViewsDialog, 2026 DataGridViewContextualMenuBuilder `_createWrapTextInColumnContextualMenu`. 2026 도 같습니다. 호출부: CATFLCockpitWidget, DMUControls (컬럼 그룹), DocumentFiles (customHeader). 샘플은 원본 webapps 파일을 로컬에서 띄워 실행 확인 (3DSpace 서버에서는 미확인).
-:::
-
 ## 헤더의 구역
 
 ```

@@ -2,10 +2,6 @@
 
 `matrix.db.Context` 는 JPO 메서드가 첫 인자로 받는 로그인 세션입니다. 이 페이지는 다른 페이지에 없는 `Context` 메서드 (custom data, 작업 폴더, 회사, 시간대) 와 폐기 메서드를 **하는 일, 넘기는 값, 돌려받는 것** 으로 정리합니다. 사용자, 보안 컨텍스트, vault, 언어, 트랜잭션은 [다른 페이지에 있는 메서드](#다른-페이지에-있는-메서드) 를 봅니다.
 
-::: info 근거
-enovia2025 `3dspace/WEB-INF/lib/eMatrixServletRMI.jar` 의 `Context` class 파일을 `javap` 로 읽어 시그니처, 폐기 표시 (`Deprecated`), 동작을 확인했습니다. 다룬 범위는 OOTB JPO (`emx*`, `ENO*`) 가 `context.` 로 부르는 메서드 가운데 다른 페이지에 없는 것입니다. 값은 대부분 세션 (`com.matrixone.jdl.MatrixSession`) 이나 서버 context 에서 오므로, 서버 안의 동작으로 정할 수 없는 것은 "검증 필요" 로 표시했습니다. 예제와 샘플은 같은 jar 로 컴파일해 확인했고, 서버에서 실행해 보지는 않았습니다.
-:::
-
 샘플: [XX_ContextApi_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/XX_ContextApi_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 먼저 알아 둘 것
@@ -78,10 +74,6 @@ enovia2025 `3dspace/WEB-INF/lib/eMatrixServletRMI.jar` 의 `Context` class 파�
 - `context.getSession().getTimezone()` 과 같은 값입니다. OOTB 는 주로 이 긴 형태를 `TimeZone.getTimeZone(...)` 에 넘겨 씁니다.
 - 세션에 들어 있는 값의 모양 (예: `Asia/Seoul`) 은 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
 
-::: info 근거
-eMatrixServletRMI.jar `Context` 바이트코드. `getTenant()`, `getTimezone()` 은 `getSession()` 의 `MatrixSession.getTenant()`, `getTimezone()`. `getSession()` 은 `getSession(false, false)` (세션이 있으면 그 세션). `MatrixSession.getTenant()` 는 `_tenant` 칸 (`null` 이면 `""`), `getTimezone()` 은 `_timezone` 칸 (`null` 이면 `TimeZone.getDefault().getID()`). OOTB 예: emxCommonDocumentBase_mxJPO.java:2223 (`context.getTenant()`), emxTemplateDrivenDashboardBase_mxJPO.java:1923 (`context.getTimezone()`), emxGateReportBase_mxJPO.java:918 (`TimeZone.getTimeZone(context.getSession().getTimezone())`)
-:::
-
 ## custom data
 
 context 에 이름 → 값 (문자열) 을 붙여 두는 곳입니다. 값은 서버의 context 에 저장되므로, 같은 context 로 이어서 도는 다른 메서드가 읽을 수 있습니다. OOTB 는 다른 처리를 부르기 직전에 표시를 넣고 `finally` 에서 지웁니다.
@@ -139,10 +131,6 @@ boolean skipCheck = "TRUE".equals(context.getCustomData("XX_SKIP_CHECK"));
 
 - 넘긴 이름이 하나도 없으면 서버에 저장하지 않습니다.
 
-::: info 근거
-eMatrixServletRMI.jar `Context` 바이트코드. `setCustomData(String, String)` 은 이름이 `"3DIndexKey"` 면 `MatrixSession.set3DIndexKey(value)`, 아니면 `HashMap` 하나로 `setCustomData(Map)`. `setCustomData(Map)` 은 `getCustomData()` 에 넘긴 항목을 넣고 (값이 `null` 이면 `remove`) private `persistCustomData` → `getCustomDataAsString` 문자열을 `bosContext.set_customData` 로 저장 (연결 전이면 `connect()` 먼저). `getCustomData()` 는 `bosContext.get_customData()` 문자열을 `fillCustomDataHashtable` 로 나눠 새 `Map` (이름과 값으로 나뉘고 값이 비어 있지 않은 항목만). 예외는 `RuntimeException` 으로 감쌈 (`throws` 없음). `getCustomData(String)` 은 이름이 `"XML_ADK_CALL"` 상수면 안쪽 `Map` 을 먼저 보고, 아니면 `getCustomData().get(name)`. `removeFromCustomData(String)` 은 배열 형태로 넘기고, 배열 형태는 `containsKey` 인 이름만 `remove` 한 뒤 하나라도 지웠으면 `persistCustomData`. OOTB 예: emxECPartBase_mxJPO.java:20129-20137 (`setCustomData` 뒤 `finally` 에서 `removeFromCustomData`), emxCommonDocumentBase_mxJPO.java:2743, 2763 (한 메서드가 `"objectInfo"` 를 넣고 다른 메서드가 읽음)
-:::
-
 ## 작업 폴더
 
 서버에 파일을 쓰고 읽을 임시 폴더입니다. 파일을 체크인하거나 체크아웃할 때 씁니다 ([checkinFromServer](/jpo/api/domain-object#checkinfromserver), [checkoutFiles](/jpo/api/business-object#checkoutfiles)).
@@ -189,10 +177,6 @@ try {
 
 - 서버 context 에 작업 폴더를 지우게 합니다. OOTB 는 파일 작업을 마친 뒤 부릅니다.
 
-::: info 근거
-eMatrixServletRMI.jar `Context` 바이트코드. `createWorkspace()` 는 `synchronized (this)` 안에서 `bosContext.createWorkspace()` 의 경로 (세션이 없으면 `""`). `getWorkspacePath()` 는 `bosContext.getWorkspace()` (세션이 없으면 `""`). `deleteWorkspace()` 는 `TransactionParameters.VoidTask` 로 `bosContext.deleteWorkspace()`. OOTB 예: emxBatchCGRConversionBase_mxJPO.java:122, 239 (`createWorkspace` 로 시작해 끝에 `deleteWorkspace`), emxCommonDocumentBase_mxJPO.java:3181-3188 (`createWorkspace()` 경로로 `checkoutFiles`), ENOQuestionUIBase_mxJPO.java:5478 (`MATRIXINSTALL` 값 + `File.separator` + `getWorkspacePath()`)
-:::
-
 ## 폐기된 메서드
 
 새 코드에서는 부를 필요가 없습니다. OOTB 코드를 읽을 때 동작을 알아 두면 됩니다.
@@ -219,10 +203,6 @@ eMatrixServletRMI.jar `Context` 바이트코드. `createWorkspace()` 는 `synchr
 | --- | --- | --- |
 | `context.setApplication(name)` | `name`: 앱 이름 | `void`. 아무것도 하지 않음 |
 | `context.getApplication()` | 없음 | `String`. 늘 `"VPLM"` |
-
-::: info 근거
-eMatrixServletRMI.jar `Context` 바이트코드. `isConnected()` 는 `iconst_1`, `ireturn`. `setApplication(String)` 은 `return` 하나. `getApplication()` 은 문자열 상수 `"VPLM"` 을 돌려줌. 셋 다 폐기 표시 있음. OOTB 예: emxAEFActionLinkAccessBase_mxJPO.java:62 (`if (!context.isConnected())`), emxCommonMemberRelationshipBase_mxJPO.java:109 (`context.getApplication()`)
-:::
 
 ## 다루지 않은 메서드
 

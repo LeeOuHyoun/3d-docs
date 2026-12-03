@@ -11,10 +11,6 @@ const tweaker = new TweakerNumber({ value: 1, minValue: 0 }).inject(el);
 tweaker.addEventListener('change', function (e) { console.log(e.dsModel.value); });
 ```
 
-::: info 근거
-Tweakers.js 의 TweakerBase publishedProperties / prototype, Controls.js 의 Abstract, Core.js 의 BaseComponent
-:::
-
 ## 속성
 
 생성자 옵션으로 넣거나, 만든 뒤 `tweaker.키 = 값` / `tweaker.setProperties({ ... })` 로 바꿉니다. semantics 에 있는 키(`possibleValues`, `readOnly`, `placeholder` ...)도 모두 같은 방식입니다.

@@ -9,10 +9,6 @@ class 는 두 가지를 만듭니다.
 | Modeler | `com.dassault_systemes.platform.restServices.ModelerBase` | 주소의 앞부분(앱 이름)을 정하고 서비스 class 목록을 등록 |
 | Service | `com.dassault_systemes.platform.restServices.RestService` | 주소 하나하나를 처리하는 메서드 |
 
-::: info 근거
-프로젝트 `src/` 의 rest 패키지 (Modeler 1 개, Service 2 개) 와 그 javadoc. `ModelerBase`, `RestService` 는 jar 안의 class 라서 내부 동작은 확인하지 못했고 쓰는 쪽 코드에서 본 사용법만 적었습니다. 3dspace/WEB-INF/web.xml 에는 이 Modeler 의 등록이 없습니다. 인증: 같은 web.xml 의 `CAS Authentication Filter` (`url-pattern` `/*`, `skipFilterUrlPatterns` 에 프로젝트 주소 없음)
-:::
-
 ## 주소 구성
 
 ```text

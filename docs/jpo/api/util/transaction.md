@@ -2,10 +2,6 @@
 
 여러 변경을 한 트랜잭션으로 묶고, 로그인 사용자에게 권한이 없는 작업을 잠깐 시스템 사용자 (User Agent) 로 실행하는 방법입니다. 예제의 `part` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다. Context 에서 꺼내는 값, 화면이 열어 주는 트랜잭션 같은 배경은 가이드 [Context, 트랜잭션, 권한 전환](/jpo/transaction-context) 에 있습니다.
 
-::: info 근거
-xerinfra.jar (`ContextUtil`, `DomainObject`, `PropertyUtil`, `MqlUtil`, `UIUtil`), eMatrixServletRMI.jar (`matrix.db.Context`, `JPOSupport`, `ContextHolder`) class 파일 (javap) 기준. 건수는 OOTB JPO 에서 센 호출 수: `ContextUtil.popContext(` 686, `ContextUtil.pushContext(` 659, `ContextUtil.abortTransaction(` 315, `ContextUtil.commitTransaction(` 306, `ContextUtil.startTransaction(` 296, `ContextUtil.isTransactionActive(` 11, `ContextUtil.getAnonymousContext(` 7, `ContextUtil.restoreContext(` 3, `ContextUtil.setAttribute(` 2, `ContextUtil.setSavePoint(` 1, `ContextUtil.abortSavePoint(` 1, `ContextUtil.runInAnonymousContext(` 0, `ContextUtil.getAttribute(` 0, `ContextUtil.removeAttribute(` 0, `ContextUtil.clearAgentCache(` 0
-:::
-
 샘플: [XX_UtilTransaction_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/util/XX_UtilTransaction_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 한눈에 보기
@@ -66,10 +62,6 @@ try {
 | `context.start(true)`, `context.commit()`, `context.abort()` | 횟수를 거치지 않고 서버에 바로 보냄. `ContextUtil` 로 연 트랜잭션 안에서 부르면 횟수와 실제 상태가 어긋남 (OOTB 10 / 16 / 18 건) |
 | MQL `start transaction`, `commit transaction`, `abort transaction` | 위와 같이 횟수에 잡히지 않음. OOTB 0 건 |
 
-::: info 근거
-`ContextUtil.startTransaction(Context, boolean)` → `startTransaction(context, update, false)`. 이 메서드: 횟수 (`ContextUtil.getAttribute(context, "transaction-reference-count")`) 가 0 보다 크면 1 올리고 `true`. 아니면 `ContextUtil.isTransactionActive(context)` 가 참일 때 `false`. 아니면 `Context.start(update, historyOff, false)` (→ `TransactionParameters.setUpdate`, `setHistoryOff`, `setTriggerOff`) 뒤 횟수 1, `true`. `commitTransaction`: 횟수가 0 이하면 아무것도 안 함. 1 이면 private `isTransactionUpdateAndAborting` (`MQLCommand.exec(context, "print transaction")` 결과에 `inactive` 가 없고 `aborting` 과 `update` 가 있으면 참) 이 참일 때 `EnoviaResourceBundle.getProperty(context, "emxFrameworkStringResource", locale, "emxFramework.ContextUtil.ErrorCommit")` 문구로 `FrameworkException` (횟수 그대로). 아니면 횟수를 1 줄이고 0 이면 `Context.commit()`. `abortTransaction`: 횟수가 0 보다 크면 1 줄이고 0 이면 `Context.abort()`. 예외는 `printStackTrace(System.err)` 하고 삼킴 (`throws` 없음). 횟수는 `ContextUtil` 의 static `WeakHashMap` 에 `Context` 객체를 키로 둠 (`Context` 는 `equals` 를 바꾸지 않음). `Context.commit()` 은 서버 확정이 실패하면 트랜잭션이 살아 있을 때 `abort()` 하고 `MatrixExceptionOnCommit` 을 던짐. `DomainObject.startTransaction` / `commitTransaction` / `abortTransaction` 은 `Deprecated: true` 이고 `ContextUtil` 의 같은 메서드를 부름. properties/emxFrameworkStringResource.properties (`emxFramework.ContextUtil.ErrorCommit=Failed to commit`). OOTB 인자 모양: `startTransaction(context, true)` 236 건, `(context, false)` 59 건
-:::
-
 ## 트랜잭션 중인지 확인하기
 
 | 쓸 메서드 | 넘기는 값 | 돌려받는 것 |
@@ -88,10 +80,6 @@ boolean inTransaction = ContextUtil.isTransactionActive(context);
 | 메서드 | 쓰지 않는 이유 |
 | --- | --- |
 | `context.isTransactionActive()` | `ContextUtil.isTransactionActive` 가 안에서 먼저 부르는 같은 확인. 거짓이면 `ContextUtil` 이 `print transaction` 결과가 `transaction active` 로 시작하는지 한 번 더 봄 |
-
-::: info 근거
-`ContextUtil.isTransactionActive`: `context.isTransactionActive()` 가 참이면 `true`, 아니면 `MqlUtil.mqlCommand(context, "print transaction")` 결과가 `transaction active` 로 시작하는지. 예외는 `FrameworkException` 으로 감쌈. `Context.isTransactionActive()` 는 `getTransactionInfo()` (`print transaction` 결과에 `inactive`, `aborting`, `read`, `update` 가 있는지로 나눔) 가 `INACTIVE` 가 아닌지
-:::
 
 ## 트랜잭션 안에서 일부만 되돌리기
 
@@ -118,10 +106,6 @@ ContextUtil.abortSavePoint(context, "BeforeDocument");
 | --- | --- |
 | [`DomainObject.setSavePoint(context, name)`](/jpo/api/domain-object#setsavepoint) <Badge type="warning" text="폐기" /> | 폐기. 안에서 `ContextUtil.setSavePoint` 를 그대로 부름 |
 | `MqlUtil.mqlCommand(context, "set transaction savepoint $1", name)`, `"abort transaction $1"` | `ContextUtil` 이 안에서 실행하는 명령 그대로 |
-
-::: info 근거
-`setSavePoint` → `MqlUtil.mqlCommand(context, "set transaction savepoint $1", name)`, `abortSavePoint` → `MqlUtil.mqlCommand(context, "abort transaction $1", name)`. 둘 다 횟수를 건드리지 않음. OOTB 예: emxTaskBase_mxJPO (`setSavePoint(context, "PROMOTE")` 뒤 이미 목표 상태면 `abortSavePoint(context, "PROMOTE")`, 아니면 `setState`). 생성 화면 JSP 도 `"CreateObject"` 저장점을 씀 ([가이드](/jpo/transaction-context#ui-가-열어-주는-트랜잭션))
-:::
 
 ## 권한 없이 시스템으로 바꾸기
 
@@ -159,10 +143,6 @@ try {
 | MQL `push context`, `pop context` | `ContextUtil` 이 쌓는 목록에 남지 않아 `popContext` 로 되돌릴 수 없음 (OOTB 2 건) |
 | `emxContextUtil_mxJPO` 의 `pushContext(context, args)`, `popContext(context, args)` | MQL 프로그램에서 부르는 JPO 메서드. 안에서 `ContextUtil.pushContext(context, user, password, vault)`, `ContextUtil.popContext(context)` 를 부름 |
 
-::: info 근거
-`pushContext(Context)` → `pushContext(context, getSuperUserName(context), getSuperUserPassword(context), null)`. `getSuperUserName` 은 `PropertyUtil.getSchemaProperty(context, "person_UserAgent")`, `getSuperUserPassword` 는 프로그램 `emxcommonSessionInfo` 의 내용을 `FrameworkUtil.decrypt` 로 두 번 푼 값 (`CacheUtil` 에 담아 둠). `pushContext(Context, String, String, String)`: `MX_LOGGED_IN_USER_NAME` 처리 ([바꾸기 전 사용자 알아내기](#바꾸기-전-사용자-알아내기)), 지금 `{user, password, vault}` 를 `ContextUtil.getAttribute(context, "context-stack")` 의 `Stack` 에 push, `Context.resetContext`, 세션 id 별 목록에도 push. `context.getUser()` 는 `MatrixSession.getUserName()` 이고 `resetContext` 가 이 값을 바꿈. `popContext`: 두 목록에서 pop, 꺼낸 비밀번호가 비었으면 먼저 User Agent 로 바꾼 뒤 `resetContext(user, password, vault)`. 안에서 어떤 예외가 나도 `emxFramework.ContextUtil.ContextNotSaved` 와 `emxFramework.ContextUtil.PushContext` 문구를 이어 붙인 `new FrameworkException(문구)` (원래 예외는 넣지 않음). properties/emxFrameworkStringResource.properties, emxFrameworkStringResource_ko.properties. emxContextUtilBase_mxJPO.java (`pushContext`, `popContext`). OOTB 인자 모양: `pushContext(context)` 398 건
-:::
-
 ## 다른 사용자로 바꾸기
 
 User Agent 가 아닌 정해 둔 사용자로 바꿔 실행합니다. OOTB 는 접근 권한을 줄 때 기록에 남을 사용자 (`DomainConstants.PERSON_WORKSPACE_ACCESS_GRANTOR` 같은 grantor) 로 바꾸는 데 씁니다 ([소유권 공유, 접근 권한](/jpo/api/util/access)).
@@ -197,10 +177,6 @@ try {
 | [`DomainObject.pushContext(context, user, password, vault)`](/jpo/api/domain-object#pushcontext) <Badge type="warning" text="폐기" /> | 폐기, protected. 안에서 그대로 부름 |
 | `context.resetContext(user, password, vault)` | 바꾸기 전 사용자를 쌓지 않아 `popContext` 로 돌아갈 수 없음 |
 
-::: info 근거
-`pushContext(Context, String, String, String)`: `UIUtil.isNullOrEmpty(password)` (`null`, `trim` 해서 빈 값, `"null"` 대소문자 무시) 이면 `resetContext(UserAgent, UserAgent비밀번호, vault)` 를 먼저 부름. 그 뒤 `vault` 가 `null` 이면 `context.getVault().getName()`, `user` 가 비면 User Agent 이름과 비밀번호. 앞에서 User Agent 로 바꿨고 `user` 가 User Agent 면 (`equalsIgnoreCase`) 다시 바꾸지 않고, 아니면 `resetContext(user, password, vault)`. OOTB 예: emxECOBase_mxJPO (`pushContext(context, DomainConstants.PERSON_WORKSPACE_ACCESS_GRANTOR, null, null)` 뒤 `BusinessObject.grantAccessRights`), 이 형태 11 건
-:::
-
 ## 바꾸기 전 사용자 알아내기
 
 시스템 사용자로 실행 중인 코드 (push 한 뒤 불린 트리거, 다른 JPO) 에서 실제 로그인 사용자를 알아야 할 때 씁니다.
@@ -223,10 +199,6 @@ String loggedInUser = PropertyUtil.getRPEValue(context, ContextUtil.MX_LOGGED_IN
 | 메서드 | 쓰지 않는 이유 |
 | --- | --- |
 | `PropertyUtil.getGlobalRPEValue(context, ContextUtil.MX_LOGGED_IN_USER_NAME)` | 안에서 `getRPEValue(context, name, true)` 를 그대로 부름. OOTB 가 주로 쓰는 모양 |
-
-::: info 근거
-`ContextUtil.pushContext(Context, String, String, String)` 첫 부분: `PropertyUtil.getGlobalRPEValue(context, "MX_LOGGED_IN_USER_NAME")` 이 `null`, `""`, `"null"` 이면 `PropertyUtil.setGlobalRPEValue(context, "MX_LOGGED_IN_USER_NAME", context.getUser())` (바꾸기 전 사용자). `popContext` 에는 이 이름이 없음. 상수 `ContextUtil.MX_LOGGED_IN_USER_NAME = "MX_LOGGED_IN_USER_NAME"`. OOTB 의 `ContextUtil.MX_LOGGED_IN_USER_NAME` 사용 22 건
-:::
 
 ## context 없이 실행하기
 
@@ -254,10 +226,6 @@ String runAs = (String) ContextUtil.runInAnonymousContext(new ContextUtil.Callab
 | `ContextUtil.getAnonymousContext()` <Badge type="warning" text="폐기" /> | 폐기. 얻은 context 를 돌려주기만 하고 닫지 않음. JPO 스레드에서는 JPO 의 context 를 돌려주므로 다 쓰고 닫으면 JPO 의 context 가 닫힘 |
 | `PropertyUtil.getAnonymousContext()` | 안에서 폐기된 `ContextUtil.getAnonymousContext()` 를 부르고, 예외는 출력만 하고 `null` 을 돌려줌 |
 | `PropertyUtil.shutDownAnonymousContext(ctx)` | `ctx.shutdown()` 만 하고 `null` 을 돌려줌. JPO 의 context 를 넘기면 그것을 닫음 |
-
-::: info 근거
-`runInAnonymousContext`: `JPOSupport.isJPOThread()` 가 거짓이면 `PropertyUtil.getProperty("ematrix.server.host")` 를 host 로 씀. `Context.getExistingContext()` (→ `JPOSupport.getContext()`: 지금 스레드에 등록된 context) 가 있고 `isConnected()` 면 그것을 쓰고, 아니면 `new Context("", host)` + `connect()` 하고 `call` 뒤 finally 에서 `shutdown()` (→ `close()`). `JPOSupport.invokeObject`, `newInstance` 는 JPO 를 부를 때 넘긴 context 를 스레드에 등록 (`registerThread`) 하고 끝나면 해제. `getAnonymousContext()` (`Deprecated: true`) 는 같은 순서로 얻은 context 를 돌려주고 닫지 않음 (연결 여부도 보지 않음). `PropertyUtil.getAnonymousContext()` 는 `FrameworkException` 을 `printStackTrace` 하고 삼킴. OOTB `getAnonymousContext` 7 건은 모두 정렬 비교 클래스의 기본 생성자 (emxSortPersonFullNameBase_mxJPO 등)
-:::
 
 ## 샘플 JPO
 

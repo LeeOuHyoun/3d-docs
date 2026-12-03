@@ -2,10 +2,6 @@
 
 JPO (Java Program Object) 는 3DSpace 서버에서 돌아가는 Java 클래스입니다. 표 (table), 폼 (webform), 명령 (command), 검색, 트리거가 화면이나 이벤트에서 JPO 메서드를 이름으로 불러 씁니다. 업무 로직 대부분이 여기에 들어갑니다.
 
-::: info 근거
-enovia2025 `jpo/` 바로 아래의 `*_mxJPO.java` 1,615 개 (그중 `*Base_mxJPO.java` 570 개) 와 하위 폴더 (`jpo/jpo/`, `jpo/com/`) 의 패키지 JPO 55 개. **이 섹션의 건수는 따로 적지 않으면 바로 아래 1,615 개 파일 기준** 입니다. `JPO.unpackArgs(` 5,783 건, `JPO.invoke(` 408 건. 예: emxPart_mxJPO, emxPartBase_mxJPO, emxCommonDocumentUIBase_mxJPO, emxECPartBase_mxJPO, emxDomainAccessBase_mxJPO. 프레임워크 쪽은 WEB-INF/lib 의 eMatrixServletRMI.jar (`matrix.db.JPO`), xerinfra.jar (`DomainObject`, `MqlUtil`, `ContextUtil`), framework.jar (`UITable`, `UIForm`)
-:::
-
 ## 하고 싶은 일로 찾기
 
 | 하고 싶은 일 | 쓰는 것 | 문서 |
@@ -51,10 +47,6 @@ enovia2025 `jpo/` 바로 아래의 `*_mxJPO.java` 1,615 개 (그중 `*Base_mxJPO
 | 패키지 JPO | 55 | 하위 폴더에 있고 `package` 선언이 있음 | [패키지가 있는 JPO](#패키지가-있는-jpo) |
 | 사용자 정의 | 50 | 회사 접두어 | 프로젝트 코드. Base / 파생으로 나누지 않음 |
 | 그 밖의 단일 클래스 | 29 | `emxTypeAhead`, `emxTriggerUtil` 같은 이름 | 짝이 없는 OOTB 유틸 |
-
-::: info 근거
-jpo 폴더 1,670 개 파일을 표의 종류 중 먼저 맞는 하나로 셈 (패키지 → EKL → 사용자 정의 → CAD → 마이그레이션 → Base / 파생 → 그 밖). EKL 예: AlternateCompletion_mxJPO.java:14 (`_STRING_0__com_dot_dassault_syst`), 22-24 (`evaluate` 에서 `Completion.ExecuteJavaProcedure`). 284 개 모두 `public final class` 이고 `public final void evaluate(` 를 가짐
-:::
 
 ## 이름 규칙
 
@@ -105,10 +97,6 @@ public class Connect_mxJPO extends jpo.plmprovider.ConnectBase_mxJPO {
 - 패키지가 다르면 같은 클래스 이름을 함께 쓸 수 있습니다 (`jpo.componentcentral.sep.Part`, `jpo.manufacturerequivalentpart.Part`).
 - 상속도 패키지까지 적습니다 (`extends com.dassault_systemes.enovia.geographyconfiguration.ui.CountryBase_mxJPO`).
 
-::: info 근거
-jpo/jpo/plmprovider/Connect_mxJPO.java:1, 23, jpo/com/dassault_systemes/enovia/geographyconfiguration/ui/Country_mxJPO.java:1, 17. 패키지 이름으로 부르는 설정: mql/99.config/config.xml:1798-1814 (`chooserJPO="jpo.materialscompliance.Part:..."`, `program[jpo.materialscompliance.Part -method ...]`)
-:::
-
 ## Base / 파생 구조
 
 OOTB JPO 는 두 개가 짝을 이룹니다. 570 개 Base 중 550 개가 같은 이름의 파생 클래스를 가집니다.
@@ -128,10 +116,6 @@ public class emxPart_mxJPO extends emxPartBase_mxJPO {
 
 - OOTB 동작을 바꿀 때는 파생 클래스에서 메서드를 덮어씁니다. Base 를 직접 고치면 업그레이드 때 사라지는 것으로 보입니다. <Badge type="danger" text="검증 필요" />
 - 새로 만드는 JPO 는 Base / 파생으로 나누지 않고 한 클래스로 두는 경우가 많습니다. 공통 로직은 일반 Java 패키지(jar)로 빼고 JPO 에서 부릅니다.
-
-::: info 근거
-emxPart_mxJPO.java:18-33, emxPartBase_mxJPO.java:19-33
-:::
 
 ## 기본 골격
 
@@ -199,10 +183,6 @@ UI 에서 불리는 메서드에는 `@com.matrixone.apps.framework.ui.ProgramCal
 지금은 검사하지 않지만 보안 모드를 켜면 표시 없는 메서드는 URL 로 부를 수 없습니다. UI 에서 부르는 메서드에는 처음부터 붙여 둡니다.
 :::
 
-::: info 근거
-properties/emxSystem.properties:5764, emxFrameworkStringResource.properties:27435. xerinfra.jar `FrameworkUtil.validateMethodBeforeInvoke(Context, String, String, Class)` 가 `Method.isAnnotationPresent` 로 검사. 호출부: common/emxAEFSubmitJPO.jsp:37. 트리거 반환값: emxTriggerManagerBase_mxJPO.java:321 (JPO 는 `== 1`), 347 (`execute program` 은 `"1"` 로 시작)
-:::
-
 ## 호출 흐름
 
 표 하나를 열 때를 예로 들면 아래 순서입니다.
@@ -245,10 +225,6 @@ URL  emxIndentedTable.jsp?program=XX_MyPartUI:getMyPartList&table=XX_MyPartTable
 
 설정 키 자체 (`Column Type`, `Editable` 등) 는 [UI 설정](/ui-components/settings) 에 정리되어 있습니다.
 
-::: info 근거
-`program[...]` select: mql/99.config/config.xml:2596 (`program[emxPLCCommon -method getSelecatableVal '${OBJECTID}' 'to[CONFIGURATION STRUCTURES].from.id' ]`) 가 부르는 emxPLCCommonBase_mxJPO.java:3301 (`public String getSelecatableVal(Context context, String args[])`, `args[0]`, `args[1]` 로 `print bus $1 select $2 dump $3`). mql 폴더의 `program[이름 -method` 284 건 (03.policy, 99.config)
-:::
-
 ## 다른 곳에서 JPO 부르기
 
 ### JSP 에서
@@ -282,10 +258,6 @@ Map result = (Map) JPO.invoke(context, "XX_MyPartAction", null, "createDocumentF
 
 ::: warning 받는 쪽 인자 형태를 맞춥니다
 UI 용 메서드를 다른 곳에서 부를 때는 UI 가 넘기는 Map 모양 (`objectList`, `paramList`, `paramMap` ...)을 그대로 만들어야 합니다. 키 하나가 빠지면 받는 쪽에서 `NullPointerException` 이 납니다.
-:::
-
-::: info 근거
-ENOProductSpecificationUIBase_mxJPO.java:187, DECModifyUpdateStamp_mxJPO.java:197, ENOCharacteristicBase_mxJPO.java:240, common/emxAEFSubmitJPO.jsp:34-39
 :::
 
 ## MQL 에서 실행 (mxMain)
@@ -322,10 +294,6 @@ public int mxMain(Context context, String[] args) throws Exception {
 - OOTB 마이그레이션은 시작할 때 `context.isConnected()` 를 확인하고, `print person ... select system dump` 로 실행한 사람이 관리자인지 봅니다.
 - 화면용 메서드 (`unpackArgs` 로 Map 을 받는 메서드) 는 인자 형태가 달라서 `execute program` 으로 바로 부를 수 없습니다. 같은 로직이 필요하면 위치 인자를 받는 메서드를 따로 둡니다.
 - 트리거와 `program[...]` select 도 같은 위치 인자 형태입니다 ([트리거 JPO 와 인자](/trigger/jpo-args)).
-
-::: info 근거
-emxCommonMigrationBase_mxJPO.java:93 (`new BufferedWriter(new MatrixWriter(context))`), 127-131 (`mxMain`, `context.isConnected()`), 142 (`print person ... select system dump`), 168-173 (`args.length`, `args[0]`), 811-847 (사용법 출력: `execute program emxCommonMigration ...`, `-method customMigration ...`), emxCommonDocumentMigrationBase_mxJPO.java 의 `customMigration(Context, String[])` (`args.length`). jpo 폴더 `public int mxMain(Context` 427 개 파일, `new MatrixWriter(context)` 79 건. `execute program emxTriggerManager -method resetCache;` 는 [트리거 등록](/trigger/register)
-:::
 
 ## 자주 틀리는 것
 

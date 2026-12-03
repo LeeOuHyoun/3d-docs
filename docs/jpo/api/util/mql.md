@@ -2,10 +2,6 @@
 
 JPO 안에서 MQL 명령을 실행하고, MQL 환경 변수 (RPE) 를 읽고 쓰는 방법입니다. 예제의 `part` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다. 언제 `DomainObject` 대신 MQL 을 쓰는지, 자주 쓰는 명령 목록 같은 배경은 가이드 [MqlUtil](/jpo/mql-util) 에 있습니다.
 
-::: info 근거
-xerinfra.jar (`MqlUtil`, `PropertyUtil`, `ContextUtil`, `FrameworkException`), eMatrixServletRMI.jar (`MQLCommand`, `MQLExecParams`, `com.matrixone.jdl.xml.bosMQLCommandImpl`) class 파일 (javap) 기준. 건수는 OOTB JPO 에서 센 호출 수: `MqlUtil.mqlCommand(` 2,266, `PropertyUtil.setGlobalRPEValue(` 87, `PropertyUtil.getGlobalRPEValue(` 77, `PropertyUtil.setRPEValue(` 36, `PropertyUtil.getRPEValue(` 35, `PropertyUtil.unsetRPEValue(` 2, `PropertyUtil.unsetGlobalRPEValue(` 2, `MQLCommand.exec(` 2, `MqlUtil.getMQL(` 0, `MqlUtil.mqlCommandStream(` 0
-:::
-
 샘플: [XX_UtilMql_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/util/XX_UtilMql_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 한눈에 보기
@@ -67,10 +63,6 @@ String owner = MqlUtil.mqlCommand(context, "print bus $1 select $2 dump", values
 | `MQLCommand.exec(context, cmd, values...)` (eMatrixServletRMI.jar) | OOTB JPO 2 건. `MatrixException` 을 던지고 슈퍼유저 실행 인자가 없음. 결과가 줄바꿈으로 끝날 때만 자름 |
 | `MqlUtil.mqlCommandStream(context, cmd)`, `mqlCommandStream(context, cmd, value, values...)` | 결과를 `Reader` 로 받음. OOTB 0 건. 실패해도 예외 없이 `null` 을 돌려줌 |
 
-::: info 근거
-`mqlCommand(Context, String, String...)` → `mqlCommand(context, cmd, false, values)` → `mqlCommand(context, false, cmd, false, values)` → private `mqlCommand(Context, String, boolean, boolean, boolean, String...)`. 이 메서드는 `new MQLCommand().executeCommand(context, historyOff, triggerOff, cmd, values)` 로 값을 명령과 따로 넘기고 (→ `bosMQLCommand.executeCmdWithFormat(session, ..., cmd, values)`), 실패하면 `getError()`, 성공하면 `getResult()` 를 받아 길이가 0 보다 크면 `substring(0, length - 1)`. 오류는 `new FrameworkException(오류문구)` 를 같은 메서드의 `catch (Exception)` 이 `new FrameworkException(e)` 로 한 번 더 감쌈. 감싸도 `getMessage()` 는 안쪽 문구와 같음 (로컬 실행으로 확인: `new FrameworkException(new FrameworkException("Error: #1900068: ..."))` 의 `getMessage()`, `toString()` 이 안쪽 문구 그대로). `mqlCommand(Context, String, List)` 는 `list.toArray(new String[0])` 로 같은 길을 감. `MQLCommand.getResult()` 는 서버가 준 결과 조각을 이어 붙이기만 함 (`processResults`). `MQLCommand.exec` → `MQLExecParams.exec`: 값이 없으면 `executeCommand(context, cmd, historyOff, triggerOff)`, 있으면 format 형태로 실행하고 결과가 줄바꿈으로 끝날 때만 그만큼 자름. `mqlCommandStream` 은 `MQLCommand.runCommandStream` 이 `MatrixException` 을 던지면 `new FrameworkException(e)` 를 만들기만 하고 (`throw` 없음) `null` 을 돌려줌. `getMQL` 은 `return new MQLCommand()`. OOTB 예: emxControlledFolderBase_mxJPO (`Mql Injection:parameterized Mql` 주석)
-:::
-
 ## 값이 없는 명령 실행하기
 
 `print transaction`, `trigger off` 처럼 값이 없는 명령도 있습니다. 이때 `MqlUtil.mqlCommand(context, "print transaction")` 로 쓰면 폐기된 `mqlCommand(Context, String)` 가 불립니다. 같은 일을 하는 폐기 아닌 형태는 `mqlCommand(context, cmd, false, false)` 입니다.
@@ -94,10 +86,6 @@ String transaction = MqlUtil.mqlCommand(context, "print transaction", false, fal
 | `MqlUtil.mqlCommand(context, cmd)` <Badge type="warning" text="폐기" /> | 폐기. 안에서 `mqlCommand(context, cmd, false, false)` 와 같은 일을 함 |
 | `MqlUtil.mqlCommand(context, cmd, true)` <Badge type="warning" text="폐기" /> | 폐기. `mqlCommand(context, cmd, true, false)` 와 같은 일을 함 |
 | `MQLCommand.exec(context, cmd)` (eMatrixServletRMI.jar) | OOTB JPO 에서 거의 쓰지 않음 (2 건). `MatrixException` 을 던짐 |
-
-::: info 근거
-`mqlCommand(Context, String)` → `mqlCommand(context, cmd, false)` → `mqlCommand(context, new MQLCommand(), cmd, false)` → private `mqlCommand(Context, MQLCommand, String, boolean push, boolean, boolean)` 에 `(false, false, false)`. `mqlCommand(Context, String, boolean, boolean)` 은 같은 private 메서드에 `(첫 값, 두 번째 값, false)`. private 메서드는 `executeCommand(context, cmd, 두 번째 값, 세 번째 값, false)` → `bosMQLCommand.executeCmd(session, cmd, allowMultipleOverride, historyOff, triggerOff)` (이름은 `com.matrixone.jdl.xml.bosMQLCommandImpl` 이 XML 로 보낼 때 쓰는 요소 이름). xerinfra.jar `ContextUtil.isTransactionActive` 도 `print transaction` 을 폐기 형태 `mqlCommand(Context, String)` 로 부름. OOTB 의 폐기 형태 `(context, cmd)` 는 185 건, 그중 따옴표 안 상수 명령이 59 건 (`"verb on"`, `"history on;"`, `"get env EVENT"` ...), `(context, cmd, true)` 는 92 건 (`"trigger off"` 16, `"trigger on"` 15 ...)
-:::
 
 ## 명령 하나만 슈퍼유저로 실행하기
 
@@ -123,10 +111,6 @@ String owner = MqlUtil.mqlCommand(context, "print bus $1 select $2 dump", true, 
 | `MqlUtil.mqlCommand(context, mql, cmd, true)` <Badge type="warning" text="폐기" /> | 폐기. `MQLCommand` 객체를 받을 뿐 `mqlCommand(context, cmd, true, false)` 와 같음 |
 | `ContextUtil.pushContext(context)` + `mqlCommand(context, cmd, values...)` + `finally` 의 `popContext(context)` | 명령 하나에는 길기만 함. `true` 형태가 안에서 이렇게 함 |
 
-::: info 근거
-`mqlCommand(Context, String, boolean, String...)` → `mqlCommand(context, false, cmd, push, values)` → private 메서드: push 가 참이면 `ContextUtil.pushContext(context)` 를 부르고 finally 에서 `ContextUtil.popContext(context)`. push 자체가 실패해도 `FrameworkException` 으로 감쌈. `ContextUtil.pushContext(context)` 는 `person_UserAgent` 로 바꿈. OOTB 인자 모양: `(context, cmd, true, 값...)` 350 건, `(context, cmd, false, 값...)` 23 건
-:::
-
 ## 트리거, 히스토리 없이 실행하기
 
 명령 하나를 트리거나 히스토리 기록 없이 실행하라고 서버에 알립니다. 명령 문자열 **앞** 에 boolean 두 개를 넣습니다.
@@ -150,10 +134,6 @@ MqlUtil.mqlCommand(context, false, true, "modify bus $1 $2 $3", false, objectId,
 | `MqlUtil.mqlCommand(context, historyOff, cmd, push, list)` | 위와 같은데 값이 `List` |
 | `MqlUtil.mqlCommand(context, historyOff, cmd, push)` | 값 자리가 없는 형태. 트리거 값을 받지 않음 |
 | `mqlCommand(context, "trigger off", false, false)` ... `"trigger on"` | 끄고 켜는 두 명령을 `finally` 로 짝 맞춰야 함 |
-
-::: info 근거
-`mqlCommand(Context, boolean, boolean, String, boolean, String...)` 은 private 메서드에 `(cmd, push = 네 번째 값, historyOff = 첫째, triggerOff = 둘째, values)` 를 넘김. private 메서드는 `MQLCommand.executeCommand(context, historyOff, triggerOff, cmd, values)` → `executeCommand(context, historyOff, triggerOff, false, cmd, values)` → `bosMQLCommand.executeCmdWithFormat(session, historyOff, triggerOff, resultToMyCaller, cmd, values)` (이름은 `com.matrixone.jdl.xml.bosMQLCommandImpl` 이 보내는 XML 요소 이름). `mqlCommand(Context, boolean, String, boolean, String...)` 은 `triggerOff` 자리에 `false`. `mqlCommand(Context, boolean, String, boolean)` 은 폐기된 private 메서드에 `historyOff` 만 넘김. OOTB 인자 모양: `(context, 참/거짓, 참/거짓, cmd, 참/거짓, 값...)` 60 건 (그중 `true, true, cmd, true` 49 건), `(context, true, cmd, true, 값...)` 8 건
-:::
 
 ## mqlCommand 13 가지 형태
 
@@ -182,10 +162,6 @@ MqlUtil.mqlCommand(context, false, true, "modify bus $1 $2 $3", false, objectId,
 - `mqlCommand(context, "trigger off", true)` 처럼 값 없이 `true` 하나만 넣으면 폐기 형태가 불립니다. Java 는 가변 인자 (`values...`) 형태보다 인자 수가 딱 맞는 형태를 먼저 고릅니다.
 - 값 자리가 있는 형태 (`values...`, `list`) 는 값을 명령과 따로 서버에 넘기고, 값 자리가 없는 형태는 명령 문자열을 그대로 넘깁니다.
 
-::: info 근거
-xerinfra.jar `MqlUtil` 의 public `mqlCommand` 13 개 중 `Deprecated: true` 는 `(Context, String)`, `(Context, MQLCommand, String)`, `(Context, String, boolean)`, `(Context, MQLCommand, String, boolean)` 4 개. 값 자리가 없는 형태는 모두 폐기된 private `mqlCommand(Context, MQLCommand, String, boolean, boolean, boolean)` (→ `executeCmd`) 로, 값 자리가 있는 형태는 모두 private `mqlCommand(Context, String, boolean, boolean, boolean, String...)` (→ `executeCmdWithFormat`) 로 모임
-:::
-
 ## 사용자에게 메시지 띄우기
 
 트리거나 화면에서 부른 JPO 가 사용자에게 알림, 경고, 오류 문구를 보여 줄 때 씁니다.
@@ -207,10 +183,6 @@ MqlUtil.mqlCommand(context, "notice $1", "My Status must be Approved.");
 | --- | --- |
 | `emxContextUtil_mxJPO.mqlNotice(context, msg)` | 다른 JPO 의 static 메서드. 안에서 `MqlUtil.mqlCommand(context, "notice $1", msg)` 를 그대로 부름 |
 | `emxContextUtil_mxJPO.mqlWarning(context, msg)`, `mqlError(context, msg)` | 위와 같이 `"warning $1"`, `"error $1"` 을 그대로 부름 |
-
-::: info 근거
-emxContextUtilBase_mxJPO.java (`mqlNotice`, `mqlWarning`, `mqlError` 가 `MqlUtil.mqlCommand` 로 `"notice $1"`, `"warning $1"`, `"error $1"` 실행). eMatrixServletRMI.jar `MQLCommand.processResults`: 서버 결과의 `tasks` 를 `context.addClientTasks(new ClientTaskList(tasks))` 로 context 에 넣음. 건수: 문자열 `"notice $1"` 128, `emxContextUtil_mxJPO.mqlNotice(` 229, `emxContextUtilBase_mxJPO.mqlNotice(` 76
-:::
 
 ## 환경 변수 읽고 쓰기
 
@@ -255,10 +227,6 @@ String event = PropertyUtil.getRPEValue(context, "EVENT", false);
 | `PropertyUtil.setGlobalRPEValue(context, name, value)` | 안에서 `setRPEValue(context, name, value, true)` 를 그대로 부름 |
 | `PropertyUtil.unsetGlobalRPEValue(context, name)` | 안에서 `unsetRPEValue(context, name, true)` 를 그대로 부름 |
 | `MqlUtil.mqlCommand(context, "get env $1", name)`, `"set env $1 $2"`, `"unset env $1"` (`global` 을 붙인 것 포함) | `PropertyUtil` 이 안에서 실행하는 명령 그대로. `global` 과 이름, 값 순서를 문자열로 맞춰야 함 (OOTB emxECRBase_mxJPO 에 이름과 값이 바뀐 `set env global $1 $2` 호출이 있음) |
-
-::: info 근거
-xerinfra.jar `PropertyUtil.getRPEValue(Context, String, boolean)`: 참이면 `MqlUtil.mqlCommand(context, "get env global $1", name)`, 아니면 `"get env $1"` 의 결과를 그대로 돌려줌. `setRPEValue`: 값이 `null` 이 아니고 `""` 와 다를 때만 `"set env global $1 $2"` / `"set env $1 $2"`. `unsetRPEValue`: `"unset env global $1"` / `"unset env $1"`. `getGlobalRPEValue`, `setGlobalRPEValue`, `unsetGlobalRPEValue` 는 같은 메서드에 `true`. 모두 예외를 `new FrameworkException(e)` 로 감쌈. global 사용 예: emxCPNProductDataBase_mxJPO (`"set env global emxOrganization $1"`, 주석 `return value through global RPE`). 신호 예: emxECOBase_mxJPO (`setRPEValue(context, "MX_SKIP_PART_PROMOTE_CHECK", "true", false)`), emxECPartBase_mxJPO 의 트리거 `ensureECOConnected` (`getRPEValue(context, "MX_SKIP_PART_PROMOTE_CHECK", false)`). 트리거 매크로 읽기: emxCommonDocumentBase_mxJPO (`MqlUtil.mqlCommand(context, "get env $1", "EVENT")`). 건수: 문자열 `"get env $1"` 62, `"set env global $1 $2"` 16, `"unset env $1"` 12, `"set env $1 $2"` 10
-:::
 
 ## 샘플 JPO
 

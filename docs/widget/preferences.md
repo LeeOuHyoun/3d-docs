@@ -4,10 +4,6 @@
 
 샘플: [WidgetSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WidgetSample.html) (hidden, range, boolean, list), [WidgetSample.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WidgetSample.js) (`addPreference` 로 목록 추가)
 
-::: info 근거
-UWA2/js/Widget.js (`addPreference`, `getValue`, `setValue`, `getPreferences`, 값 변환 함수), Environments/Standalone.js (`loadPreferencesXML`), Environment.js (`convertSourceToJson`, `onEdit`), Controls/Form.js (`onchange`). 호출부: DELPPWServices (Credentials 목록), ENORouteMgmt/ENOROUTApp.html, EditPropWidget.html. 사용 횟수: `widget.addPreference(` 262, `widget.getPreference(` 325, `widget.getValue(` 3,177, `widget.setValue(` 1,207
-:::
-
 ## 정의하기
 
 ### HTML 로

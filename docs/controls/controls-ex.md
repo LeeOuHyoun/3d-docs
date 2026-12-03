@@ -6,10 +6,6 @@ title: 확장 컨트롤 (ControlsEx)
 
 `DS/ControlsEx/*` 는 `DS/Controls/*` 위에 만든 조합형 컨트롤입니다. 카드, 객체 머리글(IDCard), 진행 표시 패널, 코드 편집기, 트리 경로 탐색기가 있고 2026 에는 단계 마법사(Wizard)와 단위 입력칸(MagnitudeEditor)이 더해졌습니다. 모두 `Abstract` 를 상속하므로 만들기, 속성 읽기와 쓰기, 이벤트 받기는 [WebUX 컨트롤 공통 사용법](/controls/webux-controls#공통-사용법) 과 같습니다.
 
-::: info 근거
-ControlsEx.js (2025, 2026) 의 PathExplorer, IDCard, Card, LoadingPanel, CodeMirror, Wizard, MagnitudeEditor (`publishedProperties`, `_apply...`, `fire("...")`, prototype / class 메서드). Controls.js 의 Abstract.fire, BadgesContainer (addBadge, clickOnBadge), BaseCard (mainAction), Stepper (`_convertStepsToProxy`, `_updateStepViews`), ModalContainer.createModal. Utilities.js 의 Utils.createToolbarItemsModelFromCommands, saveDataInLocalPreferences. TreeModel.js 의 computeNodeFromLabels. KnowledgeWebCore.js 의 KnowledgeMagnitudeServices (setUnitToDisplay, getUnitToDisplay, show). Core/wux.css. 호출부: TweakersEx (TweakerPath, TweakerCode, ControlsExViewModules), ENOProjectMgmtCommonComponents, ENOCollabRouteTask, VCXWebKernel, WebInfraUI, DELWebUXControls, IssueManagement (2026), CfgEffectivityCommands (2026), WindowsEx WizardDialog (2026)
-:::
-
 ## 한눈에 보기
 
 | 모듈 | 용도 | 부모 | 앱에서 쓰는 곳 |

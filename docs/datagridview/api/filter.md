@@ -18,10 +18,6 @@ treeDocument.setFilterModel({
 첫 트리 컬럼(`dataIndex: 'tree'`)의 키는 `tree` 가 아니라 `label` 입니다.
 :::
 
-::: info 근거
-TreeModel.js 의 TreeDocument.setFilterModel, DataGridView.js 의 DataGridViewFilterViewManager (filterId 와 필터 화면 등록 표), DataGridViewSetFilterView.
-:::
-
 사용 빈도는 webapps 전체 소스에서 센 값입니다.
 
 | filterId | 필터 화면 | 사용 빈도 | 어울리는 컬럼 | 설명 |

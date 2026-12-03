@@ -13,10 +13,6 @@
 
 참조 횟수는 의존성 문자열 `"DS/..."` 기준입니다.
 
-::: info 근거
-CoreEvents/CoreEvents.js, Selection/Selection.js, DataDragAndDrop/DataDragAndDrop.js, 3DXContentChecker/3DXContentChecker.js
-:::
-
 ## 어떤 것을 쓰나
 
 | 하고 싶은 것 | 쓸 것 |

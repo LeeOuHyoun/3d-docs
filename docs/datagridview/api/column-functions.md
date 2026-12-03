@@ -21,10 +21,6 @@ title: 컬럼 함수
 }
 ```
 
-::: info 근거
-DataGridView.js 의 DataGridViewLayout (`getColumnOptionValue(columnID, "함수명")` 으로 컬럼 함수를 읽는 getter 들), DataGridView 의 getCellInfosAt / setNodeModelValue / getCellValueForSort / _getCellValueForExport / _getCellValueForCopy / _getCellTooltip / getCellCssClassesAt 호출부, CollectionView.js 의 셀 선택, 활성 판단 코드.
-:::
-
 "사용" 칸은 enovia2025 webapps 에서 DataGridView 를 쓰는 앱 파일 119개 가운데 그 이름이 나오는 파일 수입니다. 많이 쓰이는 함수부터 익히면 됩니다.
 
 ## 값 (표시 / 저장 / 정렬)

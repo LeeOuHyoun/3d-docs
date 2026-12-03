@@ -10,10 +10,6 @@ ENOVIA 의 데이터는 `DomainObject` 와 MQL 로 다루고 DB 에 직접 SQL �
 | DataSource 팩토리 | `EncryptedDataSourceFactory` | 암호화된 접속 정보를 복호화 |
 | 테이블 DDL | `sql/*.sql` | 인터페이스 테이블과 DB 계정 생성문 |
 
-::: info 근거
-프로젝트 `src/` 의 mybatis 패키지 (class 3 개, mapper 10 개), `resources/custom/db/mybatis-config.xml`, `sql/` 폴더의 DDL, 이 mapper 를 쓰는 인터페이스 JPO. 테이블과 컬럼 이름은 일반적인 이름으로 바꿔 적었습니다
-:::
-
 ## 인터페이스 테이블
 
 외부 시스템과는 서로의 DB 를 직접 고치지 않고 중간 테이블을 사이에 둡니다. 보내는 쪽이 행을 넣고, 받는 쪽이 읽어 처리한 뒤 그 행에 결과를 적습니다.

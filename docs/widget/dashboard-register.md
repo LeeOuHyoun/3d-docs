@@ -7,10 +7,6 @@
 | [Run Your App 위젯](#run-your-app-으로-열기) | 대시보드 사용자 | 개발 중 확인. 위젯 주소만 넣으면 그 위젯으로 바뀜 |
 | [Additional App 등록](#additional-app-으로-등록) | 플랫폼 관리자 | 정식 등록. Compass 에 앱으로 나타나고 구성원에게 공개 / 부여 |
 
-::: info 근거
-RunYourApp/RunYourApp.html, RunYourApp/assets/nls/RunYourApp_en.js, RunYourApp_ko.js. PlatformManagement/PlatformManagement.js 의 `DS/PlatformManagement/Modal/ThirdPartyApps` (등록 창), `Model/AppModel`, `Collection/AppsCollection`, `Utils` (`getWidgetDomaine`), 주소 표(`baseUrlBackend`), Additional Apps 목록 뷰. PlatformManagement/assets/lang/en.json. UWA2/js/Widget.js 의 `mutate`. 대시보드 본체(위젯을 바꾸는 쪽)와 앱 등록을 받는 서버 코드는 3DSpace 소스 폴더에 없습니다
-:::
-
 ## 배포 위치와 주소
 
 위젯은 폴더째 3DSpace 웹앱의 `webapps/` 아래에 둡니다. ENOVIA 의 위젯도 모두 같은 자리에 있습니다.

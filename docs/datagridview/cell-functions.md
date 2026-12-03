@@ -4,10 +4,6 @@
 
 샘플: [07_columnFunctions.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/07_columnFunctions.html)
 
-::: info 근거
-DataGridView.js 의 DataGridViewLayout (`getColumnOptionValue(columnID, "함수명")` 으로 컬럼 함수를 읽는 getter 들), DataGridView 의 getCellCssClassesAt / _getCellTooltip / setNodeModelValue / _getCellValueForSort. 호출부: ENOXEngineer, PIMwebUX (getCellValue, getCellSemantics, getCellEditableState), ENOChgGovernanceUX, PowerByHome (getCellClassName), ENXNav (getCellTooltip), ENORouteMgmt (getCellTypeRepresentation).
-:::
-
 ## 하고 싶은 일로 찾기
 
 괄호 안은 DataGridView 를 쓰는 앱 파일 119개 중 그 함수를 쓰는 파일 수입니다.

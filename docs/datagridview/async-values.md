@@ -12,10 +12,6 @@ title: API 로 받아 넣기 (비동기와 타이밍)
 
 샘플: [asyncColumn.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/asyncColumn/asyncColumn.js) (그리드 하나에 패턴 1 ~ 4), [lazyComboColumn.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/lazyComboColumn/lazyComboColumn.js) (패턴 5 를 컬럼 한 줄로 쓰는 도우미). 둘 다 [전체 소스](#전체-소스) 에 있습니다.
 
-::: info 근거
-CollectionView.js 의 updateView / `_renderViewport` (옵션 기본값 `updateCellContent: false`) / updateCellView / `_setEditionMode` / isCellInEdition, `_listenToTreeDocument` (행 값이 바뀌면 그 행만 다시 그리고, 편집 중인 활성 셀은 `ignoreActiveCell` 로 건너뜀). DataGridView.js 의 updateRowView / updateColumnView / `_setTweakerForCell` (행에 키가 없으면 편집기를 만들지 않음) / getCellEditableState / `_getCellSemantics` / requestDelayedModelData / reapplySortModel / reapplyRowGrouping. TreeModel.js 의 TreeNodeModel.updateOptions / setAttribute / notifyModelUpdate (변경 기록 조건), TreeDocument.setUseChangeTransactionMode, FilterManager.reapplyPropertyFilterModel. Utilities.js 의 Utils.extendObjectInstanceWithNewInside (`options.grid` 를 새 객체로 바꿈). Tweakers.js 의 string 편집기 (minLengthBeforeSearch / typeDelayBeforeSearch), enum 편집기의 setValue (값이 목록에 없으면 선택 위치를 바꾸지 않음). Controls.js 의 ComboBox `_showPopup` (열기 직전에 `preDropdown` 을 냄). TweakersEx.js 의 AutoCompleteViewModuleTweakerString (`possibleValues` 가 함수면 그대로 `elementsTree` 로 넘김), WUXAutoComplete.js 의 `_applyValue` (값이 `{ label, value }` 객체면 칩에 label 을 씀). 호출부: ENXSBGridConnector, ENXNav, FolderEditor, IPClassifyNav (응답을 `withTransactionUpdate` 안에서 `updateOptions` 로 반영), ConfiguratorPanel (캐시 + `getCellValue` + `updateRenderedColumn`), ENOXDocumentControlUI (요청 번호 비교), ENOChgGovernanceUX (`possibleValues` 를 async 함수로), PCsBulkViewPresenter (`addColumnOrGroup`), IPClassifyUX (`Promise.all` 뒤에 그리드 생성). 동작은 2025, 2026 원본 webapps 를 내 PC 에서 띄워 실제 그리드로 확인했습니다 ([확인 상태](#확인-상태)).
-:::
-
 ## 세 가지 규칙
 
 **1. 컬럼 함수는 읽기만 합니다.** `getCellValue`, `getCellSemantics`, `getCellEditableState` 에 `async` 를 붙이지 않고, 그 안에서 서버를 부르지 않습니다. 이미 받아 둔 것을 읽어서 바로 돌려줍니다.

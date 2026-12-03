@@ -11,10 +11,6 @@ title: 그리드 고르기 창 (gridDialog)
 
 소스: [gridDialog.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/gridDialog/gridDialog.js) · [gridDialog.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/gridDialog/gridDialog.html) (바로 열어 보는 위젯) · [전체 소스](#전체-소스)
 
-::: info 근거
-Windows.js 의 Dialog (`height` 로 내용 영역 높이를 정함, 표준 버튼 `Ok` / `Cancel`, Esc 를 누르면 `Cancel` 단추를 누름, `close` 이벤트), ImmersiveFrame. TreeDocument 의 `getSelectedNodes`. OOTB 호출부: ENOSubscriptionMgmt 의 내 구독 목록 다이얼로그 (위젯 화면의 80% 크기, `minWidth: 675`, `minHeight: 500`, `resizableFlag: true`, 열 때마다 `new ImmersiveFrame()` 을 `document.body` 에 붙이고 `close` 에서 `destroy()`, 단추 `onClick` 안에서 `dialog.close()`). 동작은 2025, 2026 원본 webapps 를 내 PC 에서 띄워 확인했습니다 ([확인 상태](#확인-상태)).
-:::
-
 ## 쓰는 법
 
 `require(['DS/Recipes/gridDialog/gridDialog'], function (gridDialog) { ... })` 로 불러와서 `gridDialog.open` 을 부릅니다. 데모 위젯의 단추 처리 그대로입니다.

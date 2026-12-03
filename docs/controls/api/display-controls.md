@@ -12,10 +12,6 @@ picker.value = '00ff00';
 picker.addEventListener('change', function (e) { console.log('#' + e.dsModel.value); });
 ```
 
-::: info 근거
-Controls.js (2025 `Object.defineProperty(t, "publishedProperties", ...)` / `inherit({ publishedProperties })`, 2026 `static get publishedProperties()`) 의 각 모듈, `fire("...")` 호출, prototype / class 메서드. Gauge, Timeline 은 `defaultOptions` 와 `_modelEvents.publish`. Core.js 의 TooltipManager, TooltipLoader, 2026 TooltipUtils. 표의 기본값은 소스의 `defaultValue` 그대로입니다.
-:::
-
 - WebUX 컨트롤(아래 Gauge, Timeline 을 뺀 전부)은 [Abstract](/controls/api/webux-controls#abstract) 속성도 가집니다. 키는 생성자 옵션과 속성 이름이고 `ctrl.키 = 값` 으로 바꿉니다.
 - 이벤트는 `ctrl.addEventListener(이름, fn)` 으로 받는 DOM 이벤트입니다. `e.dsModel` 이 컨트롤입니다. Gauge, Timeline 만 다릅니다.
 - 색 값 형식 비교는 [색상 값 형식](/controls/display-controls#색상-값-형식) 에 있습니다.

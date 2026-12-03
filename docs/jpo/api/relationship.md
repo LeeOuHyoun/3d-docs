@@ -2,10 +2,6 @@
 
 `matrix.db.Relationship` 의 메서드 가운데 JPO 에서 자주 쓰는 것을 **하는 일, 넘기는 값, 돌려받는 것** 으로 정리한 사양서입니다. `DomainRelationship` 이 이 클래스를 상속하므로 `open`, `getFrom`, `getAttributes` 같은 메서드는 `DomainRelationship` 변수에서도 그대로 부릅니다. 관계 id 만 있을 때 값을 읽고 바꾸는 기본 방법은 `DomainRelationship` 의 static 메서드입니다 ([관계 값 읽기](/jpo/api/read#관계-값-읽기), [관계 수정](/jpo/api/write#관계-수정)).
 
-::: info 근거
-enovia2025 `3dspace/WEB-INF/lib/eMatrixServletRMI.jar` 의 `Relationship` 과 상위 클래스 (`LatticeObject`, `ErrorObject`) class 파일을 `javap` 로 읽어 시그니처, 폐기 표시 (`Deprecated`), 동작을 확인했습니다. 다룬 범위는 OOTB JPO (`emx*`, `ENO*`) 가 `Relationship`, `DomainRelationship` 변수로 부르는 메서드와 static `getSelectRelationshipData`, `query` 입니다. 이 클래스의 메서드도 대부분 서버 호출 (`com.matrixone.jdl`) 하나로 끝나므로, 서버 안의 동작으로 정할 수 없는 것은 "검증 필요" 로 표시했습니다. 예제와 샘플은 같은 jar 로 컴파일해 확인했고, 서버에서 실행해 보지는 않았습니다.
-:::
-
 샘플: [XX_RelationshipApi_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/XX_RelationshipApi_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 먼저 알아 둘 것
@@ -147,10 +143,6 @@ try {
 
 - `BusinessObject.getPhysicalId` 와 달리 변수에 담아 두지 않고 부를 때마다 서버에서 읽습니다.
 
-::: info 근거
-eMatrixServletRMI.jar `Relationship` 바이트코드. `Relationship(String)` 은 `LatticeObject(String)` (이름 칸) 뒤 `_relationshipType`, `_typeName` 에 `null`. `Relationship(Relationship)` 은 넘긴 관계의 `getName()`, `getRelationshipType()` (`_typeName` 은 그 `getName().intern()`), `_to`, `_from`, `_origin` 을 `new BusinessObject(BusinessObject)` 로 복사. `RelationshipType(String)` 생성자는 이름에 `intern()` 을 바로 부름 (`null` 확인 없음). `open(Context)` 은 `_typeName` 이 `null` 이 아니면 바로 돌아가고, 아니면 `bosRelationship.getRelationshipRoot(session, getName(), visuals)` 와 `getRelationshipInfo(...)` 결과로 `_relationshipType` 에 `null`, `_typeName` 에 `relTypeName`, `_from` (`_origin`) 에 `new BusinessObject(root)`, `_to` 에 `new BusinessObject(target)`. `BusinessObject(bosBusinessObjectSt)` 는 name, type, revision, vault, objectid 를 칸에 넣음. `close` 는 `setObject(null)` 만. 서버 연결은 private `getRelationship(context)` 가 없으면 만듦. `exists(Context)` 는 `getName().indexOf('.') == -1` 이면 `"physicalid == $1"`, 아니면 `"id == $1"` 을 `RelationshipQueryParams.setWhereExpression` 에 넣고 `setWhereParams(이름)`, `exec(context)` 의 `hasNext()`. static `exists(context, id)` 는 `new Relationship(id).exists(context)`. `getPhysicalId` 는 `select(context, "physicalid")`. `ErrorObject.getObjectId(Context)` 는 이름 칸을 돌려줌. OOTB 예: emxCPDCountryBase_mxJPO.java:247-250 (`new Relationship`, `open`, `getFrom`, `close`), emxCPNMaterialBase_mxJPO.java:568-570 (`new DomainRelationship`, `open`, `getFrom().getObjectId(context)`), emxCommonInitiateRouteBase_mxJPO.java:980-982 (`DomainRelationship.connect` 뒤 `getPhysicalId`)
-:::
-
 ## 관계 종류와 양 끝
 
 관계 종류와 from, to 객체를 칸에서 꺼내는 메서드입니다. 모두 서버에 가지 않으므로 `new Relationship(relId)` 로 만든 변수는 먼저 [open](#open) 합니다.
@@ -173,10 +165,6 @@ eMatrixServletRMI.jar `Relationship` 바이트코드. `Relationship(String)` 은
 
 - id 는 `getObjectId(context)` 로 꺼냅니다. id 칸이 비어 있으면 타입, 이름, 리비전, vault 로 서버에 묻습니다 ([getObjectId](/jpo/api/business-object#getobjectid)). `DomainObject` 로 쓰려면 `new DomainObject(relObj.getFrom())` 처럼 감쌉니다.
 - 방향 표기는 [관계의 방향](/jpo/api/#_3-관계에는-방향이-있습니다) 과 같습니다.
-
-::: info 근거
-eMatrixServletRMI.jar `Relationship` 바이트코드. `getTypeName()`, `getFrom()`, `getTo()` 는 `_typeName`, `_from`, `_to` 를 돌려주기만 함. `getRelationshipType()` 은 `_relationshipType` 이 `null` 이면 private `createRelationshipType()` (`new RelationshipType(_typeName)`) 으로 채워 돌려줌. OOTB 예: emxWorkspaceFolderBase_mxJPO.java:1541-1543 (`open` 뒤 `getRelationshipType().getName()`), emxOrganizationBase_mxJPO.java:2346-2349 (`new DomainObject(rel.getFrom())`)
-:::
 
 ## 값 읽기
 
@@ -253,10 +241,6 @@ for (RelationshipWithSelect row : Relationship.getSelectRelationshipData(context
 - [getAttributeValues](#getattributevalues) 와 다른 서버 호출 (`open`) 을 씁니다. 받는 정보의 차이와 `flag` 의 뜻은 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
 - `BusinessObject.getAttributes(context)` 와 달리 `AttributeList` 를 바로 돌려줍니다.
 
-::: info 근거
-eMatrixServletRMI.jar `Relationship` 바이트코드. `select(Context, StringList, boolean)` 은 `bosRelationship.select(session, getObjectId(context), selects.toStringArray(), substitute)` 결과로 `RelationshipWithSelect`. `select(Context, String)` 과 `select(Context, String...)` 은 `true` 를 넘김. `select(Context, String, boolean)` 은 `StringList.create(select)` 로 부른 뒤 `getSelectData(select)`. 가변 인자 형태는 `getSelectData()` (`Map`) 의 `values()` 를 `StringList` 로. `RelationshipWithSelect.getSelectData(String)` 은 `getSelectHolder().getSelectData(String)` (`matrix.util.ObjectWithSelectDataHolder`, 없는 키는 `""`). `getSelectRelationshipData` 여섯 형태는 `(Context, StringList, StringList, DateFormat, boolean)` 으로 모임: `RelationshipQueryParams.getParams().setIds(ids).setSubstitute(b).setSelectStatements(selects).exec(context)` 의 `RelationshipQueryIterator` 를 `RelationshipWithSelectList` 로 모으고 닫음. 반복자는 `nextIdPage()` 로 id 를 `QueryParamsBase` 의 기본 `_pageSize` (1000) 개씩 꺼내 `bosInterface.getSelectRelationshipData` 를 부름. `DateFormat` 인자는 읽지 않음. `String[]` 형태 가운데 `(Context, String[], StringList)` 는 `DateFormatUtil.NO_DATE_FORMAT` 과 `true`, `boolean` 을 받는 형태는 `NO_DATE_FORMAT` 과 그 값, `DateFormat` 을 받는 형태는 그 `DateFormat` 과 `true` 를 넘기고, 폐기 표시가 없는 `(Context, StringList, StringList)` 와 `(…, boolean)` 은 `String[]` 로 바꿔 폐기 형태를 부름. `getAttributeValues(Context, StringList, boolean)` 은 `bosRelationship.getAttributeValues(session, getName(), names, b)`. `(Context, String)` 은 `true`, `(Context, StringList)` 와 `(Context)` 는 `false`, `(Context)` 와 `(Context, boolean)` 은 빈 `StringList`. 이름 하나 형태는 결과 크기가 0 이면 `MatrixException`. `getAttributes(Context)` 는 `getAttributes(context, false)` → `bosRelationship.open(session, getName(), b)` 의 `attributes` 로 `AttributeList`. OOTB 예: emxProgramMigrationRelationshipConversion_mxJPO.java:54-55 (`select(context, SELECT_NAME)`), emxEffectivityFrameworkBase_mxJPO.java:394 (`getSelectRelationshipData(context, new String[] {relId}, selects).getElement(0)`), emxPartMarkupBase_mxJPO.java:5795-5797 (`open` 없이 `getAttributeValues(context, StringList)`), emxInboxTaskBase_mxJPO.java:4240-4242 (`getAttributes(context)`)
-:::
-
 ## 값 바꾸기
 
 관계 속성을 바꾸는 메서드입니다. 데이터를 바꿉니다. 관계 id 만 있을 때는 `DomainRelationship.setAttributeValue(context, relId, name, value)` 가 간단합니다 ([관계 수정](/jpo/api/write#관계-수정)).
@@ -300,10 +284,6 @@ new Relationship(relId).setAttributes(context, attrs);
 
 - 메서드 몸체가 `return` 하나입니다. `setAttributes` 뒤에 불러도 되지만 부르지 않아도 결과가 같습니다.
 
-::: info 근거
-eMatrixServletRMI.jar `LatticeObject.setAttributeValue(Context, String, String)` 은 `AttributeList.create(name, value)` 로 `setAttributes`. `AttributeList.create(Object...)` 는 키나 값이 `null` 이면 `IllegalArgumentException`. `Relationship.setAttributes(Context, AttributeList)` 는 항목마다 `bosAttrLiteSt` 를 만들어 `bosRelationship.setAttributeValues(session, getName(), ...)` 한 번. `Relationship.update(Context)` 는 `return` 하나. xerinfra.jar `DomainRelationship.setAttributeValue(Context, String, String)` 은 `new Attribute(new AttributeType(name), value)` 하나를 담은 `AttributeList` 로 `setAttributes` 를 부르고 예외를 `FrameworkException` 으로 감쌈. `Attribute(AttributeType, String)` 은 `StringList.createNotNull(value)` 라서 `null` 은 빈 목록. OOTB 예: emxRouteBase_mxJPO.java:1152-1156 (`open`, `setAttributes`, `update`, `close`), emxNotificationUtilBase_mxJPO.java:1924 (`setAttributes`)
-:::
-
 ## 삭제
 
 ### remove
@@ -318,10 +298,6 @@ eMatrixServletRMI.jar `LatticeObject.setAttributeValue(Context, String, String)`
 - `flag` 의 뜻은 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
 - 관계 id 로 끊을 때는 보통 `DomainRelationship.disconnect(context, relId)` 를 씁니다 ([연결 끊기](/jpo/api/delete#연결-끊기)).
 
-::: info 근거
-eMatrixServletRMI.jar `Relationship.remove(Context)` → `remove(context, false)` → `bosRelationship.Remove(session, getName(), flag)`. OOTB 예: emxLibraryCentralClassificationUsageBase_mxJPO.java:106-107 (`new Relationship(relId)` 뒤 `remove`)
-:::
-
 ## 조건으로 찾기
 
 ### query
@@ -335,10 +311,6 @@ eMatrixServletRMI.jar `Relationship.remove(Context)` → `remove(context, false)
 | `Relationship.query(context, relPattern, vaultPattern, where, limit, selects, orderBy)` <Badge type="warning" text="폐기" /> | `relPattern`: 관계 이름이나 패턴. `vaultPattern`: vault 패턴. `where`: 조건식. `limit`: 최대 개수 (`short`). `selects`: select 목록 (`StringList`). `orderBy`: 정렬할 select 목록 (`StringList`) | `RelationshipWithSelectList`. 찾은 관계마다 `RelationshipWithSelect` |
 
 - 인자를 서버 호출 (`queryRelationshipData`) 하나에 그대로 넘깁니다.
-
-::: info 근거
-eMatrixServletRMI.jar `Relationship.query(Context, String, String, String, short, StringList, StringList)` 는 `bosInterface.queryRelationshipData(session, relPattern, vaultPattern, where, selects, limit, orderBy)` 의 `objects` 로 `RelationshipWithSelectList`. 폐기 표시 있음. OOTB 예: emxOrganizationBase_mxJPO.java:2938 (`Relationship.query`), emxENCActionLinkAccessBase_mxJPO.java:1345 (`"query connection type $1 where $2 select $3 dump"`)
-:::
 
 ## 다루지 않은 메서드
 

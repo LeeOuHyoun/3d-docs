@@ -2,10 +2,6 @@
 
 숫자 입력(`SpinBox`, `Slider`), 여러 값 입력(`SelectionChips`, `SelectionChipsEditor`), 찾기 막대(`Find`), 파일 선택(`FilePicker`) 컨트롤의 사용법입니다. 모두 `DS/Controls/Abstract` 를 상속하므로 만들기, 속성 읽고 쓰기, 이벤트 받기는 [WebUX 컨트롤 공통 사용법](/controls/webux-controls#공통-사용법) 과 같습니다. 속성 전체 표는 [입력 컨트롤 API](/controls/api/input-controls) 에 있습니다.
 
-::: info 근거
-Controls.js (2025, 2026) 의 SpinBox (`_preEditValue`, `_applyValue`, `_getValidatedValue`, `_modifyValue`, `_callCustomValidator`, 키 맵), Slider (`_preEditValue`, `_getValidatedSingleValue`, `handleEvents`), ColoredSlider, GradientSlider, SelectionChips (`addChip`, `removeChip`, `selectChip`, 끌어 놓기 함수), SelectionChipsEditor, Find (`_launchFindOnRelatedWidget`, 키 처리), FilePicker (`_preEditValue`, drop 처리), AbstractDecorator, CustomizableDecorator, CustomizableDecoratorItems (`assets/CustomizableDecoratorItems.json`), DecoratorManager, SpinBoxDecorator, Knob, Switch, SmartInput. Core.js 의 BaseComponent (`init`, `setProperties`), WebUXComponents (속성 setter). 호출부: 2DAnnotation, CATWebUXPreferences, AuthGenericCommands, 3DPlay2DExperience, ENO3DView, ENXMeetingMgmt, ENOProjectMgmtCommonComponents, IssueComponents, ENXHistoryUX, ENOUserGroupMgmt, ENOXEngineer, CollectionView, ParameterizationSkeleton, WebVisuGLTFCommands
-:::
-
 | 모듈 | 용도 | 앱 사용 파일 수 | 비고 |
 | --- | --- | --- | --- |
 | `DS/Controls/SpinBox` | 숫자 입력칸 + 증감 버튼 | 38 | 단위, 범위, 자릿수 |

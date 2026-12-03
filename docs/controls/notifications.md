@@ -4,10 +4,6 @@
 
 샘플: [03_feedback.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/ControlsSample/03_feedback.html)
 
-::: info 근거
-Notifications.js 의 NotificationsManagerAbstract (addNotif, modifyNotif, 이력 200 건), NotificationsManagerMessages (_completeOptions), NotificationsManagerUXMessages, NotificationsManagerViewOnScreenInstance (setNotificationManager, 표시 / 사라짐 타이머, 쌓기), NotificationsManagerViewOnScreen. CoreBase.js 의 WUXNotificationsOnScreenFadeOutPolicy. Core/wux.css 의 `.wux-notification-screen`. 호출부: CAT3DWInfraUI, CfgBaseUX. `level: "error"` 767 건, `"success"` 177 건, `"info"` 140 건, `"warning"` 136 건
-:::
-
 ## 기본 사용
 
 ```js

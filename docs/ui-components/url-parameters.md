@@ -2,10 +2,6 @@
 
 command 의 `href` 는 프레임워크 JSP 에 URL 파라미터로 화면을 지시합니다. 이 페이지는 JSP 별로 파라미터를 모읍니다. "사용" 은 프로젝트 MQL 정의(command, menu, column, field 의 `href` / `range`)에서 나온 횟수입니다.
 
-::: info 근거
-각 JSP 의 `emxGetParameter(request, "...")` / `requestMap.get("...")`: `3dspace/common/emxIndentedTable.jsp`, `emxTable.jsp`, `emxForm.jsp`, `emxCreate.jsp`, `emxCreateProcess.jsp`, `emxPortal.jsp`, `emxPortalDisplay.jsp`, `emxTree.jsp`, `emxNavigator.jsp`, `emxFullSearch.jsp`. `emxIndentedTable.jsp` 는 대부분을 `indentedTableBean.init(...)` 에 넘기므로 `framework.jar` 의 `UITableIndented.class` / `UITableCommon.class` 문자열 상수와 `emxToolbarJavaScript.jsp`, `scripts/emxUIFreezePane.js` 로 확인. 사용 횟수: `mql/06.command` ~ `11.portal` 의 `href` 를 node 스크립트로 집계
-:::
-
 샘플: [01_command_menu.mql](https://github.com/LeeOuHyoun/3d-docs/blob/main/UIComponentSample/01_command_menu.mql) (command href 의 URL 파라미터)
 
 ## 공통

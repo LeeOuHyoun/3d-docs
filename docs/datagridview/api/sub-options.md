@@ -14,10 +14,6 @@ new DataGridView({
 });
 ```
 
-::: info 근거
-DataGridView.js 의 DataGridView publishedProperties (`sortOptions`, `rowGroupingOptions`, `treeNodeCellOptions`, `customViewsOptions`, `filterViewOptions`, `deleteOptions`) 와 각 키를 읽는 코드 (`_preEditSortModel`, 삭제 키 처리 등), CollectionView.js 의 `selectionBehavior` 기본값.
-:::
-
 ## selectionBehavior
 
 | 옵션.키 | 타입 | 기본값 | 값 | 설명 |

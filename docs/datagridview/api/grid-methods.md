@@ -14,10 +14,6 @@ const info = grid.getCellInfosAt(grid.getActiveCellID());
 grid.ensureNodeModelVisible(doc.getRoots()[10], false, true);
 ```
 
-::: info 근거
-DataGridView.js 의 `DS/DataGridView/DataGridView`, CollectionView.js 의 `DS/CollectionView/CollectionView` 함수 정의. 2026 에서도 같은 이름으로 쓸 수 있습니다 (일부는 CollectionView 로 옮겨졌지만 그리드에서 부르는 방법은 같음).
-:::
-
 ## 먼저 알아 둘 것: cellID 와 rowID
 
 | 이름 | 뜻 | 얻는 방법 |
@@ -288,7 +284,3 @@ loadRows().then(function (rows) {
 | <code>reapplySortModel()</code> | - | 지금 `sortModel` 로 다시 정렬. 행을 추가하거나 값을 바꾼 뒤 순서를 다시 맞출 때 |
 | <code>reapplyRowGrouping()</code> | - | 지금 그룹 설정으로 다시 묶음. 묶은 뒤 추가한 행은 자동으로 그룹에 들어가지 않으므로 이때 부름 ([행 그룹핑](/datagridview/row-grouping#예제-9-행을-추가한-뒤-다시-묶기)) |
 | <code>getFilterViewManager()</code> | 필터 화면 관리 객체 | 사용자 정의 필터 화면 등록 (`registerFilterView`) 에 사용 ([필터](/datagridview/api/filter)) |
-
-::: info 근거
-DataGridView.js 의 buildDefaultContextualMenu / getCustomViewsManager / loadCustomViews / showCustomViewsDialog / showModelMassUpdateDialog (`_buildMassUpdateDialogAttributes`) / generatePrintableViewHTML / openPrintableViewWindow / reapplySortModel / reapplyRowGrouping / setCellInEdition / isCellSelected / isCellActive / getColumnsXSO, CollectionView.js 의 registerReusableCellContent / reuseCellContent / buildStatusBar / getCellsXSO / isCellInEdition.
-:::
