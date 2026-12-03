@@ -39,7 +39,7 @@ Tweakers.js 의 GeneratedToolbar, TweakerFunction, TypeEnums. Utilities.js 의 a
 | `e.context.executionContext` | 생성자의 `executionContext` |
 | `e.context.toolbar` | 툴바 |
 | `e.context.nodeModel` | 클릭된 항목 |
-| `e.context.value` | 항목의 현재 값. 함수 버튼이면 `value` 에 넣은 함수 자신 |
+| `e.context.value` | 항목을 처음 그릴 때의 값. 값이 바뀌어도 그대로입니다 ([경고](/datagridview/toolbar#함수-인자-e)). 함수 버튼이면 `value` 에 넣은 함수 자신 |
 
 ### 함수 버튼
 
@@ -113,7 +113,7 @@ Tweakers.js 의 GeneratedToolbar, TweakerFunction, TypeEnums. Utilities.js 의 a
 | `onNodeLiveUpdate` | 타이핑할 때마다 | `(nodeModel, 입력값)` |
 | `onViewFocus` / `onViewBlur` | 항목 포커스 / 해제 | `(nodeModel)` |
 
-값은 `nodeModel.getAttributeValue('data')` 로 읽습니다. 모듈 형태(`{ module, func }`)로 넣으면 버튼 콜백과 같은 `e.context` 를 받습니다.
+값은 `nodeModel.getAttributeValue('data')` 로 읽습니다. 모듈 형태(`{ module, func }`)로 넣으면 버튼 콜백과 같은 `e.context` 를 받고, 값은 `e.context.value` 가 아니라 `e.context.nodeModel.getAttributeValue('data')` 로 읽습니다.
 
 ::: warning onNodeUpdate 는 값이 바뀔 때만 오지 않습니다
 샘플에서 검색창을 숨기면(`visibleFlag: false`) 값은 그대로인데 `onNodeUpdate keyword = ab` 가 다시 옵니다. `onNodeUpdate` 에서 검색을 실행하는 코드라면 이전 값과 비교해서 같으면 건너뜁니다.
