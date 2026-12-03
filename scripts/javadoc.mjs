@@ -242,7 +242,7 @@ const readDocs = (api) => {
         } else {
           const text = cells[1] || ''
           for (const m of text.matchAll(PARAM)) {
-            const value = m[2].trim()
+            const value = m[2].trim().replace(/\.?\s*나머지는 위와 같음\.?$/, '')
             for (const name of m[1].match(/[A-Za-z_$][\w$]*/g)) row.params[name] = SAME.test(value) && prev ? prev.params[name] || value : value.replace(/\.$/, '')
           }
           const note = text.replace(PARAM, '').trim()

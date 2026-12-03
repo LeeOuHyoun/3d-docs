@@ -221,7 +221,7 @@ xerinfra.jar `PersonUtil.getMemberOrganizations(Context, String)`: 캐시 `membe
 | --- | --- | --- |
 | `PersonUtil.getActiveSecurityContext(context)` | 없음 | `String`. `context.getRole()` 에서 앞의 `ctx::` 를 뗀 값 |
 | `PersonUtil.getActiveOrganization(context)` | 없음 | `String`. 그 보안 컨텍스트의 조직 이름. 보안 컨텍스트가 없거나 못 찾으면 `""` |
-| `PersonUtil.getActiveProject(context)` | 없음 | `String`. 그 보안 컨텍스트의 협업공간 이름. 위와 같음 |
+| `PersonUtil.getActiveProject(context)` | 없음 | `String`. 그 보안 컨텍스트의 협업공간 이름. 보안 컨텍스트가 없거나 못 찾으면 `""` |
 
 | `context.getRole()` | `getActiveSecurityContext` 결과 |
 | --- | --- |
@@ -478,7 +478,7 @@ String searchVaults = VaultUtil.getSearchVaultPattern(context);
 | --- | --- |
 | `PersonUtil.getDefaultVault(context)` | 안에서 `context.getVault().getName()` 을 그대로 부름 |
 | `PersonUtil.getSearchVaults(context, boolean, option)` | 안에서 `VaultUtil.getSearchVaultPattern(context)` 를 그대로 부름. 두 인자는 쓰지 않음 (OOTB 는 `ALL_VAULTS` 같은 값을 넘기지만 결과가 같음) |
-| `PersonUtil.getSearchDefaultVaults(context)` | 위와 같음 |
+| `PersonUtil.getSearchDefaultVaults(context)` | 안에서 `VaultUtil.getSearchVaultPattern(context)` 를 그대로 부름 |
 | `VaultUtil.getSearchVaults(context)` | 같은 값을 `,` 로 잘라 `List` 로 |
 | `VaultUtil.getVaults(context)` | 모든 vault 의 `name`, `description` (`MapList`). vault 마다 열어 설명을 읽음 |
 | `VaultUtil.getLocalVaults(context)` | `list server * select active` 로 활성 서버의 vault 를 모음. 서버가 없으면 모든 vault |

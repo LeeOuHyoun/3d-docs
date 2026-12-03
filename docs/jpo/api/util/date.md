@@ -215,7 +215,7 @@ xerinfra.jar `eMatrixDateFormat.getFormattedDisplayDateTime(Context, String, boo
 | 쓸 메서드 | 넘기는 값 | 돌려받는 것 |
 | --- | --- | --- |
 | `eMatrixDateFormat.getFormattedInputDate(context, value, tz, locale)` | `value`: 사용자 화면 형식의 날짜. `DateFormat.getDateInstance(getEMatrixDisplayDateFormat(), locale)` 로 읽음 (`Locale.US` `MEDIUM` 이면 `Nov 23, 2026`). `tz`, `locale`: [시간대와 Locale](#시간대와-locale-얻기) | `String`. DB 입력 형식 (`M/d/yyyy hh:mm:ss a`) 의 문자열 |
-| `eMatrixDateFormat.getFormattedInputDateTime(context, date, time, tz, locale)` | `date`: 위와 같음. `time`: `2:30:00 PM` 처럼 시:분:초 AM/PM | `String`. 위와 같음 |
+| `eMatrixDateFormat.getFormattedInputDateTime(context, date, time, tz, locale)` | `date`: 사용자 화면 형식의 날짜. `time`: `2:30:00 PM` 처럼 시:분:초 AM/PM | 위와 같음 |
 
 - 날짜만 받는 형태는 시간을 정오 (`12:00:00 PM`) 로 채웁니다. 사용자 시간대의 그날 정오를 서버 시간대로 옮긴 값이 됩니다.
 - 시간대 설정 (`preference_TimeZone`) 이 있으면 `tz` 대신 그 시간대로 읽습니다.

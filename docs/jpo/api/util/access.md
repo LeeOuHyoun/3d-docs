@@ -95,7 +95,7 @@ xerinfra.jar `DomainAccess.createObjectOwnership(Context, String, String, String
 | 쓸 메서드 | 넘기는 값 | 돌려받는 것 |
 | --- | --- | --- |
 | `DomainAccess.createObjectOwnership(context, objectId, personId, access, comment)` | `personId`: 사람의 Person 객체 id ([Person 객체 id](/jpo/api/util/person)). 나머지는 [위](#조직-협업공간과-공유) 와 같음 | `void` |
-| `DomainAccess.createObjectOwnership(context, objectId, personId, access, comment, replace, pushContext)` | `replace`: 위와 같음. `pushContext`: `true` 면 슈퍼유저로 실행하고 끝나면 되돌림 | `void` |
+| `DomainAccess.createObjectOwnership(context, objectId, personId, access, comment, pushContext, replace)` | **`pushContext` 가 `replace` 앞**. `pushContext`: `true` 면 슈퍼유저로 실행하고 끝나면 되돌림. `replace`: `true` 면 같은 항목이 이미 있을 때 권한을 바꿈 | `void` |
 
 ```java
 String personId = PersonUtil.getPersonObjectID(context, "gdhong");
@@ -109,12 +109,12 @@ DomainAccess.createObjectOwnership(context, objectId, personId, "Read", DomainAc
 
 | 메서드 | 쓰지 않는 이유 |
 | --- | --- |
-| `DomainAccess.createObjectOwnership(context, objectId, personId, access, comment, replace)` | `pushContext` 없는 형태. 위 7 개 인자 형태가 `false` 일 때 이것을 부름 |
+| `DomainAccess.createObjectOwnership(context, objectId, personId, access, comment, replace)` | `pushContext` 없는 형태. 위 7 개 인자 형태가 안에서 이것을 부름 |
 | `DomainAccess.createObjectOwnership(context, new String[] {objectId, personId, access, comment})` | 배열로 넘기는 형태. 안에서 같은 일 |
 | `DomainAccess.createObjectOwnership(context, objectId, "", userName + "_PRJ", access, comment)` | 결과가 같음. 사람 이름을 이미 알 때 Person 조회를 한 번 줄임 |
 
 ::: info 근거
-xerinfra.jar `DomainAccess.createObjectOwnership(Context, String, String, String, String)` 과 `(…, boolean)`: `DomainObject.newInstance(context, personId).getInfo(context, "name") + "_PRJ"` (recipe `\u0001_PRJ`) 를 협업공간, `null` 을 조직으로 `createObjectOwnership(context, objectId, null, 이름_PRJ, access, comment, replace)`. `(…, boolean, boolean)` 은 마지막이 참이면 `ContextUtil.pushContext` 뒤 6 개 형태를 부르고 `popContext` (예외 때도). `(Context, String[])` 은 길이가 4 일 때만 같은 일. OOTB 예: emxDomainAccessBase_mxJPO.java, emxProgramCentralUtilBase_mxJPO.java
+xerinfra.jar `DomainAccess.createObjectOwnership(Context, String, String, String, String)` 과 `(…, boolean)`: `DomainObject.newInstance(context, personId).getInfo(context, "name") + "_PRJ"` (recipe `\u0001_PRJ`) 를 협업공간, `null` 을 조직으로 `createObjectOwnership(context, objectId, null, 이름_PRJ, access, comment, replace)`. `(…, boolean, boolean)` 은 첫 `boolean` 이 참이면 `ContextUtil.pushContext` 뒤, 둘째 `boolean` 을 넘겨 6 개 형태를 부르고 `popContext` (예외 때도). `(Context, String[])` 은 길이가 4 일 때만 같은 일. OOTB 예: emxDomainAccessBase_mxJPO.java, emxProgramCentralUtilBase_mxJPO.java
 :::
 
 ## 다른 객체의 권한 물려받기
