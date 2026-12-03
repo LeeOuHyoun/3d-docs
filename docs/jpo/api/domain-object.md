@@ -15,7 +15,7 @@ enovia2025 `3dspace/WEB-INF/lib/xerinfra.jar` 의 `DomainObject` class 파일을
 | 항목 | 내용 |
 | --- | --- |
 | 패키지 | `com.matrixone.apps.domain` (xerinfra.jar) |
-| 상속 | `matrix.db.BusinessObject` 를 상속. `promote`, `demote`, `open`, `close` 같은 메서드는 여기서 옴 |
+| 상속 | `matrix.db.BusinessObject` 를 상속. `promote`, `demote`, `open`, `close` 같은 메서드는 여기서 옴 ([BusinessObject 메서드 사양](/jpo/api/business-object)) |
 | 구현 | `DomainConstants`, `DomainSymbolicConstants`, `ImageHolder`. 그래서 `DomainObject.SELECT_NAME` 처럼 상수를 바로 씀 |
 | 예외 | 대부분 `FrameworkException` (`matrix.util.MatrixException` 의 하위 클래스). 몇몇은 `Exception`, `MatrixException` |
 

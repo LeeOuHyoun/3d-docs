@@ -15,6 +15,8 @@ enovia2025 `jpo/` 바로 아래 `*_mxJPO.java` 1,615 개에서 호출 수를 세
 | [객체 삭제, 연결 끊기](/jpo/api/delete) | 객체 지우기, 관계 끊기 |
 | [유틸리티](/jpo/api/utilities) | 인자, 문자열, 목록, 이름 변환, MQL, 사용자, 날짜, 화면 문자열 |
 | [DomainObject 메서드 사양](/jpo/api/domain-object) | `DomainObject` 에 선언된 메서드 전부 (폐기 메서드와 대체 포함), 샘플 `XX_DomainObjectApi` |
+| [BusinessObject 메서드 사양](/jpo/api/business-object) | `DomainObject` 가 상속하는 `BusinessObject` 의 자주 쓰는 메서드 (폐기 형태와 대체 포함), 샘플 `XX_BusinessObjectApi` |
+| [Relationship 메서드 사양](/jpo/api/relationship) | `DomainRelationship` 이 상속하는 `Relationship` 의 자주 쓰는 메서드 (폐기 형태와 대체 포함), 샘플 `XX_RelationshipApi` |
 
 ## 먼저 알아 둘 다섯 가지
 
