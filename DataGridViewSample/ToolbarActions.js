@@ -11,7 +11,8 @@
  *   e.context.executionContext : 툴바를 만든 DataGridView 인스턴스 (grid.setToolbar 를 호출한 객체)
  *   e.context.toolbar          : 툴바 인스턴스
  *   e.context.nodeModel        : 클릭/변경된 툴바 항목
- *   e.context.value            : 툴바 항목의 현재 값 (검색창 문자열, 콤보 선택값 등)
+ *   e.context.value            : 툴바 항목을 처음 그릴 때의 값. 값이 바뀌어도 그대로라서 쓰지 않는다.
+ *                                바뀐 값(검색창 문자열, 콤보 선택값)은 e.context.nodeModel.getAttributeValue('data') 로 읽는다.
  */
 define('DS/DataGridViewSample/ToolbarActions', ['DS/TreeModel/TreeNodeModel'], function (TreeNodeModel) {
   'use strict';
@@ -85,22 +86,25 @@ define('DS/DataGridViewSample/ToolbarActions', ['DS/TreeModel/TreeNodeModel'], f
     /* 검색창(onNodeUpdate) : 값이 확정(Enter/포커스 이동)되면 호출된다. */
     // #region search
     searchByPartNo: function (e) {
-      currentKeyword = e.context.value || '';
+      currentKeyword = e.context.nodeModel.getAttributeValue('data') || '';
       applyRowVisibility(e.context.executionContext);
     },
     // #endregion search
 
     /* 상태 콤보(onNodeUpdate) : 콤보 값이 바뀌면 호출된다. */
     filterByStatus: function (e) {
-      currentStatus = e.context.value || '전체';
+      currentStatus = e.context.nodeModel.getAttributeValue('data') || '전체';
       applyRowVisibility(e.context.executionContext);
     },
 
-    /* [새로고침] 버튼 : 검색 조건 초기화 후 모든 행 표시 (툴바 입력칸에 남은 글자는 그대로 둔다) */
+    /* [새로고침] 버튼 : 검색창과 상태 콤보를 처음 값으로 되돌린다.
+       updateNodeModel 로 값을 바꾸면 각 항목의 onNodeUpdate(searchByPartNo, filterByStatus) 가 불려 행 표시도 다시 적용된다. */
+    // #region resetView
     resetView: function (e) {
-      currentKeyword = '';
-      currentStatus = '전체';
-      applyRowVisibility(e.context.executionContext);
+      const toolbar = e.context.toolbar;
+      toolbar.updateNodeModel('searchPartNo', { grid: { data: '' } });
+      toolbar.updateNodeModel('statusFilter', { grid: { data: '전체' } });
     }
+    // #endregion resetView
   };
 });

@@ -62,7 +62,32 @@ DataGridView.js 의 setToolbar, Tweakers.js 의 GeneratedToolbar. 호출부: ENO
 | `e.context.executionContext` | 툴바를 만든 DataGridView (`grid.setToolbar` 를 호출한 객체) |
 | `e.context.toolbar` | 툴바 |
 | `e.context.nodeModel` | 클릭되거나 값이 바뀐 툴바 항목 |
-| `e.context.value` | 툴바 항목의 현재 값 (검색어, 콤보 선택값 등) |
+| `e.context.value` | 툴바 항목을 처음 그릴 때의 값 (아래 경고) |
+
+::: warning 바뀐 값은 e.context.value 가 아니라 nodeModel 에서 읽습니다
+모듈 형태(`{ module, func }`)의 `onNodeUpdate` 에서 `e.context.value` 는 값이 바뀌어도 처음 값에 머뭅니다. 샘플 콤보를 `승인`, `작업중` 으로 바꿔도 `전체` 가 옵니다. 바뀐 값은 `e.context.nodeModel.getAttributeValue('data')` 로 읽습니다. (2025, 2026 동일. Tweakers.js 의 GeneratedToolbar 가 `e.context` 를 만들 때 값이 다르면 처음 만든 `e.context` 를 그대로 돌려줌)
+:::
+
+## 콤보 값 읽기와 초기화
+
+툴바 항목을 `id` 로 찾아 `getAttributeValue('data')` 로 읽고, `updateNodeModel` 로 값을 넣습니다. 검색창(입력칸)도 같습니다.
+
+```js
+const toolbar = grid.getToolbar();
+const status = toolbar.getNodeModelByID('statusFilter').getAttributeValue('data'); // '승인'
+toolbar.updateNodeModel('statusFilter', { grid: { data: '전체' } });                // 처음 값으로
+```
+
+- `id` 는 `entries` 에 적은 `id` 입니다. 모르면 콘솔에서 `grid.getToolbar().items.getRoots().map(n => n._ID)` 로 봅니다.
+- 읽은 값은 콤보 목록(`possibleValues`)의 값 그대로입니다. `value` 없이 만든 콤보는 고르기 전까지 `undefined` 입니다.
+- `updateNodeModel` 은 화면의 콤보 글자도 바로 바꾸고, 그 항목의 `onNodeUpdate` 를 부릅니다.
+- 값은 `{ grid: { data } }` 로 넘깁니다. `{ value }` 는 2025 에서 반영되지 않습니다 (2026 은 반영).
+
+샘플의 새로고침 버튼은 검색창과 콤보를 처음 값으로 되돌립니다. 행 표시는 두 항목의 `onNodeUpdate`(`searchByPartNo`, `filterByStatus`)가 다시 적용합니다.
+
+<<< @/../DataGridViewSample/ToolbarActions.js#resetView{js}
+
+툴바 항목 전체를 처음 JSON 으로 다시 만들려면 [updateModel](/tweakers/generated-toolbar#추가와-삭제) 을 씁니다.
 
 ## 선택된 행 다루기
 

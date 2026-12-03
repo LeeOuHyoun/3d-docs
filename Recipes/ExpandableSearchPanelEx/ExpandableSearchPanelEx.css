@@ -87,6 +87,14 @@ div.espx-label > * {
   min-width: 0;
 }
 
+.espx-date-end {
+  flex: 1 1 140px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
 .espx-date-separator {
   flex: none;
   padding: 0 2px;
