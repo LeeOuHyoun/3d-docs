@@ -4,12 +4,6 @@
 
 샘플: [05_editors.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/TweakersSample/05_editors.html)
 
-::: info 근거
-Tweakers.js 의 TweakerBase (`_preEditValue`, `_applyMinValue`, possibleValues 검사), TweakerString / TweakerNumber / TweakerDate / TweakerBoolean / TweakerEnum / TweakerFunction / TweakerURLObject / TweakerColor 와 각 VIEW_MODULES, StringViewModules 의 ComboBox, `assets/typeTemplates.json`, `assets/defaultTypeRepresentations.json`.
-앱에서 쓰는 빈도: 클래스 이름은 앱 파일 76개 중 TypeRepresentationFactory 26개, TweakerString 6개, TweakerNumber / TweakerDate / TweakerBoolean 각 4개, TweakerEnum / TweakerColor 각 2개, TweakerFunction / TweakerURLObject 0개. 타입 이름은 webapps 앱 .js 에서 `typeRepresentation: "이름"` 또는 `typePath: "이름"` 으로 쓴 파일 수가 string 119, functionIcon 77, boolean 38, url 30, datetime 26, integer 18, number 13, color 12, date 8, customEnumMember 7, multilineString 7, customBoolean 6, progress 4 입니다.
-샘플은 원본 webapps 파일을 로컬에서 띄워 실행 확인 (3DSpace 서버에서는 미확인).
-:::
-
 ## 한눈에 보기
 
 | 편집기 | 만드는 법 (샘플) | value | 자주 쓰는 옵션 |

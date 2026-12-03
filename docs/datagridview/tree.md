@@ -4,10 +4,6 @@
 
 샘플: [06_tree.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/06_tree.html)
 
-::: info 근거
-TreeModel.js 의 TreeNodeModel 생성자 (`children` 값에 따른 `_expandState`), addChild / remove / expand / preExpandDone / hasChildren / getNodeDepth, TreeDocument 의 `useAsyncPreExpand` 처리와 onPreExpand, DataGridView.js 의 `_subscribeToPreExpand` (펼치는 동안 로딩 표시). 호출부: ENXNav, FolderEditor, IssueManagement, ENXHistoryUX.
-:::
-
 ## 하위 행 만들기
 
 `children` 에 TreeNodeModel 배열을 넣거나, 만든 뒤에 `addChild` 로 붙입니다. 두 방법의 결과는 같습니다.

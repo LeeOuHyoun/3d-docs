@@ -4,10 +4,6 @@ ENOVIA webapps 의 JavaScript 는 모두 AMD 모듈(`define` / `require`)입니�
 
 이 페이지는 "모듈 이름이 어느 파일이 되는지" 와 "묶음 파일" 을 설명합니다. 플러그인은 [플러그인](/amd/plugins), 경로 함수는 [WebappsUtils](/amd/webapps-utils) 에 있습니다.
 
-::: info 근거
-AmdLoader/AmdLoader.js (RequireJS `version = "2.1.11"`, DS 래퍼, `pluginDS` / `i18n` / `css` / `text` 플러그인), WebappsUtils/WebappsUtils.js, 각 폴더의 `.<폴더>.index.mk` 빌드 기록. 폴더 통계: enovia2025 webapps 1,659 폴더 중 `<폴더>/<폴더>.js` 가 있는 폴더 1,493 개 (그 파일 하나뿐인 폴더 1,387 개). 2026 의 AmdLoader.js 는 2025 와 같음
-:::
-
 ## 모듈 이름과 파일
 
 | 모듈 이름 | 읽는 파일 | 설정 |

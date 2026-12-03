@@ -11,10 +11,6 @@ DataGridView 화면을 만들 때 되풀이되는 처리(행 넣기와 바꾸기
 
 소스: [DataGridViewUtils.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/DataGridViewUtils.js) ([전체 소스](#전체-소스))
 
-::: info 근거
-Recipes/DataGridViewUtils.js 와 그 안에서 부르는 원본 함수. Controls.js 의 `DS/Controls/Abstract` `_preBuildView` (그리드 DOM 에 넣는 `dsModel`, `wux-controls-abstract` 클래스), UIKIT.js 의 `DS/UIKIT/Mask` (mask / unmask, `.masked` 클래스). CollectionView.js 의 selectNodeModel, ensureNodeModelVisible, addEventListener, getActiveCellID, `_applyHeight` (그리드 루트의 `position: absolute`). DataGridView.js 의 getNodeModelAt, getAsCSV, setNodeModelValue, DataGridViewLayout.setColumnVisibleFlag, `sortModel`. TreeModel.js 의 TreeDocument (withTransactionUpdate, empty, onPreExpand, setFilterModel, setUseChangeTransactionMode, acceptChanges) 와 TreeNodeModel (생성자, addChild, `_addChildNode`, updateOptions, setAttribute, remove, show / hide, getChangeStates, getNodeSource). Selection.js 의 XSO.onChange. 동작은 2025, 2026 원본 webapps 를 내 PC 에서 띄워 함수 39개를 모두 실행해 확인했습니다 ([확인 상태](#확인-상태)).
-:::
-
 ## 불러오기
 
 `DataGridViewUtils.js` 를 `<3DSpace>/webapps/Recipes/` 에 넣으면 모듈 이름이 `DS/Recipes/DataGridViewUtils` 가 됩니다 ([모듈 이름과 파일](/amd/#모듈-이름과-파일)). 화면 모듈의 의존성에 넣어 받습니다.

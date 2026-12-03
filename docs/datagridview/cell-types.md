@@ -48,10 +48,6 @@
 - `customEnumMember` (하나 선택 콤보)에 `allowMultipleValuesFlag` 를 주면 화면 표시는 되지만, 편집기가 하나만 고르는 콤보라서 편집하면 값이 배열이 아니라 문자열 하나로 바뀝니다 (로컬 실행 확인). 자세한 차이는 [편집기 종류별 사용법](/tweakers/editors).
 - 화면에 보이는 구분자는 `viewOptions.multipleValuesSeparator` 로 바꿉니다. 기본은 `|` 입니다.
 
-::: info 근거
-Tweakers.js 의 TweakerBase.getStringFromValue. 구분자 앞뒤에 항상 공백을 붙이므로 `','` 를 주면 `김철수 , 이영희` 로 표시됩니다.
-:::
-
 ## 버튼 그룹
 
 선택지가 적을 때 콤보 대신 씁니다. 라디오 버튼처럼 하나만 고릅니다.
@@ -84,10 +80,6 @@ Tweakers.js 의 TweakerBase.getStringFromValue. 구분자 앞뒤에 항상 공�
 
 데이터에 링크 값이 없어도 컬럼 함수 `getCellValue` 가 행 값을 가공해 링크 객체를 돌려주면 모든 행이 링크가 됩니다. 누르면 주소로 이동하거나(`url`) 함수를 부릅니다(`func`). (로컬 실행 확인)
 
-::: info 근거
-Tweakers.js 의 TweakerURLObject (`hyperlinkTarget` 기본값 `'_blank'`) 와 링크 보기의 setValue / 클릭 처리, DataGridView.js 의 셀 그리기 (`semantics.executionContext` 에 cellInfos 를 넣음), getAsCSV / `_getCellValueForExport` / `_getCellValueForSort`.
-:::
-
 <<< @/../DataGridViewSample/02_cellTypes.html#linkCell{js}
 
 링크 객체의 키입니다.
@@ -116,10 +108,6 @@ Tweakers.js 의 TweakerURLObject (`hyperlinkTarget` 기본값 `'_blank'`) 와 �
 - **HTML 로 그리기 (`allowUnsafeHTMLContent`)**: 링크를 한 줄에 하나씩 놓아야 할 때 씁니다. `url` 셀에는 그런 옵션이 없어서 셀 값을 HTML 로 그립니다 ([줄마다 하나씩 (HTML 로 그리기)](#줄마다-하나씩-html-로-그리기)).
 
 샘플: [18_multiLink.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/18_multiLink.html) (링크 객체 배열), [19_multiLinkHtml.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/19_multiLinkHtml.html) (HTML 로 줄마다)
-
-::: info 근거
-Tweakers.js 의 URLObjectViewModules: setValue (값이 배열이 아니면 `[값]` 으로 감싸고, 항목마다 `a.wux-tweakers-string-label` 과 그 사이 구분자 `span.wux-tweakers-string-pipe` 를 만듦), 클릭 처리 (누른 링크의 순번으로 `value[순번].func` 를 부름), setViewOptions (`multipleValuesSeparator || '|'`). 호출부: CompareWidget2 (`url` 컬럼에 여러 값과 `multipleValuesSeparator`).
-:::
 
 ### 두 방법 비교
 
@@ -195,10 +183,6 @@ getCellValueForCopy: function (cellInfos) {
 대신 컬럼에 `allowUnsafeHTMLContent: true` 를 주면 `getCellValue` 가 돌려준 글자를 HTML 로 그립니다. 문서마다 `<a>` 를 만들어 `<br>` 로 잇습니다. 링크를 눌렀을 때 문서를 열 수 있도록 링크마다 문서 id 를 `data-id` 로 넣어 둡니다. (로컬 실행 확인, 2025 · 2026)
 
 샘플: [19_multiLinkHtml.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/19_multiLinkHtml.html)
-
-::: info 근거
-DataGridView.js: 컬럼 옵션 `allowUnsafeHTMLContent` (기본 `false`) 를 `shouldCellAllowUnsafeHTMLContentAt` (기본은 컬럼 값을 돌려줌) 으로 읽어 셀의 `semantics.allowUnsafeHTMLContent` 로 넘김. Tweakers.js 의 TweakerBase formatHTMLValue (`true` 면 `innerHTML`, 아니면 글자로 넣음). CollectionView.js 의 찾기 (`allowUnsafeHTMLContent` 컬럼이면 찾는 글자를 escape 하고, 태그 안에서 맞은 위치는 뺌). Utilities.js 의 getUnsafeHTMLContentValueToApply (컬럼에 값을 주지 않았을 때만 localStorage `WebUX_XSS` 를 봄).
-:::
 
 셀 글자는 줄 높이를 행 높이에서 물려받습니다 (`.wux-tweakers-string { line-height: inherit }`). 그대로 두면 둘째 줄부터 셀 아래로 밀려 보이지 않으므로, 컬럼에 `className` 을 주고 줄 높이를 20px 로 정합니다. 셀에 넘치면 셀 안에서 스크롤하도록 `height: 100%` 와 `overflow: auto` 를 줍니다. `href` 없는 `<a>` 는 링크 모양이 없으므로 `url` 셀 링크와 같은 색과 커서를 줍니다.
 

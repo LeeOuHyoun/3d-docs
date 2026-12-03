@@ -4,12 +4,6 @@
 
 샘플: [04_customTweaker.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/TweakersSample/04_customTweaker.html)
 
-::: info 근거
-Tweakers.js 의 TweakerBase (publishedProperties, `_applyValue`, `_applyReadOnly`, `_createViewModule`, `_resolveViewModuleToApply`, `onChange` / `onPreEdit` / `onPostEdit` / `onCancelEdit`, `computeContentSize`), baseViewModule (`setTweakerValue`, `inject`, `destroy`, `computeTweakerContentLength`), TypeRepresentationDirectory.registerTemplates / `_callOnTemplateRequired`. Utilities.js 의 WUXUWAUtils.inherit, Dom.addEventOnElement / isCurrentlyCalledFromUIInteraction, Utils.dynamicRequire. DataGridView.js 의 셀 편집기 생성(`readOnly: !isCellInEdition`)과 change / liveChange 처리(`setModelAt`). 호출부: EPSSchematicsUI tweakers (BigInt, String, JSON, ValueTypeCombo ...) 와 EPSSchematicsUITypeTemplates.json, CfgVariantEffectivityEditor (TweakerTristate), SpecGridView UWAObjectTemplate, WAfrTweakers, ENOChgGovernanceUX (TweakerExpandInput).
-
-샘플은 원본 webapps 파일을 로컬에서 띄워 실행 확인 (3DSpace 서버에서는 미확인).
-:::
-
 ## 구조
 
 편집기 하나는 네 조각으로 이루어집니다.

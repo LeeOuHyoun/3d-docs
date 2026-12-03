@@ -2,11 +2,6 @@
 
 [편집기 종류별 사용법](/tweakers/editors) 에 없는 편집기(기간, 물리량, 배열, 벡터, 파일, 객체 ...)와 Tweakers 안의 보조 모듈입니다. 모든 편집기가 물려받는 공통 속성, 메서드, 이벤트(`value`, `readOnly`, `change` ...)는 [Tweaker API](/tweakers/api/tweaker) 에 있고 여기서는 다시 적지 않습니다.
 
-::: info 근거
-Tweakers.js (2025 / 2026) 의 TweakerDuration, DurationViewModules, TweakerAbstractMagnitude, AbstractMagnitudeViewModules, TweakerRange, TweakerVector, TweakerFile, TweakerImage, TweakerBlob, TweakerMultiRep, TweakerArray, TweakerObjectBase, TweakerObject, TweakerUWAObject, TweakerWUXAbstract, TweakerVariant, TweakerParameter, TweakerLayout, TweakerTreeNodeModel, TweakerParentTreeNodeModel, TypeEnums, TypeUtils, TweakerUtils, TypeRepresentationDirectory, StringViewModules, URLObjectViewModules, 2026 의 TweakerViewUtils. `assets/typeTemplates.json`, `assets/defaultTypeRepresentations.json`. DataGridView.js 의 셀 편집기 생성부 (`context = "inlinedTemplate"`).
-호출부: 클래스 이름은 앱 파일 중 TypeEnums 8개, TweakerBlob 3개 (VCXWebGUI, ENOProjectMgmtCommonComponents, XSRCommonComponents), TypeUtils 2개 (DataGridView, WUXAutoComplete), StringViewModules 2개 (TweakersEx, EPSSchematicsUI), TweakerArray 1개 (DocumentCreateNew), TweakerVector 1개 (VCXWebGUI), TweakerUtils / URLObjectViewModules 각 1개 (TweakersEx). 타입 이름은 `layout` 7개, `image` 4개 (ENXNav, ENOXAlternateSubstitute 등), `file` 2개 (DocumentCommonInfra 등), `object` 2개 (CollectionView, Tree) 이고 `dateRange`, `duration`, `magnitude`, `array`, `vector3` 를 쓰는 앱 파일은 없습니다.
-:::
-
 ## 한눈에 보기
 
 그리드 셀은 타입의 `inlinedTemplate` 을 쓰고 (DataGridView 가 `context: 'inlinedTemplate'` 으로 만듦), `factory.generateView` 는 기본으로 `stdTemplate` 을 씁니다. 그래서 같은 타입 이름이라도 그리드와 단독 화면의 모양이 다를 수 있습니다.

@@ -2,10 +2,6 @@
 
 3DSpace 의 화면 글자(다국어)와 동작 설정은 대부분 `.properties` 파일에 있습니다. 코드는 키 이름으로 값을 읽습니다.
 
-::: info 근거
-`properties/` 폴더 4,677 개 파일 (언어 접미사와 `Native` 를 뗀 기본 이름 431 개, 그중 `StringResource` 165 개), `emxSystem.properties`, `emxFrameworkCustom.properties`, `emxFrameworkStringResource*.properties`, `3dspace/WEB-INF/web.xml`, `3dspace/common/emxReloadCache.jsp`. 코드 쪽: `jpo/` 의 `EnoviaResourceBundle.getProperty` 3,942 건, `i18nNow.getI18nString` 209 건, `FrameworkProperties.getProperty` 148 건, `MessageUtil.getMessage` 155 건
-:::
-
 샘플: [MyPartTrigger_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/TriggerSample/MyPartTrigger_mxJPO.java) (문자열 리소스 키 읽기)
 
 ## 두 종류

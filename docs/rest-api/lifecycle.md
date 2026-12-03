@@ -2,14 +2,6 @@
 
 위젯에서 객체의 state(성숙도)를 바꾸고(promote / demote), 갈 수 있는 state 를 보여 주고, 새 revision 을 만들고(개정), 소유자를 넘기는 방법입니다. OOTB 성숙도 창을 그대로 띄우는 길과 REST 를 직접 부르는 길이 있습니다. state 가 바뀔 때 서버에서 도는 트리거는 [라이프사이클과 promote](/trigger/lifecycle), state 정의는 [Policy](/schema/policy) 에 있습니다.
 
-::: info 근거
-- webapps (2025): LifecycleCmd/LifecycleCmd.js (`MaturityCmd`, `ReviseCmd`, `CommandBase`, `CommandMgr.executeCmd`, `SelectionUtil._createSelObj4Node`, `MessageMediator`), MaturityWidget/MaturityWidget.js (`_changeMaturity`, `_getMaturityGraph`, `_showNotification`, `_refresh`), ChangeMaturityWidget/ChangeMaturityWidget.js (`setStateUI`, `_changeMaturity`, `_getMaturityState`), ReviseWidget/ReviseWidget.js (`_executeRevise`, `reviseServiceRequest`), LifecycleServices/LifecycleServices.js (`LifecycleServicesSettings`, `LifecycleServices`, `LifecycleAlert`, `Refresh`), LifecycleControls `EditPropDialog`, ENOCollabSharingCmds `ChangeCommandBase`, NewBranchWidget/NewBranchWidget.js (`notificationTimeout`)
-- REST 호출부: ENONextGenFilterUX (`_onSetMaturity`, `_initMaturityStateGraph`, `_reviseFilter`, `_changeOwner`), DELWKOModelServices / DELPPWModelServices (`syncMaturity`, `getCurrentStates`), FolderEditor / TeachersBookmarkEditor (`transferOwnership`), DocumentCommands (`V2/Actions/Maturity`, `NewRevision`), DocumentCommonInfra, DMUPersistence, ENOChgServices (`promoteChangeAction`, `getStatesAttributes`), IPClassifyUXUtil, IssueServices, ENOXVersionExplorerModelWebServices
-- OOTB 명령 호출부: `new MaturityCmd().executeAsync([{ physicalid }])` ENXMeetingMgmt, ENXDecisionMgmt, ENORouteMgmt, RouteWebAppUX, DocumentCommands / `executeCompactViewAsync` ENOXEngineer, ENOChgGovernanceUX, IssueManagement / `begin()` ENONextGenFilterUX, ENOXCADTemplate
-- 서버: 3dspace/WEB-INF/lib 의 DSLCRestWebServices.jar, ENOLifecycleWebServices.jar 클래스 상수 문자열 (`DSLCCAAWebServiceBase`, `MaturityCAAWebservices`, `VersionCAAWebservices`, `TransferCAAWebServices`, `CAAWebServicesUtil`, `ApplicationConfig`, `MaturityResource`, `ReviseResource`, `LifecycleServices_ChangeMaturity_*`), properties/emxENOLifecycleServicesStringResource.properties. 소유자 넘기기 응답: `TransferCAAWebServices.changeOwnership_CAA` 바이트코드 (항목 `Status` 로 200 / 207 / 400 을 고르고, 200 일 때만 `results` 로 감쌈)
-- 집계: 모듈 문자열이 나오는 폴더 수 `LifecycleServicesSettings` 46, `LifecycleServices` 35, `MaturityCmd` 24, `LifecycleAlert` 21, `MessageMediator` 16. 파일 수 `app_initialization(` 46, `getSecurityContextPromise(` 27, `executeAsync(` 13, `executeCompactViewAsync(` 3. 2026 은 enovia2026_webapps 의 같은 폴더와 비교
-:::
-
 샘플: [LifecycleSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/LifecycleSample.html) (physicalid 로 상태 그래프 읽기 → 갈 수 있는 state 골라 promote / demote → 결과와 오류 표시, dslc getNextStates / changeState, 개정, 소유자 넘기기, OOTB 성숙도 창 / 작은 성숙도 표시 / 개정 창 / 소유자 변경 창). 3DDashboard 에서만 동작합니다.
 
 ## 고르는 기준

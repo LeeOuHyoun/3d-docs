@@ -11,10 +11,6 @@ title: 보조 함수 모음 (DialogUtils)
 
 소스: [DialogUtils.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/DialogUtils.js) ([전체 소스](#전체-소스))
 
-::: info 근거
-Recipes/DialogUtils.js 와 그 안에서 부르는 원본. Windows.js 의 Window.close (`close` 이벤트를 낸 뒤 `autoCloseFlag` 면 `destroy()`), Dialog 의 표준 단추 (`Ok` 는 Enter, `Cancel` 은 Esc 에 연결, 단추를 눌러도 저절로 닫히지 않음), `width` / `height` 를 주지 않으면 내용에 맞춤, ImmersiveFrame.destroy (안의 창까지 정리). OOTB 호출부: 2025 의 ENX* / ENO* 앱 묶음 179개에서 이름으로 찾은 `new WUXDialog` 45곳(10개 앱)이 모두 `modalFlag: true` 와 `immersiveFrame` 을 줍니다. 그중 삭제 · 확인을 묻는 19곳은 16곳이 500 × 200 이고 14곳이 `Ok` + `Cancel` 단추입니다 (ENXMeetingMgmt, ENXDecisionMgmt, ENOUserGroupMgmt, ENXESignConfigApp). 목록 창의 크기와 틀 정리는 ENOSubscriptionMgmt 의 내 구독 목록 다이얼로그를 따랐습니다. 동작은 2025, 2026 원본 webapps 를 내 PC 에서 띄워 확인했습니다 ([확인 상태](#확인-상태)).
-:::
-
 ## 불러오기
 
 `DialogUtils.js` 를 `<3DSpace>/webapps/Recipes/` 에 넣으면 모듈 이름이 `DS/Recipes/DialogUtils` 가 됩니다 ([모듈 이름과 파일](/amd/#모듈-이름과-파일)). 화면 모듈의 의존성에 넣어 받습니다.

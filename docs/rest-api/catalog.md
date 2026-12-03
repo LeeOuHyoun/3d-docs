@@ -7,10 +7,6 @@ enovia2025 webapps 의 `.js` 에서 찾은 3DSpace REST 경로입니다. 공통 
 - **계열**: A = 업무 객체(Foundation 형식, `data[].dataelements`), B = ds 서비스(`member[]`). [두 가지 계열](/rest-api/#두-가지-계열) 참고.
 - 경로의 `{id}` 는 대부분 physicalid 입니다.
 
-::: info 근거
-`grep -o "resources/v1/modeler/[^\"' ]*"` 결과 299 건 (서비스 43 종), 그 밖의 `resources/...` 문자열 집계. 메서드는 경로 앞뒤 10~25 행의 `method:`, `type:`, `.GET(` 등을 집계. 2026 은 enovia2026_webapps 같은 방식
-:::
-
 샘플: [WidgetSample.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WidgetSample.js) (modeler/pno/person), [02_drag_drop.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/EventsSample/02_drag_drop.html) (v2/e6w/service/ObjectInfo)
 
 ## 공통 / 사용자

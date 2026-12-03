@@ -8,10 +8,6 @@
 | 문구 | `MySlackMessage` | 제목 한 줄 + 항목 줄 + 바로가기 링크. 문구는 properties |
 | 업무 알림 | `MyRequestSlackNotifier` | 받을 사람을 찾아 문구를 만들고 발송 class 를 부름 |
 
-::: info 근거
-프로젝트 `src/` 의 slack 패키지 (발송 class, 문구 class, 업무 알림 class 1 개), `resources/custom/` 의 Slack 문구 properties 와 설정 properties 의 `slack.*` 키, 업무 알림을 부르는 JPO 1 곳 (지금은 주석 처리). class 이름과 문구는 일반적인 이름으로 바꿔 적었습니다
-:::
-
 ## 설정
 
 [설정 로더](/server-java/#설정-로더) 가 읽는 properties 에 둡니다.

@@ -4,10 +4,6 @@
 
 샘플: [WidgetSample.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WidgetSample.js) 의 `getSpaceUrl`, `loadSecurityContexts`
 
-::: info 근거
-i3DXCompass/i3DXCompass.js 의 `DS/i3DXCompass/i3DXCompassServices` (`getServiceUrl`), WidgetServices/WidgetServices.js (`__getServiceUrlAsync`, `SecurityContextServices`), BksStandalone, DELPPWServices (pno/person 응답 처리), ENOCharacteristicsApp/utils (RequestUtil, PlatformDataProvider). 호출 횟수: `x3dPlatformId` 1,060 건 / 291 파일, `pno/person?current=true` 41 건, `pno/person/getsecuritycontext` 38 건
-:::
-
 ## 한눈에
 
 ```js

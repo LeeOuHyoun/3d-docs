@@ -2,10 +2,6 @@
 
 색을 고르는 컨트롤(ColorPicker, ColorChooser, ColorPalette, ColorCanvas, ColorEditors), 시간 선택판(TimeChooser), 막대 표시(Gauge, Timeline), 툴팁 화면(Tooltip 과 2026 의 툴팁 뷰, UserCard)을 다룹니다. 속성, 이벤트, 메서드 전체는 [API](/controls/api/display-controls) 에 있습니다.
 
-::: info 근거
-Controls.js (2025, 2026) 의 ColorPicker (`_preEditValue`, `_applyValue`, `_createPopup`), ColorChooser (`buildColorChooserView`, `_applyValue`, `_applyHsvValue`, `_handleEvents`), ColorPalette (`_addSwatches`, `_applyValue`), ColorCanvas, ColorEditors, TimeChooser (`_preEditValue`, `_applyMode`, `_setHours`), Gauge (`_setValue`, `_constraintValue`, `_buildScaling`), Timeline (`init`, `_play`, `setValue`, `getValue`), Tooltip (`show`, `hide`, `_setInitialTimer`), TooltipLoader, 2026 의 AbstractTooltipView, StandardTooltipView, RichUserTooltipView, UserCard, BaseCard. Utilities.js 의 `DS/Utilities/Color` (`hexToRgb`, `rgbToHex`, `isValidColorString`, `compareColorStrings`, `addAlphaComponentToHex`). Core.js 의 BaseComponent (`init`, advancedSetter), TooltipManager, TooltipLoader, 2026 TooltipUtils. Tweakers.js 의 TweakerColor. 호출부: MePreferencesUIBuilder, 2DAnnotation, ParameterizationSkeleton, SocialGlobe (ColorPicker), SearchControlCenter, TagNavigator, StudioUIActorModelWeb (ColorChooser, ColorPalette), SmartInputs, DMUControls (Gauge), SIMAnimationWebUI, VCXWebTimeline (Timeline), GEOMSCommands, DELWebInfrastructure (Tooltip)
-:::
-
 ## 색상 값 형식
 
 색 컨트롤의 `value` 는 모두 문자열이지만 형식이 조금씩 다릅니다.

@@ -9,10 +9,6 @@
 
 둘 다 **동기 호출**입니다. `publish` 가 끝나기 전에 구독 함수가 모두 실행됩니다.
 
-::: info 근거
-CoreEvents/CoreEvents.js (ModelEvents 1~220행, Events 223행~). 호출부: 3DPlayExperienceModule (`WUX.Events.subscribe`), CfgConfigurationRevisionUX (`cfgRevActionEvents.publish`), Selection/Selection.js (XSO 가 내부에서 ModelEvents 사용)
-:::
-
 샘플: [01_pubsub.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/EventsSample/01_pubsub.html) (Events, ModelEvents 호출 순서와 전파)
 
 ## Events (전역)

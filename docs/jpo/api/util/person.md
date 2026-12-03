@@ -2,10 +2,6 @@
 
 로그인 사용자와 그 Person 객체, 회사와 조직, 보안 컨텍스트 (`역할.조직.협업공간`), 역할, vault 를 알아내는 메서드입니다. 예제의 `part` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다. 로그인 사용자 정보를 다루는 배경은 [현재 사용자](/jpo/utils#현재-사용자) 에 있습니다.
 
-::: info 근거
-xerinfra.jar (`PersonUtil`, `VaultUtil`, `FrameworkUtil`, `DomainAccess`), pnocommon.jar (`com.matrixone.apps.common.Person`), eMatrixServletRMI.jar (`matrix.db.Context`) class 파일 (javap) 기준. 건수는 OOTB JPO 에서 센 호출 수: `context.getUser()` 659, `Person.getPerson(` 218, `PersonUtil.getPersonObjectID(` 215, `PersonUtil.getFullName(` 150, `PersonUtil.hasAssignment(` 48, `PersonUtil.getSearchVaults(` 46, `PersonUtil.getAssignments(` 34, `PersonUtil.getPersonObject(` 28, `PersonUtil.getUserCompanyId(` 20, `PersonUtil.getDefaultOrganization(` 19, `PersonUtil.getActiveSecurityContext(` 19, `PersonUtil.getActiveProject(` 16, `PersonUtil.getActiveOrganization(` 12, `PersonUtil.getDefaultSecurityContext(` 12, `PersonUtil.getUserRoles(` 12, `PersonUtil.getDefaultVault(` 10, `PersonUtil.getPersonFromRole(` 9, `PersonUtil.isVPLMAdmin(` 8, `FrameworkUtil.getProjectGroupAssignees(` 8, `PersonUtil.getDefaultProject(` 7, `PersonUtil.getEmail(` 4, `PersonUtil.getMemberOrganizations(` 4, `PersonUtil.hasAnyAssignment(` 4, `PersonUtil.getProjects(` 3, `PersonUtil.getSecurityContextsNames(` 2
-:::
-
 샘플: [XX_UtilPerson_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/util/XX_UtilPerson_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 한눈에 보기
@@ -49,10 +45,6 @@ String user = context.getUser();
 | --- | --- |
 | `Person.getPerson(context).getName()` | Person 객체를 찾아 열고 이름을 읽음. 같은 값을 서버를 거쳐 얻음 |
 
-::: info 근거
-eMatrixServletRMI.jar `Context.getUser()` 는 `getSession().getUserName()`. xerinfra.jar `PersonUtil` 의 사용자를 받지 않는 형태 (`getPersonObjectID(Context)`, `getPersonObject(Context)`, `getFullName(Context)`, `getEmail(Context)`, `getAssignments(Context)`, `getDefaultSecurityContext(Context)`, `getMemberOrganizations(Context)`) 는 모두 `context.getUser()` 로 사용자를 받는 형태를 부름. `hasAssignment` 는 `getAssignments(context)` 를 씀
-:::
-
 ## Person 객체 id
 
 사용자 이름으로 그 사람의 Person 객체 (타입 `Person`) id 를 얻습니다. 사람과 연결하거나 [사람과 공유](/jpo/api/util/access) 할 때 넘깁니다.
@@ -75,10 +67,6 @@ String personId = PersonUtil.getPersonObjectID(context, context.getUser());
 | --- | --- |
 | `Person.getPerson(context, user).getObjectId()` | 안에서 `getPersonObjectID` 로 id 를 얻은 뒤 객체를 열기까지 함 |
 | `PersonUtil.getPersonObject(context, user).getObjectId()` | 같은 캐시로 id 를 얻어 `DomainObject` 를 열기까지 함 |
-
-::: info 근거
-xerinfra.jar `PersonUtil.getPersonObjectID(Context, String)`: `getTenantPersonMap(context, user)` (static `_TENANT_PERSONS` 에서 테넌트, 사용자로 꺼낸 `HashMap`) 의 `id` 가 비었으면 `getPersonObject(context, user).getObjectId(context)` 를 넣어 둠. 실패하면 `EnoviaResourceBundle.getProperty(context, "emxFrameworkStringResource", locale, "emxFramework.PersonUtil.Error_NoPersonBOFound")` 와 사용자 이름을 이은 문구 (recipe `\u0001\u0001`) 로 `FrameworkException`. `getPersonObject(Context, String)` 은 캐시가 비었으면 `MqlUtil.mqlCommand(context, "temp query bus $1 $2 $3 limit 1 select $4 dump $5", Person 타입, user, "*", "id", "|")` 결과를 `|` 로 잘라 마지막 칸을 id 로 씀. properties/emxFrameworkStringResource.properties (`Error: No person business object found with name ==`)
-:::
 
 ## Person 객체의 값 읽기
 
@@ -107,10 +95,6 @@ String companyName = (String) info.get(companySelect);
 | `PersonUtil.getPersonObject(context, user)` | 같은 일 (같은 캐시의 id 로 `DomainObject` 를 만들어 엶). OOTB 28 건 |
 | `Person.getPerson(context, user, false)` | `false` 면 캐시 없이 `temp query bus` 로 찾음. 결과는 같음 |
 | `PersonUtil.getPersonProperty(context, user, key)` | 이름과 달리 Person 객체를 읽지 않음. 서버 메모리에 담아 둔 값 (`id`, `full name`, `Email` ...) 만 꺼내고 없으면 `null` |
-
-::: info 근거
-pnocommon.jar `Person.getPerson(Context)` → `getPerson(context, context.getUser())`. `getPerson(Context, String)`: `PersonUtil.getPersonObjectID(context, user)` → `new Person(id)` → `open(context)`, 실패하면 `EnoviaResourceBundle.getProperty(context, "emxPersonOrgModelStringResource", 세션 언어, "emxComponents.Person.NoPersonObject")` 로 `FrameworkException`. `getPerson(Context, String, boolean)` 은 `false` 면 `temp query bus $1 $2 $3 limit $4 select $5 dump $6` 로 찾음. xerinfra.jar `PersonUtil.getPersonObject(Context, String)` 은 `new DomainObject(id)` 를 `open`. `getPersonProperty(Context, String, String)` 은 `getTenantPersonMap(context, user).get(key)` 만 함. properties/emxPersonOrgModelStringResource.properties (`Error: No person business object found.`)
-:::
 
 ## 화면에 보이는 이름
 
@@ -142,10 +126,6 @@ String ownerName = PersonUtil.getFullName(context, owner);
 | --- | --- |
 | `Person.getDisplayName(context, user)` | 안에서 `PersonUtil.getFullName(context, user)` 를 그대로 부름 |
 
-::: info 근거
-xerinfra.jar `PersonUtil.getFullName(Context, String)` 은 `EnoviaResourceBundle.getProperty(context, "emxFramework.FullName.Format")` 를 private `getFullName(Context, String, String)` 에 넘김. private 형태: `user` 가 비면 `""`. 캐시 `full name` 이 비었으면 `mqlCommand(context, "temp query bus $1 $2 $3 limit 1 select $4 $5 $6 dump $7", Person 타입, user, "-", "id", "attribute[First Name]", "attribute[Last Name]", "|")`, 결과를 `|` 로 잘라 형식의 `<First Name>` 에 5 번째, `<Last Name>` 에 6 번째, `<User Name>` 에 2 번째 칸을 `String.replace`. 결과가 비면 `user`. pnocommon.jar `Person.getDisplayName(Context, String)` → `PersonUtil.getFullName`. properties/emxSystem.properties:2419 (`emxFramework.FullName.Format=<First Name> <Last Name>`)
-:::
-
 ## 메일 주소
 
 | 쓸 메서드 | 넘기는 값 | 돌려받는 것 |
@@ -160,10 +140,6 @@ String mail = PersonUtil.getEmail(context, part.getInfo(context, DomainConstants
 - Person 객체의 속성이 아니라 사용자 (admin person) 의 `email` 을 읽습니다: `list user <user> select isaperson dump` 가 `TRUE` 일 때만 `print person <user> select email dump`. 결과는 서버 메모리에 담아 둡니다. OOTB 는 Person 의 `Email Address` 속성이 바뀔 때 이 캐시를 고칩니다 (emxPersonBase_mxJPO.java).
 - 실패하면 `FrameworkException` 인데, 문구는 이름 이야기인 `emxFramework.PersonUtil.Error_GetPersonFullName` (`Error: Unable to get Person Full Name.`) 입니다. 메일 문제로 읽지 않게 주의합니다.
 - 메일 보내기는 [메일, 알림](/jpo/api/util/mail) 을 봅니다.
-
-::: info 근거
-xerinfra.jar `PersonUtil.getEmail(Context, String)`: 캐시 `Email` 이 비었으면 `mqlCommand(context, "list user $1 select $2 dump", user, "isaperson")` 가 `TRUE` (대소문자 무시) 일 때 `mqlCommand(context, "print Person $1 select $2 dump", user, "email")`, `null` 이면 `""` 로 넣어 둠. `TRUE` 가 아니면 캐시 값 (없으면 `null`) 을 돌려줌. 예외는 `emxFramework.PersonUtil.Error_GetPersonFullName` 문구. `getEmail(Context)` 는 `context.getUser()` 가 비면 `""`
-:::
 
 ## 회사
 
@@ -189,10 +165,6 @@ String companyName = DomainObject.newInstance(context, companyId).getInfo(contex
 | `PersonUtil.getCompanyNameFromCompanyID(context, companyId)` | 회사 객체 id 가 아니라 회사의 `Company ID` 속성 값으로 찾음 (`attribute[Company ID] ==값`). 결과가 1 개가 아니면 예외. OOTB 에 객체 id 를 넘기는 곳이 있음 (emxChangeBase_mxJPO.java) |
 | `FrameworkUtil.getOrganization(context, bo, rel)` | 관계 `rel` 의 from 객체를 열어 `BusinessObject` 로 돌려주는 일반 메서드. OOTB 미사용 |
 
-::: info 근거
-xerinfra.jar `PersonUtil.getUserCompanyId(Context)` 는 `getPersonObject(context).getInfo(context, "to[" + relationship_Employee + "].from.id")` (recipe `to[\u0001].from.id`). `getCompanyNameFromCompanyID(Context, String)` 은 static `_companyMap` 에 없으면 `DomainObject.findObjects(context, TYPE_COMPANY, "*", "-", "*", "*", "attribute[Company ID] ==" + 값, false, [name])`, 1 건이 아니면 `"Many companies with same CompanyID " + 값` 으로 `FrameworkException`. pnocommon.jar `Person.getCompanyId(Context)` 는 `getCompany(context)` 가 `Person.SELECT_COMPANY_ID` (`to[Employee].from.id`) 로 만든 `Company` 의 id. `FrameworkUtil.getOrganization(Context, BusinessObject, String)` 은 `to[rel].from.id` 를 읽어 `new BusinessObject(id)` 를 open / close
-:::
-
 ## 소속 조직
 
 사람이 Member 관계로 들어 있는 조직 (회사, 부서 ...) 객체 id 목록입니다.
@@ -209,10 +181,6 @@ String[] orgIds = PersonUtil.getMemberOrganizations(context, context.getUser());
 - 결과를 서버 메모리에 담아 두고, 다음부터는 **그 배열 자체** 를 돌려줍니다. 받은 배열의 값을 바꾸지 않습니다.
 - 관계 이름이 심볼릭 이름이 아니라 `Member` 로 박혀 있습니다.
 
-::: info 근거
-xerinfra.jar `PersonUtil.getMemberOrganizations(Context, String)`: 캐시 `memberorganization` 이 없으면 `new DomainObject(getPersonObjectID(context, user)).getInfoList(context, "to[Member].from.id")` 를 `String[]` 로 옮겨 넣어 두고 돌려줌. `user` 가 `null` 이거나 비면 캐시 값 (없으면 `null`)
-:::
-
 ## 지금 보안 컨텍스트
 
 로그인 사용자가 지금 일하는 보안 컨텍스트 (`역할.조직.협업공간`, [형식](/rest-api/security-context#형식)) 와 그 조직, 협업공간입니다. 새 객체의 조직, 협업공간을 정하거나 권한을 판단할 때 씁니다.
@@ -221,7 +189,7 @@ xerinfra.jar `PersonUtil.getMemberOrganizations(Context, String)`: 캐시 `membe
 | --- | --- | --- |
 | `PersonUtil.getActiveSecurityContext(context)` | 없음 | `String`. `context.getRole()` 에서 앞의 `ctx::` 를 뗀 값 |
 | `PersonUtil.getActiveOrganization(context)` | 없음 | `String`. 그 보안 컨텍스트의 조직 이름. 보안 컨텍스트가 없거나 못 찾으면 `""` |
-| `PersonUtil.getActiveProject(context)` | 없음 | `String`. 그 보안 컨텍스트의 협업공간 이름. 위와 같음 |
+| `PersonUtil.getActiveProject(context)` | 없음 | `String`. 그 보안 컨텍스트의 협업공간 이름. 보안 컨텍스트가 없거나 못 찾으면 `""` |
 
 | `context.getRole()` | `getActiveSecurityContext` 결과 |
 | --- | --- |
@@ -245,10 +213,6 @@ part.setPrimaryOwnership(context, project, organization);
 | --- | --- |
 | `context.getRole()` | 앞에 `ctx::` 가 붙은 원래 값. 위 메서드가 이것을 읽어 뗌 |
 | `PersonUtil.getActiveProjectTitle(context)` | 협업공간의 `Title` 속성 (비었으면 이름). 화면 표시용 |
-
-::: info 근거
-xerinfra.jar `PersonUtil.getActiveSecurityContext(Context)`: `context.getRole()` 이 비면 `""`, `ctx::` 로 시작하면 `substring(5)`, 아니면 그대로. `getActiveOrganization` / `getActiveProject` / `getActiveProjectTitle` 은 private `getPartOfActiveSecurityContext(context, 부분, title)`: 보안 컨텍스트가 비면 `""`, 아니면 `DomainObject.findObjects(context, type_SecurityContext, sc, "*", "*", "*", null, sc, true, selects, 0)` 의 첫 행에서 `from[Security Context Organization].to.name` / `from[Security Context Project].to.name` (title 이면 `...to.attribute[Title]`) 을 읽음. OOTB 예: emxAEFUtilBase_mxJPO.java
-:::
 
 ## 기본 보안 컨텍스트
 
@@ -281,10 +245,6 @@ if (UIUtil.isNotNullAndNotEmpty(defaultSc)) {
 | `PersonUtil.getDefaultSCRole(context, user)` | 역할 부분만 같은 방법으로 읽음 |
 | `DomainAccess.getDefaultProject(context)` | 이름과 달리 사용자의 기본 협업공간이 아님. 심볼릭 이름 `role_GLOBAL` 의 실제 이름을 돌려줌 |
 
-::: info 근거
-xerinfra.jar `PersonUtil.getDefaultSecurityContext(Context, String)`: `mqlCommand(context, "print $1 \"$2\" select $3 dump", "person", user, "property[preference_VPLMIntegVPLMContext].value")` 를 private `isValidSecurityContext(context, 값, user)` 가 참일 때만 돌려줌. private 형태는 값이 비면 거짓, `ctx::` 가 없으면 붙이고 (recipe `ctx::\u0001`), `mqlCommand(context, "print person $1 select $2 dump;", true, user, "assignment")` 를 `,` 로 잘라 들어 있는지 봄. 없으면 그룹으로 받은 보안 컨텍스트 (`assignment.roleassignment`) 도 봄. `getDefaultOrganization` / `getDefaultProject` / `getDefaultSCRole` 은 `getDefaultSecurityContext` 결과를 이름으로 `findObjects(context, type_SecurityContext, 이름, "*", "*", "*", null, 이름, true, ["from[관계].to.name"], 0)`, 첫 행의 값. `getDefaultSCValues` 는 세 select 를 한 번에. `DomainAccess.getDefaultProject(Context)` 는 `PropertyUtil.getSchemaProperty(context, "role_GLOBAL")` 만 돌려줌
-:::
-
 ## 가진 보안 컨텍스트 목록
 
 사용자가 고를 수 있는 보안 컨텍스트 전부와, 조직별 협업공간 목록입니다.
@@ -315,10 +275,6 @@ StringList projects = PersonUtil.getProjects(context, user, PersonUtil.getDefaul
 | `PersonUtil.isValidSecurityContext(context, sc)` | 로그인 사용자의 assignment 에 `ctx::` 를 붙인 그 이름이 있는지. OOTB 미사용 |
 | `PersonUtil.getProjectsWithTitleAndName(context, user, organization)` | `getProjects` 와 같은 검색에 Title 을 `\|` 로 이어 붙임. 화면 표시용 |
 
-::: info 근거
-xerinfra.jar `PersonUtil.getSecurityContextsNames(Context, String)`: `getPersonObject(context, user).getInfo(context, selects, selects)` 로 `from[Assigned Security Context].to.name`, `to[Group Member].from.from[Group Assigned Security Context].to.name` (recipe `from[\u0001].to.name`, `to[\u0001].from.from[\u0001].to.name`) 을 읽어 stream `flatMap` 후 `Collectors.toSet()` 을 `new StringList(new ArrayList(set))`. `getProjects` / `getOrganizations` 는 private `getSecurityContextSet` (같은 두 길로 `from[Security Context Project].to.name`, `from[Security Context Organization].to.name`, `from[Security Context Role].to.name` 과 두 Title 을 읽어 보안 컨텍스트마다 Map) 을 조직 / 협업공간으로 거르고 (비었으면 거르지 않음) 협업공간 / 조직 이름을 `toSet()`. `getSecurityContexts` 는 같은 Set 을 `MapList` 로. `hasSecurityContext` 는 `getSecurityContextsNames` 크기가 0 보다 큰지. OOTB 예: emxDomainAccessBase_mxJPO.java (`getProjects`), enoECMChangeOrderBase_mxJPO.java (`getSecurityContextsNames`)
-:::
-
 ## 역할을 가졌는지 확인
 
 로그인 사용자가 어떤 역할을 가졌는지 봅니다. 명령 표시, 접근 함수 (access function), 트리거의 권한 판단에 씁니다.
@@ -344,10 +300,6 @@ boolean isReviewer = PersonUtil.hasAnyAssignment(context, "role_MyTeamLeader,rol
 | --- | --- |
 | `PersonUtil.getAssignments(context).contains(role)` | 하위 역할을 보지 않음 |
 | `PersonUtil.isLoggedInUserCRorAdmin(context)` | 지금 보안 컨텍스트가 VPLMAdmin 이거나, 기본 보안 컨텍스트의 역할이 회사 대표 (`role_CompanyRepresentative`, `role_OrganizationManager`) 인지. 조직 관리용 |
-
-::: info 근거
-xerinfra.jar `PersonUtil.hasAssignment(Context, String)`: `getAssignments(context).contains(role)` 가 참이면 참, 아니면 `getChildrenUser(context, role)` 의 이름마다 `contains`. `getChildrenUser` 는 캐시 `childUsers` 가 없으면 `list user $1 select isarole dump` 가 `TRUE` 일 때 `getChildrenRole` (MQL `print role  $1 select child dump |`, 자식마다 재귀) 결과를 넣어 둠. `hasAnyAssignment(Context, String)` 은 `StringUtil.split(값, ",")` 의 항목마다 `PropertyUtil.getSchemaProperty(context, 항목)` 을 `hasAssignment` 에 넘김. pnocommon.jar `Person.hasRole(Context, String)` 은 `loadRoles` (`matrix.db.Person.getAssignments` 의 이름과 `RoleUtil.getParentRoles` 의 상위 역할, `print role|group <이름> select ancestor`) 에 들어 있는지. OOTB 예: emxMEPAltSubExtentionBase_mxJPO.java (`hasAnyAssignment`)
-:::
 
 ## 가진 역할 목록
 
@@ -375,10 +327,6 @@ StringList assignments = new StringList(PersonUtil.getAssignments(context, conte
 | `PersonUtil.getAssignmentsMap(context, user, assignments)` | 넘긴 이름마다 종류 (`role`, `group`, `org`, `projectgroup`) 를 단 Map. 종류를 나눌 때만 |
 | `Person.getRoleAssignments(context)` | 역할만, `ctx::` 를 빼고, 심볼릭 이름이 등록된 것만 |
 
-::: info 근거
-xerinfra.jar `PersonUtil.getAssignments(Context, String)`: 캐시 `assignment` 가 비었으면 `getUserRoles(context, user)` 를 넣고, 캐시의 `Vector` 를 그대로 돌려줌. `getUserRoles` → private `getUserAssignedRoles`: `new matrix.db.Person(user).open(context)`, `getAssignments(context)` 의 이름에 `getGroupAssignedSCRoles(context)` (`print person $1 select $2 $3 dump` 를 `context.getUser()` 로, `assignment.roleassignment`, `assignment.roleassignment.isaprojectgroup`) 를 더하고, 끝에 `Person.getName()`. `getAllUserAssignments` 는 `Set.addAll(UserList)` 뒤 Role 마다 `getAllParentRoles`. `getAssignmentsMap` 은 `print person $1 select assignment.isarole assignment.isagroup assignment.isaprojectgroup assignment.isanorg` 결과에서 이름마다 종류를 찾음. pnocommon.jar `Person.getRoleAssignments` 는 `ctx::` 가 아니고 `FrameworkUtil.getAliasForAdmin(context, "role", 이름, true)` 가 비지 않은 Role 만
-:::
-
 ## 보안 컨텍스트의 역할 확인
 
 보안 컨텍스트 문자열의 역할 부분이 관리자, 리더, 읽기 전용 같은 VPLM 역할인지 봅니다. 서버에 묻지 않고 글자 앞부분만 비교합니다.
@@ -402,10 +350,6 @@ boolean isReader = PersonUtil.isVPLMReader(context, sc);
 - 두 번째 인자는 사용자 이름이 아니라 보안 컨텍스트 문자열입니다. `ctx::` 가 붙은 `context.getRole()` 을 그대로 넘기면 늘 `false` 입니다. `getActiveSecurityContext` 나 `getDefaultSecurityContext` 결과를 넘깁니다. `null` 을 넘기면 `NullPointerException` 입니다.
 - OOTB 에는 `loggedInRole.contains(역할이름)` 으로 보는 곳도 있습니다 (emxAEFUtilBase_mxJPO.java). 글자 포함이라 조직, 협업공간 이름에 역할 이름이 들어 있어도 참이 됩니다. 위 메서드처럼 앞부분으로 봅니다.
 
-::: info 근거
-xerinfra.jar `PersonUtil.isVPLMAdmin(Context, String)` 등: `PropertyUtil.getSchemaProperty(context, 역할 심볼릭 이름)` 에 `.` 를 붙여 (recipe `\u0001.`) `sc.startsWith`. `isVPLMAdminInHostCompany(Context)` 는 `role_VPLMAdmin` 과 `role_CompanyName` 의 실제 이름으로 `\u0001.\u0001.Default` 를 만들어 `getActiveSecurityContext(context)` 와 `equals`. OOTB 예: emxJobBase_mxJPO.java (`isVPLMAdmin(context, PersonUtil.getActiveSecurityContext(context))`), emxExtendedHeaderBase_mxJPO.java (`getDefaultSecurityContext` 결과를 넘김)
-:::
-
 ## 역할을 가진 사람 목록
 
 그 역할을 가진 사람 모두에게 알림을 보내거나 담당자를 고를 때 씁니다.
@@ -420,10 +364,6 @@ StringList leaders = PersonUtil.getPersonFromRole(context, PropertyUtil.getSchem
 
 - 역할마다 `matrix.db.Role` 을 열어 하위 역할을 따라 내려가며 할당된 사용자 가운데 사람 (`matrix.db.Person`) 만 모읍니다. 하위 역할이 많으면 그만큼 서버에 갑니다. 캐시하지 않습니다.
 - 실패하면 `emxFramework.PersonUtil.Error_GetPersonFromRole` (`Error: Unable to get people from Role.`) 문구로 `FrameworkException` 입니다.
-
-::: info 근거
-xerinfra.jar `PersonUtil.getPersonFromRole(Context, String)`: `new Role(role).open(context)`, `hasChildren()` 이면 `getChildren()` 마다 자신을 재귀 호출해 없는 이름만 더함. `getAssignments(context)` 가운데 `instanceof matrix.db.Person` 인 이름을 없는 것만 더하고 `close`. OOTB 예: emxProgramCentralUtilBase_mxJPO.java
-:::
 
 ## 사용자 그룹의 사람 목록
 
@@ -450,10 +390,6 @@ for (Object o : members) {
 | --- | --- |
 | `FrameworkUtil.getPersonsMailListFromUserGroup(context, group)` | 안에서 위 메서드를 불러 사람 **이름** 을 쉼표로 이음. 이름과 달리 메일 주소가 아님 |
 
-::: info 근거
-xerinfra.jar `FrameworkUtil.getProjectGroupAssignees(Context, String)`: `isObjectId` 가 거짓이면 `mqlCommand(context, "temp query bus $1 $2 $3 select $4 dump $5", "Group Proxy", 값, "*", "id", "|")` 의 4 번째 칸을 id 로. `new DomainObject(id).getRelatedObjects(context, "Group Member", TYPE_PERSON, [name, id], null, false, true, 1, null, null)`, `Exception` 은 잡고 빈 `MapList`. `getPersonsMailListFromUserGroup` 은 결과의 `name` 을 `,` 로 이음. `isUserGroupObject` 는 `temp query bus $1 $2 $3 select $4 dump` (`type_GroupProxy`, 이름, `-`, `id`) 결과가 비지 않으면 참. OOTB 예: emxInboxTaskBase_mxJPO.java, emxRouteBase_mxJPO.java
-:::
-
 ## vault
 
 새 객체를 둘 vault 와 검색할 vault 입니다.
@@ -478,15 +414,11 @@ String searchVaults = VaultUtil.getSearchVaultPattern(context);
 | --- | --- |
 | `PersonUtil.getDefaultVault(context)` | 안에서 `context.getVault().getName()` 을 그대로 부름 |
 | `PersonUtil.getSearchVaults(context, boolean, option)` | 안에서 `VaultUtil.getSearchVaultPattern(context)` 를 그대로 부름. 두 인자는 쓰지 않음 (OOTB 는 `ALL_VAULTS` 같은 값을 넘기지만 결과가 같음) |
-| `PersonUtil.getSearchDefaultVaults(context)` | 위와 같음 |
+| `PersonUtil.getSearchDefaultVaults(context)` | 안에서 `VaultUtil.getSearchVaultPattern(context)` 를 그대로 부름 |
 | `VaultUtil.getSearchVaults(context)` | 같은 값을 `,` 로 잘라 `List` 로 |
 | `VaultUtil.getVaults(context)` | 모든 vault 의 `name`, `description` (`MapList`). vault 마다 열어 설명을 읽음 |
 | `VaultUtil.getLocalVaults(context)` | `list server * select active` 로 활성 서버의 vault 를 모음. 서버가 없으면 모든 vault |
 | `Person.getPerson(context).getVaultName(context)` | 로그인 vault 가 아니라 회사 객체의 vault |
-
-::: info 근거
-xerinfra.jar `PersonUtil.getDefaultVault(Context)` 는 `context.getVault().getName()`. `getSearchVaults(Context, boolean, String)`, `getSearchDefaultVaults(Context)` 는 `VaultUtil.getSearchVaultPattern(context)` 만 부름. `VaultUtil.getSearchVaultPattern`: `CacheUtil` 의 `isemxKweTypesBLExist` (없으면 `list program $1` 로 확인) 가 `true` 면 `JPO.invoke(context, "emxKweTypesBL", ..., "getSearchVaultsForType", ...)`, 결과가 `0` 이면 `""`, `0|` 로 시작하면 `|` 를 `,` 로. 비면 `MatrixException` 을 던져 잡고 `CacheManager.getValue(context, SEARCH_VAULTS, ...)` 를 `FrameworkUtil.join(..., ",")`. `getSearchVaults` 는 `split(",")` 의 `Arrays.asList`. `getVaults(Context)` 는 `Vault.getVaults(context, true, false)` 를 돌며 `open` / `getDescription` / `close`. pnocommon.jar `Person.getVaultName` → `getCompanyVaultName` → `getCompany(context).getVault()`. 로컬 실행: `VaultUtil` 은 static 초기화에서 `jakarta.servlet` 이 없어 `NoClassDefFoundError` 라 실행하지 않음
-:::
 
 ## 샘플 JPO
 

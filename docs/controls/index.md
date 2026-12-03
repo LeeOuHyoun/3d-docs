@@ -9,10 +9,6 @@
 
 샘플: [ControlsSample](https://github.com/LeeOuHyoun/3d-docs/tree/main/ControlsSample)
 
-::: info 근거
-Controls.js (Abstract, Button ...), Windows.js (Window, Dialog), UIKIT.js (Input, Modal, Mask ...), Notifications.js, Core.js 의 BaseComponent, UWA2/js/Controls/Abstract.js. 참조 파일 수: `DS/Controls/` 469, `DS/UIKIT/` 400, `DS/Windows/` 207, `DS/Notifications/` 119 (두 계열을 함께 쓰는 파일 175). DataGridView.js, Tweakers.js 는 `DS/Controls/*` 만 씁니다.
-:::
-
 ## 무엇을 쓸까
 
 | 하고 싶은 일 | 권장 | 대안 (UIKIT) | 문서 |

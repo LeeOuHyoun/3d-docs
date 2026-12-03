@@ -2,10 +2,6 @@
 
 JPO 에서 객체를 읽고 쓰는 일은 거의 `DomainObject` 와 `DomainRelationship` 으로 합니다. 무엇을 읽을지는 **select 문자열** (`name`, `attribute[Title]`, `from[EBOM].to.id` ...) 로 정합니다.
 
-::: info 근거
-jpo 폴더 호출 수: `DomainObject.newInstance(` 3,957, `.getInfo(` 3,707, `.getRelatedObjects(` 1,756, `.setAttributeValue(` 1,020, `DomainRelationship.connect(` 562, `DomainObject.findObjects(` 418, `DomainObject.getInfo(` (여러 id) 383, `.getInfoList(` 312. 시그니처는 xerinfra.jar 의 `DomainObject`, `DomainRelationship`, `MapList`, eMatrixServletRMI.jar 의 `StringList` class 파일 기준
-:::
-
 샘플: [XX_MyPartUI_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/XX_MyPartUI_mxJPO.java) (getRelatedObjects, getInfo, setAttributeValue)
 
 ## 클래스 관계
@@ -37,10 +33,6 @@ DomainObject plain = new DomainObject(objectId);
 
 ::: tip 하위 클래스가 필요 없으면 new DomainObject(id)
 `newInstance(context, id)` 는 타입을 알아내려고 객체를 한 번 엽니다. `getInfo`, `setAttributeValue` 처럼 `DomainObject` 의 메서드만 쓴다면 `new DomainObject(id)` 나 `setId(id)` 재사용으로 이 조회를 줄일 수 있습니다.
-:::
-
-::: info 근거
-xerinfra.jar `DomainObject.newInstance(Context, String)` 바이트코드: id 에 타입 정보가 없으면 `FrameworkUtil.getType(context, new BusinessObject(id))` (`open` → `getBusinessType` → `close`) 로 타입을 읽고, `FrameworkUtil.lookupObject(context, "type", 타입, DomainObject.class, app)` 로 찾은 클래스를 `String` 생성자로 만듦. 매핑 파일에 그 타입이 없으면 상위 타입으로 다시 찾고, 끝까지 못 찾으면 `DomainObject` ([newInstance](/jpo/api/domain-object#newinstance))
 :::
 
 ## 정보 읽기
@@ -87,14 +79,10 @@ StringList ids = value instanceof StringList ? (StringList) value
 ```
 
 - 처음부터 전부 받으려면 `getInfoList` 를 쓰거나 `multiSelects` 인자에 그 select 를 넣습니다. 항상 `StringList` 입니다.
-- 메서드별 표와 근거는 [값이 여러 개인 select](/jpo/api/read#값이-여러-개인-select) 에 있습니다.
+- 메서드별 표는 [값이 여러 개인 select](/jpo/api/read#값이-여러-개인-select) 에 있습니다.
 
 ::: warning DomainObject.MULTI_VALUE_LIST 는 쓰지 않습니다
 예전 코드는 static 목록 `DomainObject.MULTI_VALUE_LIST` 에 select 를 넣었다 뺐습니다 (130 건). 서버 전체가 함께 쓰는 목록이라 동시에 실행되는 다른 요청에 영향을 줍니다. 지금 OOTB 코드도 이 줄을 주석으로 막고 `multiValueSelects` 인자를 씁니다. 분석한 버전의 `DomainObject`, `FrameworkUtil` 은 이 목록을 읽지도 않아서 넣어도 결과가 바뀌지 않습니다.
-:::
-
-::: info 근거
-`instanceof StringList` 180 건 (예: emxECPartBase_mxJPO.java 의 `SELECT_FORMAT_HASFILE` 처리). `MULTI_VALUE_LIST` 주석 처리 후 `SelectList multiValueSelects` 사용 사례: emxECPartBase_mxJPO.java (`relationship[...].from.current`). eMatrixServletRMI.jar `SelectConstants.cSelectDelimiter` = `"\u0007"`. `String` 이면 이 구분자로 자르는 사례: emxPartMarkupBase_mxJPO.java (`getListValue`), emxECOBase_mxJPO.java (`DomainObject.getInfo` 여러 id 결과를 `StringUtils.split(id, "\\a")`. m1jsystem.jar `StringUtils.split` 은 정규식이라 `\a` 가 `\u0007`). xerinfra.jar `DomainObject`, `FrameworkUtil`, `DomainRelationship` 바이트코드는 `NEW_MULTI_VALUE_LIST` 만 읽고 `MULTI_VALUE_LIST` 는 읽지 않음 (참조 0 건)
 :::
 
 ## 관계 따라가기 (getRelatedObjects)
@@ -145,10 +133,6 @@ MapList list = obj.getRelatedObjects(context,
 관계 / 타입 패턴에는 화면 표시 이름이 아니라 **스키마 이름** 을 넣습니다. 하드코딩하지 말고 `PropertyUtil.getSchemaProperty(context, "relationship_EBOM")` 이나 `DomainConstants.RELATIONSHIP_EBOM` 으로 얻습니다 ([심볼릭 이름](#심볼릭-이름)).
 :::
 
-::: info 근거
-xerinfra.jar `DomainObject.getRelatedObjects` 오버로드 9 개. 인자 개수별 호출 (한 줄 호출 기준): 11 개 148, 10 개 96, 13 개 16. emxCommonDocumentUIBase_mxJPO.java:142-160 (Reference Document: `false, true`), emxCommonPartBase_mxJPO.java:988-999 (인자별 주석). `DomainConstants.KEY_LEVEL = "level"`, `KEY_RELATIONSHIP = "relationship"`
-:::
-
 ## 쓰기
 
 | 메서드 | 설명 |
@@ -188,10 +172,6 @@ String newId = doc.getId(context);
 
 `createObject` 는 안에서 트랜잭션을 열고 닫습니다. 바깥에 이미 트랜잭션이 있으면 그 안에 묶입니다 ([트랜잭션](/jpo/transaction-context#트랜잭션)).
 
-::: info 근거
-xerinfra.jar `DomainObject.createObject(Context, String, String, String, String, String)` 바이트코드: 이름이 비면 `getDefaultName` → `getUniqueName`, `getDefaultPolicy`, `getDefaultRevision` (`Policy.getFirstInSequence`), `getDefaultVault` 뒤 `BusinessObject.create`
-:::
-
 ### 연결, 끊기
 
 | 메서드 | 설명 |
@@ -207,10 +187,6 @@ xerinfra.jar `DomainObject.createObject(Context, String, String, String, String,
 DomainRelationship rel = DomainRelationship.connect(context, part, relName, doc);
 rel.setAttributeValue(context, attrQty, "2");
 ```
-
-::: info 근거
-xerinfra.jar `DomainRelationship.connect(Context, String, String, String, boolean)` 바이트코드: `"connect businessobject $1 relationship $2 to $3"`, `preserve` 이면 `"connect businessobject $1 preserve relationship $2 to $3"` 를 `MqlUtil.mqlCommand` 로 실행. 호출: emxProgramCentral 쪽 `DomainRelationship.connect(context, PALId, ..., assessmentId, true)`, common/emxCreateProcess.jsp:208-217 (`addToObject` / `addFromObject`)
-:::
 
 ## 검색 (findObjects)
 
@@ -287,10 +263,6 @@ select 는 MQL `print bus ... select` 와 같은 문법입니다.
 
 표 / 폼 / 메뉴 정의 (MQL) 에서는 `businessobject "$<attribute[attribute_Title].value>"` 처럼 `$<...>` 로 감싸 **심볼릭 이름을 그 자리에서 실제 이름으로 바꿉니다**. JPO 의 select 에는 이 문법을 쓰지 않고, `PropertyUtil` 로 얻은 실제 이름을 넣습니다.
 
-::: info 근거
-mql/08.table, 09.webform, 07.menu 의 `$<...>` 사용 (`$<attribute[attribute_X].value>` 717 건, `$<owner>` 40 건). jpo 쪽 `$<` 는 PDF 워터마크 문자열 1 곳뿐. select 사용 수: `type.kindof[` 214, `current.access[` 196, `physicalid` 108, `last.id` 41, `previous.id` 24, `from[EBOM|to.id==` (emxECPart 계열). `DomainConstants` 상수 값은 xerinfra.jar class 파일의 ConstantValue 기준
-:::
-
 ## 심볼릭 이름
 
 스키마 이름 (`Part`, `EBOM`, `Title`) 은 바뀔 수 있어서 코드에는 **심볼릭 이름** (`type_Part`, `relationship_EBOM`, `attribute_Title`) 을 쓰고 실행할 때 실제 이름으로 바꿉니다.
@@ -320,10 +292,6 @@ add property attribute_MyStatus on program eServiceSchemaVariableMapping.tcl to 
 - 등록하지 않은 심볼릭 이름은 빈 문자열이 옵니다. 오류가 나지 않아 원인을 찾기 어렵습니다. `getRelatedObjects` 는 관계 패턴이 빈 값이면 `"*"` 로 바꿔 모든 관계를 따라갑니다.
 - OOTB 상수 (`DomainConstants.TYPE_PART`, `RELATIONSHIP_EBOM`, `ATTRIBUTE_TITLE` ...) 도 클래스가 처음 로드될 때 같은 방법으로 채워집니다. 사용자 정의 스키마는 상수 클래스를 따로 만들어 같은 방식으로 둡니다.
 
-::: info 근거
-jpo 폴더 `getSchemaProperty(context, "접두어_` 사용 수 (위 표). mql 폴더의 `add property ... on program eServiceSchemaVariableMapping.tcl to attribute|type|relationship|policy ...` (attribute 342, relationship 44, type 38, policy 17 건). xerinfra.jar `DomainConstants` 정적 초기화에서 `PropertyUtil.getSchemaProperty` 865 회 (`"type_Part"` → `TYPE_PART` 등). `emxProgramCentral` 쪽 `getSchemaProperty(context, "policy", ..., "state_Active")`
-:::
-
 ## MapList, StringList
 
 ```java
@@ -342,7 +310,3 @@ list.sort(DomainConstants.SELECT_NAME, "ascending", "String");
 | `sortStructure("level", "ascending", "String")` | 구조 (level 있는 목록) 정렬 |
 | `new StringList(String)`, `new StringList(String[])`, `new StringList(List)` | 만들기 |
 | `StringList.add`, `contains`, `get`, `size` | `java.util.List` 처럼 씀 |
-
-::: info 근거
-xerinfra.jar `MapList` (`sort(String, String, String)`, `addSortKey`, `sortStructure`), eMatrixServletRMI.jar `StringList` 생성자 7 개. 사용 예: `.addSortKey(SELECT_NAME,"ascending", "String")` 26 건, `.sort("modified", "descending", "date")` 7 건
-:::

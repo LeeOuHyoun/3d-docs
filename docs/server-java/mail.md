@@ -9,10 +9,6 @@
 | 수신자 | `MyMailRecipients` | 사용자 이름에서 메일 주소를 찾음 |
 | 업무 메일 | `MyApprovalMailSender`, `MySystemMailSender` | 문구를 properties 에서 읽어 위 class 들을 부름 |
 
-::: info 근거
-프로젝트 `src/` 의 mail, email 패키지 (발송 class, 렌더러, 결재 메일 4 개, 시스템 메일 2 개, 수신자 1 개), `resources/custom/mail/*.vm`, 문구 properties, 그 javadoc 과 템플릿 머리말 주석. 발송 class 의 `doProcess` (필수 값 검사는 `try` 밖, 유효 수신자 0 명 검사는 `try` 안, `catch` 에서 `mail.exception` 이 `"true"` 일 때만 다시 던짐). class 이름과 문구는 일반적인 이름으로 바꿔 적었습니다
-:::
-
 ## 보내기
 
 ```java

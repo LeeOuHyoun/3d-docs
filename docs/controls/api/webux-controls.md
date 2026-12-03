@@ -12,10 +12,6 @@ btn.label = '수정';
 btn.addEventListener('buttonclick', function (e) { console.log(e.dsModel.label); });
 ```
 
-::: info 근거
-Controls.js 각 모듈의 `publishedProperties` getter (2025 는 `Object.defineProperty(t, "publishedProperties", ...)`, 2026 은 `static get publishedProperties()`), `fire("...")` 호출, prototype 메서드. Core.js 의 BaseComponent, TooltipModel. 표의 기본값은 소스의 `defaultValue` 그대로입니다.
-:::
-
 - 표의 키는 생성자 옵션과 속성 이름입니다. `ctrl.키 = 값` 또는 `ctrl.setProperties({ ... })` 로 바꿉니다.
 - 각 컨트롤은 [Abstract](#abstract) 의 속성도 모두 가집니다.
 - 이벤트는 `ctrl.addEventListener(이름, fn)` 으로 받습니다. `e.dsModel` 이 컨트롤, `e.options` 가 추가 정보입니다.

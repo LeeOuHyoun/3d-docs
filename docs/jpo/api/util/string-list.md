@@ -2,10 +2,6 @@
 
 빈 값을 확인하고, 문자열을 자르고 잇고 바꾸고, `StringList` 와 조회 결과 `MapList` 를 만들고 정렬하는 메서드입니다. 이 페이지의 쓸 메서드는 모두 서버에 가지 않고 넘긴 값만 다룹니다. 예제의 `part` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다.
 
-::: info 근거
-xerinfra.jar (`UIUtil`, `StringUtil`, `FrameworkUtil`, `MapList`), eMatrixServletRMI.jar (`StringList`, `matrix.util.List`, `matrix.util.StringUtils`), m1jsystem.jar (`com.matrixone.jsystem.util.StringUtils`) class 파일 (javap) 기준. Context 가 필요 없는 메서드는 OOTB jar 만 클래스패스에 두고 로컬에서 실행해 "호출 → 결과" 를 적었습니다. `UIUtil`, 안에서 `UIUtil` 을 부르는 `stripString`, `MapList` 의 정렬은 로컬에서 클래스를 읽지 못해 바이트코드로만 확인했습니다. 건수는 OOTB JPO 에서 센 호출 수: `UIUtil.isNotNullAndNotEmpty(` 1,324, `UIUtil.isNullOrEmpty(` 945, `FrameworkUtil.split(` 1,077, `StringList.create(` 338, `FrameworkUtil.findAndReplace(` 240, `FrameworkUtil.join(` 110, `.addSortKey(` 89, `.sortStructure(` 19
-:::
-
 샘플: [XX_UtilString_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/util/XX_UtilString_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 한눈에 보기
@@ -62,10 +58,6 @@ if (UIUtil.isNullOrEmpty(description)) {
 | `ChangeUXUtil.isNullOrEmpty(s)` (enterprisechangemgtapp.jar), `ChangeUtil.isNullOrEmpty(s)` (enterprisechangemgt.jar) | 앱 jar 에 있는 같은 이름의 메서드 (앱 전용). `"null"` 만 빈 값으로 보고 `"NULL"` 은 빈 값으로 보지 않음 |
 | `BOMMgtUtil`, `PartMgtUtil`, `FormulationUtil`, `BusinessUtil` 같은 앱 클래스의 `isNullOrEmpty`, `isNotNullAndNotEmpty` | 앱마다 따로 둔 같은 이름의 메서드 (앱 전용) |
 
-::: info 근거
-xerinfra.jar `UIUtil.isNullOrEmpty(String)`: `null` 이거나 `trim().length() == 0` 이거나 `"null".equalsIgnoreCase(s)` 이면 참 (마지막 비교는 `trim` 하기 전 값으로 함). `isNotNullAndNotEmpty` 는 `!isNullOrEmpty`. `UIUtil` 은 `jakarta.servlet`, `jakarta.json` 을 쓰는 메서드와 한 클래스라 로컬에서 읽지 못해 결과는 바이트코드로 확인. enterprisechangemgtapp.jar `ChangeUXUtil.isNullOrEmpty`, enterprisechangemgt.jar `ChangeUtil.isNullOrEmpty`: `null` 이거나 `"null".equals(s)` 이거나 `trim` 한 길이가 0 이면 참. OOTB 호출: `ChangeUXUtil.isNullOrEmpty(` 132, `ChangeUtil.isNullOrEmpty(` 54, `BOMMgtUtil.isNotNullAndNotEmpty(` 26, `PartMgtUtil.isNotNullAndNotEmpty(` 19
-:::
-
 ## 문자열 자르기
 
 MQL `dump` 결과나 쉼표로 이어 넘어온 id 처럼, 구분자로 이어진 문자열을 목록으로 자를 때 씁니다.
@@ -111,10 +103,6 @@ StringList nameAndCurrent = FrameworkUtil.split(out, "|");
 | `FrameworkUtil.splitString(s, delim)` (`StringUtil.splitString`) | 구분자 문자열 전체로 자르고 조각마다 앞뒤 공백을 지움. 맨 앞 구분자도 빈 값을 만듦 (`",a"` → `["", "a"]`). `delim` 이 `null` 이면 `NullPointerException`, `""` 이면 끝나지 않음 |
 | `StringUtils.split(s, regex)` <Badge type="warning" text="폐기" /> (m1jsystem.jar `com.matrixone.jsystem.util`, eMatrixServletRMI.jar `matrix.util` 에 같은 클래스) | 클래스 전체가 폐기. 안에서 `String.split(regex)` 를 그대로 불러 구분자를 정규식으로 봄. `StringUtils.split("a.b.c", ".")` 는 빈 배열, `"\|"` 로 자르면 글자마다 잘림. 끝의 빈 값은 버림 |
 
-::: info 근거
-xerinfra.jar `StringUtil.split(String, String)` (`FrameworkUtil extends StringUtil`): 문자열이 `null` 이면 빈 `StringList`, 구분자가 `null` 이면 `"~"`. `new StringTokenizer(s, 구분자, true)` 로 토큰을 받아, 토큰이 구분자와 같고 바로 앞 토큰도 구분자면 `""` 를 넣고, 구분자가 아니면 그 토큰을 넣음. 마지막 토큰이 구분자면 `""` 를 하나 더 넣음. 토큰은 구분자 글자 하나씩이라 두 글자 이상의 구분자와는 같아지지 않음. `splitString` 은 `indexOf(구분자, 시작)` 으로 자르고 조각마다 `trim`, 구분자 길이를 `null` 확인보다 먼저 읽음. 두 `StringUtils` 는 클래스와 메서드 모두 `Deprecated` 이고 `String.split`, `replace`, `replaceAll`, `replaceFirst`, `matches` 를 그대로 부름. 호출 → 결과는 로컬 실행으로 확인 (`splitString("ab", "")` 는 `OutOfMemoryError` 가 날 때까지 돎). OOTB 호출: `FrameworkUtil.split(` 1,077, `StringUtil.split(` 80, `FrameworkUtil.splitString(` 61, 구분자 `"\7"` 17 건
-:::
-
 ## 문자열 잇기
 
 목록의 값을 구분자로 이어 문자열 하나로 만들 때 씁니다.
@@ -151,10 +139,6 @@ String joined = FrameworkUtil.join(FrameworkUtil.split("11111.1.1.1,11111.1.1.2"
 | --- | --- |
 | `StringUtil.join(list, delim)` | `FrameworkUtil` 이 `StringUtil` 을 상속해서 같은 메서드 |
 | `list.join(delim)` (`matrix.util.List`) | 값에 `null` 이 있거나 `delim` 이 `null` 이면 `NullPointerException`. OOTB 는 `FrameworkUtil.join` 을 씀 |
-
-::: info 근거
-xerinfra.jar `StringUtil.join(StringList, String)`: 크기가 1 이면 첫 요소를 그대로 돌려주고, 구분자가 `null` 이면 `"~"`. `StringItr` 로 돌며 이음. eMatrixServletRMI.jar `ListItr.next()` 는 지금 요소가 `null` 이면 `false` 를 돌려줘 반복이 거기서 끝남. `join(String[], String)` 은 길이를 미리 더하려고 요소마다 `length()` 를 불러 `null` 에서 예외. `matrix.util.List.join(String)` 은 `stream().map(Object::toString)` 다음 `Collectors.joining(구분자)`. 호출 → 결과는 로컬 실행으로 확인. OOTB 호출: `FrameworkUtil.join(` 110, `StringUtil.join(` 11 (모두 인자 두 개 형태)
-:::
 
 ## 글자 바꾸기
 
@@ -196,10 +180,6 @@ String oneLine = FrameworkUtil.findAndReplace(description, "\n", " ");
 | `StringUtil.Replace(s, find, rep)` (`FrameworkUtil.Replace`) | 찾은 자리의 첫 글자만 바꾸고 나머지 글자를 남김. `Replace("xaby", "ab", "Z")` → `"xZby"`, `Replace("aaa", "aa", "b")` → `"bba"`. 한 글자를 찾을 때만 맞음. 빈 `find` 는 끝나지 않음 |
 | `StringUtils.replace(s, find, rep)` <Badge type="warning" text="폐기" /> | 폐기. 안에서 `String.replace` 를 그대로 부름 |
 | `StringUtils.replaceAll(s, regex, rep)`, `StringUtils.replaceFirst(s, regex, rep)` <Badge type="warning" text="폐기" /> | 폐기. 정규식으로 찾음. `replaceAll("a.b", ".", "-")` → `"---"` |
-
-::: info 근거
-xerinfra.jar `FrameworkUtil.findAndReplace(String, String, String)`: `StringBuffer` 에 `indexOf(find, 시작)` 앞부분과 `rep` 를 붙이고 시작을 `찾은 자리 + find.length()` 로 옮김. `find` 가 `""` 이면 시작이 그대로라 끝나지 않음. `rep` 는 `StringBuffer.append` 라 `null` 이 `"null"` 로 들어감. `findAndReplaceWithIgnoreCase` 는 `toLowerCase()` 한 문자열에서 같은 방식으로 찾음. `StringUtil.Replace` 는 찾은 자리마다 `rep` 를 넣고 다음 조각을 `찾은 자리 + 1` 부터 이음. 호출 → 결과는 로컬 실행으로 확인 (빈 `find` 는 `-Xmx64m` 에서 `OutOfMemoryError`). OOTB 호출: `FrameworkUtil.findAndReplace(` 240, `FrameworkUtil.Replace(` 5, `StringUtil.Replace(` 5, `findAndReplaceWithIgnoreCase(` 0
-:::
 
 ## 길이에 맞게 줄이기
 
@@ -250,10 +230,6 @@ String subject = FrameworkUtil.getUtf8TruncatedString("[" + name + "] 검토 요
 
 - OOTB 는 메일 제목을 250 바이트로 자를 때 씁니다 (`emxMailUtilBase_mxJPO.java`).
 
-::: info 근거
-xerinfra.jar `FrameworkUtil.stripString(String, int, StripStringType)`: `UIUtil.isNotNullAndNotEmpty(s)` 가 거짓이면 `""`. 길이가 `n` 이하면 그대로. `CHAR_STRIP` 은 `substring(0, n)`, `WORD_STRIP` 은 `substring(n)` 에서 `indexOf(" ")` 를 찾아 `substring(0, n + 찾은 자리)` (못 찾으면 `-1` 이라 `n - 1` 글자). 자른 결과가 원래보다 짧으면 `...` 를 붙임 (문자열 연결 recipe `\u0001...`). 두 형이 아니면 `""`. 안에서 `UIUtil` 을 불러 로컬 실행이 막혀 결과는 바이트코드로 확인. `getUtf8TruncatedString(String, int)`: 글자마다 `0x7F` 이하 1, `0x7FF` 이하 2, 서로게이트 앞쪽 4, 뒤쪽 0, 그 밖 3 바이트로 세어 넘기 전까지 붙임. 결과는 로컬 실행으로 확인. OOTB 호출: `FrameworkUtil.stripString(` 5, `getUtf8TruncatedString(` 1
-:::
-
 ## 목록 만들기
 
 `getInfo`, `getRelatedObjects` 에 넘길 select 목록처럼 값 여러 개를 담은 `StringList` 를 만들 때 씁니다.
@@ -296,10 +272,6 @@ boolean done = doneStates.contains(part.getInfo(context, DomainConstants.SELECT_
 | `StringList.asList(...)` | 안에서 `create` 를 그대로 부름 |
 | `list.addElement(s)` <Badge type="warning" text="폐기" />, `list.elementAt(i)` <Badge type="warning" text="폐기" />, `list.removeElement(s)` <Badge type="warning" text="폐기" /> | `matrix.util.List` 에서 폐기. `add`, `get`, `remove` 와 같은 일 |
 
-::: info 근거
-eMatrixServletRMI.jar `StringList.create(String...)`: 배열이 `null` 이면 길이 0 배열로 `new StringList(String[])`. `create(List)` 는 `list.toArray(...)` 로 `create(String...)` 를 부름. `create(Collection)`, `create(Set)` 은 `stream` 으로 모음. `asList(String...)`, `asList(List)` 는 `create` 를 그대로 부름. `StringList(String)` 은 크기 1 로 만들어 `add`, `StringList(String[])` 은 배열 길이를 먼저 읽음. 상위 클래스 `matrix.util.List` 는 `java.util.List` 를 구현하고 `addElement`, `elementAt`, `removeElement`, `insertElementAt`, `firstElement`, `lastElement` 등 16 개 형태가 `Deprecated`. `List.equals` 는 상대가 `matrix.util.List` 일 때만 내용을 비교. `StringList.EMPTY` 는 바꾸는 메서드가 `UnsupportedOperationException` 을 던지는 `unmodifiableStringList`. 결과는 로컬 실행으로 확인. OOTB 호출: `StringList.create(` 338, `new StringList(` 8,265
-:::
-
 ## 목록을 배열로 바꾸기
 
 `DomainObject.getInfo(context, ids, selects)`, `DomainObject.deleteObjects`, `DomainRelationship.disconnect` 처럼 `String[]` 를 받는 메서드에 목록을 넘길 때 씁니다.
@@ -315,10 +287,6 @@ MapList docs = DomainObject.getInfo(context, docIdList.toStringArray(), StringLi
 
 - `list.toArray(new String[0])` 과 같습니다. `toStringArray` 가 안에서 그대로 부릅니다. OOTB 에는 `toArray(new String[...])` 형태가 더 많습니다 (104 건, `toStringArray()` 11 건).
 - 거꾸로 배열을 목록으로 바꿀 때는 `StringList.create(array)` 를 씁니다 ([목록 만들기](#목록-만들기)).
-
-::: info 근거
-eMatrixServletRMI.jar `StringList.toStringArray()`: `toArray(new String[0])` 결과를 `String[]` 로 돌려줌. `matrix.util.List.toArray(Object[])` 는 안의 `java.util.List` 에 그대로 넘김. 결과는 로컬 실행으로 확인
-:::
 
 ## 목록 정리하기
 
@@ -386,10 +354,6 @@ docNames.sort();
 ```
 
 - Java 의 `Collections.sort(list)` 는 대소문자를 가려 `["A", "B", "a", "b", "c"]` 가 됩니다.
-
-::: info 근거
-eMatrixServletRMI.jar `StringList.filterEmpty()`: `stream` 에서 `null` 이 아니고 `String.isEmpty()` 가 아닌 값만 모아 새 `StringList`. `createNotNull` 은 `null` 만 거름. `matrix.util.List.addAllExclusive(List)`: 인자가 `null` 이면 `true`, 아니면 요소마다 지금 목록에 `contains` 가 거짓일 때만 `add`. `uniq()` 는 `new HashSet(this)` 로 모은 뒤 목록을 비우고 다시 넣음. `sort()` 는 값마다 `toLowerCase() + 원래 값` 을 만들어 `compareTo` (`Sortable` 이면 `getSortString()`). 결과는 로컬 실행으로 확인. OOTB 호출: `.filterEmpty()`, `.addAllExclusive(`, `.uniq()` 0 건
-:::
 
 ## 조회 결과 정렬
 
@@ -464,10 +428,6 @@ structure.sortStructure(DomainConstants.SELECT_NAME, "ascending", "string");
 | 메서드 | 쓰지 않는 이유 |
 | --- | --- |
 | `mapList.sortStructure(context, key, dir, comparatorName)` | 서버의 `emxUITable:sortMapList` JPO 를 불러 표의 정렬 비교기 이름으로 정렬함 (표 화면용) |
-
-::: info 근거
-xerinfra.jar `MapList.sort(String, String, String)`, `addSortKey`: 방향이 `null` 이면 `ascending`, 형이 `null` 이면 `string`, 둘 다 `toLowerCase` 로 바꿔 키 Map (`name`, `dir`, `type`) 을 만듦. `addSortKey` 는 `_sortKeys` 에 더하고 `clearSortKeys` 가 비움. `sort()` 는 `_sortKeys` 로, `sort(key, dir, type)` 은 그 키 하나만으로 `Collections.sort`. `MapList$MapComparator.compare`: 방향은 `"ascending".equals(dir)` 일 때만 오름차순. 값을 `(String)` 으로 꺼내 둘 다 비면 0, 앞만 비면 -1, 뒤만 비면 1. `string` 은 `compareToIgnoreCase`, `stringpad` 는 길이 차이 다음 `compareToIgnoreCase`, `integer` / `real` 은 `Long.valueOf` / `Double.valueOf` (`NumberFormatException` 이면 `compareToIgnoreCase`), `date` 는 `eMatrixDateFormat.getJavaDate` (형식으로 못 읽으면 `new Date(String)`). 그 밖의 형은 0. `sortStructure(String, String, String)` 은 쉼표로 나눈 키마다 정렬 키를 만들고, 첫 행에 `level` 이 있으면 행마다 위 단계 행들의 키 값과 순번을 이은 `sortBy` 목록을 넣어 `StructuredMapComparator` (앞부분이 같으면 짧은 쪽이 앞) 로 정렬. `sortStructure(Context, String, String, String)` 은 `JPO.invoke(context, "emxUITable", null, "sortMapList", ...)`. `MapComparator` 를 만들 때 `eMatrixDateFormat` 을 읽어 로컬 실행이 막혀 바이트코드로만 확인. `DomainObject.getInfo(Context, String[], StringList, boolean)` 은 `BusinessObject.getSelectBusinessObjectData` 결과를 `FrameworkUtil.toMapList` 로 바꿈. OOTB 호출: `.addSortKey(` 89, `.sortStructure(` 19, `.clearSortKeys()` 0, `FrameworkUtil.toMapList(` 48
-:::
 
 ## 샘플 JPO
 

@@ -2,10 +2,6 @@
 
 JPO 메서드는 모두 `(Context context, String[] args)` 를 받습니다. `args` 안에 무엇이 들어 있는지는 **누가 불렀는지** 에 따라 다릅니다. 이 페이지는 호출 종류마다 `JPO.unpackArgs(args)` 로 꺼낸 Map 의 모양과 돌려줘야 하는 값을 정리합니다.
 
-::: info 근거
-JPO 쪽 키 사용 횟수 (jpo 폴더 전체): `programMap.get("objectList")` 1,032, `programMap.get("objectId")` 814, `paramMap.get("objectId")` 805, `programMap.get("requestMap")` 752, `programMap.get("paramMap")` 667, `programMap.get("paramList")` 603, `paramMap.get("New Value")` 276, `programMap.get("columnMap")` 101, `programMap.get("fieldMap")` 69. 프레임워크 쪽: framework.jar `UITableCommon`, `UIFormCommon`, `UITableIndented` 의 문자열 상수, common/emxFormRefresh.jsp, emxFreezePaneGetData.jsp, emxCreateProcess.jsp, emxFormEditProcess.jsp, emxAEFSubmitJPO.jsp
-:::
-
 샘플: [XX_MyPartUI_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/XX_MyPartUI_mxJPO.java) (table 열, 구조 펼치기, range, update 메서드의 인자), [XX_MyPartAction_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/XX_MyPartAction_mxJPO.java) (unpackArgs 로 objectId 등 꺼내기)
 
 ## 공통
@@ -90,10 +86,6 @@ public MapList getRelatedDocuments(Context context, String[] args) throws Except
 }
 ```
 
-::: info 근거
-emxCommonDocumentUIBase_mxJPO.java:80-169 (getDocuments), 184 (getRevisions), emxDomainAccessBase_mxJPO.java:1100-1137 (`disableSelection`), framework.jar `UITable.getObjectList` 가 `JPO.invoke(context, program, new String[0], method, JPO.packArgs(requestMap), MapList.class)` 로 부름. 행 키 사용 횟수: `put("disableSelection"` 96, `put("RowEditable"` 86, `put("hasChildren"` 66, `put("styleRows"` 8
-:::
-
 ## 구조 펼치기 program
 
 Structure Browser 는 같은 program 을 **루트 목록과 노드를 펼칠 때마다** 다시 부릅니다. 펼칠 때 `objectId` 는 펼치는 노드의 id 입니다.
@@ -122,10 +114,6 @@ return children;
 - `getRelatedObjects` 의 단계 `0` 이 "끝까지" 입니다.
 - 여러 단계를 한 번에 돌려줄 때 OOTB 는 마지막에 `expandMultiLevelsJPO = "true"` 만 든 Map 을 붙입니다. 프레임워크는 돌려받은 목록의 마지막 Map 에 이 키가 있으면 (값은 보지 않고 키가 있는지만 봄) 목록에서 빼고 화면을 만듭니다. JPO 가 단계를 직접 처리했다는 표시로 보입니다. <Badge type="danger" text="검증 필요" /> JPO 안에서 목록 개수를 셀 때도 이 Map 을 빼야 합니다 (ENOQuestionUIBase 가 그렇게 함).
 - href 에 `expandProgram=` 을 따로 주면 루트 목록은 `program`, 펼치기는 `expandProgram` 이 맡습니다. 처음 그릴 때 화면이 `firstTime=true` 를 넘기면 `program` 을, 그 뒤 펼칠 때는 `expandProgram` 을 부릅니다. 둘 다 없으면 루트 객체 하나만 그립니다.
-
-::: info 근거
-emxCommonPartBase_mxJPO.java:700-790 (`expandLevel`, `expandMultiLevelsJPO`), 1021-1038 (`getExpandLevel`: `"All"` → 0), ENOQuestionUIBase_mxJPO.java:216, 248-258. framework.jar `UITableIndented.getChildObjects` (마지막 Map 이 `expandMultiLevelsJPO` 키를 가지면 (`containsKey`) `MapList.remove`). `UITableIndented.init` (`program` / `inquiry` → `selectedProgramLabel`, `expandProgramMenu` → `selectedProgram` → `expandProgram` 순으로 `selectedProgram`, 둘 다 없으면 `getRootNodeInfoMap`), `getChildObjects` (`firstTime` 을 꺼내 `true` 면 `selectedProgramLabel`, 아니면 `selectedProgram` 실행), common/emxFreezePaneGetData.jsp:140-141 (`firstTime` 전달)
-:::
 
 ## 표 열 function
 
@@ -179,10 +167,6 @@ public Vector getStatusColumn(Context context, String[] args) throws Exception {
 `programHTMLOutput` 열은 돌려준 문자열을 HTML 로 그립니다. 이름, 제목처럼 사용자가 넣은 값을 그대로 이어 붙이면 `<` 나 따옴표가 든 값이 화면을 깨뜨리고 스크립트가 실행될 수도 있습니다. 글자 자리는 `XSSUtil.encodeForHTML(context, value)` (OOTB 649 건), 속성 값 자리는 `encodeForHTMLAttribute`, URL 인자는 `encodeForURL`, `onclick` 안의 값은 `encodeForJavaScript` 로 감쌉니다 ([HTML 이스케이프](/jpo/utils#html-이스케이프)).
 :::
 
-::: info 근거
-emxCommonDocumentUIBase_mxJPO.java:303-383 (getNameOrTitle: `objectList`, `paramList.reportFormat`, `jsTreeID`), emxDomainAccessBase_mxJPO.java:1956-1980 (표 program 이 넣은 `org`, `project` 키를 열에서 읽음). framework.jar `UITableCommon` 상수 `objectList`, `paramList`, `columnMap`, `programHTMLOutput`. jpo 폴더 `XSSUtil.encodeForHTML(` 649 건, `encodeForHTMLAttribute(` 374 건, `encodeForURL(` 311 건, `encodeForJavaScript(` 619 건
-:::
-
 ### 셀 편집 가능 (Edit Access Function)
 
 열이 편집 가능 (`Editable`) 할 때 행마다 편집을 막을지 정합니다.
@@ -190,10 +174,6 @@ emxCommonDocumentUIBase_mxJPO.java:303-383 (getNameOrTitle: `objectList`, `param
 | 받는 키 | 돌려줄 값 |
 | --- | --- |
 | `objectList`, `requestMap` | `StringList`. 행마다 `"true"` (편집 가능) / `"false"` |
-
-::: info 근거
-emxDomainAccessBase_mxJPO.java:1933-1985 (getCellLevelEditAccess). 표 설정: `setting "Edit Access Program" "emxDomainAccess"`, `"Edit Access Function" "getCellLevelEditAccess"`
-:::
 
 ### 셀 스타일 (Style Function)
 
@@ -224,10 +204,6 @@ public String getOwnerDisplay(Context context, String[] args) throws Exception {
 
 `fieldMap.get("name")` 으로 어느 필드가 불렀는지 알 수 있어서, 메서드 하나를 여러 필드에서 나눠 씁니다.
 
-::: info 근거
-emxECPartBase_mxJPO.java:10430-10436 (getCompareType: `fieldMap.name`), 10497-10502, 10818-10831 (getPartNameDisplay: `requestMap.objectId`). framework.jar `UIFormCommon` 상수 `paramMap`, `requestMap`, `fieldMap`
-:::
-
 ## 범위 (Range Function)
 
 선택 목록 (콤보박스) 의 항목을 만듭니다. 폼 필드와 표 열 모두 씁니다.
@@ -255,10 +231,6 @@ public HashMap getStatusRange(Context context, String[] args) throws Exception {
     return rangeMap;
 }
 ```
-
-::: info 근거
-emxECPartBase_mxJPO.java:15450-15468 (getRevisions), 10553-10554. `put("field_choices"` 202 건, `put("field_display_choices"` 203 건. framework.jar `UIFormCommon` 상수, `UIFormCommon.fillRangeValues(..., int, HashMap)` (int 가 0 이상이면 `columnMap`, `-1` 이면 `fieldMap`. 폼용 오버로드는 `-1` 을 넘김). 호출부: common/emxTableEdit.jsp:396, 660, common/emxToolbarInclude.inc:1954 (모두 `0`)
-:::
 
 ## 다시 읽기 (Reload Function)
 
@@ -290,10 +262,6 @@ emxECPartBase_mxJPO.java:15450-15468 (getRevisions), 10553-10554. `put("field_ch
 
 ::: warning 폼과 표의 표시 목록 키가 다릅니다
 폼 (`emxFormRefresh.jsp`) 은 `RangeDisplayValues`, 표 (`UITableIndentedUtil`) 는 `RangeDisplayValue` 를 읽습니다. OOTB 에도 두 가지가 섞여 있습니다 (`put("RangeDisplayValue"` 26 건, `put("RangeDisplayValues"` 22 건).
-:::
-
-::: info 근거
-common/emxFormRefresh.jsp:53-142, common/emxFreezePaneGetData.jsp:396-451, emxDomainAccessBase_mxJPO.java:1370-1438 (getAccessRange: `columnValues`, `rowValues`), ENOGLSFormulationTypeUIBase_mxJPO.java:124-147
 :::
 
 ## 저장 (Update Function)
@@ -345,10 +313,6 @@ DomainRelationship.setAttributeValue(context, relId, attrName, newValue);
 chooser 필드는 `New OID` 가 비어 있으면 `New Value` 에 id 가 오는 경우가 있어 OOTB 는 둘 다 확인합니다.
 :::
 
-::: info 근거
-emxECPartBase_mxJPO.java:9354-9364 (updateFindNumber: `relId`, `New Value`), 4600-4618 (updateManufacturer: `New OID` 없으면 `New Value`), emxDomainAccessBase_mxJPO.java:1447-1455 (표: `requestMap.objectId` 는 화면 객체, `paramMap.objectId` 는 행). `paramMap` 을 만드는 곳 (framework.jar 바이트코드): 편집 폼은 common/emxFormEditProcess.jsp:169 → `UIForm.commitFields` → `UIFormCommon.commitFields` (`Old value`, `Old Value` 를 같은 변수로 연달아 put, 필드 정의는 `fieldMap`), 생성 폼은 `UIFormCommon.createObject` 안의 `updateFiledValues` (`objectId`, `languageStr`, `New Value`, `New OID`, `New Values`), 표 셀은 `UITableIndented.updateTableData` (`objectId`, `relId`, `languageStr`, `New Value`, `locale`, 열 정의는 `columnMap`)
-:::
-
 ## 접근 (Access Function)
 
 명령, 메뉴, 표 열, 폼 필드를 보일지 정합니다. `true` 면 보이고 `false` 면 숨깁니다.
@@ -394,10 +358,6 @@ public Boolean canEditMyPart(Context context, String[] args) throws Exception {
 
 ::: tip 가벼운 검사는 식으로
 `Access Expression` 은 JPO 를 부르지 않아 빠릅니다. 사람 / 역할 / 상태처럼 식으로 쓸 수 있는 조건은 식으로 두고, 관계를 따라가야 하는 조건만 JPO 로 씁니다. 명령마다 접근 JPO 가 붙어 있으면 메뉴를 열 때마다 그 수만큼 불립니다.
-:::
-
-::: info 근거
-xerinfra.jar `UINavigatorUtil.checkAccessForSettings` (설정 이름 `Licensed Product`, `Access Mask`, `Access Expression`, `Access Program`, `Access Function`, `SETTINGS`, `Access Behavior`, 문자열 "JPO Access Program Returns NULL". Mask 와 Expression 결과가 모두 참일 때만 `JPO.invoke`. 최종 결과가 거짓이고 `Access Behavior` 가 `disable` 이면 `GrayOut` 을 put 하고 참으로 바꿈), `UINavigatorUtil.checkModeTest` (`Hide Mode` 의 `Cloud`, `!Cloud`, `Mobile`, `!Mobile`, `Desktop`), emxECPartBase_mxJPO.java:4630-4637 (isMepPart), emxProjectSpaceBase_mxJPO.java:8014-8027 (isFromProgram), emxCompanyBase_mxJPO.java:1536-1556 (`SETTINGS`), emxECPartBase_mxJPO.java:10291 (`RequestValuesMap`), common/emxToolbarInclude.inc:216 (`GrayOut` 읽기), common/scripts/emxUIToolbar.js:808-810, 1901-1903 (`grayout == "true"` 이면 `disable()`)
 :::
 
 ## 생성 폼 (createJPO, postProcessJPO)
@@ -458,10 +418,6 @@ public Map createMyPart(Context context, String[] args) throws Exception {
 - 편집 폼은 `ClassCastException` 을 따로 잡지 않습니다. `int` 를 돌려주면 `(HashMap)` 형변환에서 예외가 나고 abort 됩니다. `void` 는 `JPO.invoke` 가 `null` 을 돌려주므로 편집 폼에서도 실패하지 않는 것으로 보입니다. <Badge type="danger" text="검증 필요" /> 두 폼에 같이 쓰는 메서드는 `HashMap` 을 돌려줍니다.
 - 예외를 던지면 생성 전체가 abort 되고 예외 문구가 화면에 나옵니다.
 
-::: info 근거
-common/emxCreateProcess.jsp:78 (`action = "CONTINUE"`), 172-191, 299-336 (322-327: `ClassCastException` 무시), 365-378 (366: `continue` / `success` commit), common/emxFormEditProcess.jsp:54, 161, 210-233 (231-236: `catch (Exception)` 만 있음), 268-279 (272: `continue` 만 commit), eMatrixServletRMI.jar `matrix.db.JPO.invoke(..., Class)` (`Class` 인자는 쓰지 않고 결과 문자열이 비면 `null`), emxECPartBase_mxJPO.java:17093-17164 (createPartJPO: `TypeActual`, `put("id")`), 12938-12946 (performPostProcessActions)
-:::
-
 ## 검색 포함 / 제외 program
 
 전체 검색 (`emxFullSearch.jsp`) URL 에 `includeOIDprogram=JPO:method` 또는 `excludeOIDprogram=JPO:method` 를 주면 검색 결과를 그 id 들로 제한하거나 뺍니다.
@@ -479,10 +435,6 @@ public StringList includeProjectMembers(Context context, String[] args) throws E
 }
 ```
 
-::: info 근거
-emxTaskBase_mxJPO.java:17180-17201 (includeMembersToAddAsAssignee). 명령 href: `includeOIDprogram=emxTask:includeMembersToAddAsAssignee`
-:::
-
 ## 트리거
 
 트리거 JPO 는 `JPO.unpackArgs` 를 쓰지 않습니다. 트리거 정의의 `eService Program Argument 1`, `2` ... 에 적은 매크로 (`${OBJECTID}`, `${TYPE}` ...) 가 풀려서 `args[0]`, `args[1]` ... 로 들어옵니다. 반환은 `int` 이고 `0` 이면 통과입니다. 자세한 내용은 [트리거](/trigger/) 에 있습니다.
@@ -493,7 +445,3 @@ public int checkSomething(Context context, String[] args) throws Exception {
     return 0;
 }
 ```
-
-::: info 근거
-mql/12.trigger 의 `eService Trigger Program Parameters` 객체 (`eService Program Name`, `eService Method Name`, `eService Program Argument 1` = `${OBJECTID}`)
-:::

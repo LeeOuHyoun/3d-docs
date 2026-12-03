@@ -2,10 +2,6 @@
 
 `DS/i3DXCompassServices/i3DXCompassPubSub` 는 위젯과 3DDashboard 의 **Compass(앱 나침반)** 사이 메시지 통로입니다. 위젯은 지금 고른 객체를 Compass 에 알리고(`setObject`, `setX3DContent`), 앱 실행을 부탁하고(`launchApp`), 그 응답을 받습니다. 사용자가 Compass 에서 앱을 누르면 Compass 는 알려 둔 객체를 그 앱에 넘깁니다.
 
-::: info 근거
-i3DXCompassServices/i3DXCompassServices.js (`DS/i3DXCompassServices/i3DXCompassPubSub`: `publish`, `subscribe`, `unsubscribe`), i3DXCompass/i3DXCompass.js (Compass 쪽: `initialize` 의 `subscribe("setObject" ...)`, `ae.setObject`, `ae.setTypes`, `ae.setX3DContent`, `ae.launchApp`, `handleLaunchAppEvent`, `Model/App` 의 `launch`, `_launchTransient`), MessageBus/MessageBus.js, i3DXCompassPlatformServices.js (`OpenWith._launchApp`), TopFrame/TopFrame.js (`_initCompass`). 모듈을 쓰는 앱 41 개. 호출부: W3DDrive, Foundation, FolderEditor, E6WCommonUI (`CompassUtil`), ENORIPE_Relations, ENOChgServices, CollaborativeTasks, HistoryExplorer, LifecycleWidget, SNInfraUX, SNNavigationMap. 모듈을 쓰는 파일 안의 `.publish("주제"` 집계: `launchApp` 24, `setObject` 9, `setX3DContent` 9, `setTypes` 8, `resetX3DContent` 5, `setStructure` 4, `resetObject` 4, `resetTypes` 3. `.subscribe(`: `setTypesCallback` 7, `launchAppCallback` 7
-:::
-
 샘플: [CompassSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/CompassSample.html) (행을 고르면 `setObject` / `setX3DContent`, 모두 풀면 `resetObject` / `resetX3DContent`, `launchApp` 과 응답). 3DDashboard 에서만 동작합니다. 단독 실행에서는 받는 Compass 가 없어 아무 일도 일어나지 않습니다.
 
 ## 부르는 법

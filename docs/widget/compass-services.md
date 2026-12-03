@@ -2,10 +2,6 @@
 
 `DS/i3DXCompassPlatformServices/i3DXCompassPlatformServices` 는 플랫폼의 서비스 주소(3DSpace, 3DSwym, 3DSearch ...), 사용자에게 부여된 역할, 앱 정보를 알려 주는 모듈입니다. 위젯에서 **3DSpace 주소를 얻는 표준 방법** 이 이 모듈의 `getServiceUrl` 입니다. 모듈 이름 사용 366 건 / 216 파일.
 
-::: info 근거
-i3DXCompassPlatformServices/i3DXCompassPlatformServices.js (위임 껍데기, `i3DXCompassRegistryClient`, `OpenWith`, `i3DXCompassPlatformAgreement`), i3DXCompass/i3DXCompass.js 의 실제 구현 `DS/i3DXCompass/i3DXCompassServices`, `ServiceApi/GrantedRolesApi`, `ServiceApi/UserServiceApi`. 호출부 집계(`i3DXCompassPlatformServices.xxx(` 형태): `getServiceUrl` 19, `getPlatformServices` 10, `getAppInfo` 7, `getGrantedRoles` 4. `serviceName:` 값은 `"3DSpace"` 123 건, `"3DSwym"` 39, `"3DSearch"` 32, `"3DDashboard"` 21, `"3DCompass"` 19, `"3DDrive"` 17
-:::
-
 샘플: [WidgetSample.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WidgetSample.js) (getServiceUrl 로 3DSpace 주소 얻기)
 
 ## 동작 방식

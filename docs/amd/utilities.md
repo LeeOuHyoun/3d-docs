@@ -2,10 +2,6 @@
 
 ENOVIA 화면 컨트롤(WUX)이 같이 쓰는 도우미 모듈입니다. DOM 이벤트 등록, 아이콘, 크기 감지, 로그, 마우스와 터치 이벤트, 키 코드, UUID 를 위젯에서도 그대로 불러 씁니다. webapps 주소, 쿠키, `DS/WebappsUtils/Utils` 는 [WebappsUtils](/amd/webapps-utils), 객체 합치기와 타입 검사(`UWA/Core`, `UWA/Utils`)는 [Core 유틸](/uwa/core) 을 봅니다.
 
-::: info 근거
-Utilities/Utilities.js (`DS/Utilities/*` 28 개 모듈, 2026 은 30 개), Logger/Logger.js (`DS/Logger/Logger`, `DS/Logger/Appenders/Quake`, `GelfHttp`), Core/Core.js (`DS/Core/Core`, `DS/Core/PointerEvents`), UWAUtils/UWAUtils.js, ResizeSensor/js/ResizeSensor.js, AmdLoader.js (Logger 의 `logPrefix`), wux.css (`nodeIsRendered`, `iframe.wux-ui-is-resized`). 앱 수는 모듈 문자열이 나오는 webapps 폴더 수 (자기 폴더 제외). 호출 수는 `define` / `require` 의 의존성 위치와 함수 인자 이름을 맞춰 `인자.함수(` 를 센 값 (자기 폴더 제외, 안쪽 함수가 같은 이름을 다시 선언한 곳 제외). 호출부: Controls, DataGridView, CollectionView, Tweakers, CfgBulkTablePresenter, ConfiguratorPanel, ENORouteMgmt, ENOXModelListView, 3DPlay 계열. 2026 은 enovia2026_webapps 의 같은 파일과 비교함
-:::
-
 ## 한눈에
 
 | 모듈 | 앱 | 많이 쓰는 것 (호출) | 용도 |

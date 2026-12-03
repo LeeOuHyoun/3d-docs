@@ -4,10 +4,6 @@
 
 샘플: [08_contextMenu.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/08_contextMenu.html)
 
-::: info 근거
-DataGridView.js 의 publishedProperties `onContextualEvent` (기본값 = `buildDefaultContextualMenu` 호출), 컨텍스트 메뉴 리스너 (`onContextualEvent.call(grid, { context, collectionView, infos, data, cellInfos })`), 메뉴 빌더의 `buildMenu` 기본 옵션, `showContextualMenuColumnFlag` 로 추가되는 `ContextualMenuColumn` 컬럼, Tweakers.js 의 `chevronMenuIcon` (`contextMenuFallback`). 호출부: CompareWidget2, CfgBulkTablePresenter, ConfiguratorPanel, ENOChgGovernanceUX.
-:::
-
 ## onContextualEvent
 
 우클릭할 때마다 호출되고, **메뉴 항목 배열**을 돌려줍니다. 빈 배열을 돌려주면 메뉴가 열리지 않습니다.

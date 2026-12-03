@@ -11,10 +11,6 @@ title: 서식 있는 글 편집기 (CKEditor)
 
 소스: [richTextEditor.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/richTextEditor/richTextEditor.js) · [richTextEditor.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/richTextEditor/richTextEditor.html) (바로 열어 보는 위젯) · [전체 소스](#전체-소스)
 
-::: info 근거
-CKEditor/CKEditor.js (래퍼. 2025 는 VENCKEditor/4.18.0, 2026 은 4.25.1 을 읽음), VENCKEditor 의 ckeditor.js (`replace`, `setData`, `delayIfDetached`, `baseFloatZIndex`, 2026 의 `versionCheck` / `licenseKey`), build-config.js (들어 있는 플러그인). OOTB 호출부: E6WCommonApps `RichTextEditorView` / `RichTextEditorConfig`, ENORouteMgmt (작업 의견), RouteWebAppUX (승인 의견), DELPPWViewPlugins `RichTextEditor`, DMUBaseUIComponents, CATSystemCommon, xPortfolioUXCommons. Windows.js 의 모달 층(`wux-windows-modalDialog`). 동작은 2025, 2026 원본 webapps 를 내 PC 에서 띄우고 실제 CKEditor 로 실행해 확인했습니다 ([확인 상태](#확인-상태)).
-:::
-
 ## 한눈에 보기
 
 | 하고 싶은 일 | 코드 |

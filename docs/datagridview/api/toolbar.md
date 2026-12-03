@@ -24,10 +24,6 @@ const toolbar = grid.setToolbar({
 document.getElementById('toolbar').appendChild(toolbar.getContent());
 ```
 
-::: info 근거
-Tweakers.js 의 GeneratedToolbar
-:::
-
 ::: tip
 버튼 동작 모듈을 만드는 방법은 [툴바](/datagridview/toolbar) 가이드를 보세요. 그리드 없이 툴바만 만들거나 만든 뒤 항목을 바꾸는 방법은 [GeneratedToolbar](/tweakers/generated-toolbar) 에 있습니다.
 :::

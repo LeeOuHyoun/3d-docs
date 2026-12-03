@@ -20,10 +20,6 @@ title: semantics
 }
 ```
 
-::: info 근거
-Tweakers.js 의 TweakerBase / TweakerString / TweakerNumber / TweakerDate / TweakerBoolean publishedProperties, 편집기별 setViewOptions 허용 키 목록
-:::
-
 ## 공통 (TweakerBase)
 
 | 키 | 타입 | 기본값 | 대상 타입 | 설명 |

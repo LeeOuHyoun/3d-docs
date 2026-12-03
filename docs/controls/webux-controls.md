@@ -4,10 +4,6 @@
 
 샘플: [01_webux_form.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/ControlsSample/01_webux_form.html)
 
-::: info 근거
-Controls.js 의 Abstract (publishedProperties, fire, addEventListener), Button, Toggle, ButtonGroup, AbstractEditor, LineEditor, Editor, ComboBoxBase, ComboBox, DatePicker, TimePicker, Calendar, Label, Expander, Popup, ProgressBar, Loader, ModalLoader, ModalContainer, `_private/DateUtilsPrivate` (2026 `parseDateAndTime`). Tweakers.js 의 TweakerDate (VIEW_MODULES, _upgradeValue), TweakerBase._resolveViewModuleToApply. Core.js 의 BaseComponent (init, setProperties, inject, _applyForAdvancedSetterProperty), Core.js 의 TooltipModel. Utilities.js 의 WUXUWAUtils.generatePropertiesSettersAndGetters, Dom.generateIcon. 호출부: AuthGenericCommands, DELWebCommonControls, CAT3DAnnotationBaseCmds, ENXMeetingMgmt, ENORouteMgmt, DocumentCreateNew
-:::
-
 ## 공통 사용법
 
 ```js

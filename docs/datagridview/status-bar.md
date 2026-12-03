@@ -4,10 +4,6 @@
 
 샘플: [10_customCell.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/10_customCell.html)
 
-::: info 근거
-CollectionView.js 의 CollectionView.buildStatusBar / getStatusBarContainerHeight, `DS/CollectionView/CollectionViewStatusBar` (GeneratedToolbar 상속, `STATUS` 값, setModel, updateTotalRows 등). 호출부: ENOChgGovernanceUX, ENOUserGroupMgmt, ENOSubscriptionMgmt, ConfiguratorPanel.
-:::
-
 ## 만들기
 
 `DS/CollectionView/CollectionViewStatusBar` 모듈의 `STATUS` 값으로 항목 종류를 정합니다.

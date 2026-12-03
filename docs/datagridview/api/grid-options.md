@@ -20,10 +20,6 @@ const grid = new DataGridView({
 grid.showColumnBorderFlag = true;
 ```
 
-::: info 근거
-DataGridView.js, CollectionView.js, Controls.js 의 publishedProperties 와 실제 비교 코드. `placeholder`, `shouldNodeBeRepresented`, `syncClientModelOnDemand`, `onContextualEvent` 는 2025 에서 DataGridView 에, 2026 에서 부모인 CollectionView 에 정의되어 있습니다. 정의 위치만 옮겨졌고 두 버전 모두 그리드 옵션으로 씁니다.
-:::
-
 ## 데이터
 
 | 키 | 사용 | 타입 | 기본값 | 값 | 설명 |

@@ -35,10 +35,6 @@ treeDocument.getSelectedNodes();
 | 데이터 통째로 교체 | <code>grid.treeDocument = newTreeDocument</code> | 별도 `setTreeDocument` 함수는 없음 |
 | <code>dataSource</code> 그리드일 때 | <code>grid.getTreeDocument()</code> | 그리드가 안에서 만든 TreeDocument. 불러온 행만 들어 있고 <code>grid.treeDocument</code> 는 <code>null</code> ([서버 사이드 데이터](/datagridview/server-side)) |
 
-::: info 근거
-DataGridView.js 의 DataGridView.getTreeDocument (`this._rowModel._getTreeDocument()` 반환), publishedProperties `treeDocument`, `_applyTreeDocument`. 그리드의 다른 함수는 [그리드 메서드](/datagridview/api/grid-methods) 에 있습니다.
-:::
-
 ## new TreeNodeModel({ ... }) — 행
 
 | 키 | 기본값 | 값 | 설명 |
@@ -66,10 +62,6 @@ new TreeNodeModel({
 | 폰트 아이콘 | <code>{ iconName: 'folder', fontIconFamily: 1 }</code> | 3DS 폰트 아이콘 (1 = 3DS 폰트). 실제 앱은 <code>{ iconName: 'user' }</code> 처럼 이름만 쓰기도 함 |
 | 이미지 주소 | <code>'.../common/images/iconSmallPart.png'</code> | 타입 아이콘 이미지 주소 문자열. 실제 앱에서 가장 흔한 형태 |
 | 만든 뒤 바꾸기 | <code>node.setIcons([...])</code>, <code>node.setBadges({ bottomRight: 'filter' })</code> | <code>setIcons</code> 는 <code>updateOptions({ icons })</code> 와 같음 |
-
-::: info 근거
-TreeModel.js 의 TreeNodeModel 생성자 (`defaultOptions`: label, badges, icons, grid, children, data), getIcons / setIcons / setBadges. 아이콘 형태는 webapps 호출부에서 센 것 (이미지 주소 변수, `{ iconName }` 순으로 많음). 호출부: ENOChgGovernanceUX, ENORouteMgmt, IssueComponents (icons), FolderEditor (setBadges).
-:::
 
 ## new TreeDocument({ ... }) — 데이터 묶음
 

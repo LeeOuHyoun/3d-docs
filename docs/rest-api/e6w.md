@@ -2,10 +2,6 @@
 
 `/resources/v2/e6w/service/...` 는 타입에 상관없이 객체의 기본 정보를 읽고, 사람과 객체를 이름으로 찾는 3DSpace 범용 서비스입니다. 경로 목록은 [엔드포인트 목록 - e6w 서비스](/rest-api/catalog#e6w-서비스), 응답의 기본 모양은 [응답 형식 A](/rest-api/#응답-형식-a-업무-객체) 를 봅니다. 이 페이지는 요청 파라미터, `$fields` 로 받는 키, `dataelements` 키, 찾기 조건, 결과 수, 오류를 적습니다.
 
-::: info 근거
-Foundation/Foundation.js (`FoundationAjax` 197~496행 `getParams`, `setupEnoviaServer`, `calculateFinalUrl`, `ajaxRequest`, `FoundationData.loadWidget` 1198행, `tempURI`, `setRowPref`), Foundation2/Foundation2.js (`_serviceURL` 1170행, `loadServiceData` 3111행, `getParams` 3193행, `ReferenceModel.typeAheadCallback`, `syncRead`, `syncFromServer`, ObjectInfo 묶음 요청 6939행), DocumentManagement (`ObjectInfoService`, `IndependentServiceBase._getObjects`), RDFFoundation (`ObjectProxyUtil.sendRequest`, `convertServiceResponseToFederatedFormat`), WEB-INF/resources/param/ChangeOrder_Parameterization.xml (`ParameterizationExpressionImpl`). 호출부: ENOChgServices (`getAdditionObjectInfo`, `getObjectInfo`, `getAdditionSwymPersonInfo`, `getExpressionValue`), IssueServices, CfgBaseUX, VCXWebPlatform, CAT3DExpModel, ENOGantt, CollaborativeTasks, ENOXCADManageScope, FolderEditor, FolderUpload, ENOProjectMgmtModels, IssueManagement. 집계: 2025 `e6w/service/` 문자열 `ObjectInfo` 8, `PersonSearch` 5, `ExpresssionSearch` 4, `ApplicabilityTypeInfo` 3, `ObjectSearch`, `ObjectSearchByName`, `PersonSearchByName` 각 1 (Foundation2 처럼 이름만 넘겨 조립하는 호출은 빠짐). `Foundation2/FoundationV2Data` 를 쓰는 앱 6 개, `Foundation/FoundationData` 3 개
-:::
-
 샘플: [02_drag_drop.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/EventsSample/02_drag_drop.html) (놓인 객체를 `GET v2/e6w/service/ObjectInfo/{id}` 로 읽기)
 
 ## 버전과 주소

@@ -2,10 +2,6 @@
 
 객체의 state 가 바뀔 때 어떤 순서로 무엇이 실행되는지, 코드에서 state 를 바꾸는 방법입니다. policy 정의(state, 권한, 플래그)는 [Policy](/schema/policy) 에 있습니다.
 
-::: info 근거
-프로젝트 policy 트리거 정의 파일(Promote Check / Action, Demote Action, Target States), OOTB policy 수정 파일의 `print policy` 결과. 코드 쪽: `jpo/emxTriggerManagerBase_mxJPO.java`, `jpo/emxCommonCompleteTaskBase_mxJPO.java` (Route 완료 처리), `jpo/emxRouteBase_mxJPO.java`, `jpo/emxCommonEngineeringChangeBase_mxJPO.java` (`trigger off`), `3dspace/common/emxLifecycleProcess.jsp`, xerinfra.jar `DomainObject.setState(Context, String, boolean)` 바이트코드 (플래그가 `false` 일 때만 `checksToPromoteObject`, 목표까지 `promote` / `demote` 반복). `DomainObject.promote` 99 건, `setState` 72 건, `demote` 13 건 (jpo 폴더)
-:::
-
 ## promote 한 번에 일어나는 일
 
 `In Work` → `Review` → `Release` 인 policy 에서 `In Work` 객체를 promote 하면:

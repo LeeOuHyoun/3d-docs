@@ -2,10 +2,6 @@
 
 JPO 는 화면과 트리거가 부르는 코드입니다. 화면이 부르지 않는 일, 곧 **위젯이 부르는 REST 주소, 정해진 시각에 도는 배치, 외부 DB 조회, 메일 발송** 은 JPO 밖의 일반 Java class 로 만들어 웹앱에 넣습니다. 이 섹션은 그 class 들을 만드는 방법을 정리합니다.
 
-::: info 근거
-프로젝트의 `src/` 폴더 (rest, scheduler, mybatis, mail, util 패키지) 와 `resources/custom/` 폴더 (properties, MyBatis 설정, mapper, 메일 템플릿). OOTB 가 아닌 프로젝트 코드이므로 이름과 값은 모두 일반적인 이름으로 바꿔 적었습니다
-:::
-
 ## JPO 와 무엇이 다른가
 
 | | JPO | 서버 Java |

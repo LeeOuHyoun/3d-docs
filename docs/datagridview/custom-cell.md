@@ -4,10 +4,6 @@
 
 샘플: [10_customCell.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/10_customCell.html)
 
-::: info 근거
-DataGridView.js 의 `_manageCellRequests` (컬럼 `onCellRequest` 가 있으면 `defaultOnCellRequest` 대신 호출, rowID / columnID 0 이상에서만), CollectionView.js 의 registerReusableCellContent / reuseCellContent, CollectionViewCell 의 setReusableContent / getReusableContent, Utilities.js 의 `DS/Utilities/ReusableContentsManager`, `DS/Utilities/ReusableContent`. 호출부: PowerByHome, ENOChgGovernanceUX, ENORouteMgmt, ConfiguratorPanel, CollaborativeTasks.
-:::
-
 ## 먼저 볼 것
 
 직접 그리기 전에 더 간단한 방법으로 되는지 확인합니다.

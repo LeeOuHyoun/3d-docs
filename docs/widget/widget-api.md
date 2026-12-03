@@ -2,10 +2,6 @@
 
 위젯 코드에서 쓰는 전역 `widget` 은 `UWA/Widget` 클래스의 인스턴스입니다. 화면 영역, 제목, 설정 값, 이벤트를 모두 이 객체로 다룹니다. 설정 정의와 값은 [위젯 설정](/widget/preferences) 에 따로 정리했습니다.
 
-::: info 근거
-UWA2/js/Widget.js, Environment.js (`onRefresh`, `onEdit`, `onViewRequest`, `registerMenus`), Environments/Frame.js (`sendRemote` 로 대시보드에 보내는 이벤트 목록). 2026 의 Widget.js 는 변수 이름만 다르고 동작은 같음. 사용 횟수는 enovia2025 webapps 의 `widget.xxx(` 문자열 기준 (다른 변수 이름으로 부른 것은 빠짐)
-:::
-
 샘플: [WidgetSample.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WidgetSample.js) (widget 이벤트, setBody, getValue / setValue)
 
 ## 속성

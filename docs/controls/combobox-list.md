@@ -6,10 +6,6 @@ title: 콤보박스에 서버 목록 넣기
 
 콤보박스의 목록을 서버(API)에서 받아 넣는 방법입니다. 화면마다 꼭 나오는 일이라, 가장 간단한 방법 하나씩만 적었습니다. 단독 콤보박스(`DS/Controls/ComboBox`)와 DataGridView 셀의 콤보를 같이 다룹니다.
 
-::: info 근거
-Controls.js 의 ComboBox (`elementsList`, `value`, `reachablePlaceholderFlag`, `_showPopup` 이 여는 직전에 내는 `preDropdown`), Controls.js 의 Abstract (`fireOnlyFromUIInteractionFlag`), Tweakers.js 의 enum 편집기 (그리드 셀 콤보가 같은 ComboBox 를 쓰고, 값이 `undefined` 일 때만 `reachablePlaceholderFlag` 를 켬), DataGridView.js 의 updateColumnView / getColumnOrGroup, CollectionView.js 의 addEventListener. 호출부: ENOXEngineer (`preDropdown` 에서 목록 조정), ENXSBGridConnector (지금 값이 목록에 없으면 목록에 넣음). 동작은 2025, 2026 원본 webapps 를 내 PC 에서 띄워 실제 컨트롤을 마우스로 조작해 확인했습니다 ([확인 상태](#확인-상태)).
-:::
-
 ## 한눈에 보기
 
 | | 화면을 열 때 한 번 받기 | 드롭다운을 열 때 받기 |

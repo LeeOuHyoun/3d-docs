@@ -12,10 +12,6 @@ spin.value = 3;
 spin.addEventListener('change', function (e) { console.log(e.dsModel.value); });
 ```
 
-::: info 근거
-Controls.js (2025, 2026) 각 모듈의 `publishedProperties` (2025 `Object.defineProperty(t, "publishedProperties", ...)`, 2026 `static get publishedProperties()`), `_apply...` / `_preEdit...` 함수, `fire("...")` 호출, prototype / class 메서드. UWA 방식 모듈(Knob, Switch, SmartInput)은 `defaultOptions`. Core.js 의 BaseComponent, WebUXComponents. 표의 기본값은 소스의 `defaultValue` 그대로입니다.
-:::
-
 - 표의 키는 생성자 옵션과 속성 이름입니다. `ctrl.키 = 값` 또는 `ctrl.setProperties({ ... })` 로 바꿉니다.
 - `Abstract` 를 상속한 컨트롤은 [Abstract](/controls/api/webux-controls#abstract) 의 속성(`disabled`, `visibleFlag`, `tooltipInfos`, `fireOnlyFromUIInteractionFlag` ...)도 모두 가집니다. 여기서는 다시 적지 않습니다.
 - 이벤트는 `ctrl.addEventListener(이름, fn)` 으로 받습니다. `e.dsModel` 이 컨트롤, `e.options` 가 추가 정보입니다. `dimensionsChanged` 는 내부용이라 뺐습니다.

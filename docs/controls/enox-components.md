@@ -8,13 +8,6 @@ OOTB ENOVIA 앱(ENX*, ENO* 위젯)은 같은 화면 틀을 씁니다. 왼쪽 / �
 
 샘플: [10_enox_layout.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/ControlsSample/10_enox_layout.html)
 
-::: info 근거
-ENOXTriptych/ENOXTriptych.js (`init`, `_subscribeToEvents`, `_subscribeToDomEvents`, `_initDivs`, `_initResizer`, `_refreshContainerLeftSize`, `_refreshContainerRightSize`, `_showPanel`, `_hidePanel`, `_makeModal`), html/ENOXTriptych.html, css/ENOXTriptych.css. ENOXWelcomePanel/ENOXWelcomePanel.js. ENOFloatingPanel/ENOFloatingPanel.js (`defaultOptions`, `init`, `initUI`, `_close`, `setNewSize`, `_actionMove`, `_resizeContainer`, `_saveDimensionAndPosition`), UIKIT.js 의 `DS/UIKIT/Modal`, WidgetServices.js 의 `getWidgetBody`. ENOXInterWdgCom/ENOXInterWdgCom.js (`LinkManager`, `Proxy`), assets/init/ENOWidgetLinkEvents.json, assets/doc/select.md, WidgetLink/WidgetLink.js. ENOXIDCard/js/IDCard.js, html/IDCard.html. ENOXEmptyContent/js/ENOXEmptyContent.js, SentenceDetails.js. W3DXComponents/W3DXComponents.js (`Skeleton`, `Views/Item/TileView`, `Collections/ActionsCollection`, `Models/ActionModel`). LevelSelector/LevelSelector.js. Skeleton/Skeleton.js (`DS/Skeleton/SkeletonLayout`).
-호출부: ENOUserGroupMgmt (TriptychWrapper), IssueManagement (TriptchWrapper, IssueIdcard, TopBarWrapper), XSRCommonComponents (XSpecTriptych), LifecycleWidget, CommonReportingPanel, SharePopup, IssueCommon, EditPropWidget, 3DPlayWidget, ENOCockpit, ENXNav, DELWebWidgetLinkInfra (WidgetLink 직접), ENOXIDCardContainer, CfgConfigurationRevisionUX, PCOverview, ENOPartMgt (ContentDisplaySkeleton, PartSkeleton), CATW3DCommands (LevelSelector).
-앱 수: enovia2025 webapps 에서 모듈 문자열 `"DS/폴더/모듈"` 이 나오는 폴더 수 (그 모듈의 폴더 제외). 2026 은 enovia2026_webapps 의 같은 파일과 비교함.
-로컬 실행: 2025 webapps 를 `scripts/samples-server.mjs` 로 띄우고 Edge 헤드리스로 샘플을 열어 확인 (3DSpace, 3DDashboard 없음)
-:::
-
 ## 한눈에 보기
 
 | 모듈 | 하는 일 | 앱 수 | 비슷한 것 (문서) |

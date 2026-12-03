@@ -4,10 +4,6 @@
 
 샘플: [15_serverSide.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/15_serverSide.html)
 
-::: info 근거
-TreeModel.js 의 DataSourceBase (numberOfRowsPerRequest / rowsOffsetToTriggerRequest / getModelItems / getCurrentFindResult / pushUpdatesNotifications / onNodeModelUpdate), CollectionView.js 의 ItemModelServerSide (`_loadRows` 와 successCallback 처리 / getVisibleNodeModel / getRowModelLength / `_resetTreeDocument` / `_applySortModel` / `_doGroupingOnModel` / `_updateClientModelFromFind` / `_onPushUpdatesNotifications` / `_createNodeModelFromData`), CollectionView (onInfiniteScroll / infiniteScrollProcessDone / onEndResizeOrOnReadyModelRequest / getModelLength / resetTreeDocument / selectAll), CollectionViewStatusBar, DataGridView.js 의 RowModelServerSide, DataGridView (`_applyDataSource` / requestDelayedModelData / getRowModelLength / getAsCSV), DataGridViewLayout 의 autoRowHeightFlag 경고, 필터 화면의 getCustomFilterSetValues 예외. 호출부: ENOXCADManageScope (dataSource), FolderEditor, ENOChgGovernanceUX, IPClassifyUX (onInfiniteScroll), ENXNav, ENOXDocumentControlUI, CATFLCockpitWidget (onDelayedModelDataRequest, requestDelayedModelData), ENORouteMgmt, RouteWebAppUX, PowerByHome (virtuallyLoadAllModelItems, getRowModelLength). 샘플은 원본 webapps 파일을 로컬에서 띄워 실행 확인 (3DSpace 서버에서는 미확인).
-:::
-
 ## 언제 쓰나
 
 행을 나눠 불러오는 방법은 여러 가지입니다. `dataSource` 는 그중 하나이고 실제 ENOVIA 앱에서는 드뭅니다. "사용" 칸은 DataGridView 를 쓰는 앱 파일 119개 가운데 그 이름이 나오는 파일 수입니다.

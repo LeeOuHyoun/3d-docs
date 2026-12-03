@@ -11,10 +11,6 @@
 | 결과 | `MigrationResult`, `MigrationItemResult`, `MigrationError`, `MigrationStatistics` | 전체 결과, 항목 결과, 오류, 통계 |
 | 종류 | `MigrationType` | 이관 종류 enum (첫 번째 인자) |
 
-::: info 근거
-프로젝트 `src/` 의 migration 패키지 (38 개 파일: 실행 class 5 개, 처리 class 6 개, 결과 class 5 개, 입력 / 읽기 class), `resources/custom/migration/` 의 실행 bat 5 개, 입력 JSON 1 개와 엑셀. 계층 구조 이관(JSON)과 표 형태 이관(엑셀) 두 갈래가 있습니다. 이름은 일반적인 이름으로 바꿔 적었습니다
-:::
-
 ## 실행 class
 
 ```java

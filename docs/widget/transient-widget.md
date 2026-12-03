@@ -2,10 +2,6 @@
 
 `DS/TransientWidget/TransientWidget` 는 **다른 3DDashboard 앱(위젯)을 지금 화면 위에 창으로 여는** 모듈입니다. OOTB 에서 "속성 보기", "변경 조치 열기", "사용자 프로필 보기" 처럼 다른 앱의 화면을 잠깐 띄울 때 씁니다. 내용을 직접 그리는 다이얼로그가 필요하면 [다이얼로그](/controls/dialog) 를 씁니다.
 
-::: info 근거
-TransientWidget/TransientWidget.js, Controller/Transient.js, Tool/Mapping.js, Tool/TransientMessaging.js (2025, 2026 모두 난독화되지 않은 원본). 모듈 이름 사용 54 파일. 호출부: ENOChangeActionUX (`ENOWCHA_AP`, `ENOWCHG_AP`), ENORouteMgmt (`ENXROUT_AP`), LifecycleControls (`ENOLCMT_AP`), CollaborativeTasks (`ENXBPPY_AP`), E6WCommonUI / NotifAlert / SocialToolbar (`X3DPRFL_AP`), ENOChgServices (`widget.getValue("TransientCAPid")`). 옵션 집계: `mode: "panel"` 15, `mode: "transient"` 12, `height` 800 / 700, `width` 650 ~ 800
-:::
-
 샘플: [TransientSample.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/TransientSample.html) (다른 앱 열기 / 닫기 / 숨기기, 자기 자신을 창으로 열기, 넘어온 값 읽기). 3DDashboard 에서만 창이 열립니다. 단독 실행에서는 화면만 뜨고 `showWidget` 은 아무 일도 하지 않습니다.
 
 ## 열기

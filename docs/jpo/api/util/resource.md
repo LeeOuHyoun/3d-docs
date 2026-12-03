@@ -2,10 +2,6 @@
 
 시스템 설정 값 (`emxSystem.properties` 등) 과 사용자 언어의 문구 (`*StringResource*.properties`) 를 읽고, 타입, 정책, 상태 같은 관리 객체 이름을 화면 이름으로 바꾸는 메서드입니다. 예제의 `part` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다.
 
-::: info 근거
-xerinfra.jar (`EnoviaResourceBundle`, `Tenant`, `FrameworkProperties`, `MessageUtil`, `i18nNow`, `UINavigatorUtil`, `UIUtil`, `PersonUtil`, `PropertyUtil`, `FrameworkUtil`, `FrameworkStringResource`), eMatrixServletRMI.jar (`matrix.db.Context`, `MatrixSession`, `matrix.util.StringResource`, `LoginServlet`, `ServletUtil`), pnocommon.jar (`ComponentsUtil`, `ComponentsUIUtil`) class 파일 (javap) 기준. `MessageUtil` 에서 Context 를 쓰지 않는 메서드와 `StringResource.format` 은 로컬 실행으로 확인했습니다. `EnoviaResourceBundle`, `i18nNow` 는 로컬에서 초기화되지 않아 (jakarta.servlet 없음) 바이트코드로만 봤습니다. 건수는 OOTB JPO 에서 센 호출 수: `EnoviaResourceBundle.getProperty(` 3,657, `context.getLocale()` 1,477, `context.getSession().getLanguage()` 1,164, `ComponentsUtil.i18nStringNow(` 140, `FrameworkProperties.getProperty(` 137, `MessageUtil.getMessage(` 133, `i18nNow.getI18nString(` 130, `EnoviaResourceBundle.getFrameworkStringResourceProperty(` 121, `i18nNow.getAdminI18NString(` 91, `i18nNow.getRangeI18NString(` 88, `EnoviaResourceBundle.getStateI18NString(` 36, `EnoviaResourceBundle.getTypeI18NString(` 32, `EnoviaResourceBundle.getAdminI18NString(` 30, `EnoviaResourceBundle.getRangeI18NString(` 29, `EnoviaResourceBundle.getAttrRangeI18NStringList(` 14, `MessageUtil.getLocale(` 11, `FrameworkProperties.getTokenizedProperty(` 6
-:::
-
 샘플: [XX_UtilResource_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/util/XX_UtilResource_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 한눈에 보기
@@ -64,10 +60,6 @@ try {
 | `PersonUtil.getDefault(context, key)` | 안에서 `EnoviaResourceBundle.getProperty(context, key)` 를 부르고, 키가 없거나 공백뿐이면 `""` |
 | `EnoviaResourceBundle.getBundle(context, "emxSystem", language)` | 서버 클래스패스의 설정 파일을 모은 `ResourceBundle`. DB 의 page 와 회사별 값을 보지 않음 |
 
-::: info 근거
-xerinfra.jar `EnoviaResourceBundle.getProperty(Context, String)` 은 `getProperty(context, key, true)` 를 부름. 이 메서드가 `getCompanyName` 으로 회사 이름을 얻어 `키.회사이름` 을 만들고 `getConfigurationProperty` 를 부름. `getConfigurationProperty` 는 `Tenant.getConfigProperty` (회사 키, 키 순서) 에서 찾고, `null` 이면 `ResourceBundle.getBundle("Configuration_globalUser", new EnoviaResourceBundleControl())` 에서 찾음. 이것도 없으면 `MissingResourceException` 을 `FrameworkException("Missing resource for key '키'")` 로 바꿔 던지고, 바깥에서 한 번 더 `FrameworkException` 으로 감쌈 (감싼 뒤의 문구가 그대로인 것은 로컬 실행으로 확인). `Tenant`: 처음 조회 때 MQL `list page *.properties` 와 `print page '<이름>' select content dump` 로 읽어 `UICache._tenantContent` 에 담고, 있으면 다시 읽지 않음. `UICache.clearTenantCache` 가 이 캐시를 비움. `getCompanyName`: `PersonUtil.getPersonProperty` 에 없으면 `getPersonObjectID` 와 `getInfo(to[Employee].from.name)` 로 읽어 `setPersonProperty` 로 저장. `FrameworkProperties`, `UINavigatorUtil.getSystemProperty`, `PersonUtil.getDefault`, `EnoviaResourceBundle.getBundle` 바이트코드. `PropertyUtil.getEnvironmentProperty` 는 `matrix.db.Environment.getValue` (커널 `getEnvValue`) 를 static `HashMap` 에 담음. OOTB 예: emxCommonFileUIBase_mxJPO.java, ENOQuestionUIBase_mxJPO.java (`smallIcon` 키를 `FrameworkException` 으로 잡음). properties/emxSystem.properties (`emxFramework.FullName.Format`, `eServiceSuiteFramework.StringResourceFileId`, `emxFramework.Routes.ShowUserNameForFDA`)
-:::
-
 ### 목록으로 읽기
 
 `a, b, c` 처럼 구분자로 이어 둔 설정 값을 목록으로 받을 때 씁니다.
@@ -94,10 +86,6 @@ StringList languages = FrameworkProperties.getTokenizedProperty(context, "emxFra
 | --- | --- |
 | `FrameworkProperties.getTokenizedProperty(key, delimiter)` <Badge type="warning" text="폐기" /> | context 없이 `FrameworkProperties.getProperty(key)` 로 읽음 (서버 클래스패스 파일만) |
 
-::: info 근거
-xerinfra.jar `FrameworkProperties.getTokenizedProperty(Context, String, String)`: `EnoviaResourceBundle.getProperty(context, key)` → `StringUtil.split(값, 구분자)` → `FrameworkUtil.trimAll(목록)`. `trimAll` 결과는 로컬 실행 (`FrameworkUtil.trimAll(FrameworkUtil.split(" a , b ,, c ", ","))` → `[a, b, , c]`). OOTB 예: emxAEFFullSearchBase_mxJPO.java (`getTokenizedProperty(context, "emxFramework.FullTextSearch.Libraries", ",")`). properties/emxSystem.properties (`emxFramework.Preferences.Language.Choices`)
-:::
-
 ## 다국어 문구 읽기
 
 오류 메시지, 메일 제목처럼 사람이 읽는 글자를 사용자 언어로 읽을 때 씁니다. 배경은 [다국어](/jpo/i18n-exception#다국어) 에 있습니다.
@@ -106,7 +94,7 @@ xerinfra.jar `FrameworkProperties.getTokenizedProperty(Context, String, String)`
 | --- | --- | --- |
 | `EnoviaResourceBundle.getProperty(context, resourceFile, locale, key)` | `resourceFile`: 리소스 파일 이름. 언어 꼬리와 `.properties` 를 뗀 것 (`emxFrameworkStringResource`). `null` 이나 `""` 이면 `emxFrameworkStringResource`. `locale`: 보통 `context.getLocale()`. `key`: 문구 키 | `String`. 사용자 언어에 없으면 영어 값, 어디에도 없으면 **키 문자열 그대로**. 키가 없어도 예외는 나지 않음. `locale` 이나 `key` 가 `null` 이면 `NullPointerException` |
 
-| 넘기는 값 | 돌려받는 것 (분석한 properties 와 바이트코드 기준) |
+| 넘기는 값 | 돌려받는 것 (분석한 properties 기준) |
 | --- | --- |
 | `("emxFrameworkStringResource", Locale.KOREAN, "emxFramework.Basic.Policy")` | `정책` |
 | `("emxFrameworkStringResource", Locale.ENGLISH, "emxFramework.Basic.Policy")` | `Policy` |
@@ -147,10 +135,6 @@ String msg = EnoviaResourceBundle.getProperty(context, "emxMyAppStringResource",
 | `EnoviaResourceBundle.getBundle(context, resourceFile, language)` | 서버 클래스패스 파일로 `ResourceBundle` 을 만듦. DB 의 page 를 보지 않고, 키가 없으면 `getString` 이 `MissingResourceException` |
 | `UINavigatorUtil.getStringResourceFileId(context, suite)` | suite 이름을 리소스 파일 이름으로 바꾸기만 함. 파일 이름을 바로 넘기면 필요 없음 |
 | `MessageUtil.getBundleName(context)` | 늘 `"emxFrameworkStringResource"` 를 돌려줌 (로컬 실행) |
-
-::: info 근거
-xerinfra.jar `EnoviaResourceBundle.getProperty(Context, String, Locale, String)`: 파일 이름이 비면 `emxFrameworkStringResource`, `UIUtil.getLanguage(locale.getLanguage())` 로 언어를 정해 `Tenant.getStringResourceProperties` (page 캐시) 에서 찾고, 없으면 `en` 으로 한 번 더, 그래도 없으면 `ResourceBundle.getBundle(파일, Locale).getString(키)`. 이 마지막 단계의 예외는 잡아서 키를 돌려줌. `locale.getLanguage()` 와 page 조회는 try 밖이라 `null` 이면 `NullPointerException`. suite 형태 `getProperty(Context, String, String, Locale)` 는 `getProperty(context, suite + ".StringResourceFileId")`, 실패하면 `"eServiceSuite" + suite + ".StringResourceFileId"` 를 읽고 둘 다 실패하면 파일 이름을 `""` 로 둠. `i18nNow.GetString` 은 `getProperty(null, ...)` 를 부르고 결과가 키와 같으면 `""`. `UINavigatorUtil.getI18nString`, `FrameworkUtil.i18nStringNow`, `MessageUtil.getString`, `FrameworkStringResource.getString` 바이트코드. pnocommon.jar `ComponentsUtil.i18nStringNow`. OOTB 예: emxECPartBase_mxJPO.java (`getProperty(context, "emxEngineeringCentralStringResource", context.getLocale(), ...)`), emxLibraryCentralClassificationAttributesBase_mxJPO.java (`contains("emxFramework.Attribute.")` 로 키가 돌아왔는지 확인). properties/emxFrameworkStringResource_ko.properties, _en.properties (`emxFramework.Basic.Policy`, `emxFramework.Common.NotUniqueMsg`)
-:::
 
 ## 문구에 값 넣기
 
@@ -197,10 +181,6 @@ String message = MessageUtil.substituteMessageArgs(context, text, new Object[] {
 | `FrameworkUtil.findAndReplace(text, "{0}", value)` | 자리마다 한 번씩 불러야 함 |
 | `ComponentsUIUtil.getI18NString(context, ...)` (pnocommon.jar) | 안에서 `MessageUtil.getMessage` (값 배열 형태) 를 부름. 파일은 `emxComponentsStringResource` |
 
-::: info 근거
-xerinfra.jar `MessageUtil.substituteMessageArgs(Context, String, Object[], Locale)`: `new MessageFormat("")`, `text.replaceAll("'", "''")`, `setLocale(locale)`, `applyPattern`, `format(args)`. context 는 쓰지 않음. `getMessage(Context, String, String, Object[], String, Locale, String)` 은 `getString` → `substituteValues(context, 문구, objectId, 언어)` → 값 배열이 있으면 `substituteMessageArgs`. `getMessage` 의 이름 / 값 배열 형태는 `StringResource.format`. eMatrixServletRMI.jar `StringResource.format(String, String[], String[])`: 이름마다 `"<" + 이름 + ">"` 의 첫 위치만 바꿈. `substituteValues` 는 `$` 로 자른 뒤 `<`, `{`, `[` 를 매크로로 처리하고 `{` 는 `MqlUtil.mqlCommand(context, "get env global $1", 이름)`. 로컬 실행 결과는 위 표와 각 행. OOTB 예: ENOCriteriaBase_mxJPO.java (`MessageUtil.getMessage(context, null, 키, 값배열, null, context.getLocale(), 파일)`), emxECOBase_mxJPO.java (`substituteValues`). properties/emxFrameworkStringResource_ko.properties, _en.properties (`emxFramework.Policy.InvalidPolicyMsg`)
-:::
-
 ## 관리 객체 이름 번역
 
 타입, 속성, 정책, 상태, 범위 값의 화면 이름은 `emxFrameworkStringResource` 에 `emxFramework.<종류>.<이름>` 키로 들어 있습니다. 메서드는 넘긴 이름의 공백을 `_` 로 바꿔 키를 만들고 [다국어 문구 읽기](#다국어-문구-읽기) 와 같은 곳에서 읽습니다.
@@ -246,10 +226,6 @@ String attrLabel = EnoviaResourceBundle.getAdminI18NString(context, "Attribute",
 | `UINavigatorUtil.getAdminI18NString(context, kind, name, language)`, `getAdminI18NStringList(context, ...)` | 폐기된 `UINavigatorUtil.getMXI18NString` 을 부름. 키가 돌아오면 넘긴 이름으로 바꿈 |
 | `UINavigatorUtil.getAdminI18NString(kind, name, language)`, `getAdminI18NStringList(kind, names, language)` | context 없이 폐기된 `getMXI18NString` → `getI18nString` (서버 클래스패스 파일만) |
 
-::: info 근거
-xerinfra.jar `EnoviaResourceBundle.getMXI18NString(Context, String name, String middle, String language, String kind)`: `"emxFramework." + kind + "." + (middle 이 "" 가 아니면 middle + ".") + name` 의 공백을 `_` 로 바꿔 `getFrameworkStringResourceProperty(context, 키, new Locale(language))` 를 부르고, 결과가 `null` 이나 `""` 가 아니면 그 값, 아니면 넘긴 이름. 예외 (`language` 가 `null` 인 경우 포함) 도 넘긴 이름. `getAdminI18NString`, `getTypeI18NString` 등은 이 메서드에 종류만 넘김. `getFrameworkStringResourceProperty` 는 page 에 키가 없으면 서버 클래스패스의 `emxFrameworkStringResource` 를 `ResourceBundle.getBundle` 로 열어 찾고, `getString` 이 실패하면 키를 돌려줌. 이 파일이 클래스패스에 없으면 `getBundle` 의 예외가 `getMXI18NString` 까지 올라가 넘긴 이름이 옴. 서버 클래스패스에 이 파일이 있는지는 분석한 소스로 확인하지 못함 <Badge type="danger" text="검증 필요" />. `UINavigatorUtil.getMXI18NString` 은 결과가 키와 같으면 넘긴 이름으로 바꿈 (`getSuiteKeyValue`). `i18nNow.getMXI18NString` 은 `GetString("emxFrameworkStringResource", language, 키)` 가 `""` 이면 넘긴 이름. OOTB 예: emxAEFFullSearchBase_mxJPO.java (`getAdminI18NString(context, "Type", ...)`). properties/emxFrameworkStringResource_ko.properties, _en.properties (`emxFramework.Type.Part`, `emxFramework.Attribute.Originator`, `emxFramework.Policy.EC_Part`, `emxFramework.Role.Employee`, `emxFramework.Basic.Policy`)
-:::
-
 ### 상태 이름
 
 상태 이름은 정책마다 따로 번역되어 있어서 정책 이름을 함께 넘깁니다.
@@ -277,10 +253,6 @@ String stateLabel = EnoviaResourceBundle.getStateI18NString(context, (String) in
 | `EnoviaResourceBundle.getStateI18NStringList(policy, states, language)` | context 없이 `i18nNow.getStateI18NString` 을 상태마다 부름 |
 | `i18nNow.getStateI18NString(policy, state, language)`, `i18nNow.getStateI18NStringList` | context 없이 폐기된 `GetString` 으로 서버 클래스패스 파일만 읽음 |
 | `UINavigatorUtil.getStateI18NString(policy, state, language)`, `UINavigatorUtil.getStateI18NStringList` | context 없이 폐기된 `getMXI18NString` 을 부름 |
-
-::: info 근거
-xerinfra.jar `EnoviaResourceBundle.getStateI18NString(Context, String, String, String)` 은 `getMXI18NString(context, state, policy, language, "State")`. `getStateI18NStringList(Context, StringList, StringList, String)` 는 두 번째 목록 (상태) 을 돌며 같은 순서의 첫 번째 목록 (정책) 과 짝지어 부름. OOTB 예: ENOCharacteristicMasterUIBase_mxJPO.java, emxDecisionBase_mxJPO.java. properties/emxFrameworkStringResource_ko.properties, _en.properties (`emxFramework.State.EC_Part.Preliminary`, `emxFramework.State.EC_Part.Release`)
-:::
 
 ### 범위 값
 
@@ -314,10 +286,6 @@ StringList labels = EnoviaResourceBundle.getAttrRangeI18NStringList(context, att
 | `UINavigatorUtil.getAttrRangeI18NString(attribute, value, language)`, `UINavigatorUtil.getAttrRangeI18NStringList(attribute, values, language)` | context 없이 폐기된 `getMXI18NString` 을 부름 |
 | `UINavigatorUtil.getAttrRangeI18NStringList(context, attribute, values, language)` | 폐기된 `UINavigatorUtil.getMXI18NString` 을 값마다 부름 |
 
-::: info 근거
-xerinfra.jar `EnoviaResourceBundle.getRangeI18NString(Context, String, String, String)` 은 `getMXI18NString(context, value, attribute, language, "Range")`, `getAttrRangeI18NStringList` 는 값마다 같은 호출 (목록이 `null` 이면 빈 `StringList`). OOTB 예: emxRouteBase_mxJPO.java (`getRangeI18NString`), ENOCriteriaUIBase_mxJPO.java (`getAttrRangeI18NStringList`). properties/emxFrameworkStringResource_ko.properties, _en.properties (`emxFramework.Range.Unit_of_Measure.EA_(each)`)
-:::
-
 ## 언어 얻기
 
 번역 메서드에 넘길 로그인 사용자의 언어를 얻습니다. 배경은 [언어 얻기](/jpo/i18n-exception#언어-얻기) 에 있습니다.
@@ -343,10 +311,6 @@ String language = locale.getLanguage();
 | `MessageUtil.getLocale(context)` | `context.getSession().getLanguage()` 를 `MessageUtil.getLocale(문자열)` 로 다시 풀어 Locale 을 만듦 |
 | `UIUtil.getLanguage(s)` | 사용자 언어를 얻는 메서드가 아님. 쉼표 앞 첫 값만 돌려줌 (`"ko-KR,ko;q=0.9"` → `"ko-KR"`). 비면 `"en"`, `null` 이면 `NullPointerException` |
 | `PersonUtil.getLanguage(context)` | 로그인 언어가 아님. person 의 property `IconMailLanguagePreference` (없으면 설정 `emxFramework.Preferences.Language.Default`) |
-
-::: info 근거
-eMatrixServletRMI.jar `Context.getLocale()` 은 `getSession().getLocale()`. `MatrixSession` 생성자가 `_locale = Locale.getDefault()`, `_language = null` 로 두고, `getLanguage()` 는 `_language` 가 `null` 이면 `Locale.getDefault().getLanguage()`. `Context.setLocale` 은 세션 Locale 과 `setLanguage(locale.getLanguage())` 를 함께 바꿈. `LoginServlet.allowUser`, `ServletUtil.checkAuthentication` 은 `setLocale(Framework.getLocale(Accept-Language))` 뒤에 `setLanguage(Accept-Language 헤더)` 를 부름. 3dspace/common/emxCommonAppInitialization.jsp, emxCommonAppInitializationInclude.inc 는 `context.setLocale(i18nNow.getLocale(Accept-Language))`. xerinfra.jar `UIUtil.getLanguage(String)` (`split(",")[0]`, 비면 `"en"`), `PersonUtil.getLanguage(Context)` (`PropertyUtil.getAdminProperty(context, "person", 사용자, "IconMailLanguagePreference")`), `MessageUtil.getLocale(Context)` 바이트코드
-:::
 
 ### 언어 문자열을 Locale 로
 
@@ -375,10 +339,6 @@ String label = EnoviaResourceBundle.getProperty(context, "emxFrameworkStringReso
 | --- | --- |
 | `i18nNow.getLocale(s)` | 비었거나 `null` 이면 빈 Locale (`MessageUtil.getLocale` 은 `en_US`). 클래스를 처음 쓸 때 설정을 읽음 |
 | `new Locale(s)` (Java 표준) | `"ko-KR,ko;q=0.9"` 를 넘기면 language 가 `ko-kr,ko;q=0.9` 가 됨 (로컬 실행) |
-
-::: info 근거
-xerinfra.jar `MessageUtil.getLocale(String)`: 첫 토큰을 `-`, `,`, `;` 위치로 나눠 `new Locale(언어, 나라)`, 예외면 `new Locale("en", "US")`. 결과는 로컬 실행. `i18nNow.getLocale(String)` 은 `initLocale` 에서 `null`, `""`, `"null"` 이면 언어와 나라를 `""` 로 둔 채 `new Locale("", "")`. `i18nNow` 의 static 초기화가 `FrameworkProperties.getProperty("emxFramework.Automation.Test")` 를 부름 (로컬에서는 이 단계에서 `NoClassDefFoundError`)
-:::
 
 ## 샘플 JPO
 

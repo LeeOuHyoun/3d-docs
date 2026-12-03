@@ -2,10 +2,6 @@
 
 JPO 가 HTML, URL, XML 글자를 만들어 돌려줄 때 값을 넣는 자리에 맞게 바꾸는 (이스케이프) 방법과, JSON 문자열을 만들고 읽는 방법입니다. 예제의 `part` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다.
 
-::: info 근거
-xerinfra.jar (`XSSUtil`, `FrameworkUtil`, `UIUtil`, `UINavigatorUtil`, `BPSJsonObjectBuilder`), framework.jar (`UIRTEUtil`), esapi.jar 2.5.3.1 (`org.owasp.esapi.reference.DefaultEncoder`, `DefaultSecurityConfiguration`), eMatrixServletRMI.jar (`com.matrixone.json.JSONObject`) class 파일 (javap) 기준. `XSSUtil`, `UINavigatorUtil` 은 jakarta.servlet 이 없어 로컬에서 실행하지 않았습니다. 인코딩 결과는 `XSSUtil` 이 그대로 넘기는 ESAPI `DefaultEncoder` 를 OOTB `properties/ESAPI.properties` 로 로컬 실행해 확인했고, `FrameworkUtil` 의 인코딩 메서드는 직접 로컬 실행했습니다. 건수는 OOTB JPO 에서 센 호출 수: `XSSUtil.encodeForHTML(` 592, `encodeForJavaScript(` 577, `encodeForHTMLAttribute(` 337, `encodeForURL(` 290, `encodeForXML(` 235, `decodeFromURL(` 60, `FrameworkUtil.encodeURL(` 32, `Json.createObjectBuilder()` 128, `Json.createArrayBuilder()` 83, `BPSJsonObjectBuilder.createJsonObjectBuilder(` 12, `FrameworkUtil.toJsonObject(` 8
-:::
-
 샘플: [XX_UtilHtml_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/util/XX_UtilHtml_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 배경 설명은 가이드의 [HTML 이스케이프](/jpo/utils#html-이스케이프) 에 있습니다.
@@ -69,10 +65,6 @@ String link = "<a href=\"javascript:void(0)\" onclick=\"alert('" + XSSUtil.encod
 | `XSSUtil.encodeForHTML(context, s, false)` | 서식 있는 글 (RTE) 의 지원 태그 (`<b>` 등) 를 바꾼 뒤 다시 살림. 2 인자 형태가 `true` 로 이것을 부름. 일반 값에는 2 인자 형태 |
 | `UINavigatorUtil.htmlEncode(s)` <Badge type="warning" text="폐기" /> | `&`, `<`, `>`, `"` 네 글자만 바꿈 (`'` 는 그대로) |
 
-::: info 근거
-xerinfra.jar `XSSUtil.encodeForHTML(Context, String)` → `encodeForHTML(context, s, true)`. 모든 `encodeFor*` 는 `UIUtil.isNullOrEmpty(s)` 면 `s` 를 그대로 돌려주고, 아니면 `ESAPI.encoder().encodeForHTML(s)` (`encodeForHTMLAttribute`, `encodeForJavaScript`, `encodeForXML`, `encodeForURL`, `encodeForCSS` 도 같은 이름의 ESAPI 메서드) 를 부름. `Exception` 이 나면 `System.out` 에 `Unable to encode the value, either the configuration for ESAPI is wrong or missing...` 를 찍고 `s` 를 돌려줌. `false` 면 framework.jar `UIRTEUtil.containsRTETags` 가 참일 때 `decodeRTESupportedTags` 로 지원 태그를 되돌림. esapi.jar `DefaultEncoder.encodeForHTML` 은 `HTMLEntityCodec` 과 `IMMUNE_HTML`, `encodeForHTMLAttribute` 는 `IMMUNE_HTMLATTR`, `encodeForJavaScript` 는 `JavaScriptCodec` 과 `IMMUNE_JAVASCRIPT`. 표의 결과는 ESAPI 2.5.3.1 `DefaultEncoder` 를 OOTB `properties/ESAPI.properties` (`ESAPI.Encoder=org.owasp.esapi.reference.DefaultEncoder`) 로 로컬 실행해 확인. `UINavigatorUtil.htmlEncode(String)` 은 `replaceAll` 로 네 글자만 바꾸고 `Deprecated: true`. OOTB 예: emxExtendedHeaderBase_mxJPO.java (`onclick` 안의 `encodeForJavaScript`)
-:::
-
 ## URL 인자 값 넣기
 
 링크 (`href`) 를 만들 때 `?` 뒤의 **인자 값 하나하나** 를 감쌉니다. URL 전체를 넘기면 `?`, `=`, `&`, `/` 까지 바뀌어 주소가 깨집니다.
@@ -109,10 +101,6 @@ String html = "<a href=\"" + url + "\">" + XSSUtil.encodeForHTML(context, name) 
 | `FrameworkUtil.encodeURLParamValues(url)`, `UINavigatorUtil.encodeURL(url)`, `UINavigatorUtil.encodeURL(context, url)` | URL 전체를 받아 `?` 뒤를 `&`, `=` 로 잘라 값 (`FrameworkUtil` 은 이름도) 을 `XSSUtil.encodeForURL` 로 바꿈. 값 안에 이미 `&`, `=` 가 있으면 잘못 자름 |
 | `XSSUtil.encodeURLForServer(context, url)`, `XSSUtil.encodeURLwithParsing(context, query)` | 위와 같이 잘라 이름과 값을 바꿈. `?` 도 `&` 도 없으면 전체를 `encodeForURL` 로 바꿈 |
 
-::: info 근거
-xerinfra.jar `XSSUtil.encodeForURL(Context, String)` → `encodeForURL(String)` → `ESAPI.encoder().encodeForURL(s)`. esapi.jar `DefaultEncoder.encodeForURL` 은 `URLEncoder.encode(input, ESAPI.securityConfiguration().getCharacterEncoding())`, `DefaultSecurityConfiguration.getCharacterEncoding()` 은 `Encryptor.CharacterEncoding` (기본 `UTF-8`). properties/ESAPI.properties:292 (`Encryptor.CharacterEncoding=UTF-8`). `FrameworkUtil.encodeURL(String)` → `XSSUtil.encodeForURL(String)`. `FrameworkUtil.encodeURL(String, String)` 은 `a-z A-Z 0-9 / ? & = : . ; @ $ , + - _ *` 를 그대로 두고 나머지를 `encodeChar` (그 문자셋의 바이트마다 `%` + 소문자 hex, 문자셋을 못 찾으면 `null`) 로 바꿈. 결과가 비면 `null`. `encodeNonAlphaNumeric` 은 영문, 숫자만 그대로. `encodeURLParamValues`, `UINavigatorUtil.encodeURL` 은 `StringTokenizer(…, "&")` 와 `indexOf("=")` 로 자름. 표의 결과는 ESAPI `DefaultEncoder`, `URLEncoder`, `FrameworkUtil.encodeURL(String, String)`, `encodeNonAlphaNumeric` 을 로컬 실행해 확인. OOTB 예: emxCommonDocumentUIBase_mxJPO.java (`href` 의 `objectId=` 값). OOTB JPO: `XSSUtil.encodeForURL(context` 212 건 / 290 건
-:::
-
 ## URL 인자 값 되돌리기
 
 URL 인코딩된 값을 받아 원래 글자로 되돌릴 때 씁니다. OOTB 는 URL 로 넘어온 검색 필터를 되돌린 뒤 JSON 으로 읽습니다 (emxAEFFullSearchBase_mxJPO.java).
@@ -138,10 +126,6 @@ String filter = XSSUtil.decodeFromURL("%EA%B0%80%EB%82%98+1%2F2");
 | `FrameworkUtil.decodeURL(s, "UTF-8")` | 자체 구현. `%xx`, `+` 밖의 글자를 1 바이트로 잘라 넣어 한글이 그대로 든 값은 깨짐 (`"가+나"` → 깨진 글자). 빈 문자열이면 `null` |
 | `java.net.URLDecoder.decode(s, "UTF-8")` | 결과는 같음. 잘못된 `%` 에서 `IllegalArgumentException`, `null` 을 그대로 받지 못함 |
 
-::: info 근거
-xerinfra.jar `XSSUtil.decodeFromURL(String)`: `UIUtil.isNullOrEmpty(s)` 면 그대로, 아니면 `URLDecoder.decode(s, ESAPI.securityConfiguration().getCharacterEncoding())`, `Exception` 이면 콘솔에 찍고 `s`. `FrameworkUtil.decodeURL(String, String)`: `%` 다음 두 글자가 16 진수면 1 바이트, `+` 는 공백, 그 밖의 글자는 `(byte)` 로 바꿔 모은 뒤 `new String(bytes, 0, n, 문자셋)`. 모은 바이트가 없으면 `null`, 예외는 `DebugUtil.debug` 후 `null`. 표의 결과는 `URLDecoder.decode` 와 `FrameworkUtil.decodeURL` 을 로컬 실행해 확인 (`decodeURL("100%")` 은 `100%`, `URLDecoder` 는 `IllegalArgumentException`)
-:::
-
 ## XML 에 값 넣기
 
 JPO 가 XML 글자를 만들어 돌려줄 때 요소 내용과 속성 값을 감쌉니다.
@@ -160,10 +144,6 @@ String name = part.getInfo(context, DomainConstants.SELECT_NAME);
 String xml = "<part id=\"" + XSSUtil.encodeForXML(context, objectId) + "\"><name>"
         + XSSUtil.encodeForXML(context, name) + "</name></part>";
 ```
-
-::: info 근거
-xerinfra.jar `XSSUtil.encodeForXML(Context, String)` → `ESAPI.encoder().encodeForXML(s)` (null / 빈 값 / 예외 처리는 [HTML 에 값 넣기](#html-에-값-넣기) 와 같음). esapi.jar `DefaultEncoder.encodeForXML` 은 `XMLEntityCodec` 과 `IMMUNE_XML`. 표는 로컬 실행으로 확인. OOTB 예: ENOPeriodicReviewUIBase_mxJPO.java
-:::
 
 ## JSON 문자열 만들기
 
@@ -218,10 +198,6 @@ String text = result.build().toString();
 | `UINavigatorUtil.toJSONString(s)` | 문자열 하나를 따옴표로 감싼 JSON 값으로 바꿈 (`"`, `\`, 제어 문자, `</` 의 `/`). 손으로 JSON 을 이을 때만 필요. `null`, `""` 는 `""`. OOTB 호출 0 |
 | `com.matrixone.json.JSONObject`, `JSONArray` (eMatrixServletRMI.jar) | 클래스 전체 폐기 (`@Deprecated(forRemoval=true)`) |
 
-::: info 근거
-xerinfra.jar `BPSJsonObjectBuilder.createJsonObjectBuilder(JsonObjectBuilder)`: `null` 이면 `IllegalArgumentException("builder is NULL")`, 아니면 감싼 객체를 돌려줌. `add(String, String)`, `add(String, JsonValue)`, `add(String, BigInteger)`, `add(String, BigDecimal)`, `add(String, JsonObjectBuilder)`, `add(String, JsonArrayBuilder)` 는 값이 `null` 이면 `builder.addNull(name)`, 아니면 `builder.add(name, value)`. `int`, `long`, `double`, `boolean` 형태와 `addNull`, `build` 는 그대로 넘김. `FrameworkUtil.getJsonObjectFromMap(Map)`: `Json.createObjectBuilder()` 에 `null` → `addNull`, `String`, `Double`, `Boolean` → `add`, 그 밖은 `new RuntimeException("Unsupported type " + 클래스이름 + " in Json conversion")`. `UIUtil.getJSONString(JsonObject)`: `StringBuilder("{")` 에 키마다 `"키":값,` 을 붙이고 `}` 를 붙임 (`toolbarCode` 건너뜀). `UIUtil.getUnescapedJsonString(JsonObject)`: `toString().replaceAll("\\\\x", "\\x").replaceAll("\\\\u", "\\u")` (class 파일의 상수 바이트로 확인). `UINavigatorUtil.toJSONString(String)`: `"` 로 감싸고 `"` `\` 앞에 `\`, `<` 다음의 `/` 앞에 `\`, `\b \t \n \f \r`, 0x20 미만, 0x80~0x9F, U+2000~U+20FF 는 `\uXXXX`. eMatrixServletRMI.jar `com.matrixone.json.JSONObject`, `JSONArray` 의 class 속성 `Deprecated: true`, `@Deprecated(forRemoval=true)`. jakarta.json jar 가 로컬에 없어 위 메서드는 실행하지 않음. OOTB 예: emxTypeAheadFullSearchBase_mxJPO.java (`getQueryField`: `BPSJsonObjectBuilder` → `add` → `build().toString()`), emxAEFFullSearchBase_mxJPO.java (`build().toString()` 반환)
-:::
-
 ## JSON 문자열 읽기
 
 다른 JPO 나 화면이 넘긴 JSON 문자열에서 값을 꺼낼 때 씁니다.
@@ -246,10 +222,6 @@ int qty = json.getInt("qty");
 | `Json.createReader(new StringReader(s)).readObject()` | `toJsonObject` 가 안에서 그대로 부르고 `close()` 까지 함 |
 | `UINavigatorUtil.readJsonObject(json, key)` | `json.getString(key)` 를 감싸 예외면 stack trace 를 찍고 `""`. OOTB 호출 0 |
 | `new com.matrixone.json.JSONObject(s)` (eMatrixServletRMI.jar) | 클래스 전체 폐기 (`forRemoval=true`) |
-
-::: info 근거
-xerinfra.jar `FrameworkUtil.toJsonObject(String)`: `Json.createReader(new StringReader(s))` → `readObject()` → `close()`. `toJsonArray(String)` 은 `readArray()`. `UINavigatorUtil.readJsonObject(JsonObject, String)`: `getString(key)`, `Exception` 이면 `printStackTrace()` 후 `""`. OOTB 예: emxAEFFullSearchBase_mxJPO.java (`FrameworkUtil.toJsonObject(XSSUtil.decodeFromURL(...))`)
-:::
 
 ## 샘플 JPO
 

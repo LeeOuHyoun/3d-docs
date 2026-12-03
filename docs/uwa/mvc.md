@@ -4,10 +4,6 @@
 
 샘플: [03_mvc.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/UWASample/03_mvc.html)
 
-::: info 근거
-UWA2/js/Class/Model.js, Collection.js, View.js, Controls/Abstract.js. 호출부: View 1,281 건 / 240 파일, Model 496 건, Collection 253 건. 예: RTUserPresenceAPI, ENOXRelatedItem ENOXCard, Bookmark
-:::
-
 ## Backbone 과 다른 이름
 
 | Backbone | UWA |

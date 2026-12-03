@@ -17,10 +17,6 @@ const grid = new DataGridView({
 grid.layout.rowSpacing = 4;
 ```
 
-::: info 근거
-DataGridView.js 의 DataGridViewLayout publishedProperties, DataGridViewLayout.getDefaultCellHeight (compact 26 / comfortable 40), `_applyColumnHeaderHeight` (최소 27), DataGridView publishedProperties 의 `layoutOptions` (readOnly).
-:::
-
 `grid.layout` 에서 부르는 함수(컬럼 숨기기, 너비 바꾸기 등)는 [레이아웃 메서드](/datagridview/api/layout-methods) 에 있습니다.
 
 ## 행 높이

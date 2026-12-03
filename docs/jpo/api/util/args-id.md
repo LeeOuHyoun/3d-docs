@@ -2,10 +2,6 @@
 
 JPO 가 받은 `args` 에서 값을 꺼내고, 다른 JPO 를 부르고, 표 화면에서 넘어온 행 값과 객체 id 를 다루는 메서드입니다. 예제의 `part` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다.
 
-::: info 근거
-eMatrixServletRMI.jar (`JPO`, `JPOSupport`, `JPOInvocationParams`, `LocalJPO`, `ThreadMap`), xerinfra.jar (`FrameworkUtil`, `UIUtil`) class 파일 (javap) 기준. `JPO.packArgs`, `JPO.unpackArgs`, `FrameworkUtil` 의 행 값, id 모양 메서드는 OOTB jar 만 클래스패스에 두고 로컬에서 실행해 결과를 적었습니다 (서버에 가는 `JPO.invoke`, `getPIDfromOID` 류와 `UIUtil` 은 바이트코드로만 확인). 화면이 만드는 행 값은 OOTB JSP, JavaScript 로 확인했습니다. 건수는 OOTB JPO 에서 센 호출 수: `JPO.unpackArgs(` 5,294, `JPO.packArgs(` 376, `JPO.invoke(` 374, `FrameworkUtil.isObjectId(` 25, `JPO.invokeLocal(` 7, `FrameworkUtil.getPIDfromOID(` 5, `FrameworkUtil.getSplitTableRowIds(` 3, `FrameworkUtil.getOIDfromPID(` 2
-:::
-
 샘플: [XX_UtilArgs_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/util/XX_UtilArgs_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 한눈에 보기
@@ -53,10 +49,6 @@ boolean hasObject = UIUtil.isNotNullAndNotEmpty(objectId);
 | `JPO.unpackArgs(args, retain)` | `unpackArgs(args)` 가 환경 변수 `MX_RETAIN_OBJECT_AFTER_UNPACK` 값 (없으면 `true`) 을 넣어 그대로 부름. `false` 면 꺼내면서 저장소에서 지워 같은 `args` 를 다시 꺼낼 수 없음 |
 | `UIUtil.getValue(map, key)` | `null` 을 `""` 로 바꾸고 앞뒤 공백을 지움. `"null"` 문자열은 그대로라 `isNullOrEmpty` 확인이 또 필요함. 값이 `String` 이 아니면 `ClassCastException`. OOTB 는 검색 화면 JPO 에서만 씀 |
 
-::: info 근거
-eMatrixServletRMI.jar `JPO.unpackArgs(String[])` 는 `unpackArgs(args, RETAIN_AFTER_UNPACK)` (`RETAIN_AFTER_UNPACK` 은 `Environment.getValueBoolean(..., "MX_RETAIN_OBJECT_AFTER_UNPACK", true)`). `unpackArgs(String[], boolean)`: 길이가 2 가 아니면 `Exception("The argument was not properly packed, count != 2")`. `args[0]` 이 `$$MXRIP$$|` 로 시작하면 `JPOSupport.getReference(DEFAULT, args[1], retain)` (지금 스레드의 `ThreadMap` 에서 꺼냄. `retain` 이 거짓이면 꺼내면서 지움), 아니면 `Class.forName(args[0])` 다음 `args[1]` 을 Mime64 로 풀어 역직렬화. xerinfra.jar `UIUtil.getValue(Map, String)`: `(String) map.get(key)` 가 `null` 이면 `""`, 아니면 `trim()`. 결과는 로컬 실행으로 확인 (`UIUtil.getValue` 는 바이트코드). OOTB: `JPO.unpackArgs(` 5,294 (모두 인자 하나 형태), `UIUtil.getValue(` 29 (`emxTypeAheadFullSearchBase_mxJPO.java`, `emxAEFFullSearchBase_mxJPO.java`)
-:::
-
 ## 다른 JPO 부르기
 
 다른 JPO 의 메서드를 이름으로 부를 때 씁니다. 넘길 값은 Map 에 담아 `JPO.packArgs` 로 싸고, 받는 쪽은 [넘어온 인자 꺼내기](#넘어온-인자-꺼내기) 처럼 꺼냅니다.
@@ -94,10 +86,6 @@ MapList children = (MapList) JPO.invoke(context, "XX_ObjectApi", null, "getChild
 | `JPO.invokeLocal(...)` (3 형태) | 서버 커널을 거치지 않고 지금 JVM 에서 JPO 객체를 만들어 부름. `throws Throwable` 로 선언되어 있음. OOTB 7 건 |
 | `JPO.packArgsRemote(map)` | Map 을 바로 직렬화한 복사본을 만듦. context 가 로컬이 아니면 `invoke` 가 `packArgs` 값을 알아서 직렬화하므로 쓸 일이 없음. OOTB 0 건 |
 | `new XX_Other_mxJPO(context, args).method(context, args)`, `XX_Other_mxJPO.method(...)` | 컴파일할 때 그 클래스가 있어야 함 ([다른 JPO 에서](/jpo/#다른-jpo-에서)) |
-
-::: info 근거
-eMatrixServletRMI.jar `JPO.packArgs(Object)`: `["$$MXRIP$$|" + 클래스 이름, JPOSupport.setObject(DEFAULT, o)]`. `setObject` 는 `ThreadMap.getCurrentThreadMap(bucket).setObject(o)` 로 지금 스레드의 Map 에 넣고 열쇠 문자열을 돌려줌. `invoke(Context, String, String[], String, String[], Class)`: `JPOInvocationParams` 에 클래스 이름, 메서드 이름, 생성자 인자, 메서드 인자를 넣고 `exec(context)` → `JPO.invoke(Context, JPOInvocationParams)`. 마지막 `Class` 인자는 읽지 않음. `invokePrivate` 는 context 가 로컬이 아니면 `$$MXRIP$$|` 로 시작하는 인자를 `writeObject` 로 직렬화해 바꾸고 (`fixArgs`), `bosInterface.invokeClass` 를 부른 뒤 클라이언트 작업을 context 에 더하고 오류 문구가 있으면 `MatrixException(오류)`. 결과 문자열에서 `$$JPORET:` 뒤를 `trim` 해 비면 `null`, 로컬이면 `JPOSupport.getResult`, 아니면 역직렬화. 반환형 없는 `invoke` 는 결과의 `status`. `invoke(Context, Class, String...)` 은 메서드 이름 `mxMain`. `LocalJPO.invokeLocal(Context, JPOInvocationParams)`: `JPOSupport.newInstance(클래스 이름, ...)` 로 객체를 만들고 `JPOSupport.invokeObject` 로 부름. 로컬 실행: `packArgs` 결과, 같은 스레드의 `unpackArgs` 가 같은 객체 (`==`), 다른 스레드는 `null`, `packArgsRemote` 를 푼 결과는 복사본. OOTB `JPO.invoke(` 374 (반환형까지 인자 6 개 340, 5 개 33), `JPO.invokeLocal(` 7 (`emxMemberListBase_mxJPO.java`, `enoFormulationProcessBase_mxJPO.java` 등), `JPO.packArgsRemote(` 0
-:::
 
 ## 표, 구조 화면에서 고른 행 나누기
 
@@ -186,10 +174,6 @@ if (parts.size() == 2 || parts.size() == 4) {
 | `UIUtil.parseRelAndObjectIds(context, rowIds, true)` | 첫 `\|` 에서만 나눔. 구조 행이면 objectId 자리에 `objectId\|parentId\|행위치` 가 들어감. `\|` 가 없는 행은 관계 id 목록에 넣지 않아 두 목록의 순서가 어긋남. 세 번째 인자가 `false` 면 관계 id 배열 뒤쪽이 `null` |
 | 앱의 `TableRowId` (ENOQuestionaire.jar, ENOControlledPrinting.jar, periodicreview_classic.jar), `EmxTableRowId` (ENOContacts.jar, ENODownloadPackage.jar, ENOGeographyConfiguration.jar) | 앱마다 따로 만든 같은 기능 (앱 전용). questionnaire 의 것은 안에서 `FrameworkUtil.split(값, "\|")` 의 칸 수 1, 3, 4 로 나누고 두 칸이면 예외 |
 
-::: info 근거
-xerinfra.jar `FrameworkUtil.getSplitTableRowIds(String[])`: `null` 이거나 길이 0 이면 빈 배열. 행마다 `split(행, "|")` 의 크기가 3 이면 `[0]`, 4 면 `[1]`, 2 면 `[1]`, 그 밖이면 행 값 그대로. `getTableRowRelId(String)`: 크기가 4 나 2 면 `[0]`, 그 밖이면 받은 값. `UIUtil.parseRelAndObjectIds(Context, String[], boolean)`: context 를 쓰지 않음. 값마다 `indexOf("|")` 가 있으면 앞을 `relIds`, 뒤 전체를 `objectIds` 에 넣고, 없으면 `objectIds` 에만 넣음. 세 번째 인자가 거짓이면 입력 길이의 `String[]` 에 `toArray` 로 옮김. 화면이 만드는 값: common/emxTableDataInclude.jsp (관계 id 가 비면 `objectId`, 아니면 `relId|objectId`), common/scripts/emxUIFreezePane.js (`relid + "|" + oid + "|" + parentId + "|" + id`, 비면 `""`, 행 `id` 는 `r[@id='0,0']` 모양). ENOQuestionaire.jar `com.dassault_systemes.enovia.questionnaire.TableRowId(String)`. 호출 → 결과는 로컬 실행으로 확인 (`parseRelAndObjectIds` 는 바이트코드). OOTB `getSplitTableRowIds(` 3, `getTableRowRelId(` 0, `parseRelAndObjectIds(` 0, `new TableRowId(` 38
-:::
-
 ## id 모양 확인
 
 넘어온 문자열이 객체 id 인지, 이름이나 타입 같은 다른 값인지 나눌 때 씁니다. 객체가 실제로 있는지는 보지 않습니다.
@@ -228,10 +212,6 @@ if (UIUtil.isNotNullAndNotEmpty(value) && FrameworkUtil.isObjectId(context, valu
 | `FrameworkUtil.isObjectIdOnly(context, s)` | 첫 글자 뒤에 `.` 이 있는지만 봄. `"a.b"` 도 `true`, physicalid 는 `false`. OOTB 0 건 |
 | `FrameworkUtil.isRelId(context, type, id)` | 서버에 `temp query bus 타입 * * where "id ==값"` 을 보내 찾은 객체가 없거나 오류면 `true`. 없는 값, 잘못된 값도 `true`. OOTB 0 건 |
 
-::: info 근거
-xerinfra.jar `FrameworkUtil.isObjectId(Context, String)`: context 를 쓰지 않음. `:` 앞만 남기고 (`undecorateOid`) `split(값, ".")` 의 칸마다 `Long.parseLong`. 정수가 아닌 칸이 나오면 `\p{XDigit}*` 에 맞고 길이가 32 이상일 때만 `true`, 아니면 `false`. 모두 정수면 칸 수가 4 일 때 `true`. 예외는 `FrameworkException` 으로 감쌈. `isObjectIdOnly`: `indexOf(".") > 0`. `isRelId(Context, String, String)`: `MqlUtil.mqlCommand(context, "temp query bus $1 $2 $3 where $4 select $5 dump", 타입 (비면 "*"), "*", "*", "id ==" + 값, "name")` 결과가 비거나 예외면 참. 호출 → 결과는 로컬 실행으로 확인 (`context` 는 `null` 로 넘김). OOTB `FrameworkUtil.isObjectId(` 25
-:::
-
 ## physicalid 와 id 바꾸기
 
 객체 id (`1234.5678.9012.3456` 모양) 와 physicalid (32 자 16 진수) 를 서로 바꿀 때 씁니다.
@@ -258,10 +238,6 @@ MapList rows = DomainObject.getInfo(context, ids, StringList.create(DomainConsta
 | `FrameworkUtil.getOIDfromPIDifExist(context, pid)` | 실패하면 예외 대신 받은 `pid` 를 그대로 돌려줌. 없는 객체를 알아챌 수 없음. OOTB 0 건 |
 | `DomainObject.newInstance(context, id).getInfo(context, DomainConstants.SELECT_PHYSICAL_ID)` | 같은 값을 읽지만 `newInstance(context, id)` 가 타입을 읽으려고 서버에 한 번 더 감 ([newInstance](/jpo/api/domain-object#newinstance)). 다른 값과 함께 읽을 때만 씀 |
 | `FrameworkUtil.getPhysicalIdfromUUId(context, uuid)` | 사용자 그룹 URI 로 그룹 객체의 physicalid 를 찾는 앱 전용 메서드. 찾은 값을 `System.out` 에 찍음 |
-
-::: info 근거
-xerinfra.jar `FrameworkUtil.getPIDfromOID(Context, String)`: `MqlUtil.mqlCommand(context, "print bus $1 select $2 dump", id, "physicalid")`, 예외는 `FrameworkException`. `getOIDfromPID` 는 같은 명령에 `id`, `getRelIDfromPID` 는 `print connection $1 select $2 dump` 에 `id`. `getOIDfromPIDifExist` 는 예외가 나면 받은 값을 돌려줌. `getPhysicalIdfromUUId` 는 `GroupProxyService.getGroupByURI(context, uuid, [id, physicalid])` 결과를 `System.out.println` 으로 찍고 physicalid (비면 id) 를 돌려줌. 서버에 가는 메서드라 로컬에서 실행하지 않음. OOTB `getPIDfromOID(` 5, `getPhysicalIdfromUUId(` 6, `getOIDfromPID(` 2, `getOIDfromPIDifExist(` 0, `getRelIDfromPID(` 0
-:::
 
 ## 샘플 JPO
 

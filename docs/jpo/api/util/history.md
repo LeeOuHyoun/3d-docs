@@ -2,10 +2,6 @@
 
 객체와 관계의 기록 (history) 을 읽고, 트리거에서 이번 트랜잭션의 기록을 풀고, 기록을 남기거나 잠시 끄는 방법입니다. 예제의 `part`, `relId` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다.
 
-::: info 근거
-xerinfra.jar (`framework.ui.UINavigatorUtil`, `TransactionTriggerUtil`, `EnoviaResourceBundle`, `i18nNow`, `DomainRelationship`), eMatrixServletRMI.jar (`BusinessObject`, `Relationship`, `History`, `com.matrixone.jdl.bosHistorySt`, `com.matrixone.jdl.xml.bosBusinessObjectImpl`) class 파일 (javap) 기준. 기록 문자열의 모양은 OOTB JPO 원본의 주석과 그 문자열을 자르는 코드로 확인했고, 서버에서 읽어 보지는 않았습니다. 건수는 OOTB JPO 에서 센 호출 수: `UINavigatorUtil.getHistoryData(` 1, `TransactionTriggerUtil.parseHistory(` 4, `getFilteredHistory(` 1, `getHistoryI18NString(` 0, 문자열 `"modify bus $1 add history $2 comment $3"` 14, `"history off"` 와 `"history off;"` 15, `"history on"` 과 `"history on;"` 18
-:::
-
 샘플: [XX_UtilHistory_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/util/XX_UtilHistory_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 한눈에 보기
@@ -40,10 +36,6 @@ change project - user: VPLMAdminUser  time: 6/18/2015 3:41:16 PM  state: Create 
 
 - 칸 사이는 공백 두 개입니다. OOTB 코드 (`TransactionTriggerUtil`, `UINavigatorUtil`) 도 `- user:`, `time:`, `state:`, 공백 두 개로 자릅니다.
 - 위 두 줄은 원본 주석의 값이라 서버마다, 이벤트마다 같은지는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
-
-::: info 근거
-emxTransactionNotificationUtilBase_mxJPO.java `parseEvents` 의 주석 (`modify - user: Test Everything  time: …`), emxProgramMigrationRestorePOV_mxJPO.java `migrateObjects` 의 주석 (`history.changeproject = change project - user: …  was: Default`). xerinfra.jar `TransactionTriggerUtil.TRANS_HISTORY_EVENT_DELIMITER = "- user:"`, `UINavigatorUtil.getTime` (`time:` 뒤부터 `state:` 앞까지), `getHistoryData(Context, String, String)` 은 공백 두 개 (`"  "`) 로 시각과 설명을 나눔 (상수 값은 class 파일의 상수 풀에서 확인)
-:::
 
 ## 객체 기록 모두 읽기
 
@@ -83,10 +75,6 @@ StringList users = (StringList) history.get("user");
 | `bo.getHistory(context)` (`BusinessObject`) | 서버가 준 기록마다 `description` 칸만 모은 `StringList`. 그 칸에 무엇이 오는지 확인 못 함. OOTB 미사용 |
 | `bo.getFilteredHistory(context, events, excludeEvents, user, fromDate, toDate, last, state, descending, limit)` | `History` 객체 목록 (`getTime()` 은 `long`, `getUser()`, `getEvent()`, `getState()`, `getInfo()`). 설명 칸이 없음. 인자 이름은 서버로 보내는 XML 이름으로만 확인했고 동작은 확인 못 함 <Badge type="danger" text="검증 필요" />. `limit` 은 0 이하나 5000 초과면 5000 으로 바꿔 보냄. OOTB 1 건 (`emxPlayButtonSummaryBase_mxJPO.java`: `null, false, null, 0, 0, false, null, true, 0`) |
 
-::: info 근거
-xerinfra.jar `UINavigatorUtil.getHistoryData(Context, String)`: `EnoviaResourceBundle.getProperty(context, "emxFramework.History.maxRecords")` 를 `Long.parseLong`, 0 이하면 2000. `history.count` 를 select, 많으면 `history[count - max]` (BootstrapMethods `history[\u0001]`) 를 읽어 `getTime` 으로 시각을 꺼내 `eMatrixDateFormat.getEMatrixDateFormat()` 형식으로 바꾼 뒤 `[\u0001|]` 를 붙인 `history.time.between…` 등 다섯 select, 아니면 `history.event`, `history.time`, `history.user`, `history.state`, `history.description`, `name`. 이벤트 목록이 `change name` 을 담으면 `modifiedName` 에 `name`. 예외는 `new MatrixException(e.toString())`. 3 개 인자 형태는 다섯 select 뒤 `print bus $1 select $2 dump |MXDELIM|` 결과를 `~`, `^`, `@` 중 결과에 없는 글자로 바꿔 자르고 `user:`, `time:`, `"  "`, `" -"` 로 나눠 덧붙이며 `state` 에는 `"state:"` 를 넣음. 4 개 인자 형태는 `print bus $1 $2 $3 select $4 dump $5`. eMatrixServletRMI.jar `BusinessObject.getHistory` 는 `bosBusinessObject.history` 결과의 `bosHistorySt.description` 을 모음. `getFilteredHistory` 는 `events` 가 `null` 이면 빈 목록, `limit` 이 `<= 0` 이나 `> 5000` 이면 5000, `fromDate` / `toDate` 는 `Long.toString` 으로 보냄. 인자 이름은 `com.matrixone.jdl.xml.bosBusinessObjectImpl.filteredHistory` 가 쓰는 XML 요소 이름 (`events`, `excludeEvents`, `user`, `fromDate`, `toDate`, `last`, `state`, `descending`, `limit`). `History(bosHistorySt)` 는 `user`, `grantor`, `state`, `event`, `time` (`Long.valueOf`), `xml`, `info` 만 옮김. common/emxHistorySummary.jsp, ENOPeriodicReviewUIBase_mxJPO.java (`user: ` 로 split). properties/emxSystem.properties:3440 (`emxFramework.History.maxRecords=2000`)
-:::
-
 ## 가장 최근 기록 읽기
 
 가장 최근 기록 1 건만 돌려주는 OOTB util 메서드는 없습니다. [getHistoryData](#객체-기록-모두-읽기) 의 각 목록에서 마지막 값을 씁니다.
@@ -109,10 +97,6 @@ String lastTime = times == null || times.isEmpty() ? "" : (String) times.get(tim
 | `obj.getInfo(context, "history.count")` + `obj.getInfo(context, "history[" + n + "]")` | 순번이 0 부터인지 1 부터인지, 곧 `history[history.count]` 와 `history[history.count - 1]` 중 어느 쪽이 마지막인지 확인 못 함 <Badge type="danger" text="검증 필요" />. OOTB 는 `getHistoryData` 안에서만 씀 |
 | `bo.getFilteredHistory(context, null, false, null, 0, 0, false, null, true, 1)` | `descending`, `limit` 이름대로라면 최근 1 건이지만 동작을 확인 못 함 <Badge type="danger" text="검증 필요" /> |
 | `history.time.between[시각\|]` 같은 범위 select | 그 시각 이후 기록의 각 값 (여러 값). `\|` 뒤에 끝 시각을 넣을 수 있는지 확인 못 함 <Badge type="danger" text="검증 필요" /> |
-
-::: info 근거
-xerinfra.jar `UINavigatorUtil.getHistoryData(Context, String)` (기록이 많으면 `history[count - max]` 의 시각 이후만 읽음). emxCPNNotificationUtilBase_mxJPO.java (`history.changeowner` 결과를 줄로 나눠 마지막 줄 사용)
-:::
 
 ## 한 종류 이벤트 기록만 읽기
 
@@ -148,10 +132,6 @@ String previousOwner = index < 0 ? "" : last.substring(index + "was:".length()).
 | `MqlUtil.mqlCommand(context, "print bus $1 select $2 dump", objectId, "history.changeowner")` | 여러 줄을 한 문자열로 받아 직접 잘라야 함 |
 | `ChangeUtil.getHistory(context, objectId, select)` (enterprisechangemgt.jar) | 앱 전용 (ECM). 안에서 `print bus $1 select $2 dump` |
 
-::: info 근거
-xerinfra.jar `UINavigatorUtil.getHistoryDescriptionDisplayString(Context, String, String, String)`: 설명에 `owner:` 가 있으면 `owner:` 뒤부터 `was:` 앞까지를 새 값, `was:` 뒤를 이전 값으로 나눔. OOTB 의 `getInfoList(context, "history.connect")` (emxProgramObjectMigrationBase_mxJPO.java), `lastIndexOf("was:")` (emxCPNNotificationUtilBase_mxJPO.java, emxProgramMigrationRestorePOV_mxJPO.java)
-:::
-
 ## 관계 기록 읽기
 
 관계 하나 (연결) 의 기록을 읽습니다. OOTB JPO 에서 관계 기록을 읽는 곳은 찾지 못했습니다.
@@ -172,10 +152,6 @@ StringList relHistory = new Relationship(relId).getHistory(context);
 | --- | --- |
 | `rel.getFilteredHistory(context, events, excludeEvents, user, fromDate, toDate, last, descending, limit)` | 객체의 `getFilteredHistory` 에서 `state` 만 뺀 형태. 동작 확인 못 함 |
 | `DomainRelationship.SELECT_HISTORY` (`"history[connection]"`) | OOTB JPO 와 xerinfra.jar 안에서 쓰는 곳이 없음. 어디에 쓰는 select 인지 확인 못 함 |
-
-::: info 근거
-eMatrixServletRMI.jar `Relationship.getHistory` 는 `bosRelationship.history(session, id)` 결과의 `bosHistorySt.description` 을 모음. `Relationship.getFilteredHistory(Context, StringList, boolean, String, long, long, boolean, boolean, int)` 는 `limit` 을 5000 으로 맞춰 `bosRelationship.filteredHistory` 호출. xerinfra.jar `DomainRelationship.SELECT_HISTORY = "history[connection]"`
-:::
 
 ## 트랜잭션 기록 풀기
 
@@ -211,10 +187,6 @@ for (Object key : parsed.keySet()) {
 | `TransactionTriggerUtil.parseEvents(context, events)` | `parseHistory` 가 객체마다 부르는 안쪽 메서드. 객체 하나의 `history=` 뒤 부분만 받음 |
 | `emxTransactionNotificationUtil_mxJPO.parseHistory`, `parseEvents` | 같은 코드를 JPO 에 따로 둔 것. `emxClassificationTransactionNotificationBase`, `emxLibraryCentralSubscriptionBase` 에도 `parseEvents` 사본이 있음 |
 | `MqlUtil.mqlCommand(context, "get env $1", "TRANSHISTORY")` | 풀기 전의 원문을 환경 변수로 읽는 것. 풀기는 직접 해야 함 (`emxCommonDocumentBase_mxJPO.java`) |
-
-::: info 근거
-xerinfra.jar `TransactionTriggerUtil.parseHistory`: `isNullOrEmpty` 면 빈 Map. `id=` 마다 `id=` 뒤부터 `type=` 앞까지를 id, `type=` 뒤부터 `triggerName=` 앞까지를 종류로 잘라 `id + "_" + 종류` (BootstrapMethods `\u0001_\u0001`), `history=` 뒤부터 다음 `"\nid="` 앞까지를 `parseEvents` 로 풀어 `FrameworkUtil.join(events, "|")`. 예외면 `printStackTrace` 후 다시 던짐. `parseEvents`: `Environment.getValue(context, "MX_NORMAL_DATETIME_FORMAT")`, `- user:` 마다 앞 줄의 마지막 줄을 이벤트로, 첫 사용자를 `setGlobalRPEValue(context, "USER", …)`, 시각이 있으면 `이벤트_시각`. OOTB 호출 예: emxCommonDocumentBase_mxJPO.java (`strArray[1]` 이 `BusinessObject` 인지 확인), enoProxyObjectUtil_mxJPO.java, ENOQuestionUIBase_mxJPO.java
-:::
 
 ## 기록 남기기
 
@@ -287,10 +259,6 @@ String label = EnoviaResourceBundle.getHistoryI18NString(context, "change owner"
 | 메서드 | 쓰지 않는 이유 |
 | --- | --- |
 | `i18nNow.getHistoryI18NString(event, lang)` | 같은 키를 context 없이 `i18nNow.GetString` 으로 찾는 예전 형태 |
-
-::: info 근거
-xerinfra.jar `EnoviaResourceBundle.getHistoryI18NString(Context, String, String)` → `getMXI18NString(context, event, "", lang, "History")`: `"emxFramework." + "History" + "." + event` 의 공백을 `_` 로 바꾼 키를 `getFrameworkStringResourceProperty(context, 키, new Locale(lang))` 로 읽어 `""` 나 `null` 이 아니면 그 값, 아니면 `event`. `i18nNow.getHistoryI18NString(String, String)` 은 같은 키를 `GetString("emxFrameworkStringResource", lang, 키)` 로 읽음. 둘 다 폐기 표시 없음. properties/emxFrameworkStringResource.properties:5161 (`emxFramework.History.change_owner=Change Owner`), emxFrameworkStringResource_ko.properties:5174, 5184
-:::
 
 ## 샘플 JPO
 

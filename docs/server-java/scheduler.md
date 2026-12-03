@@ -8,10 +8,6 @@
 | Job | 실행 시각이 되면 불림. Context 를 만들어 JPO 를 부름 |
 | 인터페이스 JPO | 실제 업무 처리 ([외부 DB](/server-java/external-db#한-줄씩-처리하고-상태-남기기)) |
 
-::: info 근거
-프로젝트 `src/` 의 scheduler 패키지 (스케줄러 서블릿 1 개, Job 7 개) 와 cron 식이 적힌 StringResource properties. 분석한 `web.xml` 과 `WEB-INF/lib` 에는 이 서블릿의 등록과 Quartz jar 가 없어서 서버에 넣는 부분은 확인하지 못했습니다
-:::
-
 ## 스케줄러 서블릿
 
 `HttpServlet` 을 상속한 class 의 생성자에서 Quartz 를 시작합니다. 요청을 처리하는 서블릿이 아니고, 서버가 뜰 때 한 번 실행되게 하려고 서블릿 형태를 빌린 것입니다.

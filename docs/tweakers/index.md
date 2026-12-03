@@ -88,7 +88,3 @@ TweakerNumber (displayStyle 'spinBox', semantics { stepValue: 1, decimals: 0 })
 
 Tweakers 샘플 01 ~ 05 는 원본 webapps 파일을 로컬에서 띄워 동작을 확인했고, ENOVIA 서버에서는 아직 확인하지 않았습니다.
 :::
-
-::: info 근거
-Tweakers.js (TweakerBase, TypeRepresentationFactory, TypeRepresentationDirectory, GeneratedToolbar), Tweakers/assets/*.json, 호출부 69 개 모듈
-:::

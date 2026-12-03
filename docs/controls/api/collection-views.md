@@ -15,10 +15,6 @@ const tree = new TreeBase({ roots: [{ label: 'A', children: [{ label: 'B' }] }] 
 tree.onNodeClick(function (node) { console.log(node.getLabel()); });
 ```
 
-::: info 근거
-Controls.js 의 ResponsiveViewAdaptor, ResponsiveTileView, ResponsiveThumbnailView, ResponsiveTextualTileView 의 `publishedProperties` 와 `_apply...` 함수, `fire("StatusbarIconPointerDown")`. ViewBase, ThumbnailView, TileView, TileCellView, ThumbnailCellView, Tile, TreeBase, TreeNodeBase, TreeNode, Tree 의 `defaultOptions`, prototype 메서드, `_modelEvents.publish` 호출. CollectionView.js 의 ResponsiveCollectionView, ResponsiveTilesCollectionView, ResponsiveLargeTilesCollectionView, ResponsiveLargeTextualTilesCollectionView, ResponsiveThumbnailsCollectionView, TreeDocument 모델 제공자 getPropertyValue. Tree.js 의 ThumbnailGridView. 2026 은 enovia2026_webapps 의 같은 파일
-:::
-
 - `Responsive*View` 는 WebUX 컨트롤입니다. 표의 키는 생성자 옵션이자 속성이고 [Abstract](/controls/api/webux-controls#abstract) 의 속성, 메서드를 모두 가집니다.
 - 나머지(트리, Tile, ThumbnailView, TileView)는 UWA 방식입니다. 옵션은 생성자에서 `defaultOptions` 와 깊게 합쳐져 `this.options` 에 들어가고, 바꿀 때는 메서드를 씁니다. 모두 `inject(el)`, `getContent()`, `destroy()` 가 있습니다.
 - 2026 에서 새로 생긴 키는 없습니다.

@@ -5,10 +5,6 @@
 - "사용" 은 프로젝트 MQL 정의에서 그 키가 나온 줄 수입니다 (주석 줄 제외). OOTB 를 `mod` 한 파일도 포함합니다.
 - "읽는 곳" 은 그 키 문자열이 들어 있는 프레임워크 클래스 / 스크립트입니다.
 
-::: info 근거
-집계: `mql/06.command` ~ `11.portal` 의 `setting` 줄을 node 스크립트로 셈. command 33 종 1,466 줄, menu 12 종 139 줄, table column 75 종 4,340 줄, form field 66 종 4,655 줄, channel 2 종 11 줄, portal 1 종 7 줄. 읽는 곳: `WEB-INF/lib/framework.jar` (`UITable*`, `UIForm*`, `UIToolbar`, `UIPortal`), `xerinfra.jar` (`UIComponent`, `UINavigatorUtil`, `UIMenu`, `UITreeUtil`, `UICache`) 의 문자열 상수, `common/scripts/emxUIFreezePane.js`, `emxUIFormHandler.js`, `emxUICore.js`, `common/emxCreateBody.xsl`. 값 범위: `properties/emxSystem.properties`
-:::
-
 ::: warning 키는 대소문자까지 똑같이
 `UIComponent.getSetting(map, 키)` 는 settings `HashMap` 에서 `Map.get(키)` 로 그대로 찾고 값만 `trim` 합니다. 키 이름이 한 글자라도 다르면 **오류 없이 무시** 됩니다. 프로젝트에서 읽는 곳을 찾지 못한 키:
 

@@ -4,10 +4,6 @@
 
 샘플: [01_command_menu.mql](https://github.com/LeeOuHyoun/3d-docs/blob/main/UIComponentSample/01_command_menu.mql)
 
-::: info 근거
-`mql/06.command/Command_sample.mql`, `mql/07.menu/Menu_Sample.mql`, `mql/07.menu/Tree.mql`, `type_*.mql`, 프로젝트 command 346 파일 / menu 146 파일. 동작: `3dspace/common/scripts/emxUICore.js` 의 `submitList`, `findFrame`, `scripts/emxUIToolbar.js`, `common/emxTree.jsp`. 키 목록: `xerinfra.jar` 의 `UINavigatorUtil.class`, `UIMenu.class`, `framework.jar` 의 `UIToolbar.class` 문자열 상수. `properties/emxSystem.properties` 의 `emxFramework.PopupSize`, `eServiceSuite*`
-:::
-
 ## command 정의
 
 ```text

@@ -4,10 +4,6 @@
 
 샘플: [01_basic.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/01_basic.html)
 
-::: info 근거
-DataGridViewSample/01_basic.html (ENOVIA 서버에서 동작 확인), DataGridView.js 의 DataGridView publishedProperties (`treeDocument`, `columns`, `height` 기본값 `'inherit'`, `maxVisibleRowCount`).
-:::
-
 ## 1. 화면 준비
 
 ```html

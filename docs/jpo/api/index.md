@@ -2,10 +2,6 @@
 
 OOTB JPO 가 객체를 읽고, 만들고, 고치고, 지울 때 실제로 쓰는 메서드를 **하는 일, 넘기는 값, 돌려받는 값** 으로 정리한 사양서입니다. 왜 그렇게 쓰는지와 배경 설명은 가이드 ([DomainObject 와 select](/jpo/domain-object), [MqlUtil](/jpo/mql-util), [자주 쓰는 유틸리티](/jpo/utils)) 에 있습니다.
 
-::: info 근거
-enovia2025 `jpo/` 바로 아래 `*_mxJPO.java` 1,615 개에서 호출 수를 세어 많이 쓰는 메서드를 골랐습니다. 시그니처와 동작은 `3dspace/WEB-INF/lib` 의 xerinfra.jar, eMatrixServletRMI.jar class 파일을 `javap` 로 읽어 확인했습니다. 이 섹션의 Java 예제와 샘플은 같은 jar 로 컴파일해 확인했고, 서버에서 실행해 보지는 않았습니다.
-:::
-
 ## 페이지
 
 | 페이지 | 찾을 수 있는 것 |
@@ -15,6 +11,9 @@ enovia2025 `jpo/` 바로 아래 `*_mxJPO.java` 1,615 개에서 호출 수를 세
 | [객체 삭제, 연결 끊기](/jpo/api/delete) | 객체 지우기, 관계 끊기 |
 | [유틸리티](/jpo/api/utilities) | 인자, 문자열, 목록, 이름 변환, MQL, 사용자, 날짜, 화면 문자열 |
 | [DomainObject 메서드 사양](/jpo/api/domain-object) | `DomainObject` 에 선언된 메서드 전부 (폐기 메서드와 대체 포함), 샘플 `XX_DomainObjectApi` |
+| [BusinessObject 메서드 사양](/jpo/api/business-object) | `DomainObject` 가 상속하는 `BusinessObject` 의 자주 쓰는 메서드 (폐기 형태와 대체 포함), 샘플 `XX_BusinessObjectApi` |
+| [Relationship 메서드 사양](/jpo/api/relationship) | `DomainRelationship` 이 상속하는 `Relationship` 의 자주 쓰는 메서드 (폐기 형태와 대체 포함), 샘플 `XX_RelationshipApi` |
+| [Context 메서드 사양](/jpo/api/context) | JPO 가 받는 `Context` 의 custom data, 작업 폴더, 회사, 시간대 메서드와 폐기 메서드, 샘플 `XX_ContextApi` |
 
 ## 먼저 알아 둘 다섯 가지
 

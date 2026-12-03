@@ -19,10 +19,6 @@ new DataGridView({
 });
 ```
 
-::: info 근거
-DataGridView.js 의 ColumnModel (`_defaultColumnDef` 기본값과 컬럼 정의 해석), DataGridViewLayout 의 `getColumnOptionValue`. <Badge type="warning" text="2026" /> 표시 키는 enovia2026_webapps 에만 있음.
-:::
-
 ## 기본
 
 | 키 | 타입 | 기본값 | 값 | 설명 |
