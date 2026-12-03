@@ -208,16 +208,17 @@ String fromId = row.getSelectData(DomainConstants.SELECT_FROM_ID);
 
 <Badge type="warning" text="폐기" /> 붙은 형태 대신 `StringList` 를 받는 형태를 씁니다. 결과를 `MapList` 로 받으려면 `DomainRelationship.getInfo(context, relIds, selects)` 를 씁니다 ([관계 값 읽기](/jpo/api/read#관계-값-읽기)).
 
-여러 관계의 select 값을 서버 호출 한 번으로 읽습니다.
+여러 관계의 select 값을 한꺼번에 읽습니다. id 를 1000 개씩 묶어 서버에 보냅니다.
 
 | 형태 | 넘기는 값 | 돌려받는 것 |
 | --- | --- | --- |
 | `Relationship.getSelectRelationshipData(context, relIdList, selects)` | `relIdList`: 관계 id 목록 (`StringList`). `selects`: select 목록 (`StringList`) | `matrix.db.RelationshipWithSelectList`. 관계마다 `RelationshipWithSelect` 하나. 값은 [select](#select) 와 같이 꺼냄 |
 | `Relationship.getSelectRelationshipData(context, relIdList, selects, substitute)` | `substitute`: 서버에 그대로 넘기는 값. 위 형태는 `true` | 위와 같음 |
-| `Relationship.getSelectRelationshipData(context, relIds, selects)` <Badge type="warning" text="폐기" /> | `relIds`: 관계 id 배열 (`String[]`) | 위와 같음. OOTB 가 가장 많이 쓰는 형태 |
+| `Relationship.getSelectRelationshipData(context, relIds, selects)` <Badge type="warning" text="폐기" /> | `relIds`: 관계 id 배열 (`String[]`) | 위와 같음 |
 | `Relationship.getSelectRelationshipData(context, relIds, selects, substitute)` <Badge type="warning" text="폐기" /> | `relIds`: 관계 id 배열 (`String[]`) | 위와 같음 |
 
 - 모든 형태가 `RelationshipQueryParams` 에 id, select, `substitute` 를 넣어 실행하고 결과를 목록으로 모읍니다.
+- OOTB 가 가장 많이 쓰는 것은 `String[]` 를 받는 폐기 형태 `getSelectRelationshipData(context, relIds, selects)` 입니다.
 - 다른 형태: `DateFormat` 을 받는 폐기 형태 둘 (`(context, relIds, selects, dateFormat)`, `(context, relIdList, selects, dateFormat, substitute)`). `DateFormat` 은 쓰지 않고 버립니다.
 
 ```java
@@ -253,7 +254,7 @@ for (RelationshipWithSelect row : Relationship.getSelectRelationshipData(context
 - `BusinessObject.getAttributes(context)` 와 달리 `AttributeList` 를 바로 돌려줍니다.
 
 ::: info 근거
-eMatrixServletRMI.jar `Relationship` 바이트코드. `select(Context, StringList, boolean)` 은 `bosRelationship.select(session, getObjectId(context), selects.toStringArray(), substitute)` 결과로 `RelationshipWithSelect`. `select(Context, String)` 과 `select(Context, String...)` 은 `true` 를 넘김. `select(Context, String, boolean)` 은 `StringList.create(select)` 로 부른 뒤 `getSelectData(select)`. 가변 인자 형태는 `getSelectData()` (`Map`) 의 `values()` 를 `StringList` 로. `RelationshipWithSelect.getSelectData(String)` 은 `getSelectHolder().getSelectData(String)` (`matrix.util.ObjectWithSelectDataHolder`, 없는 키는 `""`). `getSelectRelationshipData` 여섯 형태는 `(Context, StringList, StringList, DateFormat, boolean)` 으로 모임: `RelationshipQueryParams.getParams().setIds(ids).setSubstitute(b).setSelectStatements(selects).exec(context)` 의 `RelationshipQueryIterator` 를 `RelationshipWithSelectList` 로 모으고 닫음. `DateFormat` 인자는 읽지 않음. `String[]` 형태는 `DateFormatUtil.NO_DATE_FORMAT` 과 `true` 를 넘기고, 폐기 표시가 없는 `(Context, StringList, StringList)` 와 `(…, boolean)` 은 `String[]` 로 바꿔 폐기 형태를 부름. `getAttributeValues(Context, StringList, boolean)` 은 `bosRelationship.getAttributeValues(session, getName(), names, b)`. `(Context, String)` 은 `true`, `(Context, StringList)` 와 `(Context)` 는 `false`, `(Context)` 와 `(Context, boolean)` 은 빈 `StringList`. 이름 하나 형태는 결과 크기가 0 이면 `MatrixException`. `getAttributes(Context)` 는 `getAttributes(context, false)` → `bosRelationship.open(session, getName(), b)` 의 `attributes` 로 `AttributeList`. OOTB 예: emxProgramMigrationRelationshipConversion_mxJPO.java:54-55 (`select(context, SELECT_NAME)`), emxEffectivityFrameworkBase_mxJPO.java:394 (`getSelectRelationshipData(context, new String[] {relId}, selects).getElement(0)`), emxPartMarkupBase_mxJPO.java:5795-5797 (`open` 없이 `getAttributeValues(context, StringList)`), emxInboxTaskBase_mxJPO.java:4240-4242 (`getAttributes(context)`)
+eMatrixServletRMI.jar `Relationship` 바이트코드. `select(Context, StringList, boolean)` 은 `bosRelationship.select(session, getObjectId(context), selects.toStringArray(), substitute)` 결과로 `RelationshipWithSelect`. `select(Context, String)` 과 `select(Context, String...)` 은 `true` 를 넘김. `select(Context, String, boolean)` 은 `StringList.create(select)` 로 부른 뒤 `getSelectData(select)`. 가변 인자 형태는 `getSelectData()` (`Map`) 의 `values()` 를 `StringList` 로. `RelationshipWithSelect.getSelectData(String)` 은 `getSelectHolder().getSelectData(String)` (`matrix.util.ObjectWithSelectDataHolder`, 없는 키는 `""`). `getSelectRelationshipData` 여섯 형태는 `(Context, StringList, StringList, DateFormat, boolean)` 으로 모임: `RelationshipQueryParams.getParams().setIds(ids).setSubstitute(b).setSelectStatements(selects).exec(context)` 의 `RelationshipQueryIterator` 를 `RelationshipWithSelectList` 로 모으고 닫음. 반복자는 `nextIdPage()` 로 id 를 `QueryParamsBase` 의 기본 `_pageSize` (1000) 개씩 꺼내 `bosInterface.getSelectRelationshipData` 를 부름. `DateFormat` 인자는 읽지 않음. `String[]` 형태 가운데 `(Context, String[], StringList)` 는 `DateFormatUtil.NO_DATE_FORMAT` 과 `true`, `boolean` 을 받는 형태는 `NO_DATE_FORMAT` 과 그 값, `DateFormat` 을 받는 형태는 그 `DateFormat` 과 `true` 를 넘기고, 폐기 표시가 없는 `(Context, StringList, StringList)` 와 `(…, boolean)` 은 `String[]` 로 바꿔 폐기 형태를 부름. `getAttributeValues(Context, StringList, boolean)` 은 `bosRelationship.getAttributeValues(session, getName(), names, b)`. `(Context, String)` 은 `true`, `(Context, StringList)` 와 `(Context)` 는 `false`, `(Context)` 와 `(Context, boolean)` 은 빈 `StringList`. 이름 하나 형태는 결과 크기가 0 이면 `MatrixException`. `getAttributes(Context)` 는 `getAttributes(context, false)` → `bosRelationship.open(session, getName(), b)` 의 `attributes` 로 `AttributeList`. OOTB 예: emxProgramMigrationRelationshipConversion_mxJPO.java:54-55 (`select(context, SELECT_NAME)`), emxEffectivityFrameworkBase_mxJPO.java:394 (`getSelectRelationshipData(context, new String[] {relId}, selects).getElement(0)`), emxPartMarkupBase_mxJPO.java:5795-5797 (`open` 없이 `getAttributeValues(context, StringList)`), emxInboxTaskBase_mxJPO.java:4240-4242 (`getAttributes(context)`)
 :::
 
 ## 값 바꾸기
@@ -271,7 +272,8 @@ eMatrixServletRMI.jar `Relationship` 바이트코드. `select(Context, StringLis
 | `relObj.setAttributeValue(context, name, value)` | `name`: 속성 이름. `value`: 새 값 | `void` |
 
 - 속성 하나를 담은 `AttributeList` 로 [setAttributes](#setattributes) 를 부릅니다. 바로 저장됩니다.
-- `DomainRelationship` 변수에서는 `DomainRelationship` 이 다시 정의한 같은 이름의 메서드가 불립니다. 하는 일은 같고, 예외를 `FrameworkException` 으로 감싸 던집니다 ([관계 수정](/jpo/api/write#관계-수정)).
+- `name` 이나 `value` 가 `null` 이면 `IllegalArgumentException` (`"Neither key nor value can be null"`) 을 던집니다. `MatrixException` 이 아니라서 `catch (MatrixException e)` 로는 잡히지 않습니다.
+- `DomainRelationship` 변수에서는 `DomainRelationship` 이 다시 정의한 같은 이름의 메서드가 불립니다. `new Attribute(new AttributeType(name), value)` 로 넘기므로 `value` 가 `null` 이어도 이 예외 없이 값이 빈 속성으로 넘기고, 예외는 `FrameworkException` 으로 감싸 던집니다 ([관계 수정](/jpo/api/write#관계-수정)).
 
 ### setAttributes
 
@@ -299,7 +301,7 @@ new Relationship(relId).setAttributes(context, attrs);
 - 메서드 몸체가 `return` 하나입니다. `setAttributes` 뒤에 불러도 되지만 부르지 않아도 결과가 같습니다.
 
 ::: info 근거
-eMatrixServletRMI.jar `LatticeObject.setAttributeValue(Context, String, String)` 은 `AttributeList.create(...)` 로 `setAttributes`. `Relationship.setAttributes(Context, AttributeList)` 는 항목마다 `bosAttrLiteSt` 를 만들어 `bosRelationship.setAttributeValues(session, getName(), ...)` 한 번. `Relationship.update(Context)` 는 `return` 하나. xerinfra.jar `DomainRelationship.setAttributeValue(Context, String, String)` 은 `Attribute` 하나를 담은 `AttributeList` 로 `setAttributes` 를 부르고 예외를 `FrameworkException` 으로 감쌈. OOTB 예: emxRouteBase_mxJPO.java:1152-1156 (`open`, `setAttributes`, `update`, `close`), emxNotificationUtilBase_mxJPO.java:1924 (`setAttributes`)
+eMatrixServletRMI.jar `LatticeObject.setAttributeValue(Context, String, String)` 은 `AttributeList.create(name, value)` 로 `setAttributes`. `AttributeList.create(Object...)` 는 키나 값이 `null` 이면 `IllegalArgumentException`. `Relationship.setAttributes(Context, AttributeList)` 는 항목마다 `bosAttrLiteSt` 를 만들어 `bosRelationship.setAttributeValues(session, getName(), ...)` 한 번. `Relationship.update(Context)` 는 `return` 하나. xerinfra.jar `DomainRelationship.setAttributeValue(Context, String, String)` 은 `new Attribute(new AttributeType(name), value)` 하나를 담은 `AttributeList` 로 `setAttributes` 를 부르고 예외를 `FrameworkException` 으로 감쌈. `Attribute(AttributeType, String)` 은 `StringList.createNotNull(value)` 라서 `null` 은 빈 목록. OOTB 예: emxRouteBase_mxJPO.java:1152-1156 (`open`, `setAttributes`, `update`, `close`), emxNotificationUtilBase_mxJPO.java:1924 (`setAttributes`)
 :::
 
 ## 삭제

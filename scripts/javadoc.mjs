@@ -35,6 +35,8 @@ const KINDS = { 형태: 4, '쓸 메서드': 3, 메서드: 2 }
 const PARAM_GROUP = '(?:`[A-Za-z_$][\\w$]*`\\s*,\\s*)*`[A-Za-z_$][\\w$]*`'
 const PARAM = new RegExp(`(${PARAM_GROUP})\\s*:\\s*((?:(?!${PARAM_GROUP}\\s*:).)*)`, 'g')
 const SAME = /^(위|앞 형태)와 같음\.?$/
+const SAME_CELL = /^(?:`void`\.\s*)?(?:위와 )?같음\.?(?:\s+(.*))?$/
+const extend = (base, rest) => (rest ? [base.replace(/\.$/, ''), rest].filter(Boolean).join(rest.startsWith('(') ? ' ' : '. ') : base)
 const BOOLEAN_NAME = /^(is|has|can|should|use|push|run|preserve|replace|substitute|force|recursive|unique|keep|skip|allow|ignore|get(?=[A-Z]))|(Flag|Also|Only)$/
 const MATCH = {
   string: { string: 1 },
@@ -230,10 +232,13 @@ const readDocs = (api) => {
         const prev = table.rows[table.rows.length - 1]
         const row = { params: { ...(prev ? prev.params : {}) }, base: prev ? prev.base : '' }
         row.returns = row.base
-        if (table.kind === 1) row.summary = `3d-docs 에서 쓰지 않는 메서드입니다. ${cells[1]}`
-        else if (table.header[1] === '하는 일') {
-          row.summary = cells[1]
-          row.base = row.returns = cells[2] || ''
+        const same = (cells[2] || '').match(SAME_CELL)
+        if (same) row.returns = extend(row.base, same[1])
+        else if (cells[2] || table.header[1] === '하는 일') row.base = row.returns = cells[2] || ''
+        if (table.kind === 1 || table.header[1] === '하는 일') {
+          const own = (cells[1] || '').match(SAME_CELL)
+          row.what = own && prev ? extend(prev.what, own[1]) : cells[1]
+          row.summary = table.kind === 1 ? `3d-docs 에서 쓰지 않는 메서드입니다. ${row.what}` : row.what
         } else {
           const text = cells[1] || ''
           for (const m of text.matchAll(PARAM)) {
@@ -242,9 +247,6 @@ const readDocs = (api) => {
           }
           const note = text.replace(PARAM, '').trim()
           if (note && note !== '없음' && !SAME.test(note)) row.note = note
-          const same = (cells[2] || '').match(/^위와 같음\.?\s*(.*)$/)
-          if (!same && cells[2]) row.base = row.returns = cells[2]
-          else if (same && same[1]) row.returns = `${row.base} ${same[1]}`.trim()
         }
         table.rows.push(row)
         const intro = paragraphs.filter((p) => !p.includes('text="폐기"')).join(' ')
@@ -340,6 +342,7 @@ const memberDoc = (entry, names, m, deprecatedFlag) => {
     const { doc } = entry
     if (doc.summary) lines.push(html(doc.summary, doc.page))
     if (doc.note) lines.push(`<p>넘기는 값: ${html(doc.note, doc.page)}`)
+    if (m.returns === 'void' && /^(?:`void`|없음)\.\s*\S/.test(doc.returns || '')) lines.push(`<p>${html(doc.returns.replace(/^(?:`void`|없음)\.\s*/, ''), doc.page)}`)
     if (doc.notes && doc.notes.length) lines.push('<ul>', ...doc.notes.map((n) => `<li>${html(n, doc.page)}</li>`), '</ul>')
     lines.push(`<p>3d-docs: <a href="${doc.url}">${escapeHtml(doc.title)} › ${html(doc.heading, doc.page)}</a>`)
     m.params.forEach((_, i) => {

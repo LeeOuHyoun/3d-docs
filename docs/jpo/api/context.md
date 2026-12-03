@@ -17,7 +17,7 @@ enovia2025 `3dspace/WEB-INF/lib/eMatrixServletRMI.jar` 의 `Context` class 파�
 | 패키지 | `matrix.db` (eMatrixServletRMI.jar) |
 | 구현 | `java.io.Serializable`, `java.lang.AutoCloseable` |
 | 세션 | `getUser()`, `getLocale()`, `getTenant()`, `getTimezone()` 같은 값은 `getSession()` 이 돌려주는 세션 (`com.matrixone.jdl.MatrixSession`) 에서 읽습니다. 이 세션 클래스는 Javadoc 범위 밖입니다 |
-| 예외 | `matrix.util.MatrixException` |
+| 예외 | `matrix.util.MatrixException`. custom data 를 읽는 `getCustomData` 는 `RuntimeException` |
 
 ### 다른 페이지에 있는 메서드
 
@@ -109,11 +109,11 @@ boolean skipCheck = "TRUE".equals(context.getCustomData("XX_SKIP_CHECK"));
 
 | 형태 | 넘기는 값 | 돌려받는 것 |
 | --- | --- | --- |
-| `context.setCustomData(name, value)` | `name`: 이름. `value`: 값 | `void` |
+| `context.setCustomData(name, value)` | `name`: 이름. `value`: 값. `null` 이면 그 이름을 지움 | `void` |
 | `context.setCustomData(values)` | `values`: 이름 → 값 `Map`. 값이 `null` 인 이름은 지움 | `void` |
 
 - 부를 때마다 서버에서 지금 값 전부를 읽어 넘긴 값을 합친 뒤 통째로 다시 저장합니다. 다른 이름의 값은 그대로 남습니다.
-- 이름이 `3DIndexKey` 면 custom data 에 넣지 않고 세션의 다른 칸에 넣습니다.
+- `setCustomData(name, value)` 는 이름이 `3DIndexKey` 면 custom data 에 넣지 않고 세션의 다른 칸에 넣습니다. 이 값은 `getCustomData` 로 읽히지 않습니다. `Map` 형태에는 이 처리가 없습니다.
 
 ### getCustomData
 
@@ -121,10 +121,12 @@ boolean skipCheck = "TRUE".equals(context.getCustomData("XX_SKIP_CHECK"));
 
 | 형태 | 넘기는 값 | 돌려받는 것 |
 | --- | --- | --- |
-| `context.getCustomData(name)` | `name`: 이름 | `String`. 값. 없으면 `null` |
+| `context.getCustomData(name)` | `name`: 이름 | `String`. 값. 없거나 빈 문자열로 넣었으면 `null` |
 | `context.getCustomData()` | 없음 | `Map<String, String>`. 이름 → 값 전부 |
 
 - 부를 때마다 서버에서 읽습니다. 돌려받은 `Map` 은 새로 만든 것이라 고쳐도 저장되지 않습니다. 저장은 [setCustomData](#setcustomdata) 로 합니다.
+- 빈 문자열 (`""`) 로 넣은 값은 읽을 때 빠집니다. `getCustomData()` 의 `Map` 에도 그 이름이 없습니다.
+- 서버에서 읽다가 오류가 나면 `MatrixException` 이 아니라 `RuntimeException` 으로 감싸 던집니다. 두 형태 모두 `throws` 가 없습니다.
 
 ### removeFromCustomData
 
@@ -138,7 +140,7 @@ boolean skipCheck = "TRUE".equals(context.getCustomData("XX_SKIP_CHECK"));
 - 넘긴 이름이 하나도 없으면 서버에 저장하지 않습니다.
 
 ::: info 근거
-eMatrixServletRMI.jar `Context` 바이트코드. `setCustomData(String, String)` 은 이름이 `"3DIndexKey"` 면 `MatrixSession.set3DIndexKey(value)`, 아니면 `HashMap` 하나로 `setCustomData(Map)`. `setCustomData(Map)` 은 `getCustomData()` 에 넘긴 항목을 넣고 (값이 `null` 이면 `remove`) private `persistCustomData` → `getCustomDataAsString` 문자열을 `bosContext.set_customData` 로 저장 (연결 전이면 `connect()` 먼저). `getCustomData()` 는 `bosContext.get_customData()` 문자열을 `fillCustomDataHashtable` 로 나눠 새 `Map`. `getCustomData(String)` 은 이름이 `"XML_ADK_CALL"` 상수면 안쪽 `Map` 을 먼저 보고, 아니면 `getCustomData().get(name)`. `removeFromCustomData(String)` 은 배열 형태로 넘기고, 배열 형태는 `containsKey` 인 이름만 `remove` 한 뒤 하나라도 지웠으면 `persistCustomData`. OOTB 예: emxECPartBase_mxJPO.java:20129-20137 (`setCustomData` 뒤 `finally` 에서 `removeFromCustomData`), emxCommonDocumentBase_mxJPO.java:2743, 2763 (한 메서드가 `"objectInfo"` 를 넣고 다른 메서드가 읽음)
+eMatrixServletRMI.jar `Context` 바이트코드. `setCustomData(String, String)` 은 이름이 `"3DIndexKey"` 면 `MatrixSession.set3DIndexKey(value)`, 아니면 `HashMap` 하나로 `setCustomData(Map)`. `setCustomData(Map)` 은 `getCustomData()` 에 넘긴 항목을 넣고 (값이 `null` 이면 `remove`) private `persistCustomData` → `getCustomDataAsString` 문자열을 `bosContext.set_customData` 로 저장 (연결 전이면 `connect()` 먼저). `getCustomData()` 는 `bosContext.get_customData()` 문자열을 `fillCustomDataHashtable` 로 나눠 새 `Map` (이름과 값으로 나뉘고 값이 비어 있지 않은 항목만). 예외는 `RuntimeException` 으로 감쌈 (`throws` 없음). `getCustomData(String)` 은 이름이 `"XML_ADK_CALL"` 상수면 안쪽 `Map` 을 먼저 보고, 아니면 `getCustomData().get(name)`. `removeFromCustomData(String)` 은 배열 형태로 넘기고, 배열 형태는 `containsKey` 인 이름만 `remove` 한 뒤 하나라도 지웠으면 `persistCustomData`. OOTB 예: emxECPartBase_mxJPO.java:20129-20137 (`setCustomData` 뒤 `finally` 에서 `removeFromCustomData`), emxCommonDocumentBase_mxJPO.java:2743, 2763 (한 메서드가 `"objectInfo"` 를 넣고 다른 메서드가 읽음)
 :::
 
 ## 작업 폴더
