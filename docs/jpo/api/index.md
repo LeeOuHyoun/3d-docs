@@ -17,6 +17,7 @@ enovia2025 `jpo/` 바로 아래 `*_mxJPO.java` 1,615 개에서 호출 수를 세
 | [DomainObject 메서드 사양](/jpo/api/domain-object) | `DomainObject` 에 선언된 메서드 전부 (폐기 메서드와 대체 포함), 샘플 `XX_DomainObjectApi` |
 | [BusinessObject 메서드 사양](/jpo/api/business-object) | `DomainObject` 가 상속하는 `BusinessObject` 의 자주 쓰는 메서드 (폐기 형태와 대체 포함), 샘플 `XX_BusinessObjectApi` |
 | [Relationship 메서드 사양](/jpo/api/relationship) | `DomainRelationship` 이 상속하는 `Relationship` 의 자주 쓰는 메서드 (폐기 형태와 대체 포함), 샘플 `XX_RelationshipApi` |
+| [Context 메서드 사양](/jpo/api/context) | JPO 가 받는 `Context` 의 custom data, 작업 폴더, 회사, 시간대 메서드와 폐기 메서드, 샘플 `XX_ContextApi` |
 
 ## 먼저 알아 둘 다섯 가지
 

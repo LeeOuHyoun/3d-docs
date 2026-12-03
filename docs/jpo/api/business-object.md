@@ -3,7 +3,7 @@
 `matrix.db.BusinessObject` 의 메서드 가운데 JPO 에서 자주 쓰는 것을 **하는 일, 넘기는 값, 돌려받는 것** 으로 정리한 사양서입니다. `DomainObject` 가 이 클래스를 상속하므로 `open`, `getName()`, `exists`, `checkAccess` 같은 메서드는 `DomainObject` 변수에서도 그대로 부릅니다. 같은 일을 하는 `DomainObject` 메서드가 있으면 그쪽을 먼저 봅니다 ([DomainObject 메서드 사양](/jpo/api/domain-object)).
 
 ::: info 근거
-enovia2025 `3dspace/WEB-INF/lib/eMatrixServletRMI.jar` 의 `BusinessObject` 와 상위 클래스 (`LatticeObject`, `ErrorObject`) class 파일을 `javap` 로 읽어 시그니처, 폐기 표시 (`Deprecated`), 동작을 확인했습니다. 다룬 범위는 OOTB JPO (`emx*`, `ENO*` 913 개 파일) 가 `BusinessObject`, `DomainObject` 변수로 자주 부르는 메서드와 그 형태입니다. 이 클래스의 메서드는 대부분 인자를 정리해 서버 호출 (`com.matrixone.jdl`) 하나로 넘기므로, jar 로는 어떤 서버 호출에 무엇을 넘기는지까지만 보입니다. 서버 안의 동작은 메서드 이름과 OOTB 사용처로 적었고, 그것으로도 정할 수 없는 것은 "검증 필요" 로 표시했습니다. 예제와 샘플은 같은 jar 로 컴파일해 확인했고, 서버에서 실행해 보지는 않았습니다.
+enovia2025 `3dspace/WEB-INF/lib/eMatrixServletRMI.jar` 의 `BusinessObject` 와 상위 클래스 (`LatticeObject`, `ErrorObject`) class 파일을 `javap` 로 읽어 시그니처, 폐기 표시 (`Deprecated`), 동작을 확인했습니다. 다룬 범위는 OOTB JPO (`emx*`, `ENO*` 915 개 파일) 가 `BusinessObject`, `DomainObject` 변수로 자주 부르는 메서드와 그 형태입니다. 이 클래스의 메서드는 대부분 인자를 정리해 서버 호출 (`com.matrixone.jdl`) 하나로 넘기므로, jar 로는 어떤 서버 호출에 무엇을 넘기는지까지만 보입니다. 서버 안의 동작은 메서드 이름과 OOTB 사용처로 적었고, 그것으로도 정할 수 없는 것은 "검증 필요" 로 표시했습니다. 예제와 샘플은 같은 jar 로 컴파일해 확인했고, 서버에서 실행해 보지는 않았습니다.
 :::
 
 샘플: [XX_BusinessObjectApi_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/XX_BusinessObjectApi_mxJPO.java) ([메서드별 설명](#샘플-jpo))
@@ -339,11 +339,12 @@ String current = bo.select(context, DomainConstants.SELECT_CURRENT);
 | 형태 | 넘기는 값 | 돌려받는 것 |
 | --- | --- | --- |
 | `BusinessObject.getSelectBusinessObjectData(context, idList, selects, substitute)` | `idList`: 객체 id 목록 (`StringList`). `selects`: select 목록 (`StringList`). `substitute`: 서버에 그대로 넘기는 값. 보통 `true` | `matrix.db.BusinessObjectWithSelectList`. 객체마다 `BusinessObjectWithSelect` 하나. 값은 [select](#select) 와 같이 꺼냄 |
-| `BusinessObject.getSelectBusinessObjectData(context, ids, selects)` <Badge type="warning" text="폐기" /> | `ids`: 객체 id 배열 (`String[]`). `substitute` 는 `true` | 위와 같음. OOTB 가 가장 많이 쓰는 형태 |
+| `BusinessObject.getSelectBusinessObjectData(context, ids, selects)` <Badge type="warning" text="폐기" /> | `ids`: 객체 id 배열 (`String[]`). `substitute` 는 `true` | 위와 같음 |
 | `BusinessObject.getSelectBusinessObjectData(context, ids, selects, substitute)` <Badge type="warning" text="폐기" /> | `ids`: 객체 id 배열 (`String[]`) | 위와 같음 |
 | `BusinessObject.getSelectBusinessObjectData(context, idList, selects)` <Badge type="warning" text="폐기" /> | `idList`: 객체 id 목록 (`StringList`). `substitute` 는 `true` | 위와 같음 |
 
 - 모든 형태가 `QueryParams` 에 id, select, `substitute` 를 넣어 실행하고 결과를 목록으로 모읍니다.
+- OOTB 가 가장 많이 쓰는 것은 `String[]` 를 받는 폐기 형태 `getSelectBusinessObjectData(context, ids, selects)` 입니다.
 - 다른 형태: `DateFormat` 을 받는 폐기 형태 셋 (`(context, ids, selects, dateFormat)`, `(context, ids, selects, dateFormat, substitute)`, `(context, idList, selects, dateFormat, substitute)`). `DateFormat` 은 쓰지 않고 버립니다.
 
 ```java
@@ -369,6 +370,7 @@ for (BusinessObjectWithSelect row : rows) {
 | `bo.getAttributeValues(context, name, hidden)` <Badge type="warning" text="폐기" /> | `name`: 속성 이름. `hidden`: 서버에 넘기는 `boolean` | `Attribute` |
 
 - 서버에 `boolean` 하나를 함께 넘깁니다. `hidden` 이 없는 형태는 `MX_DEPRECATE_HIDDEN` 설정 (context 의 custom data 나 환경 변수) 에 따라 정하고, `hidden` 형태는 `false` 를 넘겨도 그 설정이 켜져 있으면 `true` 로 넘깁니다. 이 값으로 결과가 어떻게 달라지는지는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
+- 폐기 형태 `getAttributeValues(context, name, hidden)` 은 먼저 서버 환경 변수 `MX_DEPRECATE_HIDDEN` 을 봅니다. 값이 `ERROR` 면 `RuntimeException` 을 던집니다.
 - 속성 하나는 `DomainObject` 의 [getAttributeValue](/jpo/api/domain-object#getattributevalue) 가 `String` 으로 바로 줍니다.
 
 ### getAttributes
@@ -382,11 +384,12 @@ for (BusinessObjectWithSelect row : rows) {
 | `bo.getAttributes(context, hidden)` | `hidden`: 서버에 넘기는 `boolean` | `BusinessObjectAttributes` |
 | `bo.getAttributes(context, names, hidden)` | `names`: 속성 이름 목록 (`StringList`). `hidden`: 서버에 넘기는 `boolean` | `AttributeList` |
 
-- [getAttributeValues](#getattributevalues) 와 다른 서버 호출 (`getAttributes`, `getAttributesFromList`) 을 씁니다. 받는 정보의 차이는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />. `boolean` 은 위와 같은 규칙입니다.
+- [getAttributeValues](#getattributevalues) 와 다른 서버 호출 (`getAttributes`, `getAttributesFromList`) 을 씁니다. 받는 정보의 차이는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
+- 서버에 넘기는 `boolean` 은 `hidden` 이 없는 두 형태만 `MX_DEPRECATE_HIDDEN` 설정으로 정합니다. `hidden` 형태는 [getAttributeValues](#getattributevalues) 와 달리 넘긴 값을 그대로 넘깁니다.
 - `DomainObject.getAttributeMap(context)` 가 이 메서드로 읽습니다 ([getAttributeMap](/jpo/api/domain-object#getattributemap)).
 
 ::: info 근거
-eMatrixServletRMI.jar `BusinessObject` 바이트코드. `select(Context, StringList)` → `select(context, selects, true)` → `bosBusinessObject.select(session, getObjectId(context), selects.toStringArray(), substitute)` 의 첫 결과로 `BusinessObjectWithSelect`. `select(Context, String)` 은 `StringList.create(select)` 로 부르고 `getSelectData(select)`. `select(Context, String...)` → `select(context, true, selects)` 는 `getSelectData()` (`LinkedHashMap`) 의 `values()` 를 `StringList` 로. `matrix.util.ObjectWithSelectDataHolder.getSelectData(String)` 은 키가 없으면 `""`, `getSelectDataList(String)` 은 키가 없으면 `null`, 있으면 `SelectConstants.parseToStringList`. `getSelectBusinessObjectData` 일곱 형태는 `(Context, StringList, StringList, DateFormat, boolean)` 으로 모임: `KNLDeprecated.check(MX_OBSOLETE_METHOD)` (2025 jar 에서는 바로 돌아감), `QueryParams.getParams().setIds(ids).setSubstitute(b).setSelectStatements(selects).exec(context)` 의 `QueryIterator` 를 `BusinessObjectWithSelectList` 로 모으고 닫음. `DateFormat` 인자는 읽지 않음. 폐기 표시가 없는 형태는 `(Context, StringList, StringList, boolean)` 하나이고 `String[]` 로 바꿔 폐기 형태를 부름. `getAttributeValues(Context, String)` 은 이름 하나로 목록 형태를 불러 크기가 0 이면 `MatrixException`, 아니면 첫 요소. `getAttributeValues(Context, StringList)` 와 `getAttributes(Context)` 는 `KNLDeprecated.isDeprecated(context, MX_DEPRECATE_HIDDEN)` 을 서버 호출 (`getAttributeValues`, `getAttributes`) 의 `boolean` 으로 넘김. OOTB 예: emxBusinessUnitBase_mxJPO.java:245 (`select`), ENOQuestionDataMigration_mxJPO.java:318 (`getSelectBusinessObjectData`), emxInboxTaskBase_mxJPO.java:6038 (`getAttributeValues(context, 이름).getValue()`), emxInboxTaskBase_mxJPO.java:4055 (`getAttributes(context)`)
+eMatrixServletRMI.jar `BusinessObject` 바이트코드. `select(Context, StringList)` → `select(context, selects, true)` → `bosBusinessObject.select(session, getObjectId(context), selects.toStringArray(), substitute)` 의 첫 결과로 `BusinessObjectWithSelect`. `select(Context, String)` 은 `StringList.create(select)` 로 부르고 `getSelectData(select)`. `select(Context, String...)` → `select(context, true, selects)` 는 `getSelectData()` (`LinkedHashMap`) 의 `values()` 를 `StringList` 로. `matrix.util.ObjectWithSelectDataHolder.getSelectData(String)` 은 키가 없으면 `""`, `getSelectDataList(String)` 은 키가 없으면 `null`, 있으면 `SelectConstants.parseToStringList`. `getSelectBusinessObjectData` 일곱 형태는 `(Context, StringList, StringList, DateFormat, boolean)` 으로 모임: `KNLDeprecated.check(MX_OBSOLETE_METHOD)` (2025 jar 에서는 바로 돌아감), `QueryParams.getParams().setIds(ids).setSubstitute(b).setSelectStatements(selects).exec(context)` 의 `QueryIterator` 를 `BusinessObjectWithSelectList` 로 모으고 닫음. `DateFormat` 인자는 읽지 않음. 폐기 표시가 없는 형태는 `(Context, StringList, StringList, boolean)` 하나이고 `String[]` 로 바꿔 폐기 형태를 부름. `getAttributeValues(Context, String)` 은 이름 하나로 목록 형태를 불러 크기가 0 이면 `MatrixException`, 아니면 첫 요소. `getAttributeValues(Context, StringList)`, `getAttributes(Context)`, `getAttributes(Context, StringList)` 는 `KNLDeprecated.isDeprecated(context, MX_DEPRECATE_HIDDEN)` 을 서버 호출 (`getAttributeValues`, `getAttributes`, `getAttributesFromList`) 의 `boolean` 으로 넘김. `getAttributeValues(Context, StringList, boolean)` 은 넘긴 값이 `false` 면 `isDeprecated` 결과를 넘기고, `getAttributes(Context, boolean)`, `getAttributes(Context, StringList, boolean)` 은 넘긴 값을 그대로 넘김. `getAttributeValues(Context, String, boolean)` 은 먼저 `KNLDeprecated.check(MX_DEPRECATE_HIDDEN)`: 환경 변수 값 (`Environment.getValue`) 이 `ERROR` 면 `RuntimeException`. OOTB 예: emxBusinessUnitBase_mxJPO.java:245 (`select`), ENOQuestionDataMigration_mxJPO.java:318 (`getSelectBusinessObjectData`), emxInboxTaskBase_mxJPO.java:6038 (`getAttributeValues(context, 이름).getValue()`), emxInboxTaskBase_mxJPO.java:4055 (`getAttributes(context)`)
 :::
 
 ## 값 바꾸기
@@ -529,7 +532,7 @@ String newId = bo.getObjectId();
 | `bo.revise(context, visuals, newRev, vault, inheritFiles)` | `visuals`: `null` 이면 됨. `inheritFiles`: `true` 면 파일을 새 리비전으로 이어받음. 위 형태는 `true` | 위와 같음 |
 
 - `DomainObject` 의 [reviseObject](/jpo/api/domain-object#reviseobject) 가 마지막 리비전을 찾아 다음 리비전 문자열을 구한 뒤 이 메서드를 부릅니다. 보통 그쪽을 씁니다.
-- 다른 형태: `Visuals`, physical id, `BusinessObject`, `ReviseParameters` 등을 받는 인스턴스 형태 (하나만 폐기) 와 여러 객체의 리비전을 한 번에 만드는 static 형태 (`BatchCloneReviseInputs` 를 받는 것 말고는 폐기). OOTB JPO 는 위 첫 형태를 씁니다.
+- 다른 형태: `Visuals`, physical id, `BusinessObject`, `ReviseParameters` 등을 받는 인스턴스 형태 (하나만 폐기) 와 여러 객체의 리비전을 한 번에 만드는 static 형태 (`BatchCloneReviseInputs` 를 받는 것 말고는 폐기). OOTB JPO 는 주로 위 첫 형태를 씁니다. 둘째 형태, physical id 를 더 받는 7 개 인자 형태, static `revise(context, BatchCloneReviseInputs)` 를 쓰는 곳도 한 곳씩 있습니다.
 
 ### getNextSequence
 
@@ -617,8 +620,8 @@ String relId = rel.getName();
 
 | 형태 | 넘기는 값 | 돌려받는 것 |
 | --- | --- | --- |
-| `bo.getExpansionIterator(context, relPattern, typePattern, objectSelects, relSelects, getTo, getFrom, level, objectWhere, relWhere, limit, checkHidden, preventDuplicates, pageSize, isList)` <Badge type="warning" text="폐기" /> | `relPattern`, `typePattern`, `objectSelects`, `relSelects`, `getTo`, `getFrom`, `level`, `objectWhere`, `relWhere`, `limit`: `getRelatedObjects` 와 같은 뜻 (`level`, `limit` 는 `short`). `checkHidden`, `preventDuplicates`, `pageSize`, `isList`: `ExpandParams` 의 같은 이름 setter 로 넘김. OOTB 는 `false`, `false`, `0` 이나 `1`, `false` | `matrix.db.ExpansionIterator`. 행마다 `RelationshipWithSelect` |
-| `bo.getExpansionIterator(context, relPattern, typePattern, objectSelects, relSelects, getTo, getFrom, level, objectWhere, relWhere, limit, checkHidden, preventDuplicates, pageSize)` <Badge type="warning" text="폐기" /> | 위에서 `isList` 를 뺀 것 (`isList` 는 `true`) | 위와 같음 |
+| `bo.getExpansionIterator(context, relPattern, typePattern, objectSelects, relSelects, getTo, getFrom, level, objectWhere, relWhere, limit, checkHidden, preventDuplicates, pageSize, isList)` <Badge type="warning" text="폐기" /> | `relPattern`, `typePattern`, `objectSelects`, `relSelects`, `getTo`, `getFrom`, `level`, `objectWhere`, `relWhere`, `limit`: `getRelatedObjects` 와 같은 뜻 (`level`, `limit` 는 `short`). `checkHidden`, `preventDuplicates`, `pageSize`, `isList`: `ExpandParams` 의 같은 이름 setter 로 넘김. OOTB 는 대부분 `false`, `false`, `100`, `false` | `matrix.db.ExpansionIterator`. 행마다 `RelationshipWithSelect` |
+| `bo.getExpansionIterator(context, relPattern, typePattern, objectSelects, relSelects, getTo, getFrom, level, objectWhere, relWhere, limit, checkHidden, preventDuplicates, pageSize)` <Badge type="warning" text="폐기" /> | 15 개 인자 형태에서 `isList` 를 뺀 것 (`isList` 는 `true`) | 위와 같음 |
 | `bo.getExpansionIterator(context, expandParams)` | `expandParams`: `ExpandParams`. id 는 이 변수의 `getObjectId()` 로 채움 | 위와 같음 |
 
 - OOTB 는 트랜잭션 안에서 부르고 결과를 바로 `FrameworkUtil.toMapList(iterator, (short) 0, null, null, null, null)` 로 `MapList` 로 바꿉니다. 이 메서드가 끝까지 읽은 뒤 반복자를 닫습니다. 트랜잭션 없이 읽을 때의 동작은 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
@@ -683,6 +686,7 @@ boolean canRead = access.hasReadAccess();
 | `BusinessObject.grantAccessRights(context, objects, accessList)` | `accessList`: 줄 권한 여러 개 (`AccessList`) | `void` |
 
 - 주는 사람 (grantor) 은 인자로 넘기지 않습니다. OOTB 는 `ContextUtil.pushContext(context, DomainConstants.PERSON_WORKSPACE_ACCESS_GRANTOR, null, null)` 로 사용자를 바꾼 뒤 부르고, xerinfra.jar `AccessUtil.grantAccess` 도 grantor 로 `pushContext` 한 뒤 부릅니다.
+- `objects` 의 객체는 id 를 `getObjectId()` (context 없는 형태) 로 꺼냅니다. 타입, 이름, 리비전, vault 로 만든 객체는 먼저 [open](#open) 합니다. [revokeAccessRights](#revokeaccessrights) 도 같습니다.
 
 ```java
 Access access = new Access();
@@ -721,7 +725,7 @@ try {
 - `getAccessForGrantor` 는 id 를 `getObjectId()` (context 없는 형태) 로 꺼냅니다. 타입, 이름, 리비전, vault 로 만든 객체는 먼저 [open](#open) 합니다.
 
 ::: info 근거
-eMatrixServletRMI.jar `BusinessObject` 바이트코드. `checkAccess(Context, short)` 는 `bosBusinessObject.checkAccess(session, getObjectId(context), short)`. `getAccessMask(Context)` → `getAccessMask(context, "")` → `bosBusinessObject.getAccessMask(session, id, context.getUser(), value)` 로 `new Access(..., context.getUser())`. `AccessConstants`: `cRead` 0, `cModify` 1, `cDelete` 2, `cCheckout` 3, `cCheckin` 4, `cLock` 5, `cChangeOwner` 9, `cPromote` 11, `cRevise` 17, `cFromConnect` 22, `cToConnect` 23, `cShow` 31 (`int` 상수). `Access` 에는 `has...Access()` 가 55 개. `grantAccessRights(Context, BusinessObjectList, Access)` 는 `new AccessList(access)` 로 `bosBusinessObject.grant(session, objects.getObjectIds(), ...)`. `revokeAccessRights` 는 인자에 따라 `revokeAll(session, ids)`, `revoke(session, ids, names)`, `revokeAccesses(session, ids, ...)`. `getGrantees` 는 `bosBusinessObject.getGrantees(session, getObjectId(context))`, `getAccessForGrantor` 는 `getAccessForGrantor(session, getObjectId(), grantor)`. xerinfra.jar `AccessUtil.grantAccess` 는 grantor 가 있으면 `pushContext(context, grantor, "", vault)` 뒤 `grantAccessRights` ([위임한 권한 거두기](/jpo/api/util/access#위임한-권한-거두기) 근거). OOTB 예: emxAssessmentBase_mxJPO.java:1174 (`checkAccess(context, (short) AccessConstants.cModify)`), ENOVirtualIntermediateBase_mxJPO.java:59 (`getAccessMask(context).hasReadAccess()`), emxECOBase_mxJPO.java:10268-10275 (`setAllAccess`, `setUser`, `pushContext` 뒤 `grantAccessRights`), emxECOBase_mxJPO.java:10398-10401 (`AccessList` 로 `revokeAccessRights`), emxRouteBase_mxJPO.java:5095 (`getGrantees`)
+eMatrixServletRMI.jar `BusinessObject` 바이트코드. `checkAccess(Context, short)` 는 `bosBusinessObject.checkAccess(session, getObjectId(context), short)`. `getAccessMask(Context)` → `getAccessMask(context, "")` → `bosBusinessObject.getAccessMask(session, id, context.getUser(), value)` 로 `new Access(..., context.getUser())`. `AccessConstants`: `cRead` 0, `cModify` 1, `cDelete` 2, `cCheckout` 3, `cCheckin` 4, `cLock` 5, `cChangeOwner` 9, `cPromote` 11, `cRevise` 17, `cFromConnect` 22, `cToConnect` 23, `cShow` 31 (`int` 상수). `Access` 에는 `has...Access()` 가 55 개. `grantAccessRights(Context, BusinessObjectList, Access)` 는 `new AccessList(access)` 로 `bosBusinessObject.grant(session, objects.getObjectIds(), ...)`. `BusinessObjectList.getObjectIds()` 는 요소마다 `getObjectId()`. `revokeAccessRights` 는 인자에 따라 `revokeAll(session, ids)`, `revoke(session, ids, names)`, `revokeAccesses(session, ids, ...)`. `getGrantees` 는 `bosBusinessObject.getGrantees(session, getObjectId(context))`, `getAccessForGrantor` 는 `getAccessForGrantor(session, grantor, getObjectId())`. xerinfra.jar `AccessUtil.grantAccess` 는 grantor 가 있으면 `pushContext(context, grantor, null, vault)` 뒤 `grantAccessRights` ([위임한 권한 거두기](/jpo/api/util/access#위임한-권한-거두기) 근거). OOTB 예: emxAssessmentBase_mxJPO.java:1174 (`checkAccess(context, (short) AccessConstants.cModify)`), ENOVirtualIntermediateBase_mxJPO.java:59 (`getAccessMask(context).hasReadAccess()`), emxECOBase_mxJPO.java:10268-10275 (`setAllAccess`, `setUser`, `pushContext` 뒤 `grantAccessRights`), emxECOBase_mxJPO.java:10398-10401 (`AccessList` 로 `revokeAccessRights`), emxRouteBase_mxJPO.java:5095 (`getGrantees`)
 :::
 
 ## 잠금
@@ -821,9 +825,10 @@ eMatrixServletRMI.jar `BusinessObject` 바이트코드. `remove(Context)` → `r
 
 - `equals` 는 id, 타입, 이름, 리비전, vault 를 차례로 보면서 **양쪽 모두 값이 있는 칸만** 비교합니다. 다른 칸이 있으면 `false`, 없으면 `true` 입니다.
 - 그래서 칸이 빈 객체 (`new BusinessObject()`) 는 어떤 객체와도 같다고 나옵니다. 같은 객체인지는 id 를 직접 비교합니다.
+- `bo.equals(null)` 은 `false` 가 아닙니다. 이 객체에 값이 있는 칸이 하나라도 있으면 `NullPointerException`, 모두 비었으면 `true` 입니다.
 
 ::: info 근거
-eMatrixServletRMI.jar `BusinessObject.toString()` 은 `getTypeName()`, `getName()`, `getRevision()` 을 recipe `\u0001.\u0001.\u0001` 로 이음. `equals(Object)` 는 `BusinessObject` 일 때 `equals(BusinessObject)`: `getObjectId()`, `getTypeName()`, `getName()`, `getRevision()`, `getVault()` 마다 양쪽이 `null` 이 아니고 다르면 `false`, 끝까지 가면 `true`
+eMatrixServletRMI.jar `BusinessObject.toString()` 은 `getTypeName()`, `getName()`, `getRevision()` 을 recipe `\u0001.\u0001.\u0001` 로 이음. `equals(Object)` 는 `instanceof` 검사 없이 `(BusinessObject)` 로 바꿔 `equals(BusinessObject)` 를 부르고, `ClassCastException` 만 `false` 로 돌려줌 (`null` 은 그대로 넘어감). `equals(BusinessObject)` 는 `getObjectId()`, `getTypeName()`, `getName()`, `getRevision()`, `getVault()` 마다 이 객체의 값이 있으면 상대의 같은 칸을 읽어, 상대 값도 있고 다르면 `false`, 끝까지 가면 `true`
 :::
 
 ## 다루지 않은 메서드

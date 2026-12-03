@@ -401,7 +401,7 @@ part.setPrimaryOwnership(context, PersonUtil.getDefaultProject(context, user), P
 | `AccessUtil.grantAccess(context, objects, accessList, grantor)` | 주는 쪽. `grantor` 로 (비면 슈퍼유저로) `BusinessObject.grantAccessRights`. OOTB 미사용 |
 
 ::: info 근거
-xerinfra.jar `AccessUtil.revokeAccess(Context, BusinessObjectList, StringList)` 는 `pushContext` 뒤 `BusinessObject.revokeAccessRights`, `popContext`. `grantAccess(Context, BusinessObjectList, AccessList, String)` 은 grantor 가 있으면 `pushContext(context, grantor, "", vault)`, 없으면 `pushContext(context)` 뒤 `BusinessObject.grantAccessRights`. `DomainObject` 의 세 메서드는 [소유권, 접근 권한](/jpo/api/domain-object#소유권-접근-권한) 의 근거 그대로
+xerinfra.jar `AccessUtil.revokeAccess(Context, BusinessObjectList, StringList)` 는 `pushContext` 뒤 `BusinessObject.revokeAccessRights`, `popContext`. `grantAccess(Context, BusinessObjectList, AccessList, String)` 은 grantor 가 있으면 `pushContext(context, grantor, null, vault)`, 없으면 `pushContext(context)` 뒤 `BusinessObject.grantAccessRights`. `DomainObject` 의 세 메서드는 [소유권, 접근 권한](/jpo/api/domain-object#소유권-접근-권한) 의 근거 그대로
 :::
 
 ## 샘플 JPO

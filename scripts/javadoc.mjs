@@ -30,9 +30,11 @@ const OVERRIDES = {
   'BusinessObject.getSelectBusinessObjectData(context, ids, selects)': 'getSelectBusinessObjectData(matrix.db.Context,java.lang.String[],matrix.util.StringList)',
   'eMatrixDateFormat.getFormattedInputDate(context, value, tz, locale)': 'getFormattedInputDate(matrix.db.Context,java.lang.String,double,java.util.Locale)',
   'MqlUtil.mqlCommand(context, cmd, list)': 'mqlCommand(matrix.db.Context,java.lang.String,java.util.List)',
-  'StringList.create(new TreeSet(Arrays.asList("b", "a")))': 'create(java.util.Set)',
 }
 const KINDS = { 형태: 4, '쓸 메서드': 3, 메서드: 2 }
+const PARAM_GROUP = '(?:`[A-Za-z_$][\\w$]*`\\s*,\\s*)*`[A-Za-z_$][\\w$]*`'
+const PARAM = new RegExp(`(${PARAM_GROUP})\\s*:\\s*((?:(?!${PARAM_GROUP}\\s*:).)*)`, 'g')
+const SAME = /^(위|앞 형태)와 같음\.?$/
 const BOOLEAN_NAME = /^(is|has|can|should|use|push|run|preserve|replace|substitute|force|recursive|unique|keep|skip|allow|ignore|get(?=[A-Z]))|(Flag|Also|Only)$/
 const MATCH = {
   string: { string: 1 },
@@ -204,7 +206,7 @@ const readDocs = (api) => {
       for (const entry of table.entries) entry.doc.notes = table.notes
       table = null
     }
-    for (const line of lines) {
+    for (const [index, line] of lines.entries()) {
       if (line.startsWith('```')) {
         inCode = !inCode
         continue
@@ -218,6 +220,7 @@ const readDocs = (api) => {
         continue
       }
       if (line.startsWith('|')) {
+        if (table && !(lines[index - 1] || '').startsWith('|')) flushTable()
         const cells = splitRow(line)
         if (!table && KINDS[cells[0]] && (cells[1] === '넘기는 값' || cells[1] === '하는 일' || cells[1] === '쓰지 않는 이유')) {
           table = { kind: cells[1] === '쓰지 않는 이유' ? 1 : KINDS[cells[0]], header: cells, rows: [], entries: [], notes: [] }
@@ -225,20 +228,27 @@ const readDocs = (api) => {
         }
         if (!table || /^-+$/.test(cells[0].replace(/[: ]/g, ''))) continue
         const prev = table.rows[table.rows.length - 1]
-        const row = { params: { ...(prev ? prev.params : {}) }, returns: prev ? prev.returns : '' }
+        const row = { params: { ...(prev ? prev.params : {}) }, base: prev ? prev.base : '' }
+        row.returns = row.base
         if (table.kind === 1) row.summary = `3d-docs 에서 쓰지 않는 메서드입니다. ${cells[1]}`
         else if (table.header[1] === '하는 일') {
           row.summary = cells[1]
-          row.returns = cells[2] || ''
+          row.base = row.returns = cells[2] || ''
         } else {
-          for (const m of (cells[1] || '').matchAll(/`([A-Za-z_$][\w$]*)`\s*:\s*((?:(?!`[A-Za-z_$][\w$]*`\s*:).)*)/g)) {
-            row.params[m[1]] = /^(위|앞 형태)와 같음\.?$/.test(m[2].trim()) && prev ? prev.params[m[1]] || m[2].trim() : m[2].trim().replace(/\.$/, '')
+          const text = cells[1] || ''
+          for (const m of text.matchAll(PARAM)) {
+            const value = m[2].trim()
+            for (const name of m[1].match(/[A-Za-z_$][\w$]*/g)) row.params[name] = SAME.test(value) && prev ? prev.params[name] || value : value.replace(/\.$/, '')
           }
-          if (cells[2] && !/^위와 같음\.?$/.test(cells[2])) row.returns = cells[2]
+          const note = text.replace(PARAM, '').trim()
+          if (note && note !== '없음' && !SAME.test(note)) row.note = note
+          const same = (cells[2] || '').match(/^위와 같음\.?\s*(.*)$/)
+          if (!same && cells[2]) row.base = row.returns = cells[2]
+          else if (same && same[1]) row.returns = `${row.base} ${same[1]}`.trim()
         }
         table.rows.push(row)
         const intro = paragraphs.filter((p) => !p.includes('text="폐기"')).join(' ')
-        const deprecated = [...paragraphs, cells[0]].find((p) => p.includes('text="폐기"'))
+        const deprecated = paragraphs.find((p) => p.includes('text="폐기"'))
         for (const span of cells[0].matchAll(/`([^`]+)`/g)) {
           const call = parseCall(span[1])
           if (!call) continue
@@ -250,8 +260,9 @@ const readDocs = (api) => {
             url: encodeURI(`${SITE}${page}#${slug(heading)}`),
             summary: row.summary || intro,
             params: row.params,
+            note: row.note,
             returns: row.returns,
-            deprecated: deprecated && deprecated.replace(/<Badge[^>]*\/>/g, '').trim(),
+            deprecated: deprecated && deprecated.replace(/<Badge[^>]*\/>\s*(붙은 형태\s+)?/g, '').trim(),
           }
           const form = { text: span[1], ...call, page, doc }
           forms.push(form)
@@ -328,6 +339,7 @@ const memberDoc = (entry, names, m, deprecatedFlag) => {
   if (entry) {
     const { doc } = entry
     if (doc.summary) lines.push(html(doc.summary, doc.page))
+    if (doc.note) lines.push(`<p>넘기는 값: ${html(doc.note, doc.page)}`)
     if (doc.notes && doc.notes.length) lines.push('<ul>', ...doc.notes.map((n) => `<li>${html(n, doc.page)}</li>`), '</ul>')
     lines.push(`<p>3d-docs: <a href="${doc.url}">${escapeHtml(doc.title)} › ${html(doc.heading, doc.page)}</a>`)
     m.params.forEach((_, i) => {
