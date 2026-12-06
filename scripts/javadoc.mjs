@@ -1,11 +1,13 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DOCS, linkOf, slug, splitRow, walk } from './docs-utils.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'build', 'javadoc')
+const NOTES = join(ROOT, 'javadoc-notes')
+const NOTE_MARK = '<p><i>추정 설명</i>'
 const LIB = process.argv[2] || join(ROOT, '..', 'ootbSource', 'enovia2025', '3dspace', 'WEB-INF', 'lib')
 const JDK = join(process.env.JAVA_HOME || 'C:/Program Files/Eclipse Adoptium/jdk-21.0.5.11-hotspot', 'bin')
 const SITE = 'http://localhost:5173/3d-docs'
@@ -333,9 +335,30 @@ const readDocs = (api) => {
   return { docs, forms, result }
 }
 
+const readNotes = (api) => {
+  const methods = new Map()
+  const classes = new Map()
+  const unknown = []
+  for (const file of existsSync(NOTES) ? readdirSync(NOTES).filter((f) => f.endsWith('.json')) : []) {
+    const internal = file.slice(0, -5).replace(/\./g, '/')
+    const c = api.byInternal.get(internal)
+    if (!c) {
+      unknown.push(file)
+      continue
+    }
+    const note = JSON.parse(readFileSync(join(NOTES, file), 'utf8'))
+    if (note.summary) classes.set(internal, note.summary)
+    for (const [key, value] of Object.entries(note.methods || {})) {
+      if (c.methods.some((m) => m.key === key)) methods.set(c.internal + '#' + key, value)
+      else unknown.push(`${file}: ${key}`)
+    }
+  }
+  return { methods, classes, unknown }
+}
+
 const comment = (indent, lines) => (lines.length ? `${indent}/**\n${lines.map((l) => `${indent} * ${l}`.trimEnd()).join('\n')}\n${indent} */\n` : '')
 
-const memberDoc = (entry, names, m, deprecatedFlag) => {
+const memberDoc = (entry, note, names, m, deprecatedFlag) => {
   const lines = []
   const tags = []
   if (entry) {
@@ -351,6 +374,13 @@ const memberDoc = (entry, names, m, deprecatedFlag) => {
     })
     if (doc.returns && m.returns !== 'void' && m.name !== '<init>') tags.push(`@return ${html(doc.returns, doc.page)}`)
     if (doc.deprecated && deprecatedFlag) tags.push(`@deprecated ${html(doc.deprecated, doc.page)}`)
+  } else if (note) {
+    lines.push(html(note.summary, ''), NOTE_MARK)
+    m.params.forEach((_, i) => {
+      const text = (note.params || {})[(note.names || [])[i]]
+      if (text) tags.push(`@param ${names[i]} ${html(text, '')}`)
+    })
+    if (note.returns && m.returns !== 'void' && m.name !== '<init>') tags.push(`@return ${html(note.returns, '')}`)
   }
   if (deprecatedFlag && !tags.some((t) => t.startsWith('@deprecated'))) tags.push('@deprecated class 파일에 Deprecated 표시가 있습니다.')
   return [...lines, ...(lines.length && tags.length ? [''] : []), ...tags]
@@ -358,7 +388,7 @@ const memberDoc = (entry, names, m, deprecatedFlag) => {
 
 const defaultValue = (type) => (type === 'boolean' ? 'java.lang.Boolean.parseBoolean("false")' : PRIMITIVE_NAMES[type] ? `(${type}) java.lang.Integer.parseInt("0")` : 'null')
 
-const renderClass = (api, docs, pages, c, indent) => {
+const renderClass = (api, docs, notes, pages, c, indent) => {
   const inner = indent + '    '
   const name = c.simpleName || c.name.split('.').pop()
   const isInterface = c.kind === 'interface' || c.kind === 'annotation'
@@ -382,7 +412,9 @@ const renderClass = (api, docs, pages, c, indent) => {
     (!m.params.length && components.some((r) => r.name === m.name)) ||
     (!m.params.length && (m.name === 'toString' || m.name === 'hashCode')) ||
     (m.name === 'equals' && m.params.length === 1)
-  const classLines = [`원본: <code>${c.jar}</code>`]
+  const origin = `원본: <code>${c.jar}</code>`
+  const classNote = notes.classes.get(c.internal)
+  const classLines = classNote ? [html(classNote, ''), NOTE_MARK, `<p>${origin}`] : [origin]
   const docPages = pages.get(c.internal)
   if (docPages) classLines.push(`<p>3d-docs: ${[...docPages].map(([url, title]) => `<a href="${url}">${escapeHtml(title)}</a>`).join(', ')}`)
   if (c.deprecated) classLines.push('', '@deprecated class 파일에 Deprecated 표시가 있습니다.')
@@ -398,20 +430,21 @@ const renderClass = (api, docs, pages, c, indent) => {
   if (c.kind === 'class' && !c.methods.some((m) => m.name === '<init>')) out += `\n${inner}private ${name}() {}\n`
   for (const m of c.methods.filter((x) => c.kind !== 'record' || !isRecordMember(x))) {
     const entry = docs.get(c.internal + '#' + m.key)
-    const names = paramNames(m.params, entry && entry.names)
+    const note = entry ? null : notes.methods.get(c.internal + '#' + m.key)
+    const names = paramNames(m.params, (entry || note || {}).names)
     const params = m.params.map((t, i) => `${t} ${names[i]}`).join(', ')
     const throwsText = m.throws.length ? ` throws ${m.throws.join(', ')}` : ''
     const typeParams = m.typeParams ? m.typeParams + ' ' : ''
     const signature = m.name === '<init>' ? `${m.mods.join(' ')} ${typeParams}${name}(${params})` : `${m.mods.join(' ')} ${typeParams}${m.returns} ${m.name}(${params})`
     const isAbstract = m.mods.includes('abstract') || (isInterface && !m.mods.includes('default') && !m.mods.includes('static'))
     const body = isAbstract ? (m.defaultValue ? ` default ${m.defaultValue};` : ';') : m.name === '<init>' ? ' {}' : ' { throw new java.lang.UnsupportedOperationException(); }'
-    out += '\n' + comment(inner, memberDoc(entry, names, m, m.deprecated)) + (m.deprecated ? `${inner}@Deprecated\n` : '') + `${inner}${signature}${throwsText}${body}\n`
+    out += '\n' + comment(inner, memberDoc(entry, note, names, m, m.deprecated)) + (m.deprecated ? `${inner}@Deprecated\n` : '') + `${inner}${signature}${throwsText}${body}\n`
   }
-  for (const n of api.classes.filter((x) => x.outerInternal === c.internal)) out += '\n' + renderClass(api, docs, pages, n, inner)
+  for (const n of api.classes.filter((x) => x.outerInternal === c.internal)) out += '\n' + renderClass(api, docs, notes, pages, n, inner)
   return out + `${indent}}\n`
 }
 
-const writeStubs = (api, docs) => {
+const writeStubs = (api, docs, notes) => {
   const src = join(OUT, 'src')
   const deps = join(OUT, 'deps')
   rmSync(src, { recursive: true, force: true })
@@ -425,7 +458,7 @@ const writeStubs = (api, docs) => {
   for (const c of api.classes.filter((x) => !x.outerInternal)) {
     const rel = c.internal + '.java'
     mkdirSync(dirname(join(src, rel)), { recursive: true })
-    writeFileSync(join(src, rel), `package ${c.pkg};\n\n` + renderClass(api, docs, pages, c, ''))
+    writeFileSync(join(src, rel), `package ${c.pkg};\n\n` + renderClass(api, docs, notes, pages, c, ''))
     files.set(c.jar, [...(files.get(c.jar) || []), rel])
   }
   for (const pkg of new Set(api.classes.map((c) => c.pkg))) {
@@ -451,7 +484,8 @@ const detailMismatches = (api, dir) =>
 mkdirSync(OUT, { recursive: true })
 const api = loadApi()
 const { docs, forms, result } = readDocs(api)
-const { src, deps, files } = writeStubs(api, docs)
+const notes = readNotes(api)
+const { src, deps, files } = writeStubs(api, docs, notes)
 const html_ = join(OUT, 'html')
 rmSync(html_, { recursive: true, force: true })
 javaTool('javadoc', [
@@ -485,7 +519,12 @@ const report = `# Javadoc 생성 결과
 - HTML 상세 항목 수가 class 파일 멤버 수와 다른 클래스 ${mismatches.length}${mismatches.length ? ': ' + mismatches.map((c) => c.name).join(', ') : ''}
 - 문서 형태 ${forms.length}: 연결 ${result.mapped}, 범위 밖 ${result.outside.length}, 인자 생략 ${result.elided.length}, 연쇄 호출 ${result.chained.length}, 못 찾음 ${result.unmatched.length}, 애매함 ${result.ambiguous.length}
 - 설명이 붙은 메서드 ${docs.size}
+- 추정 설명: 클래스 ${notes.classes.size}, 메서드 ${[...notes.methods.keys()].filter((id) => !docs.has(id)).length} (문서 설명이 있어 안 쓴 것 ${[...notes.methods.keys()].filter((id) => docs.has(id)).length}), 못 찾은 키 ${notes.unknown.length}
 - 없는 형 대역 ${api.missing.length}
+
+## 추정 설명 못 찾음
+
+${notes.unknown.map((k) => `- ${k}`).join('\n')}
 
 ## 못 찾음
 

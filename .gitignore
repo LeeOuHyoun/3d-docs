@@ -6,3 +6,4 @@ debate.md
 docs/public/icons/fonts/*
 !docs/public/icons/fonts/fa.woff2
 build/
+javadoc-notes/
