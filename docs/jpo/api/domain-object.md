@@ -967,7 +967,7 @@ DomainRelationship.connect(context, part, relStructure, new DomainObject(childId
 - 11, 14 개 형태 (와 그 폐기 형태) 는 객체를 open 했다가 닫습니다. 18 ~ 20 개 형태는 open 하지 않습니다.
 - 객체 값을 먼저 넣고 관계 값을 넣으므로 키가 같으면 관계 값이 남습니다. 겹치지 않게 하려면 18 개 형태의 `relKeyPrefix` 를 씁니다.
 - `includeType`, `includeRel`, `includeMap` 은 서버에서 다 받은 뒤 하나씩 걸러 냅니다. 그래서 `limit` 는 거르기 전 행 수에 적용되고, 걸러진 행 아래 단계의 행은 그대로 남습니다.
-- 패턴은 쉼표로 여러 개를 넣고 `*` (아무 글자 여럿), `?` (아무 글자 하나) 를 씁니다. `includeType`, `includeRel` 은 대소문자를 구분하고, `includeMap` 은 양쪽을 대문자로 바꿔 비교하므로 구분하지 않습니다. `includeType` 은 타입 이름 글자만 비교하므로 하위 타입도 남기려면 그 이름을 쉼표로 더 넣습니다.
+- 패턴은 쉼표로 여러 개를 넣고 `*` (아무 글자 여럿), `?` (아무 글자 하나) 를 씁니다. `includeType`, `includeRel` 은 기본으로 대소문자를 구분하지만, 이 구분은 서버 JVM 전체에 걸리는 `Pattern.setCaseSensitive` 설정을 따릅니다. OOTB 표 화면 (`UITableGrid`) 이 이 설정을 `false` 로 바꾸고 되돌리지 않으므로 구분하지 않을 때도 있습니다. `includeMap` 은 양쪽을 대문자로 바꿔 비교하므로 구분하지 않습니다. `includeType` 은 타입 이름 글자만 비교하므로 하위 타입도 남기려면 그 이름을 쉼표로 더 넣습니다.
 - `includeMap` 의 키는 select 에 넣은 키여야 합니다. 행에 없는 키나 값이 여러 개 (`StringList`) 인 키를 넣으면 예외 (`NullPointerException`, `ClassCastException`) 가 `FrameworkException` 으로 나옵니다.
 - 순서 다른 형태 (14 개 `String`) 는 넘긴 `objectSelects` 목록에 `id`, `type` 을 직접 더합니다 (넘긴 목록이 바뀜). 거르는 패턴은 `includeRel`, `includeType` 순서라 `Pattern` 형태 (`includeType`, `includeRel`) 와 반대입니다.
 - `checkHidden`, `preventDuplicates`, `pageSize` 는 `ExpandParams` 에 그대로 넘기기만 합니다. 서버에서 숨김 객체 확인, 중복 막기, 한 번에 받는 행 수로 동작하는지는 이름으로만 짐작합니다 <Badge type="danger" text="검증 필요" />.

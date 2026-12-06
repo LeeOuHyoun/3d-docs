@@ -84,9 +84,9 @@ String status = (String) info.get(DomainObject.getAttributeSelect(attrStatus));
 | `obj.getInfo(context, select)`, `obj.getInfo(context, selects)` | `String` | `String`. **첫 값만** 옴 |
 | `obj.getInfoList(context, select)` | `StringList` | `StringList` |
 | `obj.getInfo(context, selects, multiSelects)` 에서 `multiSelects` 에 넣은 select | `StringList` | `StringList` |
-| `DomainObject.getInfo(context, ids, selects)`, `findObjects`, `DomainRelationship.getInfo` | `String` | `String`. 값들을 `\u0007` 문자로 이어 붙임 |
+| `DomainObject.getInfo(context, ids, selects)`, `findObjects` | `String` | `String`. 값들을 `\u0007` 문자로 이어 붙임 |
 | 바로 위 메서드에 `multiSelects` 인자를 더 준 형태에서 `multiSelects` 에 넣은 select | `StringList` | `StringList` |
-| `getRelatedObjects` | `String` | `StringList` |
+| `getRelatedObjects`, `DomainRelationship.getInfo(context, relIds, selects)` | `String` | `StringList` |
 
 전부 받으려면 `getInfoList` 를 쓰거나 `multiSelects` 에 그 select 를 넣습니다.
 
@@ -348,8 +348,10 @@ MapList rels = DomainRelationship.getInfo(context, relIds,
 
 ```text
 [
-  {from.id=11111.22222.33333.44444, to.id=11111.22222.33333.55555}
+  {from.id=11111.22222.33333.44444, to.id=11111.22222.33333.55555, level=-1}
 ]
 ```
+
+행에는 select 값 말고 `level` (`"-1"`) 도 들어갑니다.
 
 MQL 로 읽을 때는 `MqlUtil.mqlCommand(context, "print connection $1 select $2 dump", relId, "to.id")` 를 씁니다 ([MQL](/jpo/api/util/mql)).
