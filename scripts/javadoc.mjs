@@ -8,7 +8,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'build', 'javadoc')
 const NOTES = join(ROOT, 'javadoc-notes')
 const NOTE_MARK = '<p><i>추정 설명</i>'
-const OFFICIAL_MARK = '<p><i>R2023x 공식 설명</i>'
 const DEPRECATED = 'class 파일에 Deprecated 표시가 있습니다.'
 const LIB = process.argv[2] || join(ROOT, '..', 'ootbSource', 'enovia2025', '3dspace', 'WEB-INF', 'lib')
 const OFFICIAL = process.argv[3] || join(ROOT, '..', 'ootbSource', 'javadoc23x', 'docs', 'api')
@@ -479,8 +478,8 @@ const memberDoc = (entry, official, note, names, m, deprecatedFlag) => {
     if (doc.deprecated && deprecatedFlag) tags.push(`@deprecated ${html(doc.deprecated, doc.page)}`)
   } else {
     const o = official && official.text ? official : null
-    if (o) lines.push(...(o.summary ? o.summary.split('\n') : []), OFFICIAL_MARK)
-    if (note) lines.push(`${o ? '<p>' : ''}${html(note.summary, '')}`, NOTE_MARK)
+    if (o && o.summary) lines.push(...o.summary.split('\n'))
+    if (note) lines.push(`${lines.length ? '<p>' : ''}${html(note.summary, '')}`, NOTE_MARK)
     m.params.forEach((_, i) => {
       const noteText = note && (note.params || {})[(note.names || [])[i]]
       const text = (o && o.params[o.names[i]]) || (noteText && html(noteText, ''))
@@ -529,7 +528,8 @@ const renderClass = (api, docs, notes, official, pages, c, indent) => {
   const origin = `원본: <code>${c.jar}</code>`
   const classOfficial = official.classes.get(c.internal)
   const classNote = notes.classes.get(c.internal)
-  const classLines = [...(classOfficial ? [...classOfficial.summary.split('\n').filter(Boolean), OFFICIAL_MARK] : []), ...(classNote ? [`${classOfficial ? '<p>' : ''}${html(classNote, '')}`, NOTE_MARK] : [])]
+  const classLines = classOfficial ? classOfficial.summary.split('\n').filter(Boolean) : []
+  if (classNote) classLines.push(`${classLines.length ? '<p>' : ''}${html(classNote, '')}`, NOTE_MARK)
   classLines.push(classLines.length ? `<p>${origin}` : origin)
   const docPages = pages.get(c.internal)
   if (docPages) classLines.push(`<p>3d-docs: ${[...docPages].map(([url, title]) => `<a href="${url}">${escapeHtml(title)}</a>`).join(', ')}`)
@@ -540,7 +540,7 @@ const renderClass = (api, docs, notes, official, pages, c, indent) => {
   if (c.kind === 'enum') out += `${inner}${constants.map((f) => f.name).join(', ')};\n`
   for (const f of c.fields.filter((x) => !x.enumConstant)) {
     const fieldOfficial = official.fields.get(c.internal + '#' + f.name)
-    const lines = fieldOfficial ? [...fieldOfficial.summary.split('\n').filter(Boolean), OFFICIAL_MARK] : []
+    const lines = fieldOfficial ? fieldOfficial.summary.split('\n').filter(Boolean) : []
     if (f.init) lines.push(`${lines.length ? '<p>' : ''}클래스를 처음 쓸 때 정해지는 값입니다: ${html('`' + f.init + '`', '')}`)
     const fieldTags = extraTags(fieldOfficial, f.deprecated)
     if (fieldTags.length) lines.push(...(lines.length ? [''] : []), ...fieldTags)
@@ -610,6 +610,8 @@ const official = readOfficial(api)
 const { src, deps, files } = writeStubs(api, docs, notes, official)
 const html_ = join(OUT, 'html')
 rmSync(html_, { recursive: true, force: true })
+const overview = join(OUT, 'overview.html')
+writeFileSync(overview, '<html><body>영어 설명은 Dassault 의 R2023x 공식 Javadoc 에서 가져왔습니다. 2025 와 시그니처가 같은 항목에만 붙였지만 동작은 다를 수 있습니다. 한국어 설명은 3d-docs 문서와 추정 설명입니다.</body></html>\n')
 javaTool('javadoc', [
   '-quiet',
   '-Xdoclint:all,-missing',
@@ -619,6 +621,7 @@ javaTool('javadoc', [
   '-charset', 'UTF-8',
   '-windowtitle', 'ENOVIA 2025 서버 API',
   '-doctitle', 'ENOVIA 2025 서버 API',
+  '-overview', overview,
   '-sourcepath', `${src};${deps}`,
   '-cp', `${LIB}/*`,
   '-d', html_,
