@@ -535,7 +535,7 @@ const renderClass = (api, docs, notes, official, pages, c, indent) => {
   if (docPages) classLines.push(`<p>3d-docs: ${[...docPages].map(([url, title]) => `<a href="${url}">${escapeHtml(title)}</a>`).join(', ')}`)
   const classTags = extraTags(classOfficial, c.deprecated)
   if (classTags.length) classLines.push('', ...classTags)
-  let out = comment(indent, classLines) + (c.deprecated ? `${indent}@Deprecated\n` : '') + `${indent}${mods.join(' ')} ${keyword} ${name}${header} {\n`
+  let out = comment(indent, classLines) + (c.deprecated ? `${indent}@Deprecated\n` : '') + (c.annotations || []).map((a) => `${indent}${a}\n`).join('') + `${indent}${mods.join(' ')} ${keyword} ${name}${header} {\n`
   const constants = c.fields.filter((f) => f.enumConstant)
   if (c.kind === 'enum') out += `${inner}${constants.map((f) => f.name).join(', ')};\n`
   for (const f of c.fields.filter((x) => !x.enumConstant)) {

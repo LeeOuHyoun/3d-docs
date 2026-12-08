@@ -268,6 +268,7 @@ public class JavadocApiDump {
         boolean isInner;
         boolean isRecord;
         final List<Map<String, Object>> components = new ArrayList<>();
+        final List<String> metaAnnotations = new ArrayList<>();
 
         ClassDump() {
             super(Opcodes.ASM9);
@@ -288,6 +289,9 @@ public class JavadocApiDump {
             c.put("kind", (access & Opcodes.ACC_ANNOTATION) != 0 ? "annotation" : isEnum ? "enum" : isInterface ? "interface" : isRecord ? "record" : "class");
             if (isRecord) {
                 c.put("components", components);
+            }
+            if ((access & Opcodes.ACC_ANNOTATION) != 0) {
+                c.put("annotations", metaAnnotations);
             }
             c.put("deprecated", (access & Opcodes.ACC_DEPRECATED) != 0);
             c.put("fields", fields);
@@ -347,6 +351,38 @@ public class JavadocApiDump {
             Collections.addAll(refs, interfaces);
             c.put("interfacesInternal", List.of(interfaces));
             c.put("header", header);
+        }
+
+        @Override
+        public AnnotationVisitor visitAnnotation(String desc, boolean visible) {
+            String type = Type.getType(desc).getClassName();
+            if (!List.of("java.lang.annotation.Retention", "java.lang.annotation.Target", "java.lang.annotation.Documented", "java.lang.annotation.Inherited").contains(type)) {
+                return null;
+            }
+            List<String> values = new ArrayList<>();
+            AnnotationVisitor collect = new AnnotationVisitor(Opcodes.ASM9) {
+                @Override
+                public void visitEnum(String name, String enumDesc, String value) {
+                    values.add(Type.getType(enumDesc).getClassName() + "." + value);
+                }
+            };
+            return new AnnotationVisitor(Opcodes.ASM9) {
+                @Override
+                public void visitEnum(String name, String enumDesc, String value) {
+                    collect.visitEnum(name, enumDesc, value);
+                }
+
+                @Override
+                public AnnotationVisitor visitArray(String name) {
+                    return collect;
+                }
+
+                @Override
+                public void visitEnd() {
+                    String args = type.endsWith(".Target") ? "({" + String.join(", ", values) + "})" : values.isEmpty() ? "" : "(" + values.get(0) + ")";
+                    metaAnnotations.add("@" + type + args);
+                }
+            };
         }
 
         @Override
