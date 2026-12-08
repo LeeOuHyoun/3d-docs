@@ -636,6 +636,7 @@ for (const [jar, rels] of files) {
   javaTool('jar', ['--create', '--file', join(sources, jar.replace(/\.jar$/, '-sources.jar')), `@${argfile}`])
   rmSync(argfile)
 }
+execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(ROOT, 'scripts', 'javadoc-pack.ps1'), OUT], { stdio: 'inherit' })
 const mismatches = detailMismatches(api, html_)
 const list = (items) => items.map((f) => `- \`${f.form ? f.form.text : f.text}\` (${(f.form || f).page})${f.keys ? ': ' + f.keys.join(' / ') : ''}`).join('\n')
 const hasOfficial = (id) => Boolean(official.methods.get(id)?.text)
