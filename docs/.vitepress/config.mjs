@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 
 const REPO = 'https://github.com/LeeOuHyoun/3d-docs'
+const JAVADOC_URL = process.env.DOCS_JAVADOC_URL
 
 const SERVER_SIDEBAR = [
   {
@@ -544,6 +545,7 @@ export default defineConfig({
           }
         ]
       },
+      ...(JAVADOC_URL ? [{ text: 'Javadoc', link: JAVADOC_URL }] : []),
       { text: '찾아보기', items: LOOKUP_ITEMS }
     ],
     sidebar: {
