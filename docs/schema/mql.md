@@ -2,6 +2,8 @@
 
 MQL (Matrix Query Language) 은 3DSpace 의 명령 언어입니다. 스키마 정의(`add type` ...)도, 데이터 조작(`add bus` ...)도, 조회(`print`, `temp query`, `expand`)도 모두 MQL 입니다. 프로젝트의 `.mql` 파일과 JPO 의 `MqlUtil.mqlCommand(...)` 가 같은 문법을 씁니다.
 
+명령마다 쓰는 절과 돌려받는 결과의 모양은 [MQL 명령 사양](/schema/api/) 에 따로 정리했습니다.
+
 샘플: [01_attribute_type.mql](https://github.com/LeeOuHyoun/3d-docs/blob/main/SchemaSample/01_attribute_type.mql) (attribute, type 정의), [02_policy.mql](https://github.com/LeeOuHyoun/3d-docs/blob/main/SchemaSample/02_policy.mql) (policy 정의)
 
 ## 기본 규칙
@@ -155,10 +157,10 @@ expand bus 'MyPart' 'MP-0000001' '1'
 | `recurse to n` / `recurse to all` | 몇 단계까지 |
 | `select bus ...` / `select rel ...` | 반대편 객체 값 / 연결 값 |
 | `where "식"` | 반대편 객체 조건 |
-| `terse` | type / name / revision 대신 id 위주로 짧게 출력하는 것으로 보입니다 <Badge type="danger" text="검증 필요" /> |
+| `terse` | 반대편 type / name / revision 대신 객체 id 한 칸을 출력 |
 | `limit n` | 최대 건수 |
 
-출력은 한 줄에 연결 하나이고, 단계, 관계, 방향, 반대편 type / name / revision, select 값이 차례로 나오는 것으로 보입니다. <Badge type="danger" text="검증 필요" /> 코드에서는 `dump` 구분자로 잘라 씁니다. JPO 에서는 MQL `expand` (약 40 곳) 보다 같은 일을 하는 `getRelatedObjects` (약 1,800 곳) 를 훨씬 많이 씁니다. `temp query` 도 `findObjects` (약 450 곳) 로 대신하는 경우가 많습니다.
+출력은 한 줄에 연결 하나이고, 단계, 관계, 방향, 반대편 type / name / revision, select 값이 차례로 나옵니다 ([expand bus 의 결과](/schema/api/query#결과-1)). 코드에서는 `dump` 구분자로 잘라 씁니다. JPO 에서는 MQL `expand` (약 40 곳) 보다 같은 일을 하는 `getRelatedObjects` (약 1,800 곳) 를 훨씬 많이 씁니다. `temp query` 도 `findObjects` (약 450 곳) 로 대신하는 경우가 많습니다.
 
 ### select 표현식
 

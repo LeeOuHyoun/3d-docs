@@ -40,7 +40,7 @@ features:
 
 | 분야 | 내용 | 문서 |
 | --- | --- | --- |
-| 데이터 모델 / MQL | type, attribute, policy, relationship, role. MQL 문법과 조회 | [개요](/schema/) · [Admin 객체](/schema/admin) · [Policy](/schema/policy) · [MQL 문법](/schema/mql) · [mql 폴더 규칙](/schema/conventions) |
+| 데이터 모델 / MQL | type, attribute, policy, relationship, role. MQL 문법과 조회 | [개요](/schema/) · [Admin 객체](/schema/admin) · [Policy](/schema/policy) · [MQL 문법](/schema/mql) · [MQL 명령 사양](/schema/api/) · [mql 폴더 규칙](/schema/conventions) |
 | UI 구성 요소 | command, menu, table, webform, portal, channel 로 화면 조립 | [개요](/ui-components/) · [command, menu](/ui-components/command-menu) · [table](/ui-components/table) · [webform](/ui-components/webform) · [portal, channel](/ui-components/portal-channel) · [URL 파라미터](/ui-components/url-parameters) · [settings](/ui-components/settings) |
 | JPO | 화면과 트리거에서 부르는 서버 Java 코드 | [개요](/jpo/) · [인자 구조](/jpo/args) · [DomainObject, select](/jpo/domain-object) · [MqlUtil](/jpo/mql-util) · [유틸리티](/jpo/utils) · [트랜잭션, 권한 전환](/jpo/transaction-context) · [다국어, 예외](/jpo/i18n-exception) · [메서드 레퍼런스](/jpo/api/) |
 | 트리거 | 생성, 수정, promote 때 실행되는 검사와 후처리 | [개요](/trigger/) · [등록](/trigger/register) · [JPO 인자](/trigger/jpo-args) · [라이프사이클](/trigger/lifecycle) · [채번기](/trigger/generator) |
@@ -77,6 +77,7 @@ features:
 | 저장이나 승인 전에 검사하고 싶다 | [트리거](/trigger/) → [트리거 JPO 인자](/trigger/jpo-args) |
 | 화면 글자를 다국어로 바꾸고 싶다 | [문자열 리소스](/properties/string-resource) |
 | JPO 에서 MQL 을 실행하고 싶다 | [MqlUtil](/jpo/mql-util) |
+| MQL 명령의 절과 결과 모양을 찾고 싶다 | [MQL 명령 사양](/schema/api/) |
 | JPO 에서 로그인 사용자, 날짜 속성, HTML 열을 다루고 싶다 | [자주 쓰는 유틸리티](/jpo/utils) |
 | MQL 에서 JPO 를 한 번 실행하고 싶다 (마이그레이션, 정리) | [MQL 에서 실행](/jpo/#mql-에서-실행-mxmain) |
 | 권한이 없는 사용자 대신 서버가 처리하게 하고 싶다 | [Context, 트랜잭션, 권한 전환](/jpo/transaction-context) |

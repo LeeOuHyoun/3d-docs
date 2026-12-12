@@ -27,6 +27,17 @@ const SERVER_SIDEBAR = [
           { text: 'MQL 문법과 조회', link: '/schema/mql' },
           { text: 'mql 폴더 작성 규칙', link: '/schema/conventions' }
         ]
+      },
+      {
+        text: 'MQL 명령 사양',
+        items: [
+          { text: '개요 (하고 싶은 일로 찾기)', link: '/schema/api/' },
+          { text: '조회 (print, temp query, expand)', link: '/schema/api/query' },
+          { text: 'select 표현식', link: '/schema/api/select' },
+          { text: 'where 식', link: '/schema/api/where' },
+          { text: '객체, 연결 명령', link: '/schema/api/bus' },
+          { text: '세션, 트랜잭션, 환경', link: '/schema/api/session' }
+        ]
       }
     ]
   },
@@ -524,6 +535,7 @@ export default defineConfig({
           {
             text: '3DSpace 서버',
             items: [
+              { text: 'MQL 명령', link: '/schema/api/' },
               { text: 'UI settings', link: '/ui-components/settings' },
               { text: 'URL 파라미터', link: '/ui-components/url-parameters' },
               { text: 'JPO 인자 구조', link: '/jpo/args' },

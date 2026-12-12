@@ -118,7 +118,7 @@ try {
 ```
 
 ::: warning 꼭 finally 에서 다시 켭니다
-`trigger off` 는 같은 context (세션) 의 이후 명령 전체에 적용되는 것으로 보입니다. <Badge type="danger" text="검증 필요" /> 다시 켜지 않으면 같은 요청 안에서 다른 객체의 트리거 (검사, 알림) 도 건너뜁니다. OOTB 도 `try { trigger off } finally { trigger on }` 형태로 씁니다.
+`trigger off` 는 같은 세션의 이후 명령 전체에 적용됩니다. 공식 문서는 그 세션에만 적용되고 다른 사용자 세션은 영향을 받지 않는다고 설명합니다 ([트리거, 히스토리 끄기](/schema/api/session#트리거-히스토리-끄기)). 다시 켜지 않으면 같은 요청 안에서 다른 객체의 트리거 (검사, 알림) 도 건너뜁니다. OOTB 도 `try { trigger off } finally { trigger on }` 형태로 씁니다.
 :::
 
 ## 환경 변수 (RPE)

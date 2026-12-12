@@ -207,7 +207,7 @@ MapList found = DomainObject.findObjects(context, type, "*", whereExpr, new Stri
 
 ## select 문법
 
-select 는 MQL `print bus ... select` 와 같은 문법입니다.
+select 는 MQL `print bus ... select` 와 같은 문법입니다. 읽을 수 있는 값 전체는 [select 표현식](/schema/api/select) 에 있습니다.
 
 ### 객체
 

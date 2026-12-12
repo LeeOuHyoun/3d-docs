@@ -239,6 +239,7 @@ ENOVIA 코드는 잘못 넣은 키나 이름을 **오류 없이 무시**하는 �
 | 권한 없는 사용자가 수정됨 | `mqlCommand(context, cmd, true, ...)` 의 `true` 는 슈퍼유저 실행 | [boolean 인자](/jpo/mql-util#boolean-인자) |
 | 이름에 공백이 있으면 MQL 이 깨짐 | 문자열을 이어 붙이지 말고 `$1` 사용 (인젝션 방지) | [기본 형태](/jpo/mql-util#기본-형태) |
 | 다른 객체의 트리거도 안 돎 | `trigger off` 는 세션 전체. finally 에서 다시 켬 | [트리거 / 히스토리 끄기](/jpo/mql-util#트리거-히스토리-끄기) |
+| policy filter 의 select 조건에서 `#1500175` 오류 | filter 에서는 <code>[관계&#124;조건]</code> 안에 `attribute[...]` 를 못 씀. print, temp query 에서는 됨 | [값이 여러 개인 select](/schema/api/where#값이-여러-개인-select) |
 | 내 트리거를 붙였더니 OOTB 트리거가 빠짐 | 기존 이름 목록까지 함께 `input` 에 적음 | [admin 에 붙이기](/trigger/register#_2-admin-에-붙이기) |
 | 화면에서 막았는데 다른 길로 통과 | 상태 규칙은 화면이 아니라 Check 트리거에 둠 | [화면에 보이는 것](/trigger/jpo-args#화면에-보이는-것) |
 | `mod type ... add attribute` 실패 | attribute 를 먼저 만듦 (`01.attribute` 먼저 실행) | [나중에 고치기](/schema/admin#나중에-고치기) |

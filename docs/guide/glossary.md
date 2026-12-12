@@ -37,6 +37,10 @@
 | vault | 객체의 저장 구역. 업무 데이터는 `eService Production` | [business object 식별](/schema/#business-object-식별) |
 | 심볼릭 이름 | `type_Part` 처럼 코드가 스키마를 찾을 때 쓰는 별명. 실제 이름이 바뀌어도 코드를 고치지 않으려고 씀 | [심볼릭 이름](/schema/#심볼릭-이름) |
 | MQL | Matrix Query Language. 스키마를 만들고 데이터를 다루는 명령 언어 | [MQL 기본](/schema/mql) |
+| select, where | MQL 조회에서 읽을 값과 거를 조건을 적는 식. print, temp query, expand 가 같이 씀 | [select 표현식](/schema/api/select), [where 식](/schema/api/where) |
+| dump | 조회 결과를 이름표 없이 값만 구분자로 이어 받게 하는 절 | [select, dump, recordsep](/schema/api/query#select-dump-recordsep) |
+| temp query, expand | 조건으로 객체를 찾는 MQL 명령, 연결을 따라 펼치는 MQL 명령 | [조회 명령](/schema/api/query) |
+| RPE | 프로그램, 트리거, MQL 이 문자열 값을 주고받는 환경 변수 공간. `set env`, `get env` 로 다룸 | [환경 변수](/schema/api/session#환경-변수) |
 | property | admin 객체에 붙이는 이름-값 표시. 설치 버전, 원래 이름 등을 적음 | [property](/schema/mql#property) |
 | 채번기 | 이름을 접두어 + 일련번호로 자동으로 만드는 객체 (`eService Object Generator`) | [채번기](/schema/conventions#채번기-13-generator) |
 | SecurityContext | `ctx::역할.조직.협업공간`. 어떤 자격으로 일하는지를 나타내는 문자열 | [SecurityContext](/rest-api/security-context#형식) |

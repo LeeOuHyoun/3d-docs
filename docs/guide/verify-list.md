@@ -1,18 +1,84 @@
 # 검증 대기 목록
 
-본문에 <Badge type="danger" text="검증 필요" /> 배지가 붙은 추정 사양 231 곳을 모은 목록입니다. 실무에 쓰기 전에 서버에서 확인합니다.
+본문에 <Badge type="danger" text="검증 필요" /> 배지가 붙은 추정 사양 354 곳을 모은 목록입니다. 실무에 쓰기 전에 서버에서 확인합니다.
 
 - 각 줄 앞의 링크는 그 문장이 있는 절로 갑니다.
 - 확인했으면 원래 페이지에서 배지를 지우고 문장을 단정형으로 고칩니다. 다르게 동작하면 내용을 고칩니다.
 - 이 페이지는 `npm run docs:verify-list` 로 다시 만듭니다. 직접 고치지 않습니다.
 
-## 데이터 모델 / MQL (21)
+## 데이터 모델 / MQL (70)
 
 ### Attribute, Type, Relationship, Role (3)
 
 - [자료형](/schema/admin#자료형) : `timestamp` : `date` 와 저장 정밀도가 어떻게 다른지는 확인하지 못했습니다
 - [자료형](/schema/admin#자료형) : 키워드는 대소문자를 가리지 않는 것으로 보입니다.
 - [나중에 고치기](/schema/admin#나중에-고치기) : `mod type ... remove attribute` 를 하면 그 type 의 기존 객체에 있던 값도 사라지는 것으로 보입니다.
+
+### 객체, 연결 명령 (11)
+
+- [add bus](/schema/api/bus#add-bus) : 소유자를 빼면 실행한 사용자가 되는 것과 셋이 같을 때 나는 오류의 글은 확인하지 못했습니다.
+- [modify bus](/schema/api/bus#modify-bus) : 상태 트리거와 서명 확인을 거치는지는 확인하지 못했습니다.
+- [copy, revise](/schema/api/bus#copy-revise) : 이력도 함께 복사하는 것으로 보입니다.
+- [copy, revise](/schema/api/bus#copy-revise) : `revise` 에서 `to 리비전` 을 빼면 정책의 리비전 순서에서 다음 값을 쓰는 것으로 보입니다.
+- [delete bus](/schema/api/bus#delete-bus) : 객체를 지우면 그 객체에 붙은 연결도 함께 지워지는 것으로 보입니다.
+- [connect, disconnect](/schema/api/bus#connect-disconnect) : 같은 두 객체 사이에 같은 관계가 여러 개면 `disconnect` 가 무엇을 끊는지 확인하지 못했습니다.
+- [modify connection](/schema/api/bus#modify-connection) : `type` 을 바꿔도 연결 id 는 그대로인지는 확인하지 못했습니다.
+- [상태 바꾸기](/schema/api/bus#상태-바꾸기) : 건너뛰는 것이 서명뿐인지, 확인 트리거도 포함하는지는 확인하지 못했습니다.
+- [잠금](/schema/api/bus#잠금) : 잠긴 객체에는 잠근 사람만 파일을 넣을 수 있는 것으로 보입니다.
+- [파일](/schema/api/bus#파일) : `append` 를 빼면 그 포맷의 기존 파일을 바꿔 넣는 것으로 보입니다.
+- [파일](/schema/api/bus#파일) : 경로가 서버에 있다는 뜻으로 보입니다.
+
+### 조회 명령 (9)
+
+- [dump 가 없을 때](/schema/api/query#dump-가-없을-때) : 머리 줄의 글자 모양과 들여쓰기는 확인하지 못했습니다.
+- [print bus](/schema/api/query#print-bus) : 객체가 없으면 결과 대신 오류가 나는 것으로 보입니다.
+- [temp query bus](/schema/api/query#temp-query-bus) : 기본으로 자식 type 까지 찾는 것으로 보입니다.
+- [expand bus](/schema/api/query#expand-bus) : `recurse to all`, `recurse to end` : 둘의 차이는 확인하지 못했습니다
+- [expand bus](/schema/api/query#expand-bus) : `where "식"` : 바로 앞의 `select bus` 또는 `select rel` 쪽을 거름
+- [expand bus](/schema/api/query#expand-bus) : `recurse` 를 빼면 한 단계만 펼치는 것으로 보입니다.
+- [결과](/schema/api/query#결과) : 반대편 객체가 연결의 어느 쪽에 있는지를 나타내는 것으로 보입니다.
+- [결과](/schema/api/query#결과) : 순서를 바꾸면 칸 순서도 바뀌는지는 확인하지 못했습니다.
+- [eval expr](/schema/api/query#eval-expr) : `on expand bus ...` : `count TRUE` 면 펼친 줄 수
+
+### select 표현식 (16)
+
+- [문법](/schema/api/select#문법) : 모든 이름, 패턴에 맞는 이름을 뜻하는 것으로 보입니다.
+- [기본 값](/schema/api/select#기본-값) : `reserved`, `reservedby` : 예약 여부, 예약한 사람
+- [기본 값](/schema/api/select#기본-값) : `logicalid`, `majorid` : 리비전, 버전을 묶는 id 로 보임
+- [상태, 권한](/schema/api/select#상태-권한) : `current.access` : 지금 상태에서 가진 권한 목록
+- [상태, 권한](/schema/api/select#상태-권한) : `current.satisfied` : 지금 상태의 승인 조건을 채웠는지
+- [상태, 권한](/schema/api/select#상태-권한) : `state[S].actual`, `state[S].start`, `state[S].end` : 각각의 정확한 뜻은 확인하지 못함
+- [상태, 권한](/schema/api/select#상태-권한) : `state[S].signature[G].approved` : 상태 S 의 서명 G 가 승인됐는지
+- [상태, 권한](/schema/api/select#상태-권한) : 읽을 권한이 없을 때 값 대신 오는 글자로 보입니다.
+- [속성, 인터페이스, type](/schema/api/select#속성-인터페이스-type) : `attribute[A].inputvalue`, `attribute[A].inputunit`, `attribute[A].unitvalue[단위]` : 단위가 있는 속성의 입력 값, 입력 단위, 그 단위로 바꾼 값
+- [속성, 인터페이스, type](/schema/api/select#속성-인터페이스-type) : 속성 이름을 틀려도 오류 없이 빈 값이 오는 것으로 보입니다.
+- [파일, 이력](/schema/api/select#파일-이력) : `history` 결과의 글자 모양은 확인하지 못했습니다.
+- [연결을 따라가기](/schema/api/select#연결을-따라가기) : `relationship[R].값` : 방향을 가리지 않는 연결 R
+- [연결을 따라가기](/schema/api/select#연결을-따라가기) : `from[R].businessobject.값` : `from[R].to.값` 처럼 쓰임
+- [연결](/schema/api/select#연결) : `fromrel`, `torel` : 끝이 연결일 때 그 연결 (`torel.id`)
+- [연결](/schema/api/select#연결) : `frommid`, `tomid` : 이 연결을 끝으로 둔 다른 연결 (`tomid.id`)
+- [admin 객체](/schema/api/select#admin-객체) : type : 뒤의 것은 이 type 에 직접 붙은 것으로 보임
+
+### 세션, 트랜잭션, 환경 (7)
+
+- [파일 실행, 기록](/schema/api/session#파일-실행-기록) : `verbose on` (`verb on`) : 실행하는 동안 메시지를 더 보여 주는 것으로 보임
+- [파일 실행, 기록](/schema/api/session#파일-실행-기록) : `trace type mql filename 파일` ... `trace off` : 그 사이 실행한 MQL 을 파일에 남기는 것으로 보임
+- [파일 실행, 기록](/schema/api/session#파일-실행-기록) : 중간의 명령이 실패했을 때 다음 줄로 넘어가는지 멈추는지는 확인하지 못했습니다.
+- [프로그램 실행](/schema/api/session#프로그램-실행) : `-construct 값` : `program[...]` select 에서 `-construct ${OBJECTID}` 로 씀
+- [JPO 에서 부르기](/schema/api/session#jpo-에서-부르기) : 하지만 OOTB 에도 `unsign bus $1 signature ToApproved` 처럼 값을 바로 적은 호출이 있어 실제로 막히는지는 확인하지 못했습니다.
+- [escape, quote](/schema/api/session#escape-quote) : `escape 명령` : 그 명령 하나의 따옴표 안에서 `\'`, `\\` 를 글자 `'`, `\` 로 읽는 것으로 보임
+- [escape, quote](/schema/api/session#escape-quote) : `set escape on`, `set escape off` : 위를 세션 전체에 켜고 끔
+
+### where 식 (8)
+
+- [쓰는 곳](/schema/api/where#쓰는-곳) : `expand bus` 의 `where` 는 바로 앞의 `select bus` 또는 `select rel` 에 붙어 그쪽을 거르는 것으로 보입니다.
+- [글자 패턴](/schema/api/where#글자-패턴) : `match`, `smatch` : 어느 쪽이 대소문자를 가리는지는 원본마다 달라 정하지 못했습니다
+- [글자 패턴](/schema/api/where#글자-패턴) : `smatchlist` : 차이는 대소문자로 보입니다
+- [글자 패턴](/schema/api/where#글자-패턴) : `==` 에서는 `*` 를 글자 그대로 비교하는 것으로 보입니다.
+- [글자 패턴](/schema/api/where#글자-패턴) : `?` 도 한 글자 와일드카드로 보입니다.
+- [const](/schema/api/where#const) : 값 앞에 `const` 를 붙이면 그 값을 글자 그대로 비교하는 것으로 보입니다.
+- [값이 여러 개인 select](/schema/api/where#값이-여러-개인-select) : `from[EBOM].to.name == 'A'` 처럼 값이 여러 개 나오는 select 는 그중 하나라도 맞으면 참이 되는 것으로 보입니다.
+- [날짜](/schema/api/where#날짜) : 서버의 날짜 입력 형식 설정을 따르는 것으로 보입니다.
 
 ### mql 폴더 작성 규칙 (5)
 
@@ -26,13 +92,11 @@
 
 - [심볼릭 이름](/schema/#심볼릭-이름) : `getSchemaProperty` 는 `eServiceSchemaVariableMapping.tcl` 에 붙은 property 를 보고 실제 이름을 찾는 것으로 보입니다
 
-### MQL 문법과 조회 (7)
+### MQL 문법과 조회 (5)
 
 - [기본 규칙](/schema/mql#기본-규칙) : 대소문자 : 키워드는 섞어 써도 동작하는 것으로 보입니다
 - [business object 명령](/schema/mql#business-object-명령) : 대상 객체의 수정 일시를 바꾸지 않는 옵션으로 보입니다.
 - [temp query bus](/schema/mql#temp-query-bus) : `T N R` : type 의 자식 type 도 함께 찾는 것으로 보입니다
-- [expand bus](/schema/mql#expand-bus) : `terse` : type / name / revision 대신 id 위주로 짧게 출력하는 것으로 보입니다
-- [expand bus](/schema/mql#expand-bus) : 출력은 한 줄에 연결 하나이고, 단계, 관계, 방향, 반대편 type / name / revision, select 값이 차례로 나오는 것으로 보입니다.
 - [실행 환경](/schema/mql#실행-환경) : `set context user ... role 'ctx::역할.조직.협업공간'` : 권한 검사와 객체의 조직 / 협업공간에 영향을 주는 것으로 보입니다
 - [Java 에서 MQL 부르기](/schema/mql#java-에서-mql-부르기) : 공백이 있는 이름도 따옴표 없이 그대로 넘기는 것으로 보아 따옴표 처리를 대신해 주는 것으로 보입니다.
 
@@ -87,7 +151,134 @@
 - [편집](/ui-components/url-parameters#편집) : `insertNewRow` : 새 행 추가 끄기로 보입니다
 - [편집](/ui-components/url-parameters#편집) : `editRelationship`, `resequenceRelationship` : 행 추가 / 순서 바꾸기에 쓸 관계로 보입니다
 
-## JPO (9)
+## JPO (84)
+
+### BusinessObject 메서드 사양 (15)
+
+- [표시](/jpo/api/business-object#표시) : 
+- [getObjectId](/jpo/api/business-object#getobjectid) : 그런 객체가 없을 때 `getObjectId(context)` 가 예외인지 빈 값인지는 확인하지 못했습니다
+- [select](/jpo/api/business-object#select) : `substitute` 로 결과가 어떻게 달라지는지는 class 파일로 확인하지 못했습니다
+- [getAttributeValues](/jpo/api/business-object#getattributevalues) : 이 값으로 결과가 어떻게 달라지는지는 확인하지 못했습니다
+- [getAttributes](/jpo/api/business-object#getattributes) : 받는 정보의 차이는 확인하지 못했습니다
+- [setPolicy](/jpo/api/business-object#setpolicy) : 바뀐 정책에 같은 이름의 상태가 없을 때 서버가 어떻게 하는지는 확인하지 못했습니다
+- [change](/jpo/api/business-object#change) : 바꾸지 않을 값에 `null` 이나 `""` 를 넘길 때의 동작은 확인하지 못했습니다
+- [getRevisions, getPreviousRevision, getNextRevision](/jpo/api/business-object#getrevisions-getpreviousrevision-getnextrevision) : 앞이나 뒤 리비전이 없을 때 돌려받는 변수의 값은 확인하지 못했습니다
+- [disconnect](/jpo/api/business-object#disconnect) : 같은 상대와 같은 관계가 여럿일 때 무엇이 끊기는지는 확인하지 못했습니다
+- [getExpansionIterator](/jpo/api/business-object#getexpansioniterator) : 트랜잭션 없이 읽을 때의 동작은 확인하지 못했습니다
+- [getAccessMask](/jpo/api/business-object#getaccessmask) : `value` 의 뜻은 확인하지 못했습니다
+- [revokeAccessRights](/jpo/api/business-object#revokeaccessrights) : 첫 형태가 그 객체들의 grant 를 모두 거두는지, 셋째 형태의 이름이 grantor 인지 grantee 인지는 확인하지 못했습니다
+- [isLocked, getLocker](/jpo/api/business-object#islocked-getlocker) : 잠기지 않았을 때 `getLocker` 의 이름이 무엇인지는 확인하지 못했습니다
+- [checkoutFiles](/jpo/api/business-object#checkoutfiles) : `lock` 이 `true` 일 때 객체가 잠기는지는 확인하지 못했습니다
+- [remove](/jpo/api/business-object#remove) : `flag` 의 뜻과 static 형태가 돌려주는 id 가 무엇인지는 확인하지 못했습니다
+
+### Context 메서드 사양 (4)
+
+- [표시](/jpo/api/context#표시) : 
+- [getTimezone](/jpo/api/context#gettimezone) : `Asia/Seoul`) 은 확인하지 못했습니다
+- [createWorkspace](/jpo/api/context#createworkspace) : 여러 번 부를 때 같은 폴더가 오는지는 확인하지 못했습니다
+- [getWorkspacePath](/jpo/api/context#getworkspacepath) : 값이 전체 경로인지, 만들기 전에 부르면 무엇이 오는지는 확인하지 못했습니다
+
+### DomainObject 메서드 사양 (13)
+
+- [표시](/jpo/api/domain-object#표시) : 
+- [getErrorMessage](/jpo/api/domain-object#geterrormessage) : `context` 에 쌓인 client task 를 읽고 비웁니다 (서버가 사용자에게 보내려고 모아 둔 메시지로 보입니다
+- [getInfo](/jpo/api/domain-object#getinfo) : 서버 쪽 처리라 이 값으로 결과가 어떻게 달라지는지는 class 파일로 확인하지 못했습니다
+- [getAttributeMap](/jpo/api/domain-object#getattributemap) : 이 값으로 결과가 어떻게 달라지는지는 확인하지 못했습니다
+- [findObjects](/jpo/api/domain-object#findobjects) : `searchFormat`, `searchText` : OOTB 는 거의 `null`
+- [findObjects](/jpo/api/domain-object#findobjects) : `orderBy` : OOTB 는 `"-modified"`, `"-originated"` 처럼 앞에 `-` 를 붙여 넘김 (`-` 는 내림차순으로 보입니다
+- [multiLevelRecursionCheck](/jpo/api/domain-object#multilevelrecursioncheck) : `fromId` 쪽 `revisions.id` 는 `\u0007` 로 이어진 문자열인데, `getRelatedObjects` 쪽은 값이 여럿이면 `StringList` 로 바뀌기 때문입니다
+- [getRelatedObjects](/jpo/api/domain-object#getrelatedobjects) : 서버에서 숨김 객체 확인, 중복 막기, 한 번에 받는 행 수로 동작하는지는 이름으로만 짐작합니다
+- [getAutoGeneratedName](/jpo/api/domain-object#getautogeneratedname) : 이 메서드로 부를 때 프로그램이 객체를 만들지 않는지는 프로그램 원본이 없어 확인하지 못했습니다
+- [getPreviousRevision](/jpo/api/domain-object#getpreviousrevision) : 첫 리비전에서 부르면 빈 객체가 오는 것으로 보입니다
+- [getRevisionsInfo](/jpo/api/domain-object#getrevisionsinfo) : `obj.getRevisionsInfo(context, selects, multiSelects, substitute)` : 3 개 인자 형태는 `true` (기본값과 같음)
+- [getSignaturesDetails](/jpo/api/domain-object#getsignaturesdetails) : `hasapprove`, `hasreject`, `hasignore` 는 지금 사용자가 그 서명을 승인 / 거부 / 무시할 수 있는지를 나타내는 것으로 보입니다.
+- [checkinFromServer](/jpo/api/domain-object#checkinfromserver) : 이 방식은 같은 context 에서 `createWorkspace()` 가 같은 폴더를 돌려준다는 전제입니다
+
+### Relationship 메서드 사양 (5)
+
+- [표시](/jpo/api/relationship#표시) : 
+- [select](/jpo/api/relationship#select) : `substitute` 로 결과가 어떻게 달라지는지는 확인하지 못했습니다
+- [getAttributeValues](/jpo/api/relationship#getattributevalues) : 이 값으로 결과가 어떻게 달라지는지는 확인하지 못했습니다
+- [getAttributes](/jpo/api/relationship#getattributes) : 받는 정보의 차이와 `flag` 의 뜻은 확인하지 못했습니다
+- [remove](/jpo/api/relationship#remove) : `flag` 의 뜻은 확인하지 못했습니다
+
+### 소유권 공유, 접근 권한 (4)
+
+- [먼저 알아 둘 것](/jpo/api/util/access#먼저-알아-둘-것) : 공유 항목이 그 조직, 협업공간으로 일하는 사용자에게 권한을 더한다는 것은 서버 쪽 동작이라 class 파일로 확인하지 못했습니다
+- [먼저 알아 둘 것](/jpo/api/util/access#먼저-알아-둘-것) : `add ownership` 를 실행할 수 있는 권한 (select `current.access[changesov]` 로 보임) 이 없으면 MQL 오류가 날 것으로 보입니다
+- [다른 객체의 권한 물려받기](/jpo/api/util/access#다른-객체의-권한-물려받기) : 넘어오는 권한의 범위는 서버 쪽 동작이라 확인하지 못했습니다
+- [로그인 사용자의 권한 확인](/jpo/api/util/access#로그인-사용자의-권한-확인) : `FrameworkUtil.hasAccess(context, obj, accessList)` : 여러 권한의 판정 방식은
+
+### 인자, JPO 호출, id (1)
+
+- [다른 JPO 부르기](/jpo/api/util/args-id#다른-jpo-부르기) : 같은 스레드에서 꺼내면 같은 객체라서 받는 쪽에서 Map 을 고치면 부른 쪽 Map 도 바뀔 수 있습니다
+
+### 날짜 (1)
+
+- [화면 입력을 DB 날짜 값으로](/jpo/api/util/date#화면-입력을-db-날짜-값으로) : 화면마다 Update Function 이 받는 `New Value` 가 화면 형식인지 DB 형식인지는 끝까지 따라가지 못했습니다
+
+### 이름 채번, 캐시, 로그, 서버 환경 (3)
+
+- [채번기로 객체 만들기](/jpo/api/util/etc#채번기로-객체-만들기) : 프로그램 원본이 분석한 OOTB 파일에 없어서, 객체를 어떻게 만들고 무엇을 돌려주는지는 OOTB 사용 예로만 확인했습니다
+- [채번기로 이름만 받기](/jpo/api/util/etc#채번기로-이름만-받기) : 프로그램 원본으로는 확인하지 못했습니다
+- [백그라운드로 실행하기](/jpo/api/util/etc#백그라운드로-실행하기) : 새 context 로 돌므로 부른 쪽 트랜잭션과 묶이는지, 새 context 의 사용자가 누구인지는 확인하지 못했습니다
+
+### history (14)
+
+- [기록 한 줄의 모양](/jpo/api/util/history#기록-한-줄의-모양) : 위 두 줄은 원본 주석의 값이라 서버마다, 이벤트마다 같은지는 확인하지 못했습니다
+- [객체 기록 모두 읽기](/jpo/api/util/history#객체-기록-모두-읽기) : OOTB 화면과 `ENOPeriodicReviewUIBase_mxJPO.java` 가 이 앞부분을 잘라 내고 씁니다
+- [객체 기록 모두 읽기](/jpo/api/util/history#객체-기록-모두-읽기) : `bo.getFilteredHistory(context, events, excludeEvents, user, fromDate, toDate, last, state, descending, limit)` : 인자 이름은 서버로 보내는 XML 이름으로만 확인했고 동작은 확인 못 함
+- [가장 최근 기록 읽기](/jpo/api/util/history#가장-최근-기록-읽기) : 서버에서 확인하지는 않았습니다
+- [가장 최근 기록 읽기](/jpo/api/util/history#가장-최근-기록-읽기) : `obj.getInfo(context, "history.count")` + `obj.getInfo(context, "history[" + n + "]")` : 순번이 0 부터인지 1 부터인지, 곧 `history[history.count]` 와 `history[history.count - 1]` 중 어느 쪽이 마지막인지 확인 못 함
+- [가장 최근 기록 읽기](/jpo/api/util/history#가장-최근-기록-읽기) : `bo.getFilteredHistory(context, null, false, null, 0, 0, false, null, true, 1)` : `descending`, `limit` 이름대로라면 최근 1 건이지만 동작을 확인 못 함
+- [가장 최근 기록 읽기](/jpo/api/util/history#가장-최근-기록-읽기) : `history.time.between[시각\|]` 같은 범위 select : `\|` 뒤에 끝 시각을 넣을 수 있는지 확인 못 함
+- [한 종류 이벤트 기록만 읽기](/jpo/api/util/history#한-종류-이벤트-기록만-읽기) : 이벤트마다 줄의 정확한 모양은 확인하지 못했습니다
+- [관계 기록 읽기](/jpo/api/util/history#관계-기록-읽기) : 원소에 기록 한 줄 전체가 오는지 설명 부분만 오는지 확인하지 못했습니다
+- [트랜잭션 기록 풀기](/jpo/api/util/history#트랜잭션-기록-풀기) : `${TRANSHISTORY}` 의 정확한 모양은 이 파서와 원본 주석으로만 확인했습니다
+- [기록 남기기](/jpo/api/util/history#기록-남기기) : 어떤 권한이 있어야 기록을 더할 수 있는지는 확인하지 못했습니다
+- [기록 남기기](/jpo/api/util/history#기록-남기기) : [pushContext](/jpo/api/util/transaction) 안에서 고친 내용은 기록의 사용자가 User Agent 로 남는 것으로 보입니다
+- [기록 잠시 끄기](/jpo/api/util/history#기록-잠시-끄기) : 끄는 범위 (그 세션의 뒤 명령 전체인지) 는 확인하지 못했습니다
+- [이벤트 이름 번역](/jpo/api/util/history#이벤트-이름-번역) : 리소스에 없는 이름일 때 `getFrameworkStringResourceProperty` 가 무엇을 돌려주는지는 확인하지 못했습니다
+
+### HTML, URL, JSON (2)
+
+- [JSON 문자열 만들기](/jpo/api/util/html-json#json-문자열-만들기) : 감싸지 않은 `Json.createObjectBuilder()` 에 `null` 값을 넣을 때의 동작과 `toString()` 의 정확한 모양 (공백, 키 순서) 은 서버의 JSON 구현을 따르며 로컬에서 확인하지 못했습니다
+- [JSON 문자열 읽기](/jpo/api/util/html-json#json-문자열-읽기) : 형식이 틀린 문자열, 없는 키를 `getString` 할 때의 예외는 서버의 JSON 구현을 따르며 로컬에서 확인하지 못했습니다
+
+### 메일, 알림 (1)
+
+- [알림이 가는 곳](/jpo/api/util/mail#알림이-가는-곳) : 그래서 "메일도 함께" 로 보이지만 서버 동작은 확인하지 못했습니다
+
+### MQL 실행, 환경 변수 (2)
+
+- [값이 없는 명령 실행하기](/jpo/api/util/mql#값이-없는-명령-실행하기) : 두 번째 값의 뜻은 서버로 넘기는 이름 (`allowMultipleOverride`, 한 문자열의 여러 명령 허용으로 보임) 으로만 확인했습니다
+- [환경 변수 읽고 쓰기](/jpo/api/util/mql#환경-변수-읽고-쓰기) : 그때 돌려받는 값 (`""` 인지) 은 서버에서 확인하지 않았습니다
+
+### 사용자, 조직, 보안 컨텍스트 (2)
+
+- [기본 보안 컨텍스트](/jpo/api/util/person#기본-보안-컨텍스트) : OOTB 는 `context.resetRole("ctx::" + 값)` 처럼 앞에 붙여 씁니다 (emxSubscriptionReplyHandlerBase_mxJPO.java)
+- [기본 보안 컨텍스트](/jpo/api/util/person#기본-보안-컨텍스트) : 기본 보안 컨텍스트가 `""` 여도 막지 않고 이름 `""` 으로 검색하므로, 위 예처럼 먼저 비었는지 봅니다 (이때의 검색 결과는
+
+### 설정값, 다국어 문구 (1)
+
+- [타입, 속성, 정책 이름](/jpo/api/util/resource#타입-속성-정책-이름) : `EnoviaResourceBundle.getAdminI18NString(context, kind, name, language)` : 번역 키가 없으면 키 문자열 (`emxFramework.Type.My_Part`)
+
+### 스키마 이름, 타입·정책·속성 정보 (6)
+
+- [실제 상태 이름으로 바꾸기](/jpo/api/util/schema#실제-상태-이름으로-바꾸기) : `PropertyUtil.getSchemaProperty(context, "policy", policy, symbolicState)` : 등록 안 된 상태 이름이면 MQL 이 돌려준 빈 값
+- [관리 객체의 property](/jpo/api/util/schema#관리-객체의-property) : `PropertyUtil.getAdminProperty(context, adminType, name, property)` : 없는 property 면 MQL 이 돌려준 빈 값
+- [관리 객체의 property](/jpo/api/util/schema#관리-객체의-property) : Java `split` 은 끝의 빈 문자열을 버리므로 마지막 property 의 값이 비어 있으면 짝이 어긋날 수 있습니다
+- [맨 위 타입](/jpo/api/util/schema#맨-위-타입) : 서버에서 `kindof` 가 값 하나만 돌려주는지는 확인하지 못했습니다
+- [정책 목록](/jpo/api/util/schema#정책-목록) : 결과가 어떻게 다른지는 확인하지 못했습니다
+- [속성 목록](/jpo/api/util/schema#속성-목록) : 상속받은 속성이 목록에 들어가는지는 서버에서 확인하지 못했습니다
+
+### 트랜잭션, 권한 전환 (1)
+
+- [context 없이 실행하기](/jpo/api/util/transaction#context-없이-실행하기) : 사용자 없는 context 로 무엇을 할 수 있는지는 확인하지 않았습니다
+
+### 객체 생성, 수정 (1)
+
+- [생성](/jpo/api/write#생성) : `DomainObject.getAutoGeneratedName(context, "type_X", "")` : 프로그램이 객체도 만드는지는
 
 ### 호출 종류별 인자 구조 (3)
 
@@ -103,10 +294,6 @@
 ### JPO 개요 (1)
 
 - [Base / 파생 구조](/jpo/#base-파생-구조) : Base 를 직접 고치면 업그레이드 때 사라지는 것으로 보입니다.
-
-### MqlUtil (1)
-
-- [트리거 / 히스토리 끄기](/jpo/mql-util#트리거-히스토리-끄기) : `trigger off` 는 같은 context (세션) 의 이후 명령 전체에 적용되는 것으로 보입니다.
 
 ### Context, 트랜잭션, 권한 전환 (2)
 
@@ -335,7 +522,7 @@
 - [이벤트](/widget/widget-api#이벤트) : `onDestroy` : 앱 코드나 대시보드가 보내는 것으로 보입니다
 - [endEdit](/widget/widget-api#endedit) : 3DDashboard 의 설정 창은 대시보드가 그리는 것으로 보입니다.
 
-## 화면 컨트롤 (26)
+## 화면 컨트롤 (25)
 
 ### 레이아웃 컨트롤 API (1)
 
@@ -352,10 +539,6 @@
 ### 확장 컨트롤 (ControlsEx) (1)
 
 - [툴바 버튼과 접기](/controls/controls-ex#툴바-버튼과-접기) : `titleIcon` 은 크기를 16px 로 덧붙여 `Dom.generateIcon` 으로 그립니다. 앱(ENOProjectMgmtCommonComponents)은 아이콘 주소 문자열을 그대로 넣지만, 소스가 이 값에 `Object.assign` 으로 크기 옵션을 덧붙이므로 `{ iconPath: '주소' }` 객체로 주는 편이 안전한 것으로 보입니다
-
-### 다이얼로그 (Windows) (1)
-
-- [OOTB 앱의 다이얼로그 패턴](/controls/dialog#ootb-앱의-다이얼로그-패턴) : 문제가 없는지는 확인하지 않았습니다
 
 ### 분할 레이아웃 (DockingElement) (2)
 
