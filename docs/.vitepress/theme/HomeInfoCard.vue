@@ -308,7 +308,7 @@ const handleLangToggle = () => {
   font-family: 'RuleSysBrand', 'Malgun Gothic', sans-serif;
   font-weight: 700;
   letter-spacing: 0.02em;
-  transform: translateY(1.5px);
+  transform: translateY(1px);
 }
 
 .brand-ko-corp {
