@@ -29,6 +29,7 @@ Change Action(CA) 하나를 기준으로, 그 CA 와 **종속 관계로 이어�
 - `pid:` 접두사: **꼭 붙여야 합니다.** 없으면 서버가 오류를 돌려줍니다. 서버가 떼고 physicalid 로 씁니다. 응답의 `id` 도 `pid:` 가 붙어 나옵니다.
 - 읽기 전용 트랜잭션으로 조회하고, 읽기 라이선스(`ENO_ECM_TP` 등)가 없으면 오류를 돌려줍니다.
 - 실제 조회는 `IChangeDependenciesServices.retrieveGraphWithDepthFromId(context, pid, depth)` (`PLMJChangeDependenciesItf.jar`, 구현은 `PLMJChangeDependencies.jar`) 가 합니다.
+- 표를 직접 읽고 쓰는 도구 class `ChangeDependenciesDBUtils` 의 메서드 설명은 [ChangeDependenciesDBUtils.md](./ChangeDependenciesDBUtils.md) 에 있습니다.
 
 ### 데이터가 저장된 곳
 
