@@ -77,7 +77,7 @@ relationship 을 expand 하지 않습니다. flat table(R2026x 는 `ChangeDepend
    query flattablerow ChangeDependenciesV2
      where "column[fromPhysicalId] matchlist '<id1>,<id2>' ',' OR column[toPhysicalId] matchlist '<id1>,<id2>' ','"
      select column[fromPhysicalId] column[toPhysicalId] column[type] column[userDefine] column[consumed] column[twinRowId] column[modified].generic
-     dump #
+     dump |
    ```
 
 3. 행의 양 끝 중 **처음 보는 객체** 를 그래프에 넣고 다음 목록에 넣습니다. 이미 본 객체는 다시 찾지 않습니다.
@@ -105,10 +105,10 @@ relationship 을 expand 하지 않습니다. flat table(R2026x 는 `ChangeDepend
 R2026x HotFix 6 실서버에서 creator 로 실행해 행이 나온 형태입니다. `<pid>` 에는 `pid:` 를 뗀 physicalid 를 넣습니다.
 
 ```
-query flattablerow ChangeDependenciesV2 where "column[fromPhysicalId] matchlist '<pid>' ',' OR column[toPhysicalId] matchlist '<pid>' ','" select column[fromPhysicalId] column[toPhysicalId] column[type] dump #;
+query flattablerow ChangeDependenciesV2 where "column[fromPhysicalId] matchlist '<pid>' ',' OR column[toPhysicalId] matchlist '<pid>' ','" select column[fromPhysicalId] column[toPhysicalId] column[type] dump |;
 ```
 
-- `dump #`: 한 행을 한 줄로, 값 사이를 `#` 로 구분해 출력합니다.
+- `dump |`: 한 행을 한 줄로, 값 사이를 `|` 로 구분해 출력합니다. 서버 코드는 `dump #` 를 쓰지만 `#` 를 인자로 따로 넘깁니다. **mql 에 직접 칠 때 `#` 는 주석 시작** 이라 `#;` 이 지워지고 문장이 끝나지 않으니 다른 문자를 씁니다.
 - 표 목록 · 정의: `list flattabletype;`, `print flattabletype ChangeDependenciesV2;` (ftcolumn 이 열 정의, 아래에 인덱스). 키워드는 `flattabletype` 입니다. `flattable` 만 쓰면 "Ambiguous keyword" 오류가 납니다.
 - 어떤 표를 쓰는지는 `PLMJChangeDependencies.jar` 의 `ChangeDependenciesDBUtils` 에서 `query flattablerow` 문자열을 찾으면 보입니다.
 
@@ -117,8 +117,7 @@ query flattablerow ChangeDependenciesV2 where "column[fromPhysicalId] matchlist 
 | 증상 | 원인 |
 | --- | --- |
 | `ChangeDependencies` 로 조회하면 0건 | R2026x 는 `ChangeDependenciesV2` 를 씀. 옛 표도 목록에는 있음 |
-| `query flattablerow <표> limit 10;` 이 "Keyword 'query' not expected" | where 없는 형태가 R2026x HotFix 6 mql 에서 오류. 원인은 모름. where 를 붙여 씀 |
-| `list flattablerow …`, `temp query flattablerow …` 오류 | 없는 문법 |
+| 다음 명령이 "Keyword 'query' not expected" · "Keyword 'list' not expected" | 앞 문장의 `dump #;` 에서 `#` 뒤가 주석이 되어 `;` 까지 사라짐. 앞 문장이 안 끝나 다음 명령이 이어 붙음. `dump |` 로 해결 |
 
 ## 5. 화면: 누가 부르는가
 
