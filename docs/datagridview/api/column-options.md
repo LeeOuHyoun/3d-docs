@@ -24,7 +24,7 @@ new DataGridView({
 | 키 | 타입 | 기본값 | 값 | 설명 |
 | --- | --- | --- | --- | --- |
 | <code>text</code> | <code>string</code> | - | 문자열 | 헤더 글자 |
-| <code>dataIndex</code> | <code>string</code> | - | 'tree' &#124; grid 안의 키 | 값을 가져올 키. 'tree' = 행의 label + 트리 펼침 컬럼 |
+| <code>dataIndex</code> | <code>string</code> | - | 'tree' &#124; grid 안의 키 | 값을 가져올 키. 'tree' = 행의 label + 트리 펼침 컬럼. 행 그룹핑의 그룹 행 제목과 접기/펼치기 단추도 이 컬럼에 그려지므로, [행 그룹핑](/datagridview/row-grouping)을 쓰려면 보이는 tree 컬럼이 하나 필요 |
 | <code>typeRepresentation</code> | <code>string</code> | <code>'string'</code> | [typeRepresentation](/datagridview/api/type-representation) 목록 | 셀 모양/편집기 종류 |
 | <code>semantics</code> | <code>object</code> | - | [semantics](/tweakers/api/semantics) 목록 | 편집기 세부 옵션 (콤보 목록, 최소/최대값 등) |
 | <code>description</code> | <code>string</code> | <code>''</code> | 문자열 | 헤더 설명(툴팁) |

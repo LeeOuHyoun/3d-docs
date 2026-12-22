@@ -29,6 +29,8 @@ grid.inject(document.getElementById('grid'));
 2. **컬럼 옵션** : 묶는 기준이 되면 안 되는 컬럼에 `groupableFlag: false` 를 줍니다.
 3. **메서드** : `grid.groupRows({ dataIndexesToGroup: [...] })` 를 불러야 실제로 묶입니다. 배열에는 묶을 컬럼의 `dataIndex` 를 넣습니다. 위처럼 `inject` 전에 불러도 됩니다.
 
+묶으려면 보이는 `dataIndex: 'tree'` 컬럼이 하나 있어야 합니다. 그룹 행의 제목과 접기/펼치기 단추가 그 컬럼에 그려지기 때문입니다 ([주의](#주의)).
+
 묶으면 `상태: 승인 (3)` 같은 제목의 그룹 행이 생기고, 원래 행은 그 아래로 옮겨집니다. 제목은 `컬럼 text: 값 (보이는 행 수)` 형태입니다. 값이 비어 있는 행은 `상태: 해당 없음 (1)` 처럼 `해당 없음`(영어 화면은 `NA`) 그룹으로 모입니다. 그룹 행은 키가 처음 나온 순서대로 생기고, 펼친 상태로 만들어집니다.
 
 그룹 행의 다른 칸은 기본으로 비어 있습니다. 컬럼에 `getGroupingNodeOptions` 를 주면 합계 같은 값이 들어갑니다 (예제 6). 아래는 샘플에서 상태로 묶고 수량 합계와 담당자 수를 넣은 화면입니다.
@@ -182,7 +184,7 @@ grid.inject(document.getElementById('grid'));
 
 ### 예제 7. 헤더 우클릭 메뉴에 묶기 항목 넣기
 
-기본 메뉴를 가져와서 항목을 더합니다. 헤더 셀은 `rowID` 가 -1 입니다. 그리드에는 `onContextualEvent: buildMenu` 로 넣습니다.
+기본 메뉴를 가져와서 항목을 더합니다. 그리드에 보이는 `tree` 컬럼이 없으면 묶여도 그룹 행이 빈 줄로 보입니다. 헤더 셀은 `rowID` 가 -1 입니다. 그리드에는 `onContextualEvent: buildMenu` 로 넣습니다.
 
 <<< @/../DataGridViewSample/14_rowGrouping.html#headerMenu{js}
 
@@ -310,6 +312,10 @@ new DataGridView({
 `rowGroupingOptions` 는 묶는 방법만 정합니다. `groupRows({ dataIndexesToGroup: [...] })` 를 부르거나 사용자가 화면에서 묶어야 그룹 행이 생깁니다. 인자는 배열이 아니라 `dataIndexesToGroup` 키를 가진 객체입니다. 배열(`['status']`), 문자열, `null`, 빈 객체를 넘기면 오류 없이 아무 일도 일어나지 않습니다.
 :::
 
+::: warning 화면에 보이는 tree 컬럼이 하나 있어야 합니다
+그룹 행의 제목과 접기/펼치기 단추(+/-)는 `dataIndex: 'tree'` 컬럼에만 그려집니다. tree 컬럼이 없으면 데이터는 정상으로 묶이지만(`getRoots()` 에 그룹 행이 생김) 화면에서는 그룹 행이 제목 없는 빈 줄로 보이고 접을 수도 없어서, 묶이지 않은 것처럼 보입니다. `visibleFlag: false` 로 숨긴 tree 컬럼도 없는 것과 같습니다. OOTB 2025·2026 에서 같은 결과를 확인했습니다.
+:::
+
 ::: warning rowGroupingEnabledFlag: false 는 groupRows 를 막지 않습니다
 이 값은 사용자가 화면에서 묶는 길만 끕니다. 코드에서 부른 `groupRows` 는 그대로 동작합니다.
 :::
@@ -322,7 +328,6 @@ new DataGridView({
 - `groupRows` 는 넘긴 객체의 `dataIndexesToGroup` 을 걸러낸 배열로 바꿔 넣고, 그 객체를 그대로 보관합니다 (`getGroupingOptions()` 가 돌려주는 값). `{ dataIndexesToGroup: ['note', 'status'] }` 를 넘기면 그 객체가 `{ dataIndexesToGroup: ['status'] }` 로 바뀝니다.
 - `hideGroupedColumns: true`(기본)에서는 묶은 기준 컬럼이 숨겨지고, 다른 컬럼으로 바꿔 묶거나 풀면 기준 컬럼의 `visibleFlag` 를 true 로 만듭니다. 처음부터 숨겨 둔(`visibleFlag: false`) 컬럼으로 묶었다가 풀면 그 컬럼이 화면에 나타납니다.
 - 묶은 뒤에 추가한 행, 값이 바뀐 행은 자동으로 다시 묶이지 않습니다. `reapplyRowGrouping()` 을 부릅니다.
-- 그룹 행의 제목은 트리 컬럼에 그려집니다. `dataIndex: 'tree'` 컬럼이 없는 그리드에서는 그룹 행이 제목 없는 빈 줄로 보입니다.
 - TreeDocument 에도 `groupNodes`, `ungroupNodes` 가 있지만 직접 부르지 않습니다. 그리드의 `getGroupingOptions()`, 숨긴 컬럼, 행 순서 바꾸기 상태가 맞지 않게 됩니다.
 
 ## 같이 보기
