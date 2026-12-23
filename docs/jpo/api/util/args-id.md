@@ -82,7 +82,7 @@ MapList children = (MapList) JPO.invoke(context, "XX_ObjectApi", null, "getChild
 | 메서드 | 쓰지 않는 이유 |
 | --- | --- |
 | `JPO.invoke(context, "이름", null, "메서드", args)` (반환형 인자 없음) | 서버 처리 결과 `int` (`status`) 만 돌려줌. `mxMain` 처럼 `int` 를 돌려주는 메서드용. OOTB 33 건 |
-| `JPO.invoke(context, 클래스.class, 인자...)`, `JPO.invoke(context, 클래스.class, 반환형)`, `JPO.invoke(context, JPOInvocationParams)` | 클래스나 `JPOInvocationParams` 로 부르는 형태. 앞의 둘은 `mxMain` 을 부름. OOTB 0 건 |
+| `JPO.invoke(context, 클래스.class, 인자...)`, `JPO.invoke(context, 클래스.class, 반환형.class)`, `JPO.invoke(context, JPOInvocationParams)` | 클래스나 `JPOInvocationParams` 로 부르는 형태. 앞의 둘은 `mxMain` 을 부름. OOTB 0 건 |
 | `JPO.invokeLocal(...)` (3 형태) | 서버 커널을 거치지 않고 지금 JVM 에서 JPO 객체를 만들어 부름. `throws Throwable` 로 선언되어 있음. OOTB 7 건 |
 | `JPO.packArgsRemote(map)` | Map 을 바로 직렬화한 복사본을 만듦. context 가 로컬이 아니면 `invoke` 가 `packArgs` 값을 알아서 직렬화하므로 쓸 일이 없음. OOTB 0 건 |
 | `new XX_Other_mxJPO(context, args).method(context, args)`, `XX_Other_mxJPO.method(...)` | 컴파일할 때 그 클래스가 있어야 함 ([다른 JPO 에서](/jpo/#다른-jpo-에서)) |

@@ -74,17 +74,14 @@ OOTB JPO 가운데 직접 불러 쓰거나 구현을 참고할 만한 것을 업
 
 ## 변경 관리
 
-`enoECM...` 이 Change Request, Change Order, Change Action 을 다룹니다. 이름 끝이 `UX` 인 것은 생성 화면과 폼 필드 쪽입니다.
+Change Request, Change Order, Change Action 은 이름이 `UX` 로 끝나는 `enoECM...` 을 씁니다. `UX` 가 없는 `enoECMChangeRequest`, `enoECMChangeOrder`, `enoECMChangeAction`, `enoECMChangeUtil` 은 메서드가 모두 <Badge type="warning" text="폐기" /> 이므로 새 코드에서 부르지 않습니다.
 
 | JPO | 언제 쓰나 | 대표 메서드 |
 | --- | --- | --- |
-| `enoECMChangeRequest` | 내 CR 목록, CR 만들기 | `getMyChangeRequests`, `createChangeRequest`, `getChangeOrders` |
-| `enoECMChangeOrder` | CO 만들기, 결재할 Task 목록 | `createChange`, `getChangeTasks` |
-| `enoECMChangeOrderUX` | CO 생성 폼의 필드 저장 (조정자, 통보 대상, Route 템플릿) | `connectChangeCoordinator`, `connectInformedUsers` |
-| `enoECMChangeAction` | CA 의 대상 목록과 구현 결과 | `getAffectedItems`, `getImplementedItems` |
-| `enoECMChangeActionUX` | CA 만들기, CO 나 CR 에 연결 | `createChangeAction`, `connectChangeActionUnderCO` |
-| `enoECMChangeUX` | 객체에 걸린 CA, CR 의 이름 얻기. 표에는 못 쓰고 JPO 에서 부름 (`args[0]` 이 객체 id, 이름을 이은 글자를 돌려줌) | `getProposedCAsForObject`, `getRealizedCAsForObject` |
-| `enoECMChangeUtil` | 소유자 바꾸기, 이미 연결한 객체 빼기 같은 공용 처리 | `transferOwnership`, `excludeConnectedObjects` |
+| `enoECMChangeRequestUX` | 내 CR 목록, CR 만들기, 보류 | `getMyChangeRequests`, `createChangeRequest`, `holdChangeRequest` |
+| `enoECMChangeOrderUX` | 내 CO 목록, CO 만들기, 결재할 Task 목록, 생성 폼의 필드 저장 (조정자, 통보 대상, Route 템플릿) | `getMyChangeOrders`, `createChange`, `getChangeTasks`, `connectChangeCoordinator` |
+| `enoECMChangeActionUX` | CA 만들기, CO 나 CR 에 연결, CA 의 대상 목록과 구현 결과 | `createChangeAction`, `connectChangeActionUnderCO`, `getAffectedItems`, `getImplementedItems` |
+| `enoECMChangeUX` | CO 소유자 바꾸기, 객체에 걸린 CA, CR 의 이름 얻기. 이름 얻기는 표에는 못 쓰고 JPO 에서 부름 (`args[0]` 이 객체 id, 이름을 이은 글자를 돌려줌) | `transferOwnership`, `getProposedCAsForObject`, `getProposedCRsForObject` |
 | `emxECO` | ECO 타입을 쓰는 변경 절차 | `getAffectedItems`, `createECO` |
 | `emxECR` | ECR 타입을 쓰는 변경 절차 | `getRelatedECOOIDs`, `getRoutes` |
 | `emxCommonEngineeringChange` | Engineering Change 타입을 쓰는 변경 절차 | `getObjectECList`, `getAllActiveEC` |

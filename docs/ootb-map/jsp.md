@@ -130,7 +130,7 @@ command 의 href 에 `${COMPONENT_DIR}/` 를 붙여 씁니다. 파라미터와 �
 | `common/enoviaCSRFTokenInjection.inc` | form 안에 CSRF 토큰 숨은 필드 넣기 |
 | `common/enoviaCSRFTokenValidation.inc` | 처리 JSP 에서 그 토큰 검사 |
 | `emxRequestWrapperMethods.inc` | `emxGetParameter`, `emxGetParameterValues` 함수 |
-| `emxTagLibInclude.inc` | `emxUtil`, `xss` 태그 쓰기 |
+| `emxTagLibInclude.inc` | `<emxUtil:...>`, `<xss:...>` 태그 쓰기 |
 
 ## 자주 하는 실수
 

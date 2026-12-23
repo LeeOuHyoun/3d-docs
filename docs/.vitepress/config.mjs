@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import { javadocLinks } from './javadocLinks.mjs'
 
 const REPO = 'https://github.com/LeeOuHyoun/3d-docs'
 const JAVADOC_URL = process.env.DOCS_JAVADOC_URL
@@ -92,7 +93,8 @@ const SERVER_SIDEBAR = [
       {
         text: '시작하기',
         items: [
-          { text: '개요', link: '/jpo/' }
+          { text: '개요', link: '/jpo/' },
+          ...(JAVADOC_URL ? [{ text: 'IntelliJ 에서 Javadoc 보기', link: '/jpo/intellij' }] : [])
         ]
       },
       {
@@ -521,11 +523,13 @@ export default defineConfig({
   description: 'ENOVIA(3DEXPERIENCE) 3DSpace 서버와 webapps 개발 사양 분석 문서',
   base: '/3d-docs/',
   cleanUrls: true,
+  srcExclude: JAVADOC_URL ? [] : ['jpo/intellij.md'],
   lastUpdated: true,
   head: [['meta', { name: 'robots', content: 'noindex, nofollow' }]],
   vite: {
     define: {
-      __DOCS_UPDATED__: JSON.stringify(new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }))
+      __DOCS_UPDATED__: JSON.stringify(new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })),
+      __JAVADOC__: JSON.stringify(Boolean(JAVADOC_URL))
     }
   },
   markdown: {
@@ -533,6 +537,7 @@ export default defineConfig({
     config: (md) => {
       md.renderer.rules.table_open = () => '<div class="table-wrap"><table>\n'
       md.renderer.rules.table_close = () => '</table></div>\n'
+      if (JAVADOC_URL) javadocLinks(md, JAVADOC_URL)
     }
   },
   themeConfig: {

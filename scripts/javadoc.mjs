@@ -1,8 +1,9 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DOCS, linkOf, slug, splitRow, walk } from './docs-utils.mjs'
+import { argNames, erase, indexApi, keyOf, parseCall, resolveCall, simple, splitArgs } from './javadoc-resolve.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'build', 'javadoc')
@@ -11,143 +12,22 @@ const NOTE_MARK = '<p><i>추정 설명</i>'
 const DEPRECATED = 'class 파일에 Deprecated 표시가 있습니다.'
 const LIB = process.argv[2] || join(ROOT, '..', 'ootbSource', 'enovia2025', '3dspace', 'WEB-INF', 'lib')
 const OFFICIAL = process.argv[3] || join(ROOT, '..', 'ootbSource', 'javadoc23x', 'docs', 'api')
+const JPO = process.argv[4] || join(ROOT, '..', 'ootbSource', 'enovia2025', 'jpo')
+const JPO_TAGS = { returns: 'Returns:', trigger: 'Trigger:', 'mx.whereUsed': 'Where Used:', 'mx.summary': 'Summary:' }
 const JDK = join(process.env.JAVA_HOME || 'C:/Program Files/Eclipse Adoptium/jdk-21.0.5.11-hotspot', 'bin')
 const SITE = 'http://localhost:5173/3d-docs'
 const JARS = ['eMatrixServletRMI.jar=matrix/db/,matrix/util/', 'xerinfra.jar', 'framework.jar', 'common.jar', 'pnocommon.jar', 'engineering.jar']
-const RECEIVERS = {
-  obj: 'com.matrixone.apps.domain.DomainObject',
-  part: 'com.matrixone.apps.domain.DomainObject',
-  from: 'com.matrixone.apps.domain.DomainObject',
-  target: 'com.matrixone.apps.domain.DomainObject',
-  other: 'com.matrixone.apps.domain.DomainObject',
-  bo: 'matrix.db.BusinessObject',
-  relObj: 'matrix.db.Relationship',
-  rel: 'com.matrixone.apps.domain.DomainRelationship',
-  context: 'matrix.db.Context',
-  ctx: 'matrix.db.Context',
-  list: 'matrix.util.StringList',
-  unique: 'matrix.util.StringList',
-  mapList: 'com.matrixone.apps.domain.util.MapList',
-  mql: 'matrix.db.MQLCommand',
-}
-const OVERRIDES = {
-  'BusinessObject.getSelectBusinessObjectData(context, ids, selects)': 'getSelectBusinessObjectData(matrix.db.Context,java.lang.String[],matrix.util.StringList)',
-  'eMatrixDateFormat.getFormattedInputDate(context, value, tz, locale)': 'getFormattedInputDate(matrix.db.Context,java.lang.String,double,java.util.Locale)',
-  'MqlUtil.mqlCommand(context, cmd, list)': 'mqlCommand(matrix.db.Context,java.lang.String,java.util.List)',
-}
 const KINDS = { 형태: 4, '쓸 메서드': 3, 메서드: 2 }
 const PARAM_GROUP = '(?:`[A-Za-z_$][\\w$]*`\\s*,\\s*)*`[A-Za-z_$][\\w$]*`'
 const PARAM = new RegExp(`(${PARAM_GROUP})\\s*:\\s*((?:(?!${PARAM_GROUP}\\s*:).)*)`, 'g')
 const SAME = /^(위|앞 형태)와 같음\.?$/
 const SAME_CELL = /^(?:`void`\.\s*)?(?:위와 )?같음\.?(?:\s+(.*))?$/
+const rankOf = ({ doc, args = [] }) => (args.some((arg) => arg.startsWith('"')) ? Math.min(doc.kind, 2) - 0.5 : doc.kind)
 const extend = (base, rest) => (rest ? [base.replace(/\.$/, ''), rest].filter(Boolean).join(rest.startsWith('(') ? ' ' : '. ') : base)
-const BOOLEAN_NAME = /^(is|has|can|should|use|push|run|preserve|replace|substitute|force|recursive|unique|keep|skip|allow|ignore|get(?=[A-Z]))|(Flag|Also|Only)$/
-const MATCH = {
-  string: { string: 1 },
-  bool: { bool: 1 },
-  num: { num: 1 },
-  array: { array: 1, list: 0.5 },
-  context: { context: 1 },
-  multi: { array: 1, list: 1 },
-  single: { string: 0.5, object: 0 },
-}
 const KEYWORDS = new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null var record yield'.split(' '))
 const PRIMITIVE_NAMES = { boolean: 'flag', char: 'ch', byte: 'number', short: 'number', int: 'number', long: 'number', float: 'number', double: 'number' }
 
 const javaTool = (tool, args) => execFileSync(join(JDK, tool), args, { stdio: 'inherit', cwd: ROOT })
-
-const erase = (type) => type.replace(/<.*>/, '').replace(/\.\.\.$/, '[]')
-const simple = (type) => erase(type).replace(/\[\]/g, '').split('.').pop()
-const keyOf = (name, params) => `${name}(${params.map(erase).join(',')})`
-
-const splitArgs = (text) => {
-  const args = []
-  let depth = 0
-  let quote = null
-  let start = 0
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i]
-    if (quote) {
-      if (ch === '\\') i++
-      else if (ch === quote) quote = null
-    } else if (ch === '"' || ch === "'") quote = ch
-    else if ('([{<'.includes(ch)) depth++
-    else if (')]}>'.includes(ch)) depth--
-    else if (ch === ',' && depth === 0) {
-      args.push(text.slice(start, i).trim())
-      start = i + 1
-    }
-  }
-  if (text.slice(start).trim()) args.push(text.slice(start).trim())
-  return args
-}
-
-const parseCall = (code) => {
-  const head = code.match(/^(new\s+)?([A-Za-z_$][\w$]*)(?:\.([A-Za-z_$][\w$]*))?\(/)
-  if (!head || (!head[1] && !head[3])) return null
-  let i = head[0].length
-  for (let depth = 1, quote = null; i < code.length && depth; i++) {
-    const ch = code[i]
-    if (quote) {
-      if (ch === '\\') i++
-      else if (ch === quote) quote = null
-    } else if (ch === '"' || ch === "'") quote = ch
-    else if (ch === '(') depth++
-    else if (ch === ')') depth--
-  }
-  const args = splitArgs(code.slice(head[0].length, i - 1))
-  const rest = code.slice(i)
-  if (!rest) return { receiver: head[2], method: head[3] || '<init>', args }
-  const chained = head[1] && !head[3] && rest.match(/^\.([A-Za-z_$][\w$]*)\((.*)\)$/)
-  return chained ? { receiver: head[2], method: chained[1], args: splitArgs(chained[2]), instance: true } : { chain: true }
-}
-
-const typeCategory = (type) => {
-  const name = simple(type)
-  if (/\[\]$|\.\.\.$/.test(type)) return 'array'
-  if (name === 'String') return 'string'
-  if (/^(boolean|Boolean)$/.test(name)) return 'bool'
-  if (/^(byte|short|int|long|float|double|Short|Integer|Long|Float|Double)$/.test(name)) return 'num'
-  if (name === 'Context') return 'context'
-  if (/^(StringList|List|ArrayList|Collection|Set|HashSet|Vector|MapList|Iterable)$/.test(name)) return 'list'
-  return 'object'
-}
-
-const argCategory = (arg, text) => {
-  if (arg.startsWith('"')) return 'string'
-  if (/^(true|false)$/.test(arg)) return 'bool'
-  if (/^-?\d/.test(arg)) return 'num'
-  if (arg.endsWith('...')) return 'array'
-  if (/^(context|ctx)$/.test(arg)) return 'context'
-  if (/`(true|false)`/.test(text) || BOOLEAN_NAME.test(arg)) return 'bool'
-  if (/^[A-Za-z_$][\w$]{2,}$/.test(arg) && /(s|[lL]ist|[aA]rray)$/.test(arg) && !/(ss|us|is)$/.test(arg)) return 'multi'
-  return 'single'
-}
-
-const argType = (arg) => {
-  const cast = arg.match(/^\((\w+(?:\[\])?)\)/)
-  const created = arg.match(/^new\s+([A-Za-z_$][\w$.]*)\s*(\[\])?/)
-  const factory = arg.match(/^([A-Z][\w$]*)\.(create|valueOf|newInstance|of|getInstance)\(/)
-  return cast ? cast[1] : created ? simple(created[1]) + (created[2] || '') : factory ? factory[1] : RECEIVERS[arg] && simple(RECEIVERS[arg])
-}
-
-const score = (form, m) => {
-  const returnHint = (form.doc.returns.match(/^`([\w.<>[\], ]+)`/) || [])[1]
-  let total = returnHint ? (simple(returnHint) === simple(m.returns) ? 1 : -1) : 0
-  form.args.forEach((arg, i) => {
-    const type = m.params[Math.min(i, m.params.length - 1)]
-    const text = form.doc.params[arg] || ''
-    const category = argCategory(arg, text)
-    const varargs = type.endsWith('...') && i >= m.params.length - 1
-    const element = varargs ? simple(type) : null
-    const full = simple(type) + (/\[\]$|\.\.\.$/.test(type) ? '[]' : '')
-    const hinted = argType(arg)
-    if (hinted) total += hinted === full || hinted === element ? 2 : -1
-    else if (text.includes('`' + full + '`') || (element && text.includes('`' + element + '`')) || arg === full) total += 2
-    else total += MATCH[category][typeCategory(varargs && category !== 'multi' && category !== 'array' ? type.slice(0, -3) : type)] ?? -1
-  })
-  return total
-}
 
 const typeName = (type) => {
   const base = PRIMITIVE_NAMES[simple(type)] || simple(type)[0].toLowerCase() + simple(type).slice(1)
@@ -155,9 +35,8 @@ const typeName = (type) => {
   return KEYWORDS.has(name) ? name + 'Value' : name
 }
 
-const paramNames = (types, docNames = []) => {
-  const fallback = types.map(typeName)
-  const names = types.map((t, i) => (/^[A-Za-z_$][\w$]*$/.test(docNames[i] || '') && !KEYWORDS.has(docNames[i]) ? docNames[i] : fallback[i]))
+const paramNames = (types, sources) => {
+  const names = types.map((t, i) => sources.map((source) => source?.[i]).find((name) => /^[A-Za-z_$][\w$]*$/.test(name || '') && !KEYWORDS.has(name) && name !== simple(t)) || typeName(t))
   return names.map((n, i) => (names.filter((m) => m === n).length > 1 ? n + (names.slice(0, i + 1).filter((m) => m === n).length) : n))
 }
 
@@ -214,15 +93,7 @@ const loadApi = () => {
     LIB,
     ...JARS,
   ])
-  const api = JSON.parse(readFileSync(join(OUT, 'api.json'), 'utf8'))
-  const byInternal = new Map(api.classes.map((c) => [c.internal, c]))
-  const bySimple = new Map()
-  for (const c of api.classes) {
-    const name = c.name.split('.').pop()
-    bySimple.set(name, [...(bySimple.get(name) || []), c])
-    for (const m of c.methods) m.key = keyOf(m.name, m.params)
-  }
-  return { ...api, byInternal, bySimple }
+  return indexApi(JSON.parse(readFileSync(join(OUT, 'api.json'), 'utf8')))
 }
 
 const readDocs = (api) => {
@@ -316,52 +187,22 @@ const readDocs = (api) => {
     }
     flushTable()
   }
-  const result = { mapped: 0, outside: [], elided: [], chained: [], unmatched: [], ambiguous: [] }
-  for (const form of forms) {
+  const result = { mapped: 0, calls: {}, outside: [], elided: [], chained: [], unmatched: [], ambiguous: [] }
+  for (const form of [...forms].sort((a, b) => rankOf(b) - rankOf(a))) {
     if (form.chain) {
       result.chained.push(form)
       continue
     }
-    if (form.args.some((a) => a === '...' || a === '…')) {
-      result.elided.push(form)
-      continue
-    }
-    const alias = RECEIVERS[form.receiver]
-    const classes = api.bySimple.get(form.receiver) || (alias ? [api.classes.find((c) => c.name === alias)] : [])
-    if (!classes.length) {
-      result.outside.push(form)
-      continue
-    }
-    const isNew = form.method === '<init>'
-    const isStatic = !alias && !form.instance && !isNew
-    const candidates = []
-    for (const start of classes) {
-      for (let c = start; c; c = api.byInternal.get(c.superInternal)) {
-        for (const m of c.methods) {
-          const varargs = m.params.length && m.params[m.params.length - 1].endsWith('...')
-          const arity = m.params.length === form.args.length || (varargs && form.args.length >= m.params.length - 1)
-          if (m.name === form.method && arity && !candidates.some((x) => x.m.key === m.key)) candidates.push({ c, m, own: c === start })
-        }
-        if (isNew) break
-      }
-    }
-    let pick = OVERRIDES[form.text] ? candidates.filter((x) => x.m.key === OVERRIDES[form.text]) : candidates
-    if (pick.length > 1) pick = pick.filter((x) => x.m.mods.includes('static') === isStatic).length ? pick.filter((x) => x.m.mods.includes('static') === isStatic) : pick
-    if (pick.length > 1) {
-      const scores = new Map(pick.map((x) => [x, score(form, x.m)]))
-      const best = Math.max(...scores.values())
-      pick = pick.filter((x) => scores.get(x) === best)
-      if (pick.length > 1 && pick.some((x) => x.own)) pick = pick.filter((x) => x.own)
-      const exact = pick.filter((x) => x.m.params.length === form.args.length && !String(x.m.params.at(-1)).endsWith('...'))
-      if (pick.length > 1 && exact.length) pick = exact
-    }
-    if (!pick.length) result.unmatched.push(form)
+    const pick = resolveCall(api, form)
+    if (!pick) result.outside.push(form)
+    else if (form.open && pick.length !== 1) result.elided.push(form)
+    else if (!pick.length) result.unmatched.push(form)
     else if (pick.length > 1) result.ambiguous.push({ form, keys: pick.map((x) => x.c.name + '#' + x.m.key) })
     else {
       result.mapped++
       const id = pick[0].c.internal + '#' + pick[0].m.key
-      const current = docs.get(id)
-      if (!current || current.doc.kind < form.doc.kind) docs.set(id, { doc: form.doc, names: form.args })
+      result.calls[form.text] ??= id
+      if (!docs.has(id)) docs.set(id, { doc: form.doc, names: argNames(form, pick[0].m) })
     }
   }
   return { docs, forms, result }
@@ -550,9 +391,10 @@ const renderClass = (api, docs, notes, official, pages, c, indent) => {
   if (c.kind === 'class' && !c.methods.some((m) => m.name === '<init>')) out += `\n${inner}private ${name}() {}\n`
   for (const m of c.methods.filter((x) => c.kind !== 'record' || !isRecordMember(x))) {
     const entry = docs.get(c.internal + '#' + m.key)
-    const fromOfficial = entry ? null : official.methods.get(c.internal + '#' + m.key)
+    const officialDoc = official.methods.get(c.internal + '#' + m.key)
+    const fromOfficial = entry ? null : officialDoc
     const note = entry ? null : notes.methods.get(c.internal + '#' + m.key)
-    const names = paramNames(m.params, entry ? entry.names : fromOfficial && fromOfficial.names.length ? fromOfficial.names : note && note.names)
+    const names = paramNames(m.params, [entry?.names, officialDoc?.names, note?.names])
     const params = m.params.map((t, i) => `${t} ${names[i]}`).join(', ')
     const throwsText = m.throws.length ? ` throws ${m.throws.join(', ')}` : ''
     const typeParams = m.typeParams ? m.typeParams + ' ' : ''
@@ -602,6 +444,16 @@ const detailMismatches = (api, dir) =>
     return (page.match(/<section class="detail"/g) || []).length !== c.fields.length + c.methods.length + (c.kind === 'enum' ? 2 : 0)
   })
 
+const trimJpoPages = (dir) => {
+  for (const file of readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.html'))) {
+    const path = join(dir, file)
+    const page = readFileSync(path, 'utf8')
+    const named = page.replaceAll('Unnamed Package', 'OOTB JPO')
+    const trimmed = file.endsWith('_mxJPO.html') ? named.replace(/(<div class="inherited-list">\s*<h3[^>]*>[\s\S]*?<\/h3>)\s*<code>[\s\S]*?<\/code>/g, (all, head) => (head.includes('_mxJPO') ? all : head)) : named
+    if (trimmed !== page) writeFileSync(path, trimmed)
+  }
+}
+
 mkdirSync(OUT, { recursive: true })
 const api = loadApi()
 const { docs, forms, result } = readDocs(api)
@@ -610,11 +462,21 @@ const official = readOfficial(api)
 const { src, deps, files } = writeStubs(api, docs, notes, official)
 const html_ = join(OUT, 'html')
 rmSync(html_, { recursive: true, force: true })
+rmSync(join(OUT, 'calls.json'), { force: true })
 const overview = join(OUT, 'overview.html')
-writeFileSync(overview, '<html><body>영어 설명은 Dassault 의 R2023x 공식 Javadoc 에서 가져왔습니다. 2025 와 시그니처가 같은 항목에만 붙였지만 동작은 다를 수 있습니다. 한국어 설명은 3d-docs 문서와 추정 설명입니다.</body></html>\n')
-javaTool('javadoc', [
+writeFileSync(overview, '<html><body>영어 설명은 Dassault 의 R2023x 공식 Javadoc 에서 가져왔습니다. 2025 와 시그니처가 같은 항목에만 붙였지만 동작은 다를 수 있습니다. 한국어 설명은 3d-docs 문서와 추정 설명입니다. OOTB JPO 의 설명은 JPO 소스의 주석입니다.</body></html>\n')
+const packages = [...new Set(api.classes.map((c) => c.pkg))]
+const jpos = readdirSync(JPO).filter((f) => /^(emx|ENO|eno|WhereUsed)\w*_mxJPO\.java$/.test(f))
+const jpoFiles = join(OUT, 'jpo-files.txt')
+writeFileSync(jpoFiles, jpos.map((f) => `"${join(JPO, f).replace(/\\/g, '/')}"`).join('\n'))
+const javadoc = spawnSync(join(JDK, 'javadoc'), [
+  '-J-Xmx4g',
   '-quiet',
   '-Xdoclint:all,-missing',
+  `-Xdoclint/package:${packages.join(',')}`,
+  '-Xmaxerrs', '100000',
+  '-Xmaxwarns', '100000',
+  '--ignore-source-errors',
   '-notimestamp',
   '-encoding', 'UTF-8',
   '-docencoding', 'UTF-8',
@@ -622,11 +484,18 @@ javaTool('javadoc', [
   '-windowtitle', 'ENOVIA 2025 서버 API',
   '-doctitle', 'ENOVIA 2025 서버 API',
   '-overview', overview,
+  ...Object.entries(JPO_TAGS).flatMap(([tag, title]) => ['-tag', `${tag}:a:${title}`]),
   '-sourcepath', `${src};${deps}`,
   '-cp', `${LIB}/*`,
   '-d', html_,
-  ...new Set(api.classes.map((c) => c.pkg)),
-])
+  ...packages,
+  `@${jpoFiles}`,
+], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 })
+const log = (javadoc.stdout + javadoc.stderr).split(/\r?\n/)
+writeFileSync(join(OUT, 'javadoc.log'), log.join('\n'))
+const libraryLog = log.filter((line) => line.startsWith(OUT))
+if (libraryLog.length) console.log(libraryLog.join('\n'))
+trimJpoPages(html_)
 const sources = join(OUT, 'sources')
 rmSync(sources, { recursive: true, force: true })
 mkdirSync(sources, { recursive: true })
@@ -650,6 +519,8 @@ const report = `# Javadoc 생성 결과
 - 추정 설명: 클래스 ${notes.classes.size}, 메서드 ${[...notes.methods.keys()].filter((id) => !docs.has(id)).length} (문서 설명이 있어 안 쓴 것 ${[...notes.methods.keys()].filter((id) => docs.has(id)).length}, 공식 설명과 함께 붙은 것 ${[...notes.methods.keys()].filter((id) => !docs.has(id) && hasOfficial(id)).length}), 못 찾은 키 ${notes.unknown.length}
 - R2023x 공식 설명: 페이지 있는 클래스 ${official.pages}, 클래스 설명 ${official.classes.size}, 메서드 ${officialIds.filter((id) => !docs.has(id)).length} (문서 설명이 있어 안 쓴 것 ${officialIds.filter((id) => docs.has(id)).length}, 시그니처만 맞고 설명 없음 ${official.methods.size - officialIds.length}), 필드 ${official.fields.size}, 2023x 페이지에 없는 메서드 ${official.missing.length}
 - 없는 형 대역 ${api.missing.length}
+- OOTB JPO ${jpos.length}, HTML 이 없는 것 ${jpos.filter((f) => !existsSync(join(html_, f.replace(/\.java$/, '.html')))).length}
+- 라이브러리 쪽 Javadoc 오류·경고 ${libraryLog.length}
 
 ## 추정 설명 못 찾음
 
@@ -673,4 +544,5 @@ ${official.missing.map((k) => `- ${k}`).join('\n')}
 `
 writeFileSync(join(OUT, 'report.md'), report)
 writeFileSync(join(OUT, 'described.json'), JSON.stringify([...docs.keys()], null, 1))
+writeFileSync(join(OUT, 'calls.json'), JSON.stringify(result.calls, null, 1))
 console.log(report.split('\n## ')[0])
