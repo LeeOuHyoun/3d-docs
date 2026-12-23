@@ -12,7 +12,7 @@ MQL (Matrix Query Language) 은 3DSpace 의 명령 언어입니다. 스키마 �
 | --- | --- |
 | 끝 | 명령 하나는 `;` 로 끝남. 그 전까지는 여러 줄로 나눠 써도 됨 |
 | 따옴표 | 이름은 `'...'` 또는 `"..."`. 공백이 있는 이름(`'EC Part'`)은 반드시 감쌈 |
-| 주석 | 줄 맨 앞 `#` |
+| 주석 | 줄 맨 앞이나 **공백 뒤** 의 `#` 부터 줄 끝까지. 그래서 `dump #` 은 구분자가 아니라 주석이 됨. 구분자는 `dump \|` 를 씀 |
 | 줄임말 | `mod` = `modify`, `del` = `delete`, `rel` / `relation` = `relationship`, `bus` = `businessobject` |
 | 대소문자 | 키워드는 섞어 써도 동작하는 것으로 보입니다 <Badge type="danger" text="검증 필요" /> (`add Trigger Delete Check`, `type String`). 이름은 구별함 |
 | 한글 | 명령 안에는 쓰지 않음 (인코딩 문제). 주석에는 씀 |
@@ -144,8 +144,8 @@ expand bus 'MyPart' 'MP-0000001' '1'
     from relationship 'XXRelMyPartToMyDoc'
     recurse to 1
     select bus id name
-    select rel attribute[MySeq]
     where "current == 'Release'"
+    select rel attribute[MySeq]
     dump |;
 ```
 
@@ -156,7 +156,7 @@ expand bus 'MyPart' 'MP-0000001' '1'
 | `type T` | 반대편 객체의 type |
 | `recurse to n` / `recurse to all` | 몇 단계까지 |
 | `select bus ...` / `select rel ...` | 반대편 객체 값 / 연결 값 |
-| `where "식"` | 반대편 객체 조건 |
+| `where "식"` | 바로 앞이 `select bus` 면 반대편 객체, `select rel` 이면 연결을 거름 <Badge type="danger" text="검증 필요" /> |
 | `terse` | 반대편 type / name / revision 대신 객체 id 한 칸을 출력 |
 | `limit n` | 최대 건수 |
 
@@ -192,9 +192,9 @@ trace off;
 
 | 명령 | 설명 |
 | --- | --- |
-| `verb on` | 실행하는 명령을 화면에 함께 출력 |
+| `verb on` | 실행하는 동안 메시지를 더 보여 주는 것으로 보임 <Badge type="danger" text="검증 필요" /> |
 | `set context user ... role 'ctx::역할.조직.협업공간'` | 실행 사용자와 보안 컨텍스트. 권한 검사와 객체의 조직 / 협업공간에 영향을 주는 것으로 보입니다 <Badge type="danger" text="검증 필요" /> |
-| `trace type mql filename ...` / `trace off` | 실행 기록을 파일로 |
+| `trace type mql filename ...` / `trace off` | 그 사이 실행한 MQL 을 파일에 남기는 것으로 보임 <Badge type="danger" text="검증 필요" /> |
 | `run 파일` | 다른 `.mql` 파일을 이어서 실행 |
 
 ::: warning 비밀번호를 파일에 남기지 않기

@@ -102,6 +102,7 @@ OOTB command 를 지우지 않고 `add setting 'Access Expression' 'false'` 로 
 | --- | --- |
 | [command, menu](/ui-components/command-menu) | command 정의, 툴바 / 드롭다운 / 객체 트리 menu, Target Location, 선택 행 넘기기 |
 | [table](/ui-components/table) | table / column 정의, `emxIndentedTable.jsp` (구조 브라우저), 편집 가능한 열 |
+| [구조 브라우저](/ui-components/structure-browser/) | 펼치기, 편집과 저장, 행 추가와 연결, JavaScript API |
 | [webform](/ui-components/webform) | form / field 정의, `emxForm.jsp` 보기 / 편집, `emxCreate.jsp` 생성 화면 |
 | [portal, channel](/ui-components/portal-channel) | 포털 배치, 채널 탭, 포털 안 화면에 넘어가는 파라미터 |
 | [URL 파라미터](/ui-components/url-parameters) | 화면 JSP 별 URL 파라미터 표 |

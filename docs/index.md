@@ -67,9 +67,12 @@ features:
 
 | 하고 싶은 일 | 문서 |
 | --- | --- |
+| MQL 을 처음부터 해 보며 배우고 싶다 | [MQL 따라 하기](/schema/tutorial) → [연습 문제](/schema/practice) |
 | 새 type 과 attribute 를 만들고 싶다 | [Admin 객체](/schema/admin) → [mql 폴더 규칙](/schema/conventions) |
 | 상태별 권한을 바꾸고 싶다 | [Policy](/schema/policy) |
 | 메뉴에 명령을 추가하고 싶다 | [command, menu](/ui-components/command-menu) |
+| 펼치는 BOM 화면을 만들고 싶다 | [구조 브라우저 시작하기](/ui-components/structure-browser/) |
+| 표에서 바로 고치고 저장하게 하고 싶다 | [편집과 저장](/ui-components/structure-browser/edit) |
 | 목록 화면(표)을 만들고 싶다 | [table](/ui-components/table) → [JPO 인자 구조](/jpo/args) |
 | 상세 / 생성 화면을 만들고 싶다 | [webform](/ui-components/webform) → [JPO 인자 구조](/jpo/args) |
 | 명령을 특정 사람에게만 보이고 싶다 | [settings 레퍼런스](/ui-components/settings) → [JPO 인자 구조](/jpo/args) |

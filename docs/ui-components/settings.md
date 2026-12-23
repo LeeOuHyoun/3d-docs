@@ -166,7 +166,10 @@ suite 이름 `X` 는 `emxSystem.properties` 의 `eServiceSuiteX.*` 묶음을 가
 | `On Change Handler` | JS 함수 (`:` 구분) | 값이 바뀐 뒤 | 3 |
 | `Validate` | JS 함수 | 값 확인 | 3 |
 | `Data Type` | `numeric` | 숫자 확인 | 5 |
-| `Lookup Input Type` | `textbox` | 검색으로 고르는 칸 | - |
+| `ValidateOnApply` | JS 함수 | 저장할 때 값 확인. 오류 글자를 돌려줌. [값 확인하기](/ui-components/structure-browser/edit#값-확인하기) | - |
+| `Add Input Type` | `textbox`, `combobox` ... | 화면에서 새 행을 적을 때의 칸 | - |
+| `Lookup Input Type` | `textbox` | 이름을 적어 있는 객체를 찾을 때의 칸 | - |
+| `Default Program` / `Default Function` | JPO | 새 행의 기본값 | - |
 | `Sort Range Values` | `disable` | 선택지 정렬 끔 | 2 |
 | `Calendar Program` / `Calendar Function` | JPO | 달력 휴일 | 4 / 4 |
 

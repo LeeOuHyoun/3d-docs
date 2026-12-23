@@ -64,6 +64,7 @@ commit transaction;
 - 트랜잭션 안에서 건드린 것은 끝날 때까지 잠깁니다. 오래 열어 두면 다른 사용자가 잠금 시간 초과를 겪습니다. 오류가 났거나 commit 을 기다리는 트랜잭션은 바로 끝냅니다.
 - commit 이나 abort 없이 MQL 을 끝내면 트랜잭션 안의 변경은 모두 사라집니다.
 - 이미 중단된 트랜잭션에서 `set transaction savepoint` 는 실패하고 `Warning: #1500023: Transaction aborted` 를 돌려줍니다. 이 경고를 보지 않고 넘어가면 뒤의 `abort transaction NAME` 이 생각보다 앞 상태로 되돌릴 수 있습니다.
+- 스키마를 바꾸는 명령 (`add type`, `mod policy` ...) 은 객체를 만들거나 고치는 명령과 같은 트랜잭션에 넣지 않습니다. 바꾼 스키마가 트랜잭션이 끝나야 제대로 반영됩니다.
 - 공식 문서는 묶은 명령이 따로 실행할 때보다 빨리 처리된다고 설명합니다.
 - 이관 파일처럼 트랜잭션 없이 실행하면 중간 한 줄이 실패해도 앞 줄은 이미 반영되어 있습니다.
 - JPO 에서는 `ContextUtil.startTransaction` 을 씁니다. 화면에서 부른 JPO 는 이미 트랜잭션 안에 있을 수 있습니다 ([트랜잭션](/jpo/transaction-context#트랜잭션)).

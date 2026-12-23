@@ -112,8 +112,9 @@ return children;
 ```
 
 - `getRelatedObjects` 의 단계 `0` 이 "끝까지" 입니다.
-- 여러 단계를 한 번에 돌려줄 때 OOTB 는 마지막에 `expandMultiLevelsJPO = "true"` 만 든 Map 을 붙입니다. 프레임워크는 돌려받은 목록의 마지막 Map 에 이 키가 있으면 (값은 보지 않고 키가 있는지만 봄) 목록에서 빼고 화면을 만듭니다. JPO 가 단계를 직접 처리했다는 표시로 보입니다. <Badge type="danger" text="검증 필요" /> JPO 안에서 목록 개수를 셀 때도 이 Map 을 빼야 합니다 (ENOQuestionUIBase 가 그렇게 함).
-- href 에 `expandProgram=` 을 따로 주면 루트 목록은 `program`, 펼치기는 `expandProgram` 이 맡습니다. 처음 그릴 때 화면이 `firstTime=true` 를 넘기면 `program` 을, 그 뒤 펼칠 때는 `expandProgram` 을 부릅니다. 둘 다 없으면 루트 객체 하나만 그립니다.
+- 여러 단계를 한 번에 돌려줄 때 OOTB 는 마지막에 `expandMultiLevelsJPO = "true"` 만 든 Map 을 붙입니다. 프레임워크는 돌려받은 목록의 마지막 Map 에 이 키가 있으면 (값은 보지 않고 키가 있는지만 봄) 목록에서 빼고 화면을 만듭니다. 단계는 각 행의 `level` 로 정해지므로 이 Map 은 붙이지 않아도 됩니다. JPO 안에서 목록 개수를 셀 때도 이 Map 을 빼야 합니다 (ENOQuestionUIBase 가 그렇게 함).
+- href 에 `expandProgram=` 을 따로 주면 루트 목록은 `program`, 펼치기는 `expandProgram` 이 맡습니다. 처음 그릴 때 화면이 `firstTime=true` 를 넘기면 `program` 을, 그 뒤 펼칠 때는 `expandProgram` 을 부릅니다. 둘 다 없으면 루트 객체 하나만 그리고, 펼칠 때는 URL 의 `relationship` 을 따라갑니다.
+- 저장, 행 추가에서 불리는 JPO (`preProcessJPO`, `postProcessJPO`, `connectionProgram`, `lookupJPO`) 의 인자는 [편집과 저장](/ui-components/structure-browser/edit#편집-앞뒤에-끼어들기), [행 추가와 연결](/ui-components/structure-browser/rows) 에 있습니다.
 
 ## 표 열 function
 

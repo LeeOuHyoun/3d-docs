@@ -56,7 +56,7 @@
 | form (webform) | 속성 화면, 생성 화면의 필드 정의 | [form](/ui-components/webform) |
 | portal, channel | 한 화면을 여러 칸으로 나누고 칸마다 탭을 넣는 구성 | [portal, channel](/ui-components/portal-channel) |
 | setting | UI 정의에 붙이는 이름-값 옵션 (`Target Location`, `Registered Suite` ...) | [setting 사전](/ui-components/settings) |
-| Structure Browser | 트리 형태의 목록 화면 (`emxIndentedTable.jsp`) | [table](/ui-components/table) |
+| Structure Browser | 트리 형태의 목록 화면 (`emxIndentedTable.jsp`) | [구조 브라우저](/ui-components/structure-browser/) |
 | Registered Suite | 그 UI 정의가 속한 앱. 어떤 문자열 파일과 폴더를 쓸지 정함 | [공통 규칙](/ui-components/#공통-규칙) |
 | StringResource | 화면 글자를 담은 properties. 언어별 파일이 있음 | [문자열 리소스](/properties/string-resource) |
 | Reload Cache | 서버가 기억해 둔 UI 정의와 심볼릭 이름을 다시 읽게 하는 관리자 메뉴 | [Reload Cache](/deploy/#reload-cache) |

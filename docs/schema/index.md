@@ -126,6 +126,8 @@ String stateActive = PropertyUtil.getSchemaProperty(context, "policy", policyNam
 
 | 문서 | 내용 |
 | --- | --- |
+| [MQL 따라 하기](/schema/tutorial) | 스키마부터 객체, 연결, 조회, 목록 화면까지 한 번에 해 보는 실습 |
+| [MQL 연습 문제](/schema/practice) | 실습에서 만든 데이터로 푸는 문제 10 개와 풀이 |
 | [Attribute, Type, Relationship, Role](/schema/admin) | 각 객체를 만드는 MQL 과 절(clause) |
 | [Policy (상태와 권한)](/schema/policy) | state, 리비전, 권한 문법, rule, trigger |
 | [MQL 문법과 조회](/schema/mql) | 명령 형식, print / list / temp query / expand, 데이터 명령 |

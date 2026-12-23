@@ -11,7 +11,9 @@ const SERVER_SIDEBAR = [
       {
         text: '시작하기',
         items: [
-          { text: '개요', link: '/schema/' }
+          { text: '개요', link: '/schema/' },
+          { text: 'MQL 따라 하기', link: '/schema/tutorial' },
+          { text: 'MQL 연습 문제', link: '/schema/practice' }
         ]
       },
       {
@@ -58,6 +60,16 @@ const SERVER_SIDEBAR = [
           { text: 'table (목록, 구조)', link: '/ui-components/table' },
           { text: 'webform (상세, 생성)', link: '/ui-components/webform' },
           { text: 'portal, channel', link: '/ui-components/portal-channel' }
+        ]
+      },
+      {
+        text: '구조 브라우저',
+        items: [
+          { text: '시작하기', link: '/ui-components/structure-browser/' },
+          { text: '펼치기', link: '/ui-components/structure-browser/expand' },
+          { text: '편집과 저장', link: '/ui-components/structure-browser/edit' },
+          { text: '행 추가와 연결', link: '/ui-components/structure-browser/rows' },
+          { text: 'JavaScript API', link: '/ui-components/structure-browser/js-api' }
         ]
       },
       {
