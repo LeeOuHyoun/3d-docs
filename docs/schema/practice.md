@@ -117,7 +117,7 @@ connect bus 'XX_TutPart' 'TP-0001' '1'
 ;
 ```
 
-위쪽 객체가 from, 아래쪽 객체가 to 입니다. `TP-0004` 에서 시작해 `from 'XX_TutPart' 'TP-0001' '1'` 로 적어도 같은 연결이 됩니다. [connect, disconnect](/schema/api/bus#connect-disconnect)
+위쪽 객체가 from, 아래쪽 객체가 to 입니다. `TP-0004` 에서 시작해 `from 'XX_TutPart' 'TP-0001' '1'` 로 적어도 같은 연결이 됩니다. [connect bus](/schema/api/connection#connect-bus)
 :::
 
 ### 8. 연결 끊기

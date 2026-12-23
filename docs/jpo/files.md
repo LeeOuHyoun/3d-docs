@@ -227,7 +227,7 @@ expand bus 1234.5678.9012.3456 from relationship 'Active Version' recurse to 1
     select bus revision attribute[Title] locked locker dump |;
 ```
 
-첫 문장은 쓸 수 있는 store 와 포맷, 둘째는 객체에 있는 파일, 셋째는 버전과 잠금입니다. 파일을 넣고 꺼내는 MQL 은 [파일 명령](/schema/api/bus#파일) 에 있습니다.
+첫 문장은 쓸 수 있는 store 와 포맷, 둘째는 객체에 있는 파일, 셋째는 버전과 잠금입니다. 파일을 넣고 꺼내는 MQL 은 [파일 명령](/schema/api/file) 에 있습니다.
 
 ## 자주 하는 실수
 

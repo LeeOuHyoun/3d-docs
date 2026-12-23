@@ -1,239 +1,189 @@
-# 조회 명령 <Badge type="info" text="원본 분석" />
+# 찾기 (temp query, query connection) <Badge type="info" text="원본 분석" />
 
-객체, 연결, admin 객체를 읽는 명령입니다. 모두 `select` 로 읽을 값을 고르고 `dump` 로 값만 받습니다. 결과 모양은 OOTB 코드가 결과를 몇 번째 칸으로 나눠 읽는지와 코드에 남은 결과 예시로 정리했습니다.
+조건에 맞는 객체나 연결을 찾아 목록으로 받습니다. 객체의 id 를 이미 알면 [print bus](/schema/api/print#print-bus), 연결을 따라가며 읽을 때는 [expand bus](/schema/api/expand), 개수만 필요하면 [eval expr](/schema/api/eval) 를 씁니다.
 
-## 명령 한눈에
+## 한눈에
 
-| 명령 | 하는 일 | 대표 형태 |
-| --- | --- | --- |
-| `print bus` | 객체 하나의 값 | `print bus 객체id select current owner dump` |
-| `print connection` | 연결 하나의 값 | `print connection 연결id select type from.id to.id dump` |
-| `temp query bus` | 조건으로 객체 찾기 | `temp query bus 'Part' '*' '*' where "..." select id dump` |
-| `expand bus` | 연결을 따라 펼치기 | `expand bus 객체id from rel 'EBOM' recurse to 1 select bus id dump` |
-| `eval expr` | 개수 세기, 식 계산 | `eval expr 'count TRUE' on temp query bus 'Part' '*' '*' where "..."` |
-| `list 관리객체` | admin 객체 이름 목록 | `list type 'XX*' select name dump` |
-| `print 관리객체` | admin 객체 정의 | `print policy 'MyPartPolicy' select state dump` |
-
-OOTB 코드에서 가장 많이 쓰는 것은 `print bus` (약 400 곳), `temp query bus` (약 170 곳), `print connection` (약 100 곳) 순서입니다.
-
-## select, dump, recordsep
-
-모든 조회 명령이 같이 씁니다.
-
-| 절 | 하는 일 |
+| 하고 싶은 일 | 문장 |
 | --- | --- |
-| `select 항목 ...` | 읽을 값. 항목은 [select 표현식](/schema/api/select) |
-| `dump 구분자` | 이름표 없이 값만 구분자로 이어서 출력. 구분자를 빼면 쉼표 |
-| `recordsep 구분자` | 결과가 여러 줄일 때 줄 사이 (기본은 줄바꿈) 를 구분자로 바꿈. `temp query`, `expand`, `list` 에 씀 |
-| `tcl`, `output 파일` | 서버 help 문법에는 있음. OOTB 코드는 쓰지 않음 |
-
-구분자는 값에 나오지 않을 글자로 고릅니다. OOTB 는 `|` 를 가장 많이 쓰고 `~` 도 씁니다. MQL 창이나 파일에서 `dump #` 처럼 그냥 적으면 `#` 부터 주석이 되므로 `#` 은 따옴표로 감쌉니다 (`dump '#'`).
-
-### dump 가 없을 때
-
-`dump` 를 빼면 사람이 읽는 꼴로 나옵니다. 첫 줄은 객체를 가리키는 머리 줄이고, 그 아래에 `select식 = 값` 줄이 select 순서대로 나옵니다. 값이 여러 개면 같은 select 줄이 값마다 반복됩니다. 코드에서 나눠 읽기 어려우므로 코드에서는 `dump` 를 씁니다.
-
-```text
-(머리 줄)
-current = Release
-from[EBOM].to.name = MP-0000002
-from[EBOM].to.name = MP-0000003
-```
-
-머리 줄의 글자 모양과 들여쓰기는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" />
-
-### 값이 여러 개인 select
-
-`dump` 를 쓰면 첫 select 의 값이 전부 나온 뒤 다음 select 의 값이 나옵니다. 값이 번갈아 섞이지 않습니다.
-
-```text
-print bus 1234.5678.9012.3456 select from[EBOM].to.name from[EBOM].to.current dump |;
-MP-0000002|MP-0000003|Release|In Work
-```
-
-OOTB 는 위 결과를 반으로 나눠 이름과 상태를 맞춥니다. 두 select 의 값 수가 같을 때만 맞으므로, 값이 여러 개인 select 는 따로 읽거나 하나만 맨 뒤에 둡니다.
-
-## print bus
-
-객체 하나의 값을 읽습니다. 객체는 id 로도, type name revision 으로도 가리킵니다.
-
-```text
-print bus 1234.5678.9012.3456 select current owner dump |;
-print bus 'MyPart' 'MP-0000001' '1' select id dump;
-```
-
-```text
-Release|userA
-1234.5678.9012.3456
-```
-
-| 쓰는 꼴 | 결과 |
-| --- | --- |
-| <code>select 값1 값2 dump &#124;</code> | <code>값1&#124;값2</code> 한 줄 |
-| `select 값1 값2 dump` | `값1,값2` 한 줄 |
-| `select 값1 값2` (dump 없음) | 머리 줄과 `select식 = 값` 줄들 |
-
-- OOTB 는 거의 다 id 로 가리킵니다 (약 390 곳, type name revision 은 약 30 곳).
-- `print businessobject` 로 길게 써도 됩니다.
-- 객체가 없으면 결과 대신 오류가 나는 것으로 보입니다. <Badge type="danger" text="검증 필요" /> JPO 에서는 MQL 오류가 `FrameworkException` 이 됩니다 ([MqlUtil](/jpo/mql-util)).
-
-## print connection
-
-연결 하나의 값을 읽습니다. 연결은 연결 id 로 가리키거나, 양 끝 객체와 관계 이름으로 가리킵니다.
-
-```text
-print connection 5678.1234.9012.3456 select type from.id to.id attribute[Quantity] dump |;
-print connection bus 1234.5678.9012.3456 to 2345.6789.0123.4567 relationship 'EBOM' select id dump;
-```
-
-결과 모양은 `print bus` 와 같습니다. 연결 id 는 `from[EBOM].id` select 나 `expand bus ... select rel id` 로 얻습니다.
+| 이름으로 찾기 | `temp query bus 'MyPart' 'MP-0000001' * select id current dump;` |
+| 이름 앞부분으로 찾기 | `temp query bus 'MyPart' 'MP-00*' * select id dump;` |
+| 상태로 찾기 | `temp query bus 'MyPart' * * where "current == 'Release'" select id dump;` |
+| 최신 리비전만 찾기 | `temp query bus 'MyPart' * * where "revision == last" select id dump;` |
+| 최근에 고친 순서로 10건 | `temp query bus 'MyPart' * * limit 10 orderby -modified select modified owner dump;` |
+| 여러 타입에서 찾기 | `temp query bus 'MyPart,MyDoc' * * where "owner == 'userA'" select id dump;` |
+| 연결 찾기 | `query connection type 'EBOM' where "attribute[Quantity] > 10" select id from.name to.name dump;` |
 
 ## temp query bus
 
-조건에 맞는 객체를 찾습니다.
+**문법**
 
 ```text
-temp query bus 'MyPart' '*' '*'
+temp query [!expand] bus 타입 이름 리비전
+    [vault 볼트] [owner 사용자]
+    [where "조건"]
+    [limit 개수] [orderby [+ | -]항목]
+    [into set 집합 | onto set 집합]
+    [select 항목 ...] [dump [구분자]] [recordsep 구분자] [tcl | json] [output 파일];
+```
+
+| 절 | 뜻 |
+| --- | --- |
+| `타입 이름 리비전` | 찾을 [패턴](/schema/api/syntax#이름-패턴). `*` 는 아무거나, 쉼표로 여러 개. 셋 다 꼭 적음 |
+| `!expand` | 하위 타입을 빼고 적은 타입만 찾음. 안 쓰면 **하위 타입까지** 찾음 |
+| `vault 볼트` | 저장 구역을 좁힘. 쉼표로 여러 개 |
+| `owner 사용자` | 소유자를 좁힘. `where "owner == 'userA'"` 와 같은 조건 |
+| `where "조건"` | [where 식](/schema/api/where) |
+| `limit 개수` | 그 수만큼만 받음 |
+| `orderby 항목` | 정렬할 [select 항목](/schema/api/select). 앞에 `-` 를 붙이면 큰 것부터. `limit` 과 함께 쓰면 전체를 정렬한 뒤 앞에서부터 자르는 것으로 보임 <Badge type="danger" text="검증 필요" /> |
+| `into set 집합` | 결과를 화면 대신 [집합](/schema/api/set) 에 넣음. `onto` 는 있던 것에 더함 |
+| `select` 부터 끝까지 | [결과를 정하는 절](/schema/api/output) |
+
+- `select` 앞의 절은 순서를 바꿔도 됩니다. OOTB 도 `limit ... where` 와 `where ... limit` 을 섞어 씁니다.
+- **`select` 뒤에는 `limit`, `where`, `orderby` 를 쓰지 않습니다.** `dump` 가 나올 때까지는 모두 읽을 항목 이름으로 봅니다.
+- 결과를 나눠 받는 `size 개수` 도 문법에 있습니다.
+- `temp query businessobject` 로 길게 써도 됩니다.
+
+**예**
+
+```text
+temp query bus 'MyPart' * *
     vault 'eService Production'
-    where "current == 'Release'"
+    where "current == 'Release' && attribute[MyColor] == 'RED'"
     limit 100
-    select id attribute[MyWeight]
+    select id attribute[MyWeight] owner
     dump |;
 ```
 
-| 절 | 하는 일 |
-| --- | --- |
-| `type name revision` | 찾을 패턴. `*` 를 쓸 수 있고, type 은 쉼표로 여러 개 (`'Part,Document'`) |
-| `vault V` | vault 로 좁힘. 쉼표로 여러 개 |
-| `where "식"` | 조건. [where 식](/schema/api/where) |
-| `limit n` | 최대 건수 |
-| `select ...` / `dump` / `recordsep` | 위 공통 절 |
-| `size n` | 결과를 나눠 받는 크기. 공식 문서에만 있고 OOTB 코드는 쓰지 않음 |
+속성에 글자가 들어 있는 것, 아무 데도 쓰이지 않은 것, 정해진 기간에 만든 것을 찾습니다.
 
-- OOTB 에서도 절 순서가 제각각입니다 (`vault ... limit ... where`, `where ... limit ... select ... dump`).
-- 기본으로 자식 type 까지 찾는 것으로 보입니다. <Badge type="danger" text="검증 필요" /> OOTB 는 자식 type 을 빼고 싶을 때 `temp query !expand bus ...` 를 씁니다.
-- 많이 찾을 때는 `where` 만으로 id 를 찾고 값은 나중에 읽는 편이 빠릅니다 ([where 식의 성능](/schema/api/where#성능)).
+```text
+temp query bus 'MyPart' * * where "attribute[MyColor] ~~ '*RED*'" select id dump |;
+temp query bus 'MyPart' * * where "to[EBOM] == FALSE" select id owner dump |;
+temp query bus 'MyPart' * * where "originated >= '12/01/2026' && originated < '01/01/2027'" select id originated dump |;
+```
+
+타입을 모를 때는 `*` 로 찾습니다. 모든 타입을 보므로 이름이나 조건을 꼭 함께 적습니다.
+
+```text
+temp query bus * 'MP-0000001' * select id current policy dump |;
+```
 
 ### 결과
 
-한 줄에 객체 하나이고, **앞 세 칸은 언제나 type, name, revision** 입니다. select 값은 넷째 칸부터 나옵니다.
+한 줄에 객체 하나입니다. **앞 세 칸은 언제나 타입, 이름, 리비전** 이고 select 값은 넷째 칸부터 나옵니다.
+
+```text
+MyPart|MP-0000001|1|1234.5678.9012.3456|1.5|userA
+MyPart|MP-0000002|1|2345.6789.0123.4567|2.0|userB
+```
 
 | 쓰는 꼴 | 한 줄 |
 | --- | --- |
 | <code>select id dump &#124;</code> | <code>MyPart&#124;MP-0000001&#124;1&#124;1234.5678.9012.3456</code> |
 | `select id dump` | `MyPart,MP-0000001,1,1234.5678.9012.3456` |
-| <code>select dump &#124;</code> (항목 없음) | <code>MyPart&#124;MP-0000001&#124;1</code> |
-| select, dump 없음 | `MyPart MP-0000001 1` (공백으로 구분) |
-| <code>select id dump &#124; recordsep ~</code> | 객체 사이가 줄바꿈 대신 `~` |
+| <code>dump &#124;</code> (select 없음) | <code>MyPart&#124;MP-0000001&#124;1</code> |
+| select, dump 둘 다 없음 | `MyPart MP-0000001 1` |
+| `select id` (dump 없음) | `businessobject MyPart MP-0000001 1` 줄 아래에 `id = 1234.5678.9012.3456` 줄 |
 
-- select, dump 를 모두 빼면 공백으로 나뉘므로 type 이름에 공백이 있으면 자르기 어렵습니다.
-- 값이 여러 개인 select 는 같은 줄의 칸을 늘립니다. 그래서 **값이 여러 개일 수 있는 select 는 맨 뒤에 하나만** 둡니다. Dassault 코드 주석에 있는 규칙입니다.
+- 하위 타입의 객체는 첫 칸에 **자기 타입 이름** 이 나옵니다. `'Part'` 로 찾아도 `MyPart` 로 나옵니다.
+- 찾은 것이 없으면 빈 결과입니다. 오류가 아닙니다.
+- 읽을 권한이 없는 객체는 나오지 않습니다. <Badge type="danger" text="검증 필요" />
+- 값이 여러 개인 select 를 쓰면 그 줄의 칸이 늘어납니다. **값이 여러 개일 수 있는 항목은 맨 뒤에 하나만** 둡니다 ([값이 여러 개일 때](/schema/api/output#값이-여러-개일-때)).
+
+### 많이 찾을 때
+
+- 먼저 `limit 10` 을 붙여 맞게 찾는지 보고, [개수](/schema/api/eval#count-true) 를 센 다음 전체를 받습니다.
+- select 는 찾은 객체마다 모두 계산합니다. 연결을 여러 번 따라가는 항목은 꼭 필요할 때만 넣습니다 ([성능](/schema/api/where#성능)).
+- 찾을 수 있는 조건은 타입, 이름, `vault` 처럼 앞쪽 절에 먼저 적습니다. `* * *` 에 `where` 만 붙이면 서버의 모든 객체를 훑습니다.
+- 결과를 파일로 받으려면 끝에 `output 'C:/work/parts.txt'` 를 붙입니다 ([output](/schema/api/output#output)).
+
+### querytrigger
+
+`querytrigger` 를 붙이면 서버에 등록된 `ValidateQuery` 프로그램이 조회 전에 돌아 찾는 조건을 검사하거나 바꿉니다. 프로그램이 없으면 아무 일도 없습니다. 트리거를 꺼 두어도 이 절이 있으면 실행됩니다.
+
+```text
+temp query bus * * * querytrigger vault 'eService Production' limit 10;
+```
+
+## query connection
+
+연결을 찾습니다. 양 끝 객체의 값도 `from.`, `to.` 로 함께 읽습니다.
+
+**문법**
+
+```text
+query connection [type 관계] [vault 볼트]
+    [from 객체id] [to 객체id]
+    [where "조건"] [limit 개수]
+    [select 항목 ...] [dump [구분자]] [recordsep 구분자] [tcl | json];
+```
+
+| 절 | 뜻 |
+| --- | --- |
+| `type 관계` | 관계 이름이나 패턴. `rel`, `relationship` 으로 써도 같음 |
+| `vault 볼트` | **from 쪽 객체** 의 vault 로 좁힘. to 쪽만 그 vault 에 있는 연결은 안 나옴 |
+| `from 객체id`, `to 객체id` | from 쪽, to 쪽이 이 객체인 연결만 |
+| `where "조건"` | 연결의 값으로 거름. `attribute[Quantity] > 10`, `from.current == 'Release'` |
+
+**예**
+
+```text
+query connection type 'EBOM' where "attribute[Quantity] > 10"
+    select id from.name to.name attribute[Quantity] dump |;
+query connection type 'EBOM' from 1234.5678.9012.3456 to 2345.6789.0123.4567 select id dump;
+query connection type 'EBOM' where "from.current == 'Release' && to.current != 'Release'"
+    select from.name to.name to.current dump |;
+```
+
+**결과**
+
+한 줄에 연결 하나이고 **첫 칸은 언제나 관계 이름** 입니다. select 값은 둘째 칸부터 나옵니다.
+
+```text
+EBOM|5678.1234.9012.3456|MP-0000001|MP-0000002|12.0
+```
+
+- 객체 하나에 붙은 연결만 볼 때는 [expand bus](/schema/api/expand) 나 `print bus ... select from[EBOM].id` 를 씁니다. `query connection` 은 그 관계의 연결 전체에서 찾습니다.
+- 두 객체가 이어져 있는지만 볼 때는 [연결이 있는지만 보기](/schema/api/expand#연결이-있는지만-보기) 를 봅니다.
+
+## 저장한 query
+
+찾는 조건에 이름을 붙여 저장해 두고 다시 돌립니다. 저장한 query 는 만든 사용자의 것입니다. 한 번 찾고 말 때는 `temp query` 를 씁니다.
+
+```text
+add query 'MyReleasedParts' bus 'MyPart' * * vault 'eService Production' where "current == 'Release'";
+evaluate query 'MyReleasedParts' limit 50;
+evaluate query 'MyReleasedParts' into set 'MySet';
+list query;
+print query 'MyReleasedParts';
+delete query 'MyReleasedParts';
+```
+
+| 명령 | 하는 일 |
+| --- | --- |
+| `add query 이름 bus 타입 이름 리비전 ...` | 저장. 절은 `temp query` 와 같음 |
+| `evaluate query 이름 [limit 개수]` | 실행. `eval query` 로 줄여 씀 |
+| `evaluate query 이름 over set A into set B` | 집합 A 안에서만 찾아 집합 B 에 넣음 |
+| `modify query 이름 ...`, `copy query 이름 새이름 [overwrite]` | 고치기, 복사 |
+| `list query`, `print query 이름`, `delete query 이름` | 목록, 내용, 지우기 |
+
+- 결과는 `temp query` 처럼 한 줄에 객체 하나입니다.
+- 코드에서는 저장한 query 대신 `temp query` 나 `DomainObject.findObjects` 를 씁니다. 저장한 query 는 만든 사용자에게만 있고 누가 고쳤는지 알기 어렵습니다.
+
+## JPO 에서
 
 ```java
-String out = MqlUtil.mqlCommand(context, "temp query bus $1 $2 $3 where $4 select $5 dump $6",
+String out = MqlUtil.mqlCommand(context,
+        "temp query bus $1 $2 $3 where $4 select $5 dump $6",
         typeName, "*", "*", "current == 'Release'", "id", "|");
 for (String line : out.split("\n")) {
+    if (line.isEmpty()) continue;
     StringList cols = FrameworkUtil.split(line, "|");
     String objectId = cols.get(3);
 }
 ```
 
-## expand bus
+찾은 것이 없으면 `out` 은 빈 글자이고, 나누면 빈 줄 하나가 됩니다. 그래서 빈 줄을 건너뜁니다.
 
-객체에서 연결을 따라 펼칩니다. BOM 이나 분류 트리를 읽을 때 씁니다.
-
-```text
-expand bus 1234.5678.9012.3456
-    from relationship 'EBOM'
-    type 'Part'
-    recurse to 1
-    select bus id current
-    select rel attribute[Quantity]
-    dump |;
-```
-
-| 절 | 하는 일 |
-| --- | --- |
-| `from` / `to` / 없음 | 방향. `from` 은 이 객체가 from 쪽인 연결 (자식 쪽), `to` 는 to 쪽인 연결 (부모 쪽), 없으면 양쪽 |
-| `relationship R` / `rel R` | 따라갈 관계. 여러 개는 `rel 'EBOM,Part Specification'` |
-| `type T` | 반대편 객체의 type |
-| `recurse to n` | n 단계까지 |
-| `recurse to all`, `recurse to end` | 끝까지. 둘의 차이는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" /> |
-| `select bus ...` | 반대편 객체의 값 |
-| `select rel ...` | 연결의 값. `select relationship` 도 씀 |
-| `where "식"` | 바로 앞의 `select bus` 또는 `select rel` 쪽을 거름 <Badge type="danger" text="검증 필요" /> |
-| `terse` | 반대편 type, name, revision 대신 객체 id 한 칸 |
-| `limit n` | 최대 건수 |
-| `dump` / `recordsep` | 위 공통 절 |
-
-- `recurse` 를 빼면 한 단계만 펼치는 것으로 보입니다. <Badge type="danger" text="검증 필요" />
-- 연결만 거르는 따로 된 절은 OOTB 에 없습니다. 연결은 `select rel ... where "..."` 로 거릅니다.
-
-### 결과
-
-한 줄에 연결 하나입니다.
-
-```text
-1|EBOM|to|Part|MP-0000002|1|2345.6789.0123.4567|Release|2
-```
-
-| 칸 | 값 |
-| --- | --- |
-| 1 | 단계. 1 이 바로 연결된 객체 |
-| 2 | 관계 이름 |
-| 3 | 방향 (`to` / `from`) |
-| 4, 5, 6 | 반대편 객체의 type, name, revision. `terse` 면 객체 id 한 칸 |
-| 그 뒤 | `select bus` 값, 그다음 `select rel` 값 |
-
-- `from` 으로 펼친 결과의 셋째 칸이 `to` 인 예가 OOTB 코드 주석에 있습니다. 반대편 객체가 연결의 어느 쪽에 있는지를 나타내는 것으로 보입니다. <Badge type="danger" text="검증 필요" />
-- OOTB 의 예는 모두 `select bus` 를 `select rel` 앞에 씁니다. 순서를 바꾸면 칸 순서도 바뀌는지는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" />
-- `terse` 를 쓰면 `1|EBOM|to|2345.6789.0123.4567|...` 처럼 넷째 칸이 객체 id 입니다.
-
-### 연결이 있는지만 보기
-
-```text
-expand bus 1234.5678.9012.3456 to rel 'EBOM' terse limit 1;
-```
-
-결과가 비어 있지 않으면 그 관계의 부모가 있습니다. OOTB 가 이렇게 씁니다.
-
-## eval expr
-
-결과 줄 대신 계산한 값 하나를 받습니다. 개수만 필요할 때 `temp query` 대신 씁니다.
-
-```text
-eval expr 'count TRUE' on temp query bus 'MyPart' '*' '*' where "current == 'Release'";
-eval expr 'count TRUE' on expand bus 1234.5678.9012.3456 from rel 'EBOM' recurse to all;
-eval expr 'maximum originated' on temp query bus 'MyPart' '*' '*';
-eval expr "current == 'Release'" on bus 1234.5678.9012.3456;
-```
-
-| 대상 | 결과 |
-| --- | --- |
-| `on temp query bus ...` | `count TRUE` 면 개수 숫자 (`42`) |
-| `on expand bus ...` | `count TRUE` 면 펼친 줄 수 <Badge type="danger" text="검증 필요" /> |
-| `on query connection type R where "..."` | 조건에 맞는 연결 수 |
-| `on bus 객체id` | 조건식이면 `TRUE` / `FALSE` |
-| `maximum originated` | 가장 늦은 생성 일시 |
-
-- `eval expr` 와 `evaluate expression` 이 같습니다. `count TRUE`, `count true` 모두 쓰입니다.
-- JPO 에서는 결과를 바로 `Integer.parseInt` 로 바꿉니다.
-
-## list, print (admin 객체)
-
-```text
-list type 'XX*';
-list attribute 'XX*' where "type == 'string'" select name default dump |;
-list role * where "isanorg";
-print type 'MyPart' select attribute derived dump |;
-print policy 'MyPartPolicy' select state dump |;
-```
-
-| 명령 | 받는 절 |
-| --- | --- |
-| `list 종류 [이름패턴]` | `where`, `select`, `dump`, `recordsep`. 이름 패턴은 빼도 되고 쉼표로 여러 개 |
-| `print 종류 이름` | `select`, `dump`. `where` 는 없음 |
-
-- `list` 결과는 한 줄에 admin 객체 하나입니다.
-- `print 종류 이름` 에 select 를 빼면 정의 전체가 사람이 읽는 꼴로 나옵니다. 정의를 옮겨 적을 때 씁니다.
-- 종류별로 읽을 수 있는 값은 [select 표현식의 admin 객체](/schema/api/select#admin-객체) 에 있습니다.
+`DomainObject.findObjects` 가 같은 일을 하고 결과를 `MapList` 로 줍니다 ([객체 조회](/jpo/api/read)). OOTB 는 이쪽을 훨씬 많이 씁니다.

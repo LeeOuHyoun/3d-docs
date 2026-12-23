@@ -80,7 +80,7 @@ print bus 1234.5678.9012.3456 select history.promote dump |;
 print bus 1234.5678.9012.3456 select history dump |;
 ```
 
-첫 줄은 승급 기록만, 둘째 줄은 전부 나옵니다. 기록 한 줄이 어떤 모양인지는 [기록 한 줄의 모양](/jpo/api/util/history#기록-한-줄의-모양) 에 있습니다.
+첫 줄은 승급 기록만, 둘째 줄은 전부 나옵니다. 다른 이벤트 이름과 사용자, 날짜로 고르는 방법은 [이력](/schema/api/history#이벤트로-고르기) 에 있습니다. 기록 한 줄이 어떤 모양인지는 [기록 한 줄의 모양](/jpo/api/util/history#기록-한-줄의-모양) 에 있습니다.
 
 | 알고 싶은 것 | JPO 에서 하는 방법 |
 | --- | --- |
@@ -95,7 +95,7 @@ print bus 1234.5678.9012.3456 select history dump |;
 temp query bus 'XX_MyPart' * * where 'state[Release].actual > "12/01/2026"' select id dump |;
 ```
 
-`actual` 이 그 상태에 들어간 때를 뜻하는지는 아는 객체 하나로 먼저 확인합니다 <Badge type="danger" text="검증 필요" />. 날짜를 적는 모양은 서버 설정을 따릅니다. [where 식](/schema/api/where)
+`actual` 은 그 상태에 들어간 때입니다 ([일정](/schema/api/lifecycle#일정)). 날짜를 적는 모양은 서버 설정을 따릅니다 ([날짜](/schema/api/where#날짜)).
 
 ## 자주 하는 실수
 

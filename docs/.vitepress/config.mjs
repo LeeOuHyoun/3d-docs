@@ -34,12 +34,54 @@ const SERVER_SIDEBAR = [
       {
         text: 'MQL 명령 사양',
         items: [
-          { text: '개요 (하고 싶은 일로 찾기)', link: '/schema/api/' },
-          { text: '조회 (print, temp query, expand)', link: '/schema/api/query' },
+          { text: '개요와 명령 색인', link: '/schema/api/' },
+          { text: '하고 싶은 일로 찾기', link: '/schema/api/recipes' },
+          { text: '문장 쓰는 법', link: '/schema/api/syntax' },
+          { text: '3D MQL 도구가 쓰는 문장', link: '/schema/api/tools' },
+          { text: '내 서버에서 확인하기', link: '/schema/api/check' }
+        ]
+      },
+      {
+        text: 'MQL 사양: 조회',
+        items: [
+          { text: '하나 읽기 (print)', link: '/schema/api/print' },
+          { text: '찾기 (temp query)', link: '/schema/api/query' },
+          { text: '연결 따라 펼치기 (expand)', link: '/schema/api/expand' },
+          { text: '개수, 최댓값 (eval expr)', link: '/schema/api/eval' },
           { text: 'select 표현식', link: '/schema/api/select' },
           { text: 'where 식', link: '/schema/api/where' },
-          { text: '객체, 연결 명령', link: '/schema/api/bus' },
-          { text: '세션, 트랜잭션, 환경', link: '/schema/api/session' }
+          { text: '결과 모양 (dump, tcl, json)', link: '/schema/api/output' },
+          { text: '집합과 정렬 (set)', link: '/schema/api/set' }
+        ]
+      },
+      {
+        text: 'MQL 사양: 데이터 바꾸기',
+        items: [
+          { text: '객체 (bus)', link: '/schema/api/bus' },
+          { text: '연결 (connection)', link: '/schema/api/connection' },
+          { text: '상태와 서명 (promote, approve)', link: '/schema/api/lifecycle' },
+          { text: '소유자, 잠금, 공유 (access)', link: '/schema/api/access' },
+          { text: '파일 (checkin, checkout)', link: '/schema/api/file' },
+          { text: '이력 (history)', link: '/schema/api/history' }
+        ]
+      },
+      {
+        text: 'MQL 사양: 접속과 실행',
+        items: [
+          { text: '접속 계정 (context)', link: '/schema/api/context' },
+          { text: '세션, 트랜잭션, 환경', link: '/schema/api/session' },
+          { text: '파일과 프로그램 실행 (run, exec)', link: '/schema/api/program' },
+          { text: '사람, 역할, 그룹 (person)', link: '/schema/api/person' },
+          { text: '서버 정보와 관리', link: '/schema/api/server' }
+        ]
+      },
+      {
+        text: 'MQL 사양: 관리 객체',
+        items: [
+          { text: '공통 (list, print, add, modify)', link: '/schema/api/admin' },
+          { text: '스키마 (attribute, type, relationship)', link: '/schema/api/admin-schema' },
+          { text: '정책 (policy, rule, trigger)', link: '/schema/api/admin-policy' },
+          { text: '화면 부품 (command, table, form)', link: '/schema/api/admin-ui' }
         ]
       }
     ]

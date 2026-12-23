@@ -34,7 +34,7 @@ add property attribute_MyColor on program eServiceSchemaVariableMapping.tcl to a
 | `date` | 날짜 | `''` | 값 형식은 서버 설정을 따름. 예: `'12/31/9999'` |
 | `timestamp` | 시각 | 생략 | 프로젝트는 1 개 (처리 시각 기록용). `date` 와 저장 정밀도가 어떻게 다른지는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" /> |
 
-`type String` 처럼 대문자로 쓴 파일도 있습니다. 키워드는 대소문자를 가리지 않는 것으로 보입니다. <Badge type="danger" text="검증 필요" />
+`boolean`, `binary` 도 있습니다 ([attribute](/schema/api/admin-schema#attribute)). `type String` 처럼 대문자로 쓴 파일도 있습니다. 키워드는 대소문자를 가리지 않습니다.
 
 ### 절
 
@@ -49,7 +49,7 @@ add property attribute_MyColor on program eServiceSchemaVariableMapping.tcl to a
 | `resetonrevision` | 새 리비전에서는 기본값으로 되돌림 |
 | `nothidden` / `hidden` | 관리 도구에서 숨김 여부 |
 
-range 는 파일에 따라 `range = 'Y'`, `range equal 'Y'` 두 가지로 씁니다. 나중에 고칠 때는 `mod attribute` 에 `add range` / `remove range` 를 씁니다.
+range 는 파일에 따라 `range = 'Y'`, `range equal 'Y'` 두 가지로 씁니다. 범위(`between`), 패턴(`match`) 같은 다른 조건은 [사양서의 attribute](/schema/api/admin-schema#attribute) 에 있습니다. 나중에 고칠 때는 `mod attribute` 에 `add range` / `remove range` 를 씁니다.
 
 ```text
 mod attribute 'MyColor' add range = 'GREEN';
@@ -112,14 +112,14 @@ mod type 'MyPart' add trigger Delete Check emxTriggerManager input 'MyTypeDelete
 
 ```text
 print type 'MyPart' select derived dump;
-print type 'MyPart' select kindof dump |;
+print type 'MyPart' select kindof dump;
 print type 'Part' select derivative dump |;
 ```
 
 | select | 결과 |
 | --- | --- |
 | `derived` | 바로 위 부모 |
-| `kindof` | 자신과 모든 조상 |
+| `kindof` | 맨 위 조상 타입의 이름. `kindof[Part]` 는 `Part` 이거나 그 자식이면 `TRUE` |
 | `derivative` | 모든 자식 type |
 
 객체 조회식에서는 `type.kindof[Part]` 로 "Part 이거나 그 자식인가" 를 씁니다. [MQL 조회](/schema/mql#select-표현식)

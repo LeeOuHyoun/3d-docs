@@ -88,6 +88,7 @@ features:
 | 비슷한 기능이 OOTB 어디에 있는지 찾고 싶다 | [OOTB 지도](/ootb-map/) |
 | 화면 글자를 다국어로 바꾸고 싶다 | [문자열 리소스](/properties/string-resource) |
 | JPO 에서 MQL 을 실행하고 싶다 | [MqlUtil](/jpo/mql-util) |
+| 지금 할 일에 맞는 MQL 문장을 바로 복사하고 싶다 | [하고 싶은 일로 찾기](/schema/api/recipes) |
 | MQL 명령의 절과 결과 모양을 찾고 싶다 | [MQL 명령 사양](/schema/api/) |
 | JPO 에서 로그인 사용자, 날짜 속성, HTML 열을 다루고 싶다 | [자주 쓰는 유틸리티](/jpo/utils) |
 | MQL 에서 JPO 를 한 번 실행하고 싶다 (마이그레이션, 정리) | [MQL 에서 실행](/jpo/#mql-에서-실행-mxmain) |

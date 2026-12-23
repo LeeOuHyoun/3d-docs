@@ -742,8 +742,6 @@ for (matrix.db.File file : bo.getFiles(context, DomainConstants.FORMAT_GENERIC))
 | --- | --- | --- |
 | `bo.checkoutFiles(context, lock, format, files, directory)` | `lock`: `true` 면 꺼내면서 객체를 잠금. 읽기만 하면 `false`. `format`: 포맷 이름. `files`: 내려받을 파일 (`FileList`). 이름만 씀. `directory`: 서버의 폴더. OOTB 는 `context.createWorkspace()` | `void` |
 
-- `lock` 이 `true` 일 때 객체가 잠기는지는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
-
 ### checkoutFile
 
 <Badge type="warning" text="폐기" /> 대신 [checkoutFiles](#checkoutfiles) 를 씁니다.

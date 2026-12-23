@@ -56,7 +56,7 @@ const scan = (file) => {
       section = plain(heading[2])
       anchor = '#' + slug(heading[2])
     }
-    if (BADGE.test(line) && !heading) page.items.push(`- [${section || page.title}](${link}${anchor}) : ${excerpt(line)}`)
+    if (BADGE.test(line) && !heading) page.items.push(`- [${section || page.title}](${link}${anchor}) : ${excerpt(line).replaceAll('](#', `](${link}#`)}`)
   }
   return page
 }
@@ -75,10 +75,12 @@ const sections = TOPICS.flatMap(([folder, name]) => {
 })
 
 const header = [
+  '---\nsearch: false\n---',
   '# 검증 대기 목록',
   `본문에 <Badge type="danger" text="검증 필요" /> 배지가 붙은 추정 사양 ${total} 곳을 모은 목록입니다. 실무에 쓰기 전에 서버에서 확인합니다.`,
   [
     '- 각 줄 앞의 링크는 그 문장이 있는 절로 갑니다.',
+    '- MQL 명령 사양의 추정은 [내 서버에서 확인하기](/schema/api/check) 의 파일 하나로 한 번에 확인합니다.',
     '- 확인했으면 원래 페이지에서 배지를 지우고 문장을 단정형으로 고칩니다. 다르게 동작하면 내용을 고칩니다.',
     '- 이 페이지는 `npm run docs:verify-list` 로 다시 만듭니다. 직접 고치지 않습니다.'
   ].join('\n')

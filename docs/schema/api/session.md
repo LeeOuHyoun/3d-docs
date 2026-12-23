@@ -1,47 +1,56 @@
 # 세션, 트랜잭션, 환경 <Badge type="info" text="원본 분석" />
 
-명령 하나가 아니라 MQL 세션 전체에 걸리는 명령입니다. 누구로 실행할지, 여러 명령을 한 묶음으로 확정할지, 트리거를 끌지, 프로그램끼리 값을 어떻게 주고받을지를 정합니다. 트랜잭션, 트리거 끄기, 환경 변수는 공식 문서로 확인한 내용입니다.
+명령 하나가 아니라 그 뒤의 명령 전체에 걸리는 것들입니다. 여러 명령을 한 묶음으로 확정할지, 트리거와 이력을 끌지, 프로그램끼리 값을 어떻게 주고받을지를 정합니다.
 
-## 명령 한눈에
-
-| 명령 | 하는 일 |
+| 찾는 것 | 쪽 |
 | --- | --- |
-| `set context user U` | 이 세션의 사용자 정하기 |
-| `push context user U`, `pop context` | 잠깐 다른 사용자로 바꿨다가 되돌리기 |
-| `print context` | 지금 사용자 보기 |
-| `start transaction`, `commit transaction`, `abort transaction` | 여러 명령을 한 묶음으로 확정하거나 되돌리기 |
-| `trigger off`, `trigger on` | 트리거 끄기, 켜기 |
-| `history off`, `history on` | 이력 남기기 끄기, 켜기 |
-| `set env`, `get env`, `unset env` | 프로그램끼리 값 주고받기 |
-| `run 파일` | MQL 명령 파일 실행 |
-| `execute program` | JPO, 프로그램 실행 |
-| `escape 명령`, `set escape on` | 따옴표 안의 `\` 표기 읽기 |
+| 누구로 실행할지 (`set context`, `push context`) | [접속한 사용자](/schema/api/context) |
+| 파일 실행, JPO 실행, 기록 남기기 (`run`, `execute program`, `trace`) | [파일과 프로그램 실행](/schema/api/program) |
+| JPO 에서 MQL 부르기 (`$1`) | [JPO 에서 부르기](/schema/api/program#jpo-에서-부르기) |
+| 따옴표 안의 `\` | [escape](/schema/api/syntax#escape) |
 
-## context
+## 한눈에
 
-```text
-set context user 'userA' password '********';
-set context user 'userA' role 'ctx::VPLMProjectLeader.MyCompany.MyProject';
-print context;
-push context user 'userB';
-pop context;
-```
-
-| 형태 | 하는 일 |
+| 하고 싶은 일 | 문장 |
 | --- | --- |
-| `set context user U` | 이 세션의 사용자를 U 로. `password P`, `role R` 을 이어 씀 |
-| `role 'ctx::역할.조직.협업공간'` | 보안 컨텍스트. 이 역할로 권한을 따짐 |
-| `print context` | 지금 사용자와 vault 를 한 줄로 보여 줌 (`context vault ADMINISTRATION person guest`) |
-| `push context user U` | 지금 사용자를 쌓아 두고 U 로 바꿈. `password P` 를 이어 씀 |
-| `pop context` | 쌓아 둔 사용자로 되돌림 |
-
-- `push context` 는 반드시 `pop context` 로 되돌립니다. JPO 에서는 `ContextUtil.pushContext` 를 `try`, `finally` 로 짝지어 씁니다 ([슈퍼유저로 바꾸기](/jpo/transaction-context#슈퍼유저로-바꾸기-pushcontext)).
-- 비밀번호는 파일에 남기지 않습니다. 이관 파일의 꼴은 [데이터 이관](/schema/conventions#데이터-이관-98-migration) 에 있습니다.
-- 공식 문서의 예제는 `set context user creator;` 로 시작합니다.
+| 여러 명령을 모두 되거나 모두 안 되게 | `start transaction update;` ... `commit transaction;` |
+| 해 보고 되돌리기 | `start transaction update;` ... `abort transaction;` |
+| 지금 트랜잭션이 열려 있나 | `print transaction;` |
+| 중간까지만 되돌리기 | `set transaction savepoint 'step1';` ... `abort transaction 'step1';` |
+| 트리거 없이 고치기 | `trigger off;` ... `trigger on;` |
+| 이력 없이 고치기 | `history off;` ... `history on;` |
+| 환경 변수 넣고 읽기 | `set env global XX_SKIP_CHECK 'true';` `get env global XX_SKIP_CHECK;` |
+| 환경 변수 모두 보기 | `list env global;` |
 
 ## 트랜잭션
 
-따로 열지 않으면 **명령 하나가 트랜잭션 하나** 입니다. 명령이 성공하면 바로 확정되어 되돌릴 수 없고, 실패하면 그 명령만 반영되지 않습니다. 여러 명령을 모두 되거나 모두 안 되게 하려면 트랜잭션으로 묶습니다.
+따로 열지 않으면 **명령 하나가 트랜잭션 하나** 입니다. 성공하면 바로 확정되어 되돌릴 수 없고, 실패하면 그 명령만 반영되지 않습니다. 여러 명령을 모두 되거나 모두 안 되게 하려면 트랜잭션으로 묶습니다.
+
+**문법**
+
+```text
+start transaction [read | update];
+commit transaction;
+abort transaction [지점];
+set transaction savepoint 지점;
+set transaction wait | nowait;
+print transaction;
+```
+
+| 문장 | 하는 일 |
+| --- | --- |
+| `start transaction update` | 읽고 쓰는 트랜잭션 시작. `update` 를 빼도 같음 |
+| `start transaction read` | 읽기만 하는 트랜잭션 시작 |
+| `commit transaction` | 확정. 그 사이 명령에 오류가 하나라도 있었으면 **아무것도 확정하지 않고** 시작 전으로 되돌림 |
+| `abort transaction` | 모두 되돌림 |
+| `set transaction savepoint S` | 되돌아갈 지점 표시. 같은 이름으로 다시 쓰면 지점이 지금으로 옮겨짐 |
+| `abort transaction S` | 그 지점까지만 되돌림. 트랜잭션은 열린 채로 남음 |
+| `set transaction nowait` | 다른 사람이 잡고 있는 객체를 만나면 기다리지 않고 오류. 기본은 `wait` |
+| `print transaction` | 지금 상태 |
+
+**예**
+
+객체를 만들고 파일을 넣는 일을 한 묶음으로 합니다. 파일 넣기가 실패하면 객체도 만들어지지 않습니다.
 
 ```text
 start transaction update;
@@ -50,142 +59,175 @@ checkin bus 'MyPart' 'MP-0000001' '1' format 'generic' 'C:/work/a.txt';
 commit transaction;
 ```
 
-| 명령 | 하는 일 |
-| --- | --- |
-| `start transaction` | 트랜잭션 시작. 읽기와 쓰기 모두. 공식 예제는 `start transaction update` |
-| `start transaction read` | 읽기만 하는 트랜잭션 |
-| `commit transaction` | 확정. 그 사이 명령에 오류가 하나라도 있었으면 **아무것도 확정하지 않고** 시작 전으로 되돌림 |
-| `abort transaction` | 모두 되돌림 |
-| `set transaction savepoint NAME` | 되돌아갈 지점 표시. 같은 이름으로 다시 쓰면 지점이 지금으로 옮겨짐 |
-| `abort transaction NAME` | 그 지점까지만 되돌림. 트랜잭션은 열린 채로 남아 commit 해야 앞부분이 확정됨 |
-| `set transaction nowait` | 다른 사람이 쓰는 객체를 만나면 기다리지 않고 오류. 기본은 기다림 (`wait`) |
-| `print transaction` | 지금 트랜잭션 상태 |
+**시험해 보기.** 고치는 문장을 처음 써 볼 때 가장 안전한 방법입니다. 결과를 보고 되돌립니다.
 
-- 트랜잭션 안에서 건드린 것은 끝날 때까지 잠깁니다. 오래 열어 두면 다른 사용자가 잠금 시간 초과를 겪습니다. 오류가 났거나 commit 을 기다리는 트랜잭션은 바로 끝냅니다.
-- commit 이나 abort 없이 MQL 을 끝내면 트랜잭션 안의 변경은 모두 사라집니다.
-- 이미 중단된 트랜잭션에서 `set transaction savepoint` 는 실패하고 `Warning: #1500023: Transaction aborted` 를 돌려줍니다. 이 경고를 보지 않고 넘어가면 뒤의 `abort transaction NAME` 이 생각보다 앞 상태로 되돌릴 수 있습니다.
-- 스키마를 바꾸는 명령 (`add type`, `mod policy` ...) 은 객체를 만들거나 고치는 명령과 같은 트랜잭션에 넣지 않습니다. 바꾼 스키마가 트랜잭션이 끝나야 제대로 반영됩니다.
-- 공식 문서는 묶은 명령이 따로 실행할 때보다 빨리 처리된다고 설명합니다.
-- 이관 파일처럼 트랜잭션 없이 실행하면 중간 한 줄이 실패해도 앞 줄은 이미 반영되어 있습니다.
-- JPO 에서는 `ContextUtil.startTransaction` 을 씁니다. 화면에서 부른 JPO 는 이미 트랜잭션 안에 있을 수 있습니다 ([트랜잭션](/jpo/transaction-context#트랜잭션)).
+```text
+start transaction update;
+mod bus 'MyPart' 'MP-0000001' '1' MyColor 'BLUE';
+print bus 'MyPart' 'MP-0000001' '1' select attribute[MyColor] current dump |;
+abort transaction;
+```
+
+트리거가 보낸 메일이나 다른 시스템으로 보낸 요청처럼 데이터베이스 밖에서 일어난 일은 되돌아오지 않습니다.
+
+**중간까지만 되돌리기.** 색은 바꾸고, 무게를 바꾸다 잘못되면 무게만 되돌립니다. 되돌린 뒤에도 `commit` 을 해야 앞부분이 확정됩니다.
+
+```text
+start transaction update;
+mod bus 'MyPart' 'MP-0000001' '1' MyColor 'BLUE';
+set transaction savepoint 'step1';
+mod bus 'MyPart' 'MP-0000001' '1' MyWeight '12.5';
+abort transaction 'step1';
+commit transaction;
+```
+
+**지금 상태 보기**
+
+```text
+print transaction;
+```
+
+| 결과에 있는 글자 | 뜻 |
+| --- | --- |
+| `inactive` | 열린 트랜잭션이 없음 |
+| `transaction active` | 열려 있음. 뒤에 읽기용인지 `update` 인지 나옴 |
+| `aborting` | 열려 있지만 이미 오류가 나서 확정할 수 없음. `abort transaction` 만 할 수 있음 |
+
+한 줄 전체가 어떤 모양인지는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" /> 코드에서 비교할 때는 `inactive` 가 `active` 를 품고 있으니 `transaction active` 로 시작하는지를 봅니다.
+
+**열어 둔 채 두면**
+
+- 트랜잭션 안에서 건드린 객체는 끝날 때까지 잠깁니다. 다른 사용자는 저장할 때 멈춰 있다가 잠금 시간 초과 오류를 겪습니다. MQL 창에서 `start transaction` 을 치고 자리를 비우지 않습니다.
+- `commit` 이나 `abort` 없이 MQL 창을 닫으면 그 안의 변경은 모두 사라집니다.
+- 이미 열린 트랜잭션이 있으면 `start transaction` 은 실패합니다. <Badge type="danger" text="검증 필요" /> `print transaction;` 으로 보고, 필요 없는 것이면 `abort transaction;` 을 합니다.
+
+**실수**
+
+- **오류를 못 보고 commit 합니다.** 중간 명령이 실패했으면 `commit transaction` 은 전부 되돌립니다. commit 뒤에 `print bus` 로 정말 바뀌었는지 봅니다.
+- **중단된 트랜잭션에 savepoint 를 찍습니다.** 이미 오류가 난 뒤의 `set transaction savepoint` 는 `Warning: #1500023: Transaction aborted` 를 내고 찍히지 않습니다. 모르고 넘어가면 다음 `abort transaction S` 가 생각보다 앞 지점으로 되돌립니다.
+- **스키마와 데이터를 한 트랜잭션에 섞습니다.** `add type`, `mod policy` 로 바꾼 스키마와 사람의 역할은 트랜잭션이 끝나야 제대로 보입니다. 스키마를 먼저 확정하고 데이터를 바꿉니다.
+- **이관 파일에 트랜잭션이 없습니다.** 중간 한 줄이 실패해도 앞 줄은 이미 반영되어 있습니다. 반대로 수만 건을 트랜잭션 하나로 묶으면 오래 잠깁니다. 수백 건씩 나눠 묶습니다. 묶으면 하나씩 할 때보다 빠르기도 합니다.
+
+JPO 에서는 `ContextUtil.startTransaction` 을 씁니다. 화면에서 부른 JPO 는 이미 트랜잭션 안에 있을 수 있습니다 ([트랜잭션](/jpo/transaction-context#트랜잭션)).
 
 ## 트리거, 히스토리 끄기
 
+객체를 고칠 때 함께 도는 [트리거](/schema/api/admin-policy#trigger) 와 자동으로 남는 이력을 잠깐 끕니다. 이관이나 데이터 정리에서 씁니다.
+
+**문법**
+
+```text
+trigger off | on;
+history off | on;
+```
+
+| 문장 | 하는 일 |
+| --- | --- |
+| `trigger off`, `trigger on` | 이 세션의 트리거를 모두 끄기, 켜기 |
+| `trigger` | 켜짐과 꺼짐을 뒤바꿈. 지금 상태를 모르면 반대로 되므로 쓰지 않음 |
+| `history off`, `history on` | 이 세션에서 이력 남기기 끄기, 켜기 ([이력 끄기](/schema/api/history#이력-끄기)) |
+
+**예**
+
 ```text
 trigger off;
+history off;
 mod bus 1234.5678.9012.3456 MyColor 'BLUE';
+history on;
 trigger on;
 ```
 
-| 명령 | 하는 일 |
-| --- | --- |
-| `trigger off`, `trigger on` | 이 세션의 트리거를 모두 끄기, 켜기 |
-| `trigger` | 켜짐과 꺼짐을 뒤바꿈 |
-| `history off`, `history on` | 이력 남기기 끄기, 켜기 |
+- `trigger off` 는 **시스템 관리자** 만 쓸 수 있습니다. `history off` 도 그런지는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" />
+- **내 세션에만** 적용됩니다. 동시에 접속한 다른 사용자는 영향을 받지 않고, 새 세션은 트리거가 켜진 채로 시작합니다.
 
-- `trigger off` 는 **시스템 관리자** 만 쓸 수 있습니다.
-- 그 세션에만 적용됩니다. 동시에 접속한 다른 사용자 세션은 영향을 받지 않고, 새 세션은 트리거가 켜진 채로 시작합니다.
-- `trigger` 만 쓰면 지금 상태에 따라 반대로 되므로 `off`, `on` 을 적어 씁니다.
-- 끈 동안 바꾼 데이터에는 트리거가 하던 검사, 값 채우기, 알림이 없습니다. 꼭 필요한 명령만 감쌉니다.
-- OOTB 는 `trigger off`, `history off` 뒤에 `try`, `finally` 로 반드시 다시 켭니다 ([트리거, 히스토리 끄기](/jpo/mql-util#트리거-히스토리-끄기)).
-- JPO 에서 명령 하나만 트리거 없이 실행하려면 `MqlUtil.mqlCommand` 의 `triggerOff` 인자를 씁니다 ([트리거, 히스토리 없이 실행하기](/jpo/api/util/mql#트리거-히스토리-없이-실행하기)).
+**꺼도 도는 것**
+
+| 도는 것 | 까닭 |
+| --- | --- |
+| `querytrigger` 를 붙인 조회의 `ValidateQuery` 프로그램 | 문장이 직접 시킨 것이라 `trigger off` 와 상관없음 |
+| 트랜잭션 트리거에 넘어가는 변경 기록 | `history off` 여도 트랜잭션이 끝날 때 따로 모은 기록을 받음 |
+
+**실수**
+
+- **끈 동안 바꾼 데이터에는 검사, 값 채우기, 알림이 없습니다.** 트리거가 맞춰 주던 값도 비어 있습니다. 꼭 필요한 명령만 감쌉니다.
+- **다시 켜는 것을 잊습니다.** 중간에 오류가 나도 켜지도록 JPO 에서는 `try`, `finally` 로 짝을 맞춥니다 ([트리거, 히스토리 끄기](/jpo/mql-util#트리거-히스토리-끄기)).
+- **이력까지 꺼서 누가 바꿨는지 모릅니다.** 이력을 끄고 고쳤으면 [`modify bus ... add history`](/schema/api/history#이력-남기기) 로 한 줄을 직접 남깁니다.
+
+JPO 에서 명령 하나만 트리거 없이 실행하려면 `MqlUtil.mqlCommand` 의 `triggerOff` 인자를 씁니다 ([트리거, 히스토리 없이 실행하기](/jpo/api/util/mql#트리거-히스토리-없이-실행하기)).
 
 ## 환경 변수
 
-프로그램, 트리거, MQL 이 문자열 값을 주고받는 곳입니다 (RPE). 트리거 매크로 (`OBJECTID`, `EVENT` ...) 도 여기에 들어 있습니다.
+프로그램, 트리거, MQL 이 글자 값을 주고받는 곳입니다 (RPE). 트리거가 받는 `OBJECTID`, `EVENT` 같은 값도 여기에 들어 있습니다. 운영체제의 환경 변수가 아닙니다.
+
+**문법**
 
 ```text
-set env XX_SKIP_CHECK 'true';
-get env XX_SKIP_CHECK;
-exists env XX_SKIP_CHECK;
-unset env XX_SKIP_CHECK;
+set env [global] 이름 값;
+get env [global] 이름;
+exists env [global] 이름;
+unset env [global] 이름;
+list env [global];
+listnames env [global];
+clear env [global];
 ```
 
-| 명령 | 하는 일 |
+| 문장 | 하는 일 |
 | --- | --- |
-| `set env [global] 이름 값` | 넣기. 이미 있으면 덮어씀 |
-| `get env [global] 이름` | 값 읽기 |
-| `unset env [global] 이름` | 지우기 |
-| `exists env [global] 이름` | 있으면 `1`, 없으면 `0` |
-| `list env [global]` | `이름=값` 목록 |
-| `listnames env [global]` | 이름만 |
-| `clear env` | 모두 지우기. 시스템 관리자만 |
+| `set env` | 넣기. 이미 있으면 덮어씀 |
+| `get env` | 값 읽기 |
+| `exists env` | 있으면 `1`, 없으면 `0` |
+| `unset env` | 지우기 |
+| `list env` | `이름=값` 목록 |
+| `listnames env` | 이름만 |
+| `clear env` | 모두 지우기. 시스템 관리자만. 다른 프로그램이 넣은 값까지 사라지므로 쓰지 않음 |
 
-- 변수가 있는 곳은 둘입니다. `global` 을 빼면 local 입니다.
+**local 과 global.** `global` 을 빼면 local 입니다.
 
 | 공간 | 남아 있는 동안 |
 | --- | --- |
-| local | 요청 하나가 끝날 때까지. 안에서 부른 프로그램과 트리거가 모두 볼 수 있고, 요청이 끝나면 서버가 지움 |
+| local | 요청 하나가 끝날 때까지. 그 안에서 부른 프로그램과 트리거가 모두 볼 수 있음 |
 | global | `unset` 할 때까지. 세션이 끝나면 사라짐 |
 
-- 읽을 때는 local 을 먼저 찾고 없으면 global 을 찾습니다. `global` 을 붙이면 global 만 봅니다.
-- MQL 창의 프롬프트에서 넣은 변수는 `global` 을 빼도 global 에 들어갑니다. 프롬프트로 돌아오면 local 이 비워지기 때문입니다.
-- 이름과 값은 대소문자를 가리고, 공백이 있으면 따옴표로 묶습니다. 값은 문자열뿐입니다.
-- 문자열을 돌려주는 JPO 메서드를 실행하면 JPO 이름과 같은 이름의 변수에 그 값이 들어갑니다. `int` 를 돌려주는 메서드는 만들지 않습니다.
-- 같은 이름이면 덮어씁니다. 다른 트리거가 끼어들어 바꿀 수 있으므로 필요한 값은 프로그램 첫머리에서 읽어 둡니다.
-- JPO 에서는 `PropertyUtil.getRPEValue`, `setRPEValue` 를 씁니다 ([환경 변수 읽고 쓰기](/jpo/api/util/mql#환경-변수-읽고-쓰기)).
+- 읽을 때는 local 을 먼저 찾고, 없으면 global 을 찾습니다. `global` 을 붙이면 global 만 봅니다.
+- MQL 창에서 바로 넣은 값은 `global` 을 빼도 global 에 들어갑니다. 명령이 끝날 때마다 local 이 비워지기 때문입니다.
 
-## 파일 실행, 기록
+**예**
+
+내 트리거가 이 값을 보고 검사를 건너뛰게 만들어 두었을 때, 값을 넣고 작업한 뒤 지웁니다.
 
 ```text
-verbose on;
-trace type mql filename 'C:/work/mig_1.log';
-run 'C:/work/mig_1.mql';
-trace off;
+set env global XX_SKIP_CHECK 'true';
+mod bus 'MyPart' 'MP-0000001' '1' MyColor 'BLUE';
+unset env global XX_SKIP_CHECK;
 ```
-
-| 명령 | 하는 일 |
-| --- | --- |
-| `run 파일` | 파일의 MQL 명령을 차례로 실행 |
-| `verbose on` (`verb on`) | 실행하는 동안 메시지를 더 보여 주는 것으로 보임 <Badge type="danger" text="검증 필요" /> |
-| `trace type mql filename 파일` ... `trace off` | 그 사이 실행한 MQL 을 파일에 남기는 것으로 보임 <Badge type="danger" text="검증 필요" /> |
-
-- 파일 안의 명령은 한 줄씩 따로 확정됩니다. 묶으려면 파일 안에 [트랜잭션](#트랜잭션) 을 씁니다.
-- 중간의 명령이 실패했을 때 다음 줄로 넘어가는지 멈추는지는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" />
-- 프로젝트의 이관 파일은 파일 첫머리에 `verb on`, `set context`, `trace` 를 두는 꼴입니다 ([데이터 이관](/schema/conventions#데이터-이관-98-migration)).
-
-## 프로그램 실행
 
 ```text
-execute program 'XX_MyMigration' 'C:/work/oids/';
-execute program 'XX_MyMigration' -method 'fixColor' 'C:/work/oids/' 'RED';
-compile program 'XX_MyMigration' force update;
+exists env global XX_SKIP_CHECK;
+list env global;
 ```
 
-| 형태 | 하는 일 |
-| --- | --- |
-| `execute program 이름 인자...` | JPO 의 `mxMain` 실행. 인자는 공백으로 나뉘어 `args` 로 들어감 |
-| `execute program 이름 -method 메서드 인자...` | 그 메서드 실행 |
-| `-construct 값` | JPO 생성자에 넘길 값. `program[...]` select 에서 `-construct ${OBJECTID}` 로 씀 <Badge type="danger" text="검증 필요" /> |
-| `insert program 파일`, `compile program 이름 force update` | JPO 소스를 넣고 컴파일 ([배포](/deploy/#jpo)) |
-
-- `exec program` 으로 줄여 써도 됩니다.
-- JPO 쪽 메서드 모양과 인자는 [MQL 에서 실행 (mxMain)](/jpo/#mql-에서-실행-mxmain) 에 있습니다.
-
-## JPO 에서 부르기
-
-```java
-String current = MqlUtil.mqlCommand(context, "print bus $1 select $2 dump", objectId, "current");
-MqlUtil.mqlCommand(context, "mod bus $1 $2 $3", objectId, attrName, value);
+```text
+0
+APPLICATION=MyApp
+XX_COLOR=RED
 ```
 
-명령 안의 `$1`, `$2` ... 자리에 뒤의 값이 차례로 들어갑니다. 공식 Javadoc 이 정한 규칙은 이렇습니다.
+첫 줄은 `exists` 의 결과, 나머지는 `list` 의 결과입니다.
 
-- 값은 명령과 따로 넘어가므로 명령으로 해석되지 않습니다. 값을 명령 문자열에 이어 붙이면 값에 넣은 `;` 와 다른 명령이 실행될 수 있습니다 (MQL 인젝션).
-- 공백이 있는 값도 따옴표 없이 넘깁니다.
-- 한 번에 명령 하나만 실행합니다. `;` 로 이은 여러 명령은 거부됩니다.
-- 키워드가 아닌 글자 (이름, 값) 는 모두 `$` 로 넘겨야 하고, `print vault X` 처럼 적으면 실패한다고 적혀 있습니다. 하지만 OOTB 에도 `unsign bus $1 signature ToApproved` 처럼 값을 바로 적은 호출이 있어 실제로 막히는지는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" />
-- `$` 없이 명령 문자열만 넘기는 옛 형태는 서버 설정 `MX_ALLOW_MULTIPLE_MQL_COMMAND_EXECUTION` 이 `TRUE` 일 때만 여러 명령을 받습니다. 기본은 `FALSE` 입니다.
+**프로그램이 넣는 변수**
 
-결과와 오류를 다루는 법 (끝 글자 자르기, `FrameworkException`) 은 [MqlUtil](/jpo/mql-util), [MQL 명령 실행하기](/jpo/api/util/mql#mql-명령-실행하기) 에 있습니다.
-
-## escape, quote
-
-| 형태 | 하는 일 |
+| 이름 | 값 |
 | --- | --- |
-| `escape 명령` | 그 명령 하나의 따옴표 안에서 `\'`, `\\` 를 글자 `'`, `\` 로 읽는 것으로 보임 <Badge type="danger" text="검증 필요" /> |
-| `set escape on`, `set escape off` | 위를 세션 전체에 켜고 끔 <Badge type="danger" text="검증 필요" /> |
-| `quote on`, `quote off` | 결과 값을 따옴표로 감쌀지 정함. 공식 문서는 `get env` 같은 환경 변수 명령의 출력도 이 설정을 따른다고 설명함 |
+| `0` | 실행한 프로그램 이름 |
+| `1`, `2` ... | 프로그램에 넘긴 인자 (MQL, Tcl 프로그램) |
+| JPO 이름 | 글자를 돌려주는 메서드를 실행하면 그 결과. `int` 를 돌려주면 만들지 않음 |
+| `OBJECTID`, `EVENT` ... | 트리거가 도는 동안의 객체와 이벤트 |
 
-- OOTB 는 사용자가 입력한 값을 이어 붙여 만든 명령 앞에 `escape` 를 붙입니다 (`escape temp query bus ...`, `escape modify person $1 password $2`). `set escape on` 으로 켠 곳은 끝나면 `set escape off` 로 끕니다.
-- where 식 앞에 붙이는 `escape` 는 [where 식의 JPO 에서 값 넣기](/schema/api/where#jpo-에서-값-넣기) 에 있습니다. 새 코드는 값을 `$` 인자로 넘기는 쪽을 먼저 씁니다.
+**실수**
+
+- **이름의 대소문자가 다릅니다.** `xx_skip` 과 `XX_SKIP` 은 다른 변수입니다. global 은 모두 대문자로 적는 관례가 있습니다.
+- **global 을 지우지 않습니다.** 세션이 끝날 때까지 남아 다음 작업의 트리거까지 건너뜁니다. 쓴 곳에서 바로 `unset` 합니다.
+- **다른 프로그램이 덮어씁니다.** 같은 이름을 쓰는 트리거가 끼어들 수 있으므로, 필요한 값은 프로그램 첫머리에서 읽어 둡니다. 이름 앞에 회사 약자를 붙입니다.
+- **값에 따옴표가 붙어 나옵니다.** `quote on` 상태입니다. `quote off;` 로 끕니다.
+
+JPO 에서는 `PropertyUtil.getRPEValue`, `setRPEValue` 를 씁니다 ([환경 변수 읽고 쓰기](/jpo/api/util/mql#환경-변수-읽고-쓰기)).

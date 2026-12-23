@@ -105,7 +105,7 @@ String stateActive = PropertyUtil.getSchemaProperty(context, "policy", policyNam
 - 프로젝트 코드는 상수 클래스 한 곳에 `getSchemaProperty` 결과를 모아 두고 씁니다.
 
 ::: warning 등록을 빠뜨리면
-`getSchemaProperty` 는 `eServiceSchemaVariableMapping.tcl` 에 붙은 property 를 보고 실제 이름을 찾는 것으로 보입니다 <Badge type="danger" text="검증 필요" /> (템플릿의 심볼릭 이름과 코드의 인자가 같은 형식). 등록이 없으면 코드가 실제 이름을 얻지 못하므로, 새 스키마를 만들면 `add property ... on program eServiceSchemaVariableMapping.tcl` 를 꼭 함께 실행합니다. 프로젝트의 모든 템플릿(`*_Sample.mql`)이 이 줄로 끝납니다.
+`getSchemaProperty` 는 `eServiceSchemaVariableMapping.tcl` 에 붙은 property 를 보고 실제 이름을 찾습니다 ([실제 이름으로 바꾸기](/jpo/api/util/schema#실제-이름으로-바꾸기)). 등록이 없으면 코드가 실제 이름을 얻지 못하므로, 새 스키마를 만들면 `add property ... on program eServiceSchemaVariableMapping.tcl` 를 꼭 함께 실행합니다. 프로젝트의 모든 템플릿(`*_Sample.mql`)이 이 줄로 끝납니다.
 :::
 
 ## 화면에 보이는 이름
@@ -131,5 +131,6 @@ String stateActive = PropertyUtil.getSchemaProperty(context, "policy", policyNam
 | [Attribute, Type, Relationship, Role](/schema/admin) | 각 객체를 만드는 MQL 과 절(clause) |
 | [Policy (상태와 권한)](/schema/policy) | state, 리비전, 권한 문법, rule, trigger |
 | [MQL 문법과 조회](/schema/mql) | 명령 형식, print / list / temp query / expand, 데이터 명령 |
-| [MQL 명령 사양](/schema/api/) | 조회, select, where, 객체와 연결, 세션 명령의 형태와 결과 모양 |
+| [MQL 명령 사양](/schema/api/) | 명령마다 문법, 절, 예, 결과 모양, 자주 하는 실수. 조회, 데이터 바꾸기, 접속과 실행, 관리 객체 |
+| [하고 싶은 일로 찾기](/schema/api/recipes) | "지금 접속한 계정 보기", "개수 세기" 처럼 할 일로 찾아 바로 복사하는 문장 모음 |
 | [mql 폴더 작성 규칙](/schema/conventions) | 폴더 구조, 헤더 템플릿, OOTB 수정 규칙, 운영 반영 |

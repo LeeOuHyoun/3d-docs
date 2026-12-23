@@ -159,6 +159,8 @@ mod policy 'MyPartPolicy' state 'In Work'
 | `context owner` | 로그인한 사용자가 객체의 owner 일 때 |
 | `filter "식"` | 식이 참일 때. 객체의 select 값을 쓸 수 있음 |
 
+예약(`reserve`), 공개 정도(`maturity`), `localfilter` 같은 나머지 조건은 [사양서의 권한](/schema/api/admin-policy#권한) 에 있습니다.
+
 `filter` 에서 자주 쓰는 식입니다.
 
 | 식 | 뜻 |
@@ -279,7 +281,7 @@ mod policy 'MyPartPolicy' state 'In Work'
 | --- | --- |
 | `Check` | 이벤트 전. 실패하면 이벤트를 막음 |
 | `Action` | 이벤트 후 |
-| `Override` | 이벤트의 기본 동작 대신 실행되는 것으로 보입니다 <Badge type="danger" text="검증 필요" /> (예: type 의 `Delete override`) |
+| `Override` | `Check` 다음, 기본 동작 앞. 0 이 아닌 값으로 끝나면 기본 동작을 건너뜀 (예: type 의 `Delete override`). [trigger](/schema/api/admin-policy#trigger) |
 
 이벤트는 `promote`, `demote`, `approve`, `reject` 등이 있습니다. type 에도 같은 방식으로 `Create`, `Delete`, `ModifyAttribute` 등의 trigger 를 붙입니다 (`mod type ... add trigger ...`).
 
@@ -324,7 +326,7 @@ print bus 'MyPart' 'MP-0000001' '1' select current current.access dump |;
 | --- | --- |
 | `signature` | state 승인 서명 (approve / reject / ignore) |
 | `notify`, `route` | state 진입 시 알림, 소유권 이전 |
-| `block`, `unblock` | state 숨기기 |
+| `block`, `unblock` | 갈 수 있는 state 를 막고 엶 <Badge type="danger" text="검증 필요" /> |
 | `action`, `check` (state 절) | 예전 방식. trigger 로 대체 |
 | `minorsequence`, `majorsequence` | 리비전을 두 단계로 나눌 때 |
 | `published` (state 절) | OOTB policy 를 `print policy` 한 결과(Classification, Product 수정 파일의 주석)에 `published false` 로만 나옴. 프로젝트 policy 에는 없음 |

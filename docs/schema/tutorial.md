@@ -274,7 +274,7 @@ connect bus 'XX_TutPart' 'TP-0002' '1'
 print bus 'XX_TutPart' 'TP-0001' '1' select from[XX_RelTutPartToItem].to.name dump |;
 ```
 
-**자주 하는 실수**: 방향을 거꾸로 적는 것입니다. 문서는 to 쪽에만 올 수 있으므로 문서에서 시작할 때는 `to` 대신 `from` 을 씁니다. [connect, disconnect](/schema/api/bus#connect-disconnect)
+**자주 하는 실수**: 방향을 거꾸로 적는 것입니다. 문서는 to 쪽에만 올 수 있으므로 문서에서 시작할 때는 `to` 대신 `from` 을 씁니다. [방향](/schema/api/connection#방향)
 
 ## 8. 조회하기
 
@@ -315,7 +315,7 @@ expand bus 'XX_TutPart' 'TP-0001' '1'
 2|XX_RelTutPartToItem|to|XX_TutDoc|TD-0001|1|In Work|1
 ```
 
-칸은 단계, 관계, 방향, type, name, revision, `select bus` 값, `select rel` 값 순서입니다. 단계 1 은 시작 객체가 아니라 바로 아래 객체입니다. [expand bus 의 결과](/schema/api/query#결과-1)
+칸은 단계, 관계, 방향, type, name, revision, `select bus` 값, `select rel` 값 순서입니다. 단계 1 은 시작 객체가 아니라 바로 아래 객체입니다. [expand bus 의 결과](/schema/api/expand#결과)
 
 **자주 하는 실수**: `In Work` 처럼 공백이 있는 값에 작은따옴표를 빼는 것입니다. 식 전체는 큰따옴표로, 값은 작은따옴표로 감싸는 습관을 들입니다. [where 식](/schema/api/where#기본-형태)
 
@@ -464,3 +464,4 @@ del attribute 'XX_TutColor';
 - [Policy](/schema/policy) : 상태별 권한 설계
 - [mql 폴더 작성 규칙](/schema/conventions) : 파일로 관리하고 운영에 반영하기, 이름을 자동으로 붙이는 채번기
 - [MQL 명령 사양](/schema/api/) : 명령별 절과 결과 모양
+- [하고 싶은 일로 찾기](/schema/api/recipes) : 바로 복사해 쓸 문장

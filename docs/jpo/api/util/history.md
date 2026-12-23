@@ -123,7 +123,7 @@ String previousOwner = index < 0 ? "" : last.substring(index + "was:".length()).
 
 - `getInfo(context, "history.changeowner")` 는 첫 값만 돌려줍니다 ([getInfoList](/jpo/api/domain-object#getinfolist)).
 - 직전 값은 줄 끝의 `was:` 뒤에 있습니다. OOTB 이력 화면용 메서드도 소유자 변경 설명을 `owner: 새값 was: 이전값` 으로 보고 자릅니다. 이벤트마다 줄의 정확한 모양은 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
-- 위 표에 없는 이벤트의 select 이름 (`history.` 뒤) 은 확인하지 못했습니다.
+- 위 표에 없는 이벤트의 select 이름 (`history.` 뒤) 은 [이벤트로 고르기](/schema/api/history#이벤트로-고르기) 에 있습니다.
 
 **같은 일을 하는 다른 메서드**
 
