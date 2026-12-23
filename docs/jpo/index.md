@@ -294,7 +294,7 @@ public int mxMain(Context context, String[] args) throws Exception {
 ```
 
 - `new BufferedWriter(new MatrixWriter(context))` 로 쓴 글자는 MQL 창에 나옵니다 (79 건). `BufferedWriter` 라서 `flush` 나 `close` 를 해야 보입니다.
-- OOTB 마이그레이션은 시작할 때 `context.isConnected()` 를 확인하고, `print person ... select system dump` 로 실행한 사람이 관리자인지 봅니다.
+- OOTB 마이그레이션은 시작할 때 `context.isConnected()` <Badge type="warning" text="폐기" /> 를 확인하고 (늘 `true` 라 새 코드에는 필요 없음), `print person ... select system dump` 로 실행한 사람이 관리자인지 봅니다.
 - 화면용 메서드 (`unpackArgs` 로 Map 을 받는 메서드) 는 인자 형태가 달라서 `execute program` 으로 바로 부를 수 없습니다. 같은 로직이 필요하면 위치 인자를 받는 메서드를 따로 둡니다.
 - 트리거와 `program[...]` select 도 같은 위치 인자 형태입니다 ([트리거 JPO 와 인자](/trigger/jpo-args)).
 

@@ -126,7 +126,7 @@ String sameStatus = (String) attrs.get(attrStatus);
 | 메서드 | 하는 일 | 돌려받는 것 |
 | --- | --- | --- |
 | `DomainObject.getInfo(context, ids, selects)` | id 배열의 객체들을 한 번에 읽음. 결과 행은 `ids` 순서 | `MapList`. 행마다 select → 값 Map |
-| `BusinessObject.getSelectBusinessObjectData(context, ids, selects)` | 같은 일을 하는 낮은 수준 메서드. OOTB 168 건 | `BusinessObjectWithSelectList`. 값은 `getElement(i).getSelectData(select)`, 여러 값은 `getSelectDataList(select)` |
+| `BusinessObject.getSelectBusinessObjectData(context, idList, selects, true)` | 같은 일을 하는 낮은 수준 메서드. `idList` 는 `StringList`. OOTB 168 건은 `String[]` 를 받는 <Badge type="warning" text="폐기" /> 형태 | `BusinessObjectWithSelectList`. 값은 `getElement(i).getSelectData(select)`, 여러 값은 `getSelectDataList(select)` |
 
 ```java
 MapList rows = DomainObject.getInfo(context, ids, StringList.create(DomainConstants.SELECT_ID, DomainConstants.SELECT_NAME));
