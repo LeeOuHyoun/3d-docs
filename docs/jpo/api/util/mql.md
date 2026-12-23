@@ -123,7 +123,7 @@ String owner = MqlUtil.mqlCommand(context, "print bus $1 select $2 dump", true, 
 MqlUtil.mqlCommand(context, false, true, "modify bus $1 $2 $3", false, objectId, attrStatus, "Approved");
 ```
 
-- 두 값은 그 명령을 실행할 때 서버에 `historyOff`, `triggerOff` 로 넘어갑니다. 그 명령에만 적용되는지는 서버에서 확인하지 않았습니다 <Badge type="danger" text="검증 필요" />.
+- 두 값은 그 명령을 실행할 때 서버에 `historyOff`, `triggerOff` 로 넘어갑니다. 공식 Javadoc (`MQLCommand.executeCommand`) 은 그 명령을 실행하는 동안에만 끈다고 설명합니다.
 - 세션 명령 `trigger off` / `trigger on` 으로 끄는 방법도 있습니다 (OOTB 50 / 51 건). 그때는 [가이드](/jpo/mql-util#트리거-히스토리-끄기) 처럼 꼭 `finally` 에서 다시 켭니다.
 
 **같은 일을 하는 다른 메서드**
@@ -212,7 +212,7 @@ String skip = PropertyUtil.getRPEValue(context, "XX_SKIP_STATUS_CHECK", false);
 String event = PropertyUtil.getRPEValue(context, "EVENT", false);
 ```
 
-- `global` 이 `true` 면 MQL 명령에 `global` 을 붙입니다. OOTB 는 프로그램이 부른 쪽에 값을 돌려줄 때 (주석 `return value through global RPE`) 와, `pushContext` 가 바꾸기 전 사용자 이름 (`MX_LOGGED_IN_USER_NAME`) 을 남길 때 global 을 씁니다. global 이 아닌 변수가 어디까지 보이는지 (그 프로그램 안, 요청 전체) 는 서버에서 확인하지 않았습니다 <Badge type="danger" text="검증 필요" />. 쓸 때와 읽을 때 같은 `global` 값을 줍니다.
+- `global` 이 `true` 면 MQL 명령에 `global` 을 붙입니다. OOTB 는 프로그램이 부른 쪽에 값을 돌려줄 때 (주석 `return value through global RPE`) 와, `pushContext` 가 바꾸기 전 사용자 이름 (`MX_LOGGED_IN_USER_NAME`) 을 남길 때 global 을 씁니다. 공식 문서에 따르면 global 이 아닌 변수는 안에서 부른 프로그램, 트리거까지 요청 하나가 끝날 때까지 보이고, 요청이 끝나면 서버가 지웁니다 ([환경 변수](/schema/api/session#환경-변수)). 쓸 때와 읽을 때 같은 `global` 값을 줍니다.
 - 위 예제처럼 쓰는 쪽은 `finally` 에서 지우고, 읽는 쪽 (트리거) 은 `"true".equalsIgnoreCase(값)` 으로 봅니다. OOTB 의 `MX_SKIP_PART_PROMOTE_CHECK` 가 이 모양입니다 (global 아님).
 - `setRPEValue` 에 `""` 를 넣어도 지워지지 않고 앞 값이 남습니다. 지울 때는 `unsetRPEValue` 를 씁니다. OOTB 에도 `""` 로 지우려다 아무 일도 하지 않는 곳이 있습니다 (emxTaskBase_mxJPO, `updateConstraintDate_NoticeGiven`).
 - 설정하지 않은 이름을 읽어도 오류는 나지 않는 것으로 보입니다 (OOTB 트리거가 평소에는 설정되지 않은 이름을 이 방법으로 읽음). 그때 돌려받는 값 (`""` 인지) 은 서버에서 확인하지 않았습니다 <Badge type="danger" text="검증 필요" />.

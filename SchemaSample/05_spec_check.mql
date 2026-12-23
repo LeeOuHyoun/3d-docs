@@ -1,0 +1,1379 @@
+################################################################################################
+# Name       : 05_spec_check
+# 만드는 것  : XX_Spec*, XX_SPEC_* (속성, 타입, 정책, 관계, 역할, 사람, 객체). 끝나면 모두 지운다.
+# 설명       : 문서 "MQL 명령 사양" 의 "검증 필요" 를 한 번에 확인한다. 개발 서버에서만 실행한다.
+#              시스템 관리자로 접속한 뒤 MQL 창에서 run '<이 파일의 경로>'; 로 돌린다. 1~2분으로 예상한다.
+#              시험마다 트랜잭션을 열고 되돌린다. 파일을 넣는 시험(FILES 1)은 되돌려도
+#              저장소에 몇 바이트짜리 파일이 남을 수 있다. 싫으면 FILES 를 0 으로 바꾼다.
+#              DETAIL 을 1 로 바꾸면 a 가 아닌 것마다 받은 글을 보여 준다.
+#              같은 서버에서 두 사람이 동시에 돌리지 않는다. 같은 이름을 만들고 지운다.
+# 결과       : 마지막에 한 줄만 나온다. 번호와 글자의 뜻은 문서의 "내 서버에서 확인하기" 에 있다.
+#                SPEC 214  same 210  diff 3b 17c 22x 40?
+#              a 는 문서와 같음(안 나옴), b c d 는 다른 결과, x 는 오류, ? 는 표에 없는 결과
+################################################################################################
+tcl;
+eval {
+# ---------------------------------------------------------------- settings
+set FILES  1
+set DETAIL 0
+set VAULT  {eService Production}
+set STORE  {STORE}
+
+# ---------------------------------------------------------------- helpers
+proc Split {text} {
+    set all {}; set words {}; set w ""; set open 0; set quote ""; set depth 0
+    foreach c [split $text ""] {
+        if {![string equal $quote ""]} {
+            if {[string equal $c $quote]} { set quote "" } else { append w $c }
+        } elseif {!$open && ([string equal $c '] || [string equal $c \"])} {
+            set quote $c; set open 1
+        } elseif {$depth == 0 && [string first $c " \t\r\n;"] >= 0} {
+            if {$open} { lappend words $w; set w ""; set open 0 }
+            if {[string equal $c ";"] && [llength $words] > 0} { lappend all $words; set words {} }
+        } else {
+            if {[string equal $c \[]} { incr depth }
+            if {[string equal $c \]]} { incr depth -1 }
+            append w $c; set open 1
+        }
+    }
+    if {$open || [llength $words] > 0} { error "no end of statement: $text" }
+    return $all
+}
+
+proc Let {name value} {
+    global VAL MAP REMAP
+    set VAL($name) $value
+    set MAP {}; set REMAP {}
+    foreach n [lsort -decreasing [array names VAL]] {
+        regsub -all {[][*+.?(){}|^$\\]} $VAL($n) {\\&} safe
+        lappend MAP $n $VAL($n)
+        lappend REMAP $n $safe
+    }
+}
+
+proc Run {words} {
+    global MAP TMP pushed
+    set cmd {}
+    foreach w $words { lappend cmd [string map $MAP $w] }
+    set verb [lindex $cmd 0]
+    if {[string equal $verb FILE]} {
+        file mkdir [file dirname $TMP/[lindex $cmd 1]]
+        set f [open $TMP/[lindex $cmd 1] w]
+        fconfigure $f -encoding utf-8 -translation lf
+        puts -nonewline $f [subst -nocommands -novariables [lindex $cmd 2]]
+        close $f
+        return [list 0 ""]
+    }
+    if {[string equal $verb READ]} {
+        if {![file exists $TMP/[lindex $cmd 1]]} { return [list 0 ""] }
+        set f [open $TMP/[lindex $cmd 1] r]
+        set text [read $f]
+        close $f
+        return [list 0 [string trimright $text "\r\n"]]
+    }
+    set bad [catch {eval [linsert $cmd 0 mql]} text]
+    set text [string trimright [string map [list "\r\n" "\n"] $text] "\n"]
+    if {[regexp {^\s*(Warning|Error|System Error):} $text]} { set bad 1 }
+    if {!$bad && [string equal [lrange $cmd 0 1] {push context}]} { incr pushed }
+    if {!$bad && [string equal [lrange $cmd 0 1] {pop context}]} { incr pushed -1 }
+    return [list $bad $text]
+}
+
+proc User {} {
+    if {[catch {mql print context select user dump} u]} { return "" }
+    return [string trim $u]
+}
+
+proc IsOpen {} {
+    if {[catch {mql print transaction} t]} { return 0 }
+    return [expr {[regexp -nocase {transaction active|aborting} $t]}]
+}
+
+proc Back {after} {
+    global ME pushed
+    while {$pushed > 0} { catch {mql pop context}; incr pushed -1 }
+    catch {mql abort transaction}
+    if {[IsOpen]} { catch {mql abort transaction} }
+    for {set i 0} {$i < 9 && ![string equal [User] $ME]} {incr i} { catch {mql pop context} }
+    if {![string equal [User] $ME]} { error "cannot go back to the first user" }
+    foreach st [Split $after] { Run $st }
+}
+
+proc Test {tran no answers body after} {
+    global REMAP DETAIL total same diff now
+    set now $no
+    incr total
+    set out {}; set failed ""
+    if {$tran && [catch {mql start transaction update} text]} {
+        set failed prepare; lappend out $text; set body ""
+    }
+    foreach st [Split $body] {
+        set mark [lindex $st 0]
+        if {[string equal $mark ?] || [string equal $mark !]} { set st [lrange $st 1 end] } else { set mark "" }
+        set got [Run $st]
+        if {[lindex $got 0]} {
+            if {[string equal $mark !]} { continue }
+            lappend out "ERR [lindex $got 1]"
+            if {[string equal $mark ?] && ![regexp -nocase {syntax|expected|licen[cs]e|#1500039|#1500023} [lindex $got 1]]} { set failed asked } else { set failed prepare }
+            break
+        }
+        if {[string equal $mark ?]} { lappend out [lindex $got 1] }
+    }
+    Back $after
+    set text [join $out "\n"]
+    set letter ?
+    if {![string equal $failed ""]} { set letter x }
+    if {![string equal $failed prepare]} {
+        foreach {l pattern} $answers {
+            if {[string equal $failed asked] && [string first ERR $pattern] < 0} { continue }
+            if {[regexp -- [string map $REMAP $pattern] $text]} { set letter $l; break }
+        }
+    }
+    if {[string equal $letter a]} { incr same; return }
+    append diff " $no$letter"
+    if {$DETAIL} { puts "$no$letter | [string range $text 0 299]" }
+}
+proc T {no answers body {after ""}} { Test 1 $no $answers $body $after }
+proc Q {no answers body {after ""}} { Test 0 $no $answers $body $after }
+proc F {no answers body {after ""}} { global FILES; if {$FILES} { Test 1 $no $answers $body $after } }
+
+proc S {no body {name ""}} {
+    global setup DETAIL
+    foreach st [Split $body] {
+        set got [Run $st]
+        if {[lindex $got 0]} {
+            append setup " S$no"
+            if {$DETAIL} { puts "S$no | [string range [lindex $got 1] 0 299]" }
+            return
+        }
+    }
+    if {![string equal $name ""]} { Let $name [string trim [lindex $got 1]] }
+}
+
+proc There {what} {
+    if {[catch {eval [concat [list mql print] $what [list select name dump]]} text]} { return 0 }
+    if {[regexp {^\s*(Warning|Error|System Error):} $text]} { return 0 }
+    return [regexp {XX_S} $text]
+}
+proc Del {args} {
+    global left
+    if {![There $args]} { return }
+    catch {eval [concat [list mql delete] $args]}
+    if {[There $args]} { append left " [lindex $args [expr {[string equal [lindex $args 0] bus] ? 2 : 1}]]" }
+}
+
+# ---------------------------------------------------------------- what the tests need
+proc Setup {} {
+    global setup
+    Run {set env global XX_SPEC_ENV {a  b}}
+    set got [Run {get env global XX_SPEC_ENV}]
+    if {![string equal [lindex $got 1] "a  b"]} { append setup " S0" }
+    Run {unset env global XX_SPEC_ENV}
+
+    S 1 {add attribute XX_SpecColor type string default RED range = RED range = BLUE;}
+    S 2 {add attribute XX_SpecQty type real default 0;}
+    S 3 {add attribute XX_SpecText type string default '';}
+    S 4 {add type XX_SpecPart attribute XX_SpecColor attribute XX_SpecQty attribute XX_SpecText;}
+    S 5 {add type XX_SpecPartSub derived XX_SpecPart;}
+    S 6 {add type XX_SpecDoc;}
+    S 7 {add attribute XX_SpecDate type date;
+        modify type XX_SpecPart add attribute XX_SpecDate;}
+    S 8 {add attribute XX_SpecTime type timestamp;
+        modify type XX_SpecPart add attribute XX_SpecTime;}
+    S 9 {add attribute XX_SpecRange type integer default 5 range between 1 exclusive 10 inclusive;
+        modify type XX_SpecPart add attribute XX_SpecRange;}
+    S 10 {add attribute XX_SpecMatch type string default AB range match 'A*';
+        modify type XX_SpecPart add attribute XX_SpecMatch;}
+    S 11 {add attribute XX_SpecSmatch type string default AB range smatch 'A*';
+        modify type XX_SpecPart add attribute XX_SpecSmatch;}
+    S 12 {add attribute XX_SpecSpan type real rangevalue;
+        modify type XX_SpecPart add attribute XX_SpecSpan;}
+    S 13 {add dimension XX_SpecDim unit kg label kg multiplier 1 offset 0 default;
+        modify dimension XX_SpecDim add unit g label g multiplier 0.001 offset 0;}
+    S 14 {add attribute XX_SpecLen type real default 0 dimension XX_SpecDim;
+        modify type XX_SpecPart add attribute XX_SpecLen;}
+    S 15 {add attribute XX_SpecIfAttr type string default '-';
+        add interface XX_SpecIf attribute XX_SpecIfAttr type XX_SpecPart;}
+    S 16 {add program XX_SpecMap mql code 'return A';}
+
+    S 17 {add role XX_SpecRole; add role XX_SpecRole2;}
+    S 18 {add role XX_SpecSub parent XX_SpecRole2;}
+    S 19 {add role XX_SpecOrg asanorg; add role XX_SpecPrj asaproject maturity public;}
+    S 20 {add role ctx::XX_SpecRole.XX_SpecOrg.XX_SpecPrj parent XX_SpecRole,XX_SpecOrg,XX_SpecPrj;}
+    S 21 {add person XX_SpecUser enable iconmail access all vault $VAULT;}
+    S 22 {add person XX_SpecUser2 enable iconmail access all vault $VAULT;}
+    S 23 {add person XX_SpecUser3 enable iconmail access read,show vault $VAULT;}
+    S 24 {modify person XX_SpecUser assign role ctx::XX_SpecRole.XX_SpecOrg.XX_SpecPrj;}
+    S 25 {modify person XX_SpecUser2 assign role XX_SpecSub;}
+
+    S 26 {add policy XX_SpecPolicy type XX_SpecPart format generic defaultformat generic store $STORE minorsequence '1,2,3,...'
+            state 'In Work' minorrevision true version true promote false checkouthistory false public all owner all
+            state 'In Approval' minorrevision true version true promote false checkouthistory false public all owner all
+                signature XX_SpecSign approve $ME reject $ME
+            state Release minorrevision true version true promote false checkouthistory false public all owner all;
+        modify policy XX_SpecPolicy add type XX_SpecDoc;}
+    S 27 {add policy XX_SpecNarrow type XX_SpecDoc format generic defaultformat generic store $STORE minorsequence '1,2,3,...' enforce
+            state Hidden promote false public none owner all
+                user XX_SpecRole2 key XXRole2 read,show
+            state Viewer promote false public read,show owner all
+            state Match promote false public none owner all
+                user XX_SpecRole key XXOrg read,show single organization
+                user XX_SpecRole key XXPrj checkout single project
+            state Editor promote false public read,show,modify,checkin,checkout,lock,unlock owner all
+                signature XX_SpecSign2 approve XX_SpecUser;
+        modify policy XX_SpecNarrow add type XX_SpecPart;}
+    S 28 {add policy XX_SpecGrow type XX_SpecDoc format generic defaultformat generic store $STORE minorsequence '1,2,3,...'
+            state First promote false public all owner all
+            state Last promote false public all owner all;}
+
+    S 29 {add relationship XX_SpecRel attribute XX_SpecQty
+            from type XX_SpecPart cardinality many revision none clone none
+            to type XX_SpecPart cardinality many revision none clone none;}
+    S 30 {add relationship XX_SpecRel2
+            from type XX_SpecPart cardinality many revision none clone none
+            to type XX_SpecPart cardinality one revision none clone none;}
+    S 31 {add relationship XX_SpecRel3
+            from relationship XX_SpecRel cardinality many revision none clone none
+            to type XX_SpecPart cardinality many revision none clone none;}
+    S 32 {add relationship XX_SpecRel4 attribute XX_SpecQty
+            from type XX_SpecDoc cardinality many revision none clone none propagatemodify notpropagateconnection
+            to type XX_SpecDoc cardinality many revision none clone none notpropagatemodify propagateconnection;}
+
+    S 33 {add bus XX_SpecPart XX_SPEC_A 1 policy XX_SpecPolicy vault $VAULT;
+        print bus XX_SpecPart XX_SPEC_A 1 select id dump;} {$A}
+    S 34 {add bus XX_SpecPart XX_SPEC_B 1 policy XX_SpecPolicy vault $VAULT XX_SpecColor BLUE;
+        print bus XX_SpecPart XX_SPEC_B 1 select id dump;} {$B}
+    S 35 {add bus XX_SpecPartSub XX_SPEC_C 1 policy XX_SpecPolicy vault $VAULT;
+        print bus XX_SpecPartSub XX_SPEC_C 1 select id dump;} {$C}
+    S 36 {add bus XX_SpecPart XX_SPEC_D 1 policy XX_SpecPolicy vault $VAULT;
+        print bus XX_SpecPart XX_SPEC_D 1 select id dump;} {$D}
+    S 37 {connect bus $A relationship XX_SpecRel to $B XX_SpecQty 2;
+        print bus $A select from[XX_SpecRel].id dump;} {$AB}
+    S 38 {connect bus $B relationship XX_SpecRel to $C XX_SpecQty 3;
+        print bus $B select from[XX_SpecRel].id dump;} {$BC}
+
+    S 39 {add bus XX_SpecDoc XX_SPEC_H 1 policy XX_SpecNarrow vault $VAULT;
+        print bus XX_SpecDoc XX_SPEC_H 1 select id dump;} {$H}
+    S 40 {add bus XX_SpecDoc XX_SPEC_V 1 policy XX_SpecNarrow vault $VAULT;
+        promote bus XX_SpecDoc XX_SPEC_V 1;
+        print bus XX_SpecDoc XX_SPEC_V 1 select id dump;} {$V}
+    S 41 {add bus XX_SpecDoc XX_SPEC_E 1 policy XX_SpecNarrow vault $VAULT;
+        promote bus XX_SpecDoc XX_SPEC_E 1; promote bus XX_SpecDoc XX_SPEC_E 1; promote bus XX_SpecDoc XX_SPEC_E 1;
+        print bus XX_SpecDoc XX_SPEC_E 1 select id dump;} {$E}
+    S 42 {add bus XX_SpecDoc XX_SPEC_O 1 policy XX_SpecNarrow vault $VAULT;
+        promote bus XX_SpecDoc XX_SPEC_O 1; promote bus XX_SpecDoc XX_SPEC_O 1;
+        print bus XX_SpecDoc XX_SPEC_O 1 select id dump;} {$O}
+    S 43 {add bus XX_SpecDoc XX_SPEC_P 1 policy XX_SpecNarrow vault $VAULT;
+        promote bus XX_SpecDoc XX_SPEC_P 1; promote bus XX_SpecDoc XX_SPEC_P 1;
+        modify bus XX_SpecDoc XX_SPEC_P 1 organization XX_SpecOrg;
+        print bus XX_SpecDoc XX_SPEC_P 1 select id dump;} {$P}
+    S 44 {add bus XX_SpecDoc XX_SPEC_R 1 policy XX_SpecNarrow vault $VAULT;
+        promote bus XX_SpecDoc XX_SPEC_R 1; promote bus XX_SpecDoc XX_SPEC_R 1;
+        modify bus XX_SpecDoc XX_SPEC_R 1 organization XX_SpecOrg project XX_SpecPrj;
+        print bus XX_SpecDoc XX_SPEC_R 1 select id dump;} {$R}
+    S 45 {connect bus $V relationship XX_SpecRel4 to $E XX_SpecQty 1;
+        print bus $V select from[XX_SpecRel4].id dump;} {$VE}
+
+    S 46 {add bus XX_SpecDoc XX_SPEC_G 1 policy XX_SpecGrow vault $VAULT;
+        promote bus XX_SpecDoc XX_SPEC_G 1;
+        print bus XX_SpecDoc XX_SPEC_G 1 select id dump;} {$G}
+    S 47 {modify policy XX_SpecGrow add state Mid before Last public all owner all;}
+    S 48 {modify policy XX_SpecGrow state Last enforcereserveaccess;}
+}
+
+# ---------------------------------------------------------------- cleanup, by exact names
+proc Clean {} {
+    foreach n {A D} { foreach r {3 2} { Del bus XX_SpecPart XX_SPEC_$n $r } }
+    foreach n {A B D N1 N3 CTX COPY1 COPY2 COPY3} { Del bus XX_SpecPart XX_SPEC_$n 1 }
+    Del bus XX_SpecPartSub XX_SPEC_C 1
+    foreach n {H V E O P R G D} { Del bus XX_SpecDoc XX_SPEC_$n 1 }
+    catch {mql delete set XX_SPEC_SET}
+    Del uniquekey XX_SpecKey
+    Del index XX_SpecIdx
+    Del command XX_SpecCmd
+    Del table XX_SpecView
+    Del table XX_SpecTable
+    Del table XX_SpecTable system
+    Del form XX_SpecForm
+    Del inquiry XX_SpecInq
+    foreach n {3 4 2} { Del relationship XX_SpecRel$n }
+    Del relationship XX_SpecRel
+    Del interface XX_SpecIf
+    foreach n {Grow Narrow Policy} { Del policy XX_Spec$n }
+    Del rule XX_SpecRule
+    Del format XX_SpecFmt
+    Del attribute XX_SpecPart.XX_SpecOwned
+    foreach n {PartSub Part Doc} { Del type XX_Spec$n }
+    foreach n {Tmp Len Span Smatch Match Range Time Date IfAttr Text Qty Color} { Del attribute XX_Spec$n }
+    foreach n {Dim Dim2} { Del dimension XX_Spec$n }
+    Del package XX_SpecPkg
+    foreach n {Expr Expr2} { Del expression XX_Spec$n }
+    Del program XX_SpecMap
+    foreach n {User User2 User3} { Del person XX_Spec$n }
+    Del association XX_SpecAssoc
+    Del group XX_SpecGroup
+    Del role ctx::XX_SpecRole.XX_SpecOrg.XX_SpecPrj
+    foreach n {Sub Role Role2 Org Prj Kor Kor2} { Del role XX_Spec$n }
+}
+
+# ---------------------------------------------------------------- the tests, in the order of the pages
+proc Tests {} {
+    # ======== syntax
+    T 1 {a {^4$} b {^0$}} {
+        ? eval expr 'count TRUE' on temp query bus XX_SpecPart XX_SPEC_? *;
+    }
+    T 2 {a {^0$} b {^4$}} {
+        ? eval expr 'count TRUE' on temp query bus XX_SpecPart xx_spec_* *;
+    }
+    T 3 {a {^XX_SPEC_A$} b {^ERR}} {
+        ? PRINT Bus $A SELECT name DUMP |;
+    }
+
+    # ======== tools
+    T 4 {a {^store\s+[^\n]+\n\s+fcsurl = } b {fcsurl}} {
+        ? list store select fcsurl;
+    }
+    T 5 {a {^4$} b {^0$}} {
+        ? eval expr 'count TRUE' on temp query bus XX_SpecPart XX_SPEC_* * limit 0;
+    }
+    T 6 {a {^ERR} b {current = }} {
+        ? print bus $A select name xx_nosuchfield current;
+    }
+    T 7 {a {from\[XX_SpecRel\]\.to\.type = XX_SpecPartSub.*to\[XX_SpecRel\]\.from\.type = XX_SpecPart} b {XX_SpecPartSub}} {
+        ? print bus $B select from.to.type to.from.type;
+    }
+    T 8 {a {from\[XX_SpecRel\] = TRUE.*from\[XX_SpecRel\] = FALSE} b {XX_SPEC_B}} {
+        ? expand bus $A from relationship XX_SpecRel recurse to all limit 11 select bus name from[XX_SpecRel] select rel id attribute[XX_SpecQty];
+    }
+    T 9 {a {^1\|[^\n]+$} b {\n}} {
+        ? expand bus $A from relationship XX_SpecRel recurse to all select bus id select rel id dump | limit 1;
+    }
+    T 10 {a {^XX_SpecPart\n$} b {^\nXX_SpecPart$} c {^XX_SpecPart\nXX_SpecPart$}} {
+        add attribute XX_SpecOwned type string owner type XX_SpecPart;
+        ? list type XX_SpecPart where "attribute == 'XX_SpecPart.XX_SpecOwned'" select name dump;
+        ? list type XX_SpecPart where "attribute == 'XX_SpecOwned'" select name dump;
+    }
+    T 11 {a {XX_SpecOwned.*\|XX_SpecPart\|*$} b {XX_SpecOwned}} {
+        add attribute XX_SpecOwned type string owner type XX_SpecPart;
+        ? print type XX_SpecPart select attribute.name attribute.owner dump |;
+    }
+    T 12 {a {state\[In Work\]\.actual = .*state\[In Approval\]\.signature\[XX_SpecSign\]\.satisfied = FALSE} b {actual}} {
+        ? print bus $A select state.actual state.signature.satisfied;
+    }
+    T 13 {a {^1\|2\|In Work\|In Work$} b {^1\|In Work\|2\|In Work$}} {
+        revise bus $D to 2;
+        ? print bus $D select revisions.revision revisions.current dump |;
+    }
+    T 14 {a {^\nRelease$} b {^\n} c {^ERR}} {
+        ? add bus XX_SpecPart XX_SPEC_N3 1 policy XX_SpecPolicy vault $VAULT current Release;
+        ? print bus XX_SpecPart XX_SPEC_N3 1 select current dump;
+    }
+
+    # ======== print
+    T 15 {a {^FALSE$} b {^ERR}} {
+        ? print bus XX_SpecPart XX_SPEC_NONE 1 select exists dump;
+    }
+    T 16 {a {^FALSE$} b {^ERR}} {
+        ? print bus 1.2.3.4 select exists dump;
+    }
+    T 17 {a {access\s+(read,show|show,read)\s*(\n|$)} b {access}} {
+        push context user XX_SpecUser;
+        ? print bus $V;
+    }
+
+    # ======== query
+    T 18 {a {^[^\n]*\|XX_SPEC_D\|[^\n]*\n[^\n]*\|XX_SPEC_C\|[^\n]*$} b {XX_SPEC_}} {
+        ? temp query bus XX_SpecPart XX_SPEC_* * limit 2 orderby -name select name dump |;
+    }
+    T 19 {a {\|XX_SPEC_D\|.*\|XX_SPEC_A\|.*\|XX_SPEC_B\|} b {\|XX_SPEC_B\|.*\|XX_SPEC_D\|.*\|XX_SPEC_A\|} c {\|XX_SPEC_B\|.*\|XX_SPEC_A\|.*\|XX_SPEC_D\|}} {
+        modify bus $A XX_SpecQty 9;
+        modify bus $B XX_SpecQty 10;
+        modify bus $D XX_SpecQty 2;
+        ? temp query bus XX_SpecPart 'XX_SPEC_A,XX_SPEC_B,XX_SPEC_D' * orderby attribute[XX_SpecQty] select name dump |;
+    }
+    T 20 {a {^[^\n]*XX_SPEC_V[^\n]*$} b {XX_SPEC_H} c {^$}} {
+        push context user XX_SpecUser;
+        ? temp query bus XX_SpecDoc 'XX_SPEC_H,XX_SPEC_V' * select name dump |;
+    }
+
+    # ======== expand
+    T 21 {a {^[^\n]*XX_SPEC_B$} b {XX_SPEC_C}} {
+        ? expand bus $A from rel XX_SpecRel select bus name dump |;
+    }
+    T 22 {a {XX_SPEC_B\n[^\n]*XX_SPEC_C$} b {XX_SPEC_}} {
+        ? expand bus $A from rel XX_SpecRel recurse to all select bus name dump |;
+    }
+    T 23 {a {XX_SPEC_B\n[^\n]*XX_SPEC_C$} b {XX_SPEC_B$}} {
+        ? expand bus $A from rel XX_SpecRel recurse to 0 select bus name dump |;
+    }
+    T 24 {a {^[^\n]*XX_SPEC_C$} b {XX_SPEC_B}} {
+        ? expand bus $A from rel XX_SpecRel recurse to end select bus name dump |;
+    }
+    T 25 {a {^$} b {XX_SPEC_C}} {
+        ? expand bus $A from rel XX_SpecRel recurse to all select bus name where "name != 'XX_SPEC_B'" dump |;
+    }
+    T 26 {b {\|XX_SPEC_C\|.*\n.*\|XX_SPEC_C\|} a {\|XX_SPEC_C\|}} {
+        connect bus $A relationship XX_SpecRel to $C;
+        ? expand bus $A from rel XX_SpecRel recurse to all preventduplicates select bus name dump |;
+    }
+    T 27 {a {^1\|XX_SpecRel\|to\|[0-9]+\.[0-9.]+$} b {XX_SpecRel}} {
+        ? expand bus $A from rel XX_SpecRel terse dump |;
+    }
+    T 28 {a {\|XX_SPEC_B\n[^\n]*\|XX_SPEC_C(\n|$)} b {XX_SPEC_B}} {
+        connect bus $A relationship XX_SpecRel to $D;
+        ? expand bus $A from rel XX_SpecRel recurse to all select bus name dump |;
+    }
+
+    # ======== eval
+    T 29 {a {^1$} b {^4$} c {^ERR}} {
+        ? eval expr "count name == 'XX_SPEC_A'" on temp query bus XX_SpecPart XX_SPEC_* *;
+    }
+    T 30 {a {^3$} b {^2$}} {
+        connect bus $A relationship XX_SpecRel to $C;
+        ? eval expr 'count TRUE' on expand bus $A from rel XX_SpecRel recurse to all;
+    }
+    T 31 {a {^5(\.0*)?$} b {^[0-9.]+$} c {^ERR}} {
+        ? eval expr 'sum attribute[XX_SpecQty]' on query connection type XX_SpecRel;
+    }
+    T 32 {a {^2\.50*$} b {^[0-9.]+$} c {^ERR}} {
+        ? eval expr 'average attribute[XX_SpecQty]' on query connection type XX_SpecRel;
+    }
+    T 33 {a {^2(\.0*)?$} b {^[0-9.]+$} c {^ERR}} {
+        ? eval expr 'minimum attribute[XX_SpecQty]' on query connection type XX_SpecRel;
+    }
+    T 34 {a {^3(\.0*)?$} b {^[0-9.]+$} c {^ERR}} {
+        ? eval expr 'maximum attribute[XX_SpecQty]' on query connection type XX_SpecRel;
+    }
+    T 35 {a {^1$} b {^2$}} {
+        push context user XX_SpecUser;
+        ? eval expr 'count TRUE' on temp query bus XX_SpecDoc 'XX_SPEC_H,XX_SPEC_V' *;
+    }
+    T 36 {a {(In Work[^0-9]*3.*In Approval[^0-9]*1|In Approval[^0-9]*1.*In Work[^0-9]*3)} b {In Work} c {^ERR}} {
+        promote bus $D;
+        ? temp webreport searchcriteria "temp query bus XX_SpecPart XX_SPEC_* *" count groupby value current;
+    }
+
+    # ======== select
+    T 37 {a {^XX_SPEC_A\|In Work$} b {^ERR}} {
+        ? print bus $A select Name CURRENT dump |;
+    }
+    T 38 {a {^XX_SpecPart\|XX_SpecPart\|TRUE$} b {^XX_SpecPart}} {
+        ? print bus $C select type.kindof type.derived type.kindof[XX_SpecPart] dump |;
+    }
+    T 39 {a {^1\|2\n\|FALSE$} b {^2\|1\n}} {
+        revise bus $D to 2;
+        ? print bus $D select revisions dump |;
+        ? print bus $D select previous.id islast dump |;
+    }
+    T 40 {a {^TRUE\nFALSE$} b {^FALSE\nTRUE$} c {^(TRUE\nTRUE|FALSE\nFALSE)$}} {
+        promote bus $D;
+        approve bus $D signature XX_SpecSign;
+        promote bus $D;
+        revise bus $D to 2;
+        ? print bus $D select isbestsofar dump;
+        ? print bus XX_SpecPart XX_SPEC_D 2 select isbestsofar dump;
+    }
+    T 41 {a {^TRUE\|FALSE$} b {^TRUE\|TRUE$}} {
+        push context user XX_SpecUser;
+        ? print bus $V select current.access[read,show] current.access[read,modify] dump |;
+    }
+    T 42 {a {^\|XX_SPEC_A$} b {^ERR} c {^XX_SPEC_A$}} {
+        ? print bus $A select attribute[XX_NoSuchAttr] name dump |;
+    }
+    T 43 {a {^1$} b {^3$} c {^ERR}} {
+        ? print bus $A select attribute[XX_SpecColor].size dump;
+    }
+    T 44 {a {^500(\.0*)?$} b {^0?\.50*$} c {^ERR}} {
+        modify bus $A XX_SpecLen '500 g';
+        ? print bus $A select attribute[XX_SpecLen].unitvalue[g] dump;
+    }
+    T 45 {a {^($AB\|$BC|$BC\|$AB)$} b {^($AB|$BC)$} c {^(ERR|$)}} {
+        ? print bus $B select relationship[XX_SpecRel].id dump |;
+    }
+    T 46 {a {XX_SPEC_B} b {^$} c {^ERR}} {
+        ? print bus $A select from[*].to.name dump |;
+    }
+    T 47 {a {^XX_SPEC_C\|XX_SPEC_A$} b {XX_SPEC_} c {^(ERR|\|?$)}} {
+        ? print bus $B select from[XX_SpecRel].businessobject.name to[XX_SpecRel].businessobject.name dump |;
+    }
+    T 48 {a {^[^|]*\|[^|]*\|[^|]*$} b {^ERR}} {
+        ? print format generic select version suffix mime dump |;
+    }
+
+    # ======== where
+    T 49 {a {^TRUE$} b {^FALSE$}} {
+        modify bus $A XX_SpecText '9';
+        ? eval expr "attribute[XX_SpecText] > '10'" on bus $A;
+    }
+    T 50 {a {^FALSE$} b {^TRUE$}} {
+        modify bus $A XX_SpecQty 9;
+        ? eval expr "attribute[XX_SpecQty] > 10" on bus $A;
+    }
+    T 51 {a {^TRUE$} b {^FALSE$}} {
+        modify bus $A XX_SpecLen '500 g';
+        ? eval expr "attribute[XX_SpecLen] < 1" on bus $A;
+    }
+    T 52 {a {^TRUE$} b {^FALSE$} c {^ERR}} {
+        ? eval expr "name eq 'XX_SPEC_A' AND attribute[XX_SpecQty] ge 0" on bus $A;
+    }
+    T 53 {a {^FALSE\nTRUE$} b {^TRUE\nTRUE$}} {
+        ? eval expr "name == 'XX_SPEC*'" on bus $A;
+        ? eval expr "name ~~ 'XX_SPEC*'" on bus $A;
+    }
+    T 54 {a {^TRUE\nTRUE\nFALSE\nFALSE$} b {^FALSE\nFALSE\nTRUE\nTRUE$} c {^TRUE\nTRUE\nTRUE\nTRUE$}} {
+        ? eval expr "name ~~ 'xx_spec_a'" on bus $A;
+        ? eval expr "name smatch 'xx_spec_a'" on bus $A;
+        ? eval expr "name ~= 'xx_spec_a'" on bus $A;
+        ? eval expr "name match 'xx_spec_a'" on bus $A;
+    }
+    T 55 {a {^TRUE\nFALSE$} b {^FALSE\nFALSE$} c {^TRUE\nTRUE$}} {
+        ? eval expr "name ~~ 'XX_SPE?_?'" on bus $A;
+        ? eval expr "name ~~ 'XX_SPE?'" on bus $A;
+    }
+    T 56 {a {^FALSE\nTRUE\nTRUE$} b {^FALSE\nTRUE\nFALSE$} c {^TRUE\nTRUE}} {
+        ? eval expr "name matchlist 'zz,xx_spec_a' ','" on bus $A;
+        ? eval expr "name smatchlist 'zz,xx_spec_a' ','" on bus $A;
+        ? eval expr "name matchlist 'zz,XX_SPEC*' ','" on bus $A;
+    }
+    T 57 {a {^FALSE$} b {^TRUE$}} {
+        ? eval expr "name matchlist 'zz, XX_SPEC_A' ','" on bus $A;
+    }
+    T 58 {a {^TRUE\nFALSE$} b {^FALSE\nFALSE$} c {ERR}} {
+        modify bus $A description 'RED|BLUE';
+        ? eval expr "const 'blue' smatchlist description '|'" on bus $A;
+        ? eval expr "const 'GREEN' smatchlist description '|'" on bus $A;
+    }
+    T 59 {a {^0\n1$} b {^1\n1$} c {ERR}} {
+        modify bus $A description $LONG;
+        ? eval expr 'count TRUE' on temp query bus XX_SpecPart XX_SPEC_A * where "description ~~ '*bracket*'";
+        ? eval expr 'count TRUE' on temp query bus XX_SpecPart XX_SPEC_A * where "description smatchlong '*bracket*'";
+    }
+    T 60 {a {^TRUE\nFALSE$} b {^FALSE\nFALSE$}} {
+        ? eval expr "name == 'name'" on bus $A;
+        ? eval expr "name == const'name'" on bus $A;
+    }
+    T 61 {a {^TRUE\nTRUE\nFALSE$} b {^TRUE\nFALSE\nFALSE$}} {
+        connect bus $A relationship XX_SpecRel to $C;
+        ? eval expr "from[XX_SpecRel].to.name == 'XX_SPEC_B'" on bus $A;
+        ? eval expr "from[XX_SpecRel].to.name != 'XX_SPEC_B'" on bus $A;
+        ? eval expr "!(from[XX_SpecRel].to.name == 'XX_SPEC_B')" on bus $A;
+    }
+    T 62 {a {^TRUE\nFALSE$} b {^(TRUE|FALSE)\n} c {ERR}} {
+        ? eval expr "originated >= '12/31/2020'" on bus $A;
+        ? eval expr "originated < '12/31/2020'" on bus $A;
+    }
+
+    # ======== output
+    T 63 {a {^XX_SPEC_D\|\|In Work$} b {^XX_SPEC_D\|In Work$}} {
+        ? print bus $D select name from[XX_SpecRel].to.name current dump |;
+    }
+    T 64 {a {("selectdata".*"type"|"type".*"selectdata")} b {"selectdata"}} {
+        ? temp query bus XX_SpecPart XX_SPEC_A * select id name json;
+    }
+    T 65 {a {("busselect".*"relselect"|"relselect".*"busselect")} b {"busselect"}} {
+        ? expand bus $A from rel XX_SpecRel select bus name select rel id json;
+    }
+    T 66 {a {"memberList"} b {.}} {
+        temp query bus XX_SpecPart XX_SPEC_A * into set XX_SPEC_SET;
+        ? print set XX_SPEC_SET select name json;
+    }
+    T 67 {a {^(.+)\n\1$} b {.}} {
+        ? temp query bus XX_SpecPart XX_SPEC_A * select id name tcl;
+        ? temp query bus XX_SpecPart XX_SPEC_A * select id name dump tcl;
+    }
+    T 68 {b {XX_SPEC_A.*XX_SPEC_B} a {XX_SPEC_B}} {
+        temp query bus XX_SpecPart XX_SPEC_A * select name dump output $TMP/out.txt;
+        temp query bus XX_SpecPart XX_SPEC_B * select name dump output $TMP/out.txt;
+        ? READ out.txt;
+    }
+
+    # ======== set
+    T 69 {a {^XX_[^\n]*(\nXX_[^\n]*){3}$} b {^XX_[^\n]*(\nXX_[^\n]*){7}$}} {
+        temp query bus XX_SpecPart XX_SPEC_* * into set XX_SPEC_SET;
+        temp query bus XX_SpecPart XX_SPEC_* * onto set XX_SPEC_SET;
+        ? print set XX_SPEC_SET select name dump;
+    }
+    T 70 {a {^XX_SPEC_A$} b {\n}} {
+        temp query bus XX_SpecPart XX_SPEC_* * into set XX_SPEC_SET;
+        temp query bus XX_SpecPart XX_SPEC_A * into set XX_SPEC_SET;
+        ? print set XX_SPEC_SET select name dump;
+    }
+    T 71 {a {^XX_SPEC_D} b {^XX_SPEC_A}} {
+        temp query bus XX_SpecPart XX_SPEC_* * into set XX_SPEC_SET;
+        sort set XX_SPEC_SET select -name;
+        ? print set XX_SPEC_SET select name dump;
+    }
+    T 72 {a {XX_SPEC_D\nXX_SPEC_A\nXX_SPEC_B$} b {XX_SPEC_B\nXX_SPEC_D\nXX_SPEC_A$} c {^XX_SPEC_B\nXX_SPEC_A\nXX_SPEC_D}} {
+        modify bus $A XX_SpecQty 9;
+        modify bus $B XX_SpecQty 10;
+        modify bus $D XX_SpecQty 2;
+        temp query bus XX_SpecPart XX_SPEC_* * into set XX_SPEC_SET;
+        sort set XX_SPEC_SET select attribute[XX_SpecQty];
+        ? print set XX_SPEC_SET select name dump;
+    }
+
+    # ======== bus
+    T 73 {a {^([^\n]+)\n\1$} b {^[^\n]+\n} c {^ERR}} {
+        ? print context select vault dump;
+        add bus XX_SpecPart XX_SPEC_N1 1 policy XX_SpecPolicy;
+        ? print bus XX_SpecPart XX_SPEC_N1 1 select vault dump;
+    }
+    T 74 {a {^RED$} b {^BLUE$}} {
+        modify bus $D XX_SpecColor BLUE;
+        modify bus $D type XX_SpecDoc;
+        modify bus $D type XX_SpecPart;
+        ? print bus $D select attribute[XX_SpecColor] dump;
+    }
+    T 75 {a {^\nXX_SpecNarrow\|Hidden$} b {^\nXX_SpecNarrow\|} c {^ERR}} {
+        ? modify bus $D policy XX_SpecNarrow;
+        ? print bus $D select policy current dump |;
+    }
+    T 76 {a {^-$} b {^hello$}} {
+        modify bus $D add interface XX_SpecIf;
+        modify bus $D XX_SpecIfAttr hello;
+        modify bus $D remove interface XX_SpecIf;
+        modify bus $D add interface XX_SpecIf;
+        ? print bus $D select attribute[XX_SpecIfAttr] dump;
+    }
+    T 77 {a {^\nRelease$} b {^\n} c {^ERR}} {
+        ? modify bus $D current Release;
+        ? print bus $D select current dump;
+    }
+    T 78 {b {modify} a {.}} {
+        modify bus $A XX_SpecColor BLUE;
+        copy bus $A to XX_SPEC_COPY1 1;
+        ? print bus XX_SpecPart XX_SPEC_COPY1 1 select history dump |;
+    }
+    T 79 {a {modify} b {.}} {
+        modify bus $A XX_SpecColor BLUE;
+        copy bus $A to XX_SPEC_COPY2 1 history;
+        ? print bus XX_SpecPart XX_SPEC_COPY2 1 select history dump |;
+    }
+    F 80 {a {^a\.txt$} b {^$}} {
+        FILE a.txt 'short';
+        checkin bus $A client format generic append $TMP/a.txt;
+        copy bus $A to XX_SPEC_COPY3 1;
+        ? print bus XX_SpecPart XX_SPEC_COPY3 1 select format[generic].file.name dump;
+    }
+    T 81 {a {^2$} b {.}} {
+        ? revise bus $D select revision dump;
+    }
+    T 82 {a {^ERR} b {^\n1\|2\|3$} c {^\n}} {
+        revise bus $D to 2;
+        ? revise bus $D to 3;
+        ? print bus $D select revisions dump |;
+    }
+    T 83 {a {^ERR} b {^\n}} {
+        revise bus $D to 2;
+        ? revise bus $D minor linear;
+        ? print bus $D select revisions dump |;
+    }
+    T 84 {a {^First\|Last\n\nFirst\|Mid\|Last$} b {^First\|Mid\|Last\n\nFirst\|Mid\|Last$} c {ERR}} {
+        ? print bus $G select state dump |;
+        ? updatestate bus $G;
+        ? print bus $G select state dump |;
+    }
+
+    # ======== connection
+    T 85 {a {2020[^\n]*\n[^\n]*2020} b {2020[^\n]*\n} c {.}} {
+        modify bus $A modified '01/01/2020';
+        modify bus $D modified '01/01/2020';
+        connect bus $A preserve relationship XX_SpecRel to $D;
+        ? print bus $A select modified dump;
+        ? print bus $D select modified dump;
+    }
+    T 86 {a {connect} b {.}} {
+        connect bus $D preserve relationship XX_SpecRel to $A;
+        ? print bus $D select history dump |;
+    }
+    T 87 {a {^2\n1$} b {^2\n0$} c {^1\n}} {
+        connect bus $A relationship XX_SpecRel to $B;
+        ? eval expr 'count TRUE' on query connection type XX_SpecRel from $A to $B;
+        disconnect bus $A relationship XX_SpecRel to $B;
+        ? eval expr 'count TRUE' on query connection type XX_SpecRel from $A to $B;
+    }
+    T 88 {a {^XX_SpecUser$} b {^ERR} c {.}} {
+        ? add connection XX_SpecRel owner XX_SpecUser from $A to $D select owner dump;
+    }
+    T 89 {a {^0(\.0*)?$} b {^2(\.0*)?$}} {
+        modify connection $AB type XX_SpecRel2;
+        modify connection $AB type XX_SpecRel;
+        ? print connection $AB select attribute[XX_SpecQty] dump;
+    }
+    T 90 {a {^TRUE\|XXWHY\n\nFALSE$} b {^TRUE\|XXWHY\n\nTRUE$} c {ERR}} {
+        modify connection $AB reserve comment XXWHY;
+        ? print connection $AB select reserved reservedcomment dump |;
+        ? modify connection $AB unreserve;
+        ? print connection $AB select reserved dump;
+    }
+    T 91 {a {^\n0$} b {^\n1$} c {^ERR}} {
+        add connection XX_SpecRel3 fromrel $AB to $D;
+        ? delete connection $AB;
+        ? eval expr 'count TRUE' on query connection type XX_SpecRel3;
+    }
+
+    # ======== lifecycle
+    T 92 {a {^ERR} b {^\nViewer$}} {
+        push context user XX_SpecUser;
+        ? modify bus $E current Viewer;
+        ? print bus $E select current dump;
+    }
+    T 93 {a {^TRUE$} b {^FALSE$}} {
+        promote bus $A;
+        approve bus $A signature XX_SpecSign comment c1;
+        demote bus $A;
+        ? print bus $A select state[In Approval].signature[XX_SpecSign].signed dump;
+    }
+    T 94 {a {^\nTRUE$} b {^\nFALSE$} c {^ERR}} {
+        promote bus $A;
+        approve bus $A signature XX_SpecSign comment c1;
+        demote bus $A;
+        ? unsign bus $A signature all;
+        ? print bus $A select state[In Approval].signature[XX_SpecSign].signed dump;
+    }
+    T 95 {a {^TRUE\|TRUE\|FALSE\|c1\|TRUE$} b {.}} {
+        promote bus $A;
+        approve bus $A signature XX_SpecSign comment c1;
+        ? print bus $A select state[In Approval].signature[XX_SpecSign].signed state[In Approval].signature[XX_SpecSign].approved state[In Approval].signature[XX_SpecSign].rejected state[In Approval].signature[XX_SpecSign].comment current.satisfied dump |;
+    }
+    T 96 {a {^In Approval\|TRUE\|TRUE$} b {^In Approval\|} c {^In Work\|}} {
+        promote bus $A;
+        reject bus $A signature XX_SpecSign comment c2;
+        ? print bus $A select current state[In Approval].signature[XX_SpecSign].signed state[In Approval].signature[XX_SpecSign].rejected dump |;
+    }
+    T 97 {a {^\nRelease$} b {^\nIn Approval$} c {^ERR}} {
+        promote bus $A;
+        override bus $A;
+        ? promote bus $A;
+        ? print bus $A select current dump;
+    }
+    T 98 {a {^ERR} b {^\nIn Approval$} c {^\n}} {
+        disable bus $A;
+        ? promote bus $A;
+        ? print bus $A select current dump;
+    }
+    T 99 {a {2031[^|]*\|[^|]*2032} b {^[^|]*\|[^|]*$} c {ERR}} {
+        ? modify bus $A state 'In Approval' schedule '01/15/2031' state Release schedule '01/15/2032';
+        ? print bus $A select state[In Approval].scheduled state[Release].scheduled dump |;
+    }
+    T 100 {c {^[^|]*2020[^|]*\|[^|]*2020} b {^[^|]*2020} a {\|[^|]*2020} d {.}} {
+        promote bus $A;
+        modify bus $A state 'In Approval' actual '01/01/2020' start '01/01/2020';
+        demote bus $A;
+        promote bus $A;
+        ? print bus $A select state[In Approval].actual state[In Approval].start dump |;
+    }
+    T 101 {a {^[0-9]{4}(\.[0-9]*)?$} b {^[0-9]{9,}} c {^[0-9]{5,8}(\.[0-9]*)?$} d {^(0?(\.0*)?)$}} {
+        modify bus $A state 'In Work' actual '01/01/2020' start '01/01/2020';
+        promote bus $A;
+        ? print bus $A select state[In Work].duration dump;
+    }
+
+    # ======== access
+    T 102 {a {^TRUE\|FALSE\nERR} b {^TRUE\|FALSE\n}} {
+        push context user XX_SpecUser;
+        ? print bus $E select current.access[modify] current.access[changesov] dump |;
+        ? modify bus $E organization XX_SpecOrg project XX_SpecPrj;
+    }
+    T 103 {a {^ERR} b {^$}} {
+        push context user XX_SpecUser;
+        ? modify bus $E add ownership XX_SpecOrg XX_SpecPrj for XX as read,show;
+    }
+    T 104 {a {XXWHY} b {.}} {
+        lock bus $A;
+        unlock bus $A comment XXWHY;
+        ? print bus $A select history dump |;
+    }
+    T 105 {a {^FALSE\|$} b {^FALSE}} {
+        ? print bus $A select locked locker dump |;
+    }
+    F 106 {a {^ERR} b {^$}} {
+        FILE a.txt 'short';
+        push context user XX_SpecUser;
+        ? checkin bus $E client format generic append $TMP/a.txt;
+    }
+    F 107 {a {^$} b {^ERR}} {
+        FILE a.txt 'short';
+        push context user XX_SpecUser;
+        lock bus $E;
+        ? checkin bus $E client format generic append $TMP/a.txt;
+    }
+    T 108 {a {^TRUE\|XX_SpecUser\|[^|]+\|XXWHY\nFALSE$} b {.}} {
+        modify bus $A reserve user XX_SpecUser comment XXWHY;
+        ? print bus $A select reserved reservedby reservedstart reservedcomment dump |;
+        modify bus $A unreserve;
+        ? print bus $A select reserved dump;
+    }
+    T 109 {a {^$} b {^ERR}} {
+        modify bus $A reserve;
+        push context user XX_SpecUser;
+        ? modify bus $A XX_SpecColor BLUE;
+    }
+    T 110 {a {^ERR} b {^$}} {
+        modify bus $G reserve;
+        push context user XX_SpecUser;
+        ? modify bus $G description XXWHY;
+    }
+    T 111 {a {^$ME\|XX_SpecUser\|(read,show|show,read)\n$} b {.}} {
+        modify bus $A grant XX_SpecUser access read,show key XXK;
+        ? print bus $A select grantor grantee granteeaccess dump |;
+        modify bus $A revoke grantee XX_SpecUser key XXK;
+        ? print bus $A select grantee dump |;
+    }
+    T 112 {a {^\n$} b {^\nXX_SpecUser2$} c {^ERR} d {^\nXX}} {
+        modify bus $A grant XX_SpecUser access read,show;
+        push context user XX_SpecUser;
+        modify bus $A grant XX_SpecUser2 access read,show;
+        pop context;
+        ? modify bus $A revoke;
+        ? print bus $A select grantee dump |;
+    }
+    T 113 {a {XX_SpecOrg\|XX_SpecPrj\|XX.*\n.*modify} b {.}} {
+        modify bus $A add ownership XX_SpecOrg XX_SpecPrj for XX as read,show;
+        ? print bus $A select ownership dump;
+        modify bus $A remove ownership XX_SpecOrg XX_SpecPrj for XX as all add ownership XX_SpecOrg XX_SpecPrj for XX as read,show,modify;
+        ? print bus $A select ownership.access dump;
+    }
+    T 114 {a {^(read,show|show,read)$} c {(ERR|DENIED|^$|^none$)} b {.}} {
+        modify bus $H add ownership bus $A for XX as read,show;
+        push context user XX_SpecUser;
+        ? print bus $H select current.access dump;
+    }
+    T 115 {b {^[^\n]*\|XX[^\n]*\n} a {\n.*XX} c {.}} {
+        modify bus $D add access bus $A for XX as read,show;
+        ? print bus $D select ownership dump;
+        ? print bus $D select access dump;
+    }
+    T 116 {a {^TRUE$} b {^FALSE$}} {
+        modify bus $E add ownership bus $V for XX as read,show;
+        push context user XX_SpecUser;
+        ? print bus $E select current.access[modify] dump;
+    }
+    T 117 {a {^all$} b {,}} {
+        ? print bus $A select current.access dump;
+    }
+
+    # ======== file
+    F 118 {a {^generic\|generic$} b {.} c {^ERR}} {
+        FILE a.txt 'short';
+        checkin bus $A client append $TMP/a.txt;
+        ? print bus $A select policy.defaultformat format.file.format dump |;
+    }
+    F 119 {a {^(a\.txt\|b\.txt|b\.txt\|a\.txt)\nb\.txt$} b {.}} {
+        FILE a.txt 'short';
+        FILE b.txt 'other';
+        checkin bus $A client format generic append $TMP/a.txt;
+        checkin bus $A client format generic append $TMP/b.txt;
+        ? print bus $A select format[generic].file.name dump |;
+        checkin bus $A client format generic $TMP/b.txt;
+        ? print bus $A select format[generic].file.name dump |;
+    }
+    F 120 {a {^\na\.txt\|11$} b {^\n} c {^ERR}} {
+        FILE a.txt 'short';
+        checkin bus $A client format generic append $TMP/a.txt;
+        FILE a.txt 'longer text';
+        ? checkin bus $A client format generic append $TMP/a.txt;
+        ? print bus $A select format[generic].file.name format[generic].file.size dump |;
+    }
+    F 121 {a {^ERR} b {^$}} {
+        FILE a.txt 'short';
+        ? checkin bus $A client format XX_SpecNone append $TMP/a.txt;
+    }
+    F 122 {a {^ERR} b {^$}} {
+        FILE a.txt 'short';
+        checkin bus $A client format generic append $TMP/a.txt;
+        ? checkout bus $A client format generic file a.txt $TMP/nofolder;
+    }
+    F 123 {a {^\nshort$} b {^\nold$} c {^ERR}} {
+        FILE a.txt 'short';
+        FILE out/a.txt 'old';
+        checkin bus $A client format generic append $TMP/a.txt;
+        ? checkout bus $A client format generic file a.txt $TMP/out;
+        ? READ out/a.txt;
+    }
+    F 124 {a {^c\.txt\nc\.txt$} b {^c\.txt\n}} {
+        FILE a.txt 'short';
+        checkin bus $A client format generic append $TMP/a.txt;
+        revise bus $A to 2 file;
+        modify bus $A rename format generic propagaterename file a.txt c.txt;
+        ? print bus $A select format[generic].file.name dump |;
+        ? print bus XX_SpecPart XX_SPEC_A 2 select format[generic].file.name dump |;
+    }
+    F 125 {a {^c\.txt\na\.txt$} b {^c\.txt\n}} {
+        FILE a.txt 'short';
+        checkin bus $A client format generic append $TMP/a.txt;
+        revise bus $A to 2 file;
+        modify bus $A rename format generic !propagaterename file a.txt c.txt;
+        ? print bus $A select format[generic].file.name dump |;
+        ? print bus XX_SpecPart XX_SPEC_A 2 select format[generic].file.name dump |;
+    }
+    F 126 {a {^\na\.txt\|generic$} b {\n.*a\.txt} c {.}} {
+        FILE a.txt 'short';
+        checkin bus $A client format generic append $TMP/a.txt;
+        modify bus $D move from $A format generic file a.txt;
+        ? print bus $A select format[generic].file.name dump;
+        ? print bus $D select format[generic].file.name format[generic].file.format dump |;
+    }
+    F 127 {b {^([^\n]+)\n\1$} a {^[^\n]+\n[^\n]+$} c {.}} {
+        FILE a.txt 'short';
+        checkin bus $A client format generic append $TMP/a.txt;
+        revise bus $A to 2 file;
+        duplicatefile bus $A format generic file a.txt;
+        ? print bus $A select format[generic].file.locationfile dump;
+        ? print bus XX_SpecPart XX_SPEC_A 2 select format[generic].file.locationfile dump;
+    }
+
+    # ======== history
+    T 128 {a {promote[^\n]*state: In Work} b {promote[^\n]*state: In Approval}} {
+        promote bus $A;
+        ? print bus $A select history;
+    }
+    T 129 {a {^[^\n]*create} b {\n[^\n]*create} c {ERR}} {
+        modify bus $D XX_SpecColor BLUE;
+        ? print bus $D select history[0] dump;
+        ? print bus $D select history[1] dump;
+    }
+    T 130 {a {^[0-9]+\|user: [^|]+\|time: [^|]+\|modify} b {^[0-9]+\|} c {ERR}} {
+        modify bus $D XX_SpecColor BLUE;
+        ? print bus $D select history.count history.user[-1] history.time[-1] history.event[-1] dump |;
+    }
+    T 131 {a {XXERP} b {.}} {
+        modify bus $A add history XXERP comment '4500012345';
+        ? print bus $A select history.custom;
+    }
+    T 132 {a {^[^\n]+\n$} b {.} c {ERR}} {
+        ? print bus $D select history.event.between[01/01/2020|] dump |;
+        ? print bus $D select history.event.between[01/01/2020|01/02/2020] dump |;
+    }
+    T 133 {b {modify} a {create} c {^$}} {
+        modify bus $D XX_SpecColor BLUE;
+        modify bus $D delete history keep event create;
+        ? print bus $D select history.event dump |;
+    }
+    T 134 {a {^\n.*modify} b {^\n} c {^ERR}} {
+        modify bus $D XX_SpecColor BLUE;
+        ? modify bus $D delete history last output $TMP/hist.txt;
+        ? READ hist.txt;
+    }
+    T 135 {a {^ERR} b {^$}} {
+        push context user XX_SpecUser;
+        ? modify bus $E delete history last;
+    }
+    T 136 {b {2020} a {\d.*\d}} {
+        modify bus $A modified '01/01/2020';
+        history off;
+        modify bus $A XX_SpecColor BLUE;
+        history on;
+        ? print bus $A select modified dump;
+    } {history on;}
+    T 137 {a {history = } b {.} c {^ERR}} {
+        modify connection $AB XX_SpecQty 5;
+        ? print connection $AB select history;
+    }
+
+    # ======== context
+    Q 138 {a {^ctx::XX_SpecRole\.XX_SpecOrg\.XX_SpecPrj$} b {XX_SpecRole} c {^$}} {
+        push context user XX_SpecUser;
+        set context user XX_SpecUser role ctx::XX_SpecRole.XX_SpecOrg.XX_SpecPrj;
+        ? print context select role dump;
+    }
+    Q 139 {a {^ADMINISTRATION$} b {.} c {^ERR}} {
+        push context user XX_SpecUser;
+        set context user XX_SpecUser vault ADMINISTRATION;
+        ? print context select vault dump;
+    }
+    Q 140 {a {^ERR} b {^$}} {
+        push context user XX_SpecUser2;
+        ? set context user XX_SpecUser2 role ctx::XX_SpecRole.XX_SpecOrg.XX_SpecPrj;
+    }
+    Q 141 {a {^XX_SpecOrg\|XX_SpecPrj$} b {^\|$} c {.}} {
+        push context user XX_SpecUser;
+        set context user XX_SpecUser role ctx::XX_SpecRole.XX_SpecOrg.XX_SpecPrj;
+        start transaction update;
+        add bus XX_SpecPart XX_SPEC_CTX 1 policy XX_SpecPolicy vault $VAULT;
+        ? print bus XX_SpecPart XX_SPEC_CTX 1 select organization project dump |;
+        abort transaction;
+    }
+    Q 142 {a {^XX_SpecUser$} b {.} c {^$}} {
+        push context user XX_SpecUser;
+        ! set context user XX_SpecNobody;
+        ? print context select user dump;
+    }
+    Q 143 {a {^\nXX_SpecUser\n$ME$} b {^ERR}} {
+        ? push context user XX_SpecUser;
+        ? print context select user dump;
+        pop context;
+        ? print context select user dump;
+    }
+    Q 144 {a {^ERR} b {.*}} {
+        push context user XX_SpecUser;
+        ? list set XX_SPEC_SET user XX_SpecUser2;
+    }
+    T 145 {a {^XX_SpecPrj\|XX_SpecOrg$} b {.} c {^(ERR|$)}} {
+        ? print person XX_SpecUser select assignment[ctx::*].project assignment[ctx::*].org dump |;
+    }
+
+    # ======== session
+    T 146 {a {^transaction active[^\n]*update} b {^transaction active} c {active}} {
+        ? print transaction;
+    }
+    Q 147 {a {inactive} b {.}} {
+        ? print transaction;
+    }
+    T 148 {a {aborting} b {active} c {ERR}} {
+        ! modify bus XX_SpecPart XX_SPEC_NONE 1 XX_SpecColor RED;
+        ? print transaction;
+    }
+    T 149 {a {^ERR} b {^$}} {
+        ? start transaction update;
+    }
+    T 150 {a {^BLUE$} b {^RED$}} {
+        modify bus $A XX_SpecColor BLUE;
+        set transaction savepoint xx1;
+        modify bus $A XX_SpecColor RED;
+        abort transaction xx1;
+        ? print bus $A select attribute[XX_SpecColor] dump;
+    }
+    Q 151 {a {^ERR} b {^$}} {
+        push context user XX_SpecUser;
+        ? history off;
+    } {history on;}
+
+    # ======== program
+    T 152 {a {^([^\n]+)\n\1$} b {.}} {
+        FILE kor.mql "add role XX_SpecKor description '\uD55C\uAE00';";
+        run $TMP/kor.mql;
+        add role XX_SpecKor2 description $KO;
+        ? print role XX_SpecKor select description dump;
+        ? print role XX_SpecKor2 select description dump;
+    }
+
+    # ======== person
+    T 153 {a {^(FALSE)?\|FALSE$} b {^FALSE$} c {ERR}} {
+        ? print person XX_SpecUser select assignment[XX_SpecRole2] isassigned[XX_SpecRole2] dump |;
+    }
+    T 154 {a {^FALSE\|TRUE\|ctx} b {^FALSE\|TRUE\|$} c {^TRUE\|FALSE}} {
+        modify person XX_SpecUser type inactive;
+        ? print person XX_SpecUser select active inactive assignment dump |;
+    }
+    T 155 {a {^TRUE\n(FALSE|ERR|#DENIED)} b {^TRUE\nTRUE$} c {^FALSE}} {
+        modify person XX_SpecUser assign role XX_SpecRole2;
+        ? print person XX_SpecUser select isassigned[XX_SpecRole2] dump;
+        push context user XX_SpecUser;
+        ? print bus $H select current.access[read] dump;
+    }
+    T 156 {a {^TRUE\|FALSE$} b {^TRUE\|TRUE$}} {
+        push context user XX_SpecUser3;
+        ? print bus $A select current.access[read] current.access[modify] dump |;
+    }
+    T 157 {a {^TRUE$} b {^(FALSE|ERR|#DENIED)}} {
+        push context user XX_SpecUser2;
+        ? print bus $H select current.access[read] dump;
+    }
+    T 158 {a {^XX_SpecRole$} b {XX_SpecRole2}} {
+        modify role XX_SpecSub parent XX_SpecRole;
+        ? print role XX_SpecSub select parent dump |;
+    }
+    T 159 {a {^\n$} b {^\n} c {^ERR}} {
+        ? modify role XX_SpecSub remove parent;
+        ? print role XX_SpecSub select parent dump |;
+    }
+    T 160 {a {^$} b {XX_SpecUser2}} {
+        ? print role XX_SpecRole2 select person dump |;
+    }
+    T 161 {a {definition} b {^\n} c {^ERR}} {
+        add group XX_SpecGroup description x;
+        ? add association XX_SpecAssoc definition '"XX_SpecRole" && "XX_SpecGroup"';
+        ? print association XX_SpecAssoc;
+    }
+
+    # ======== server
+    T 162 {a {^CaseSensitive=(On|Off)$} b {(?i)(on|off|true|false)}} {
+        ? print system casesensitive;
+    }
+
+    # ======== admin
+    T 163 {a {^$} b {^ERR}} {
+        ? list type XX_SpecNone;
+    }
+    T 164 {a {immediateattribute} b {.} c {^(ERR|$)}} {
+        ? print type XX_SpecPart select;
+    }
+    T 165 {a {^ERR} b {^$}} {
+        ? print type XX_SpecNone;
+    }
+    T 166 {a {^ERR} b {^$}} {
+        add expression XX_SpecExpr value '1';
+        ? add expression XX_SpecExpr value '2';
+    }
+    T 167 {a {^ERR} b {^$}} {
+        add expression XX_SpecExpr value '1';
+        copy expression XX_SpecExpr XX_SpecExpr2;
+        ? copy expression XX_SpecExpr XX_SpecExpr2;
+    }
+    T 168 {a {XX_SpecExpr2$} b {.}} {
+        add expression XX_SpecExpr value '1';
+        add property expression_XX_SpecExpr on program XX_SpecMap to expression XX_SpecExpr;
+        modify expression XX_SpecExpr name XX_SpecExpr2;
+        ? print program XX_SpecMap select property[expression_XX_SpecExpr].to dump;
+    }
+    T 169 {a {^$} b {.}} {
+        add expression XX_SpecExpr value '1';
+        add property expression_XX_SpecExpr on program XX_SpecMap to expression XX_SpecExpr;
+        delete expression XX_SpecExpr;
+        add expression XX_SpecExpr value '1';
+        ? print program XX_SpecMap select property.name dump |;
+    }
+    T 170 {a {\n2$} b {\n1$} c {^ERR}} {
+        add expression XX_SpecExpr value '1';
+        export expression XX_SpecExpr xml into file $TMP/expr.xml;
+        modify expression XX_SpecExpr value '2';
+        ? import expression XX_SpecExpr from file $TMP/expr.xml;
+        ? print expression XX_SpecExpr select value dump;
+    }
+
+    # ======== admin-schema
+    T 171 {a {(^ERR|\nstring$)} b {\ninteger$}} {
+        add attribute XX_SpecTmp type string;
+        ? modify attribute XX_SpecTmp type integer;
+        ? print attribute XX_SpecTmp select type dump;
+    }
+    T 172 {a {^\n1(\.0*)?::5(\.0*)?$} b {^\n} c {^ERR}} {
+        ? modify bus $A XX_SpecSpan '1::5';
+        ? print bus $A select attribute[XX_SpecSpan] dump;
+    }
+    T 173 {a {^([^|]+)\|\1$} b {^[^|]+\|[^|]+$} c {ERR}} {
+        modify bus $A XX_SpecDate '12/23/2026 10:15:42 AM' XX_SpecTime '12/23/2026 10:15:42 AM';
+        ? print bus $A select attribute[XX_SpecDate] attribute[XX_SpecTime] dump |;
+    }
+    T 174 {a {exclusive[^\n]*\nERR} b {exclusive[^\n]*\n$} c {.}} {
+        ? print attribute XX_SpecRange select range dump |;
+        ? modify bus $A XX_SpecRange 1;
+    }
+    T 175 {a {^ERR} b {^$}} {
+        ? modify bus $A XX_SpecMatch abc;
+    }
+    T 176 {a {^$} b {^ERR}} {
+        ? modify bus $A XX_SpecSmatch abc;
+    }
+    T 177 {a {program\s+XX_SpecMap} b {^\n} c {^ERR}} {
+        ? add attribute XX_SpecTmp type string range program XX_SpecMap;
+        ? print attribute XX_SpecTmp;
+    }
+    T 178 {a {^ERR} b {^$}} {
+        ? modify attribute XX_SpecColor default GREEN;
+    }
+    T 179 {a {^ERR} b {^$}} {
+        ? modify attribute XX_SpecColor remove range = RED;
+    }
+    T 180 {a {^RED$} b {^BLUE$}} {
+        modify attribute XX_SpecColor default BLUE;
+        ? print bus $A select attribute[XX_SpecColor] dump;
+    }
+    T 181 {a {^0?\.50*$} b {^500000(\.0*)?$} c {^500(\.0*)?$}} {
+        modify bus $A XX_SpecLen '500 g';
+        ? print bus $A select attribute[XX_SpecLen].dbvalue dump;
+    }
+    T 182 {a {^\n(kg\|g|g\|kg)$} b {^\n} c {^ERR}} {
+        ? add dimension XX_SpecDim2 unit kg label kg multiplier 1 offset 0 default unit g label g multiplier 0.001 offset 0;
+        ? print dimension XX_SpecDim2 select unit dump |;
+    }
+    T 183 {a {^RED$} b {^BLUE$}} {
+        modify type XX_SpecPart remove attribute XX_SpecColor;
+        modify type XX_SpecPart add attribute XX_SpecColor;
+        ? print bus $B select attribute[XX_SpecColor] dump;
+    }
+    T 184 {a {^ERR} b {^$}} {
+        ? delete type XX_SpecPartSub;
+    }
+    T 185 {c {2020[^\n]*\n[^\n]*2020} a {\n[^\n]*2020} b {^[^\n]*2020} d {.}} {
+        modify bus $V modified '01/01/2020';
+        modify bus $E modified '01/01/2020';
+        modify connection $VE XX_SpecQty 9;
+        ? print bus $V select modified dump;
+        ? print bus $E select modified dump;
+    }
+    T 186 {c {2020[^\n]*\n[^\n]*2020} a {^[^\n]*2020} b {\n[^\n]*2020} d {.}} {
+        modify bus $V modified '01/01/2020';
+        modify bus $E modified '01/01/2020';
+        connect bus $V relationship XX_SpecRel4 to $E;
+        ? print bus $V select modified dump;
+        ? print bus $E select modified dump;
+    }
+    T 187 {a {^\n2$} b {^\n1$} c {^ERR}} {
+        connect bus $A relationship XX_SpecRel to $B;
+        ? modify relationship XX_SpecRel preventduplicates;
+        ? eval expr 'count TRUE' on query connection type XX_SpecRel from $A to $B;
+    }
+    T 188 {a {^ERR} b {^$}} {
+        connect bus $A relationship XX_SpecRel2 to $B;
+        ? connect bus $A relationship XX_SpecRel2 to $D;
+    }
+    T 189 {a {^$} b {^ERR}} {
+        connect bus $A relationship XX_SpecRel2 to $B;
+        ? connect bus $D relationship XX_SpecRel2 to $B;
+    }
+    T 190 {a {^\n.*XX_SpecColor} b {^\n} c {^ERR}} {
+        ? add uniquekey XX_SpecKey type XX_SpecPart attribute XX_SpecColor global;
+        ? print uniquekey XX_SpecKey;
+    }
+    T 191 {a {^\n.*XX_SpecColor} b {^\n} c {^ERR}} {
+        ? add index XX_SpecIdx attribute XX_SpecColor;
+        ? print index XX_SpecIdx;
+    }
+    T 192 {a {^\n.*XX_SpecTmp} b {^\n} c {^ERR}} {
+        add package XX_SpecPkg custom true;
+        ? add attribute XX_SpecTmp type string topackage XX_SpecPkg;
+        ? print package XX_SpecPkg select member dump |;
+    }
+
+    # ======== admin-policy
+    T 193 {a {^Last$} b {.}} {
+        ? print bus $G select current dump;
+    }
+    T 194 {a {^\nERR} b {^\n$} c {^ERR}} {
+        ? modify policy XX_SpecPolicy state 'In Approval' block Release;
+        promote bus $A;
+        approve bus $A signature XX_SpecSign;
+        ? promote bus $A;
+    }
+    T 195 {a {^XX_SpecUser$} b {.}} {
+        modify policy XX_SpecPolicy state 'In Approval' add route XX_SpecUser message x;
+        promote bus $A;
+        ? print bus $A select owner dump;
+    }
+    Q 196 {a {^FALSE\|FALSE\nTRUE\|FALSE\nTRUE\|TRUE$} b {^(TRUE|FALSE)\|(TRUE|FALSE)\n} c {ERR}} {
+        push context user XX_SpecUser;
+        set context user XX_SpecUser role ctx::XX_SpecRole.XX_SpecOrg.XX_SpecPrj;
+        ? print bus $O select current.access[read] current.access[checkout] dump |;
+        ? print bus $P select current.access[read] current.access[checkout] dump |;
+        ? print bus $R select current.access[read] current.access[checkout] dump |;
+    }
+    T 197 {a {^\n.*localfilter} b {^\n} c {^ERR}} {
+        ? modify policy XX_SpecPolicy state 'In Work' add user XX_SpecUser key XXSpecK read,show single organization no reserve public maturity localfilter "attribute[XX_SpecColor] == 'RED'";
+        ? print policy XX_SpecPolicy;
+    }
+    T 198 {a {^ERR} b {^$}} {
+        ? modify policy XX_SpecPolicy state 'In Work' add user XX_SpecUser key XXSpecK read,show single organization no reserve public maturity localfilter "from[XX_SpecRel] == TRUE";
+    }
+    T 199 {b {XXSpecK} a {^\n.} c {^ERR}} {
+        modify policy XX_SpecPolicy state 'In Work' add user XX_SpecUser key XXSpecK read,show;
+        ? modify policy XX_SpecPolicy state 'In Work' remove user XX_SpecUser key XXSpecK all;
+        ? print policy XX_SpecPolicy;
+    }
+    T 200 {a {^\nRelease$} b {^(ERR|\nIn Approval$)}} {
+        modify policy XX_SpecPolicy state 'In Approval' signature XX_SpecSign add filter "attribute[XX_SpecColor] == 'RED'";
+        promote bus $A;
+        ? promote bus $A;
+        ? print bus $A select current dump;
+    }
+    T 201 {a {^ERR} b {^$}} {
+        push context user XX_SpecUser;
+        ? approve bus $E signature XX_SpecSign2 comment x;
+    }
+    T 202 {c {(\(XXA\).*\(XXB\)|\(XXB\).*\(XXA\))} a {\(XXB\)} b {^ERR} d {\(XXA\)}} {
+        modify policy XX_SpecPolicy state 'In Work' add trigger promote action XX_SpecMap input XXA;
+        ? modify policy XX_SpecPolicy state 'In Work' add trigger promote action XX_SpecMap input XXB;
+        ? print policy XX_SpecPolicy select state[In Work].trigger dump |;
+    }
+    T 203 {a {^\n.*key\s+"?XXK2} b {^\n} c {^ERR}} {
+        add rule XX_SpecRule public none owner none user XX_SpecUser key XXK1 read,show;
+        ? modify policy XX_SpecPolicy state 'In Work' add rule XX_SpecRule ruleuser XX_SpecUser rulekey XXK1 statekey XXK2;
+        ? print policy XX_SpecPolicy;
+    }
+    T 204 {a {^\n.*txt} b {^\n} c {^ERR}} {
+        ? add format XX_SpecFmt description x suffix txt;
+        ? print format XX_SpecFmt;
+    }
+
+    # ======== admin-ui
+    T 205 {a {^\n2$} b {^\n} c {^ERR}} {
+        add command XX_SpecCmd label a setting K 1;
+        ? modify command XX_SpecCmd add setting K 2;
+        ? print command XX_SpecCmd select setting[K].value dump |;
+    }
+    T 206 {a {^\nTRUE\|?$} b {^\n} c {^ERR}} {
+        add command XX_SpecCmd label a user XX_SpecUser;
+        ? modify command XX_SpecCmd remove user all;
+        ? print command XX_SpecCmd select global user dump |;
+    }
+    T 207 {a {^3$} b {^[0-9]+$} c {^ERR}} {
+        add expression XX_SpecExpr value "current == 'In Work'";
+        promote bus $D;
+        ? eval expr 'count TRUE' on temp query bus XX_SpecPart XX_SPEC_* * where "expression[XX_SpecExpr]";
+    }
+    T 208 {a {(?i)^\n.*block} b {^\n} c {^ERR}} {
+        add command XX_SpecCmd label a;
+        ? modify command XX_SpecCmd block user XX_SpecUser;
+        ? print command XX_SpecCmd;
+    }
+    T 209 {a {^\nN$} b {XX_SpecTable}} {
+        add table XX_SpecTable column name N label N businessobject name;
+        ? list table system XX_SpecTable;
+        ? print table XX_SpecTable select column dump |;
+    }
+    T 210 {b {^\n(N\|S\|N2\|S|S\|N\|S\|N2)$} a {^(ERR|\n)}} {
+        add table XX_SpecTable system column name N label N businessobject name column name S label S businessobject current;
+        ? modify table XX_SpecTable system column name N label N2 businessobject name;
+        ? print table XX_SpecTable system select column column.label dump |;
+    }
+    T 211 {a {^\nN$} b {^\n} c {^ERR}} {
+        add table XX_SpecTable system column name N label N businessobject name column name S label S businessobject current;
+        ? modify table XX_SpecTable system column delete name S;
+        ? print table XX_SpecTable system select column dump |;
+    }
+    T 212 {a {^N\|S\|XX_SpecTable$} b {NEW} c {.}} {
+        add table XX_SpecTable system column name N label N businessobject name column name S label S businessobject current;
+        copy table XX_SpecTable XX_SpecView derived;
+        modify table XX_SpecTable system column name NEW label x businessobject owner;
+        ? print table XX_SpecView select column derived.name dump |;
+    }
+    T 213 {a {^\nN$} b {^\n} c {^ERR}} {
+        add form XX_SpecForm web field name N label N businessobject name field name S label S businessobject current;
+        ? modify form XX_SpecForm field delete S;
+        ? print form XX_SpecForm select field dump |;
+    }
+    T 214 {a {^[0-9.]+(\n[0-9.]+){3}$} b {.} c {^(ERR|$)}} {
+        add inquiry XX_SpecInq pattern '*|*|*|${OID}' format '${OID}' argument TYPE XX_SpecPart code 'temp query bus "${TYPE}" XX_SPEC_* * select id dump |;';
+        ? evaluate inquiry XX_SpecInq;
+    }
+}
+
+# ---------------------------------------------------------------- run
+set total 0; set same 0; set diff ""; set setup ""; set left ""; set now 0; set pushed 0
+set ME [User]
+if {[IsOpen]} {
+    puts "SPEC STOP: a transaction is already open"
+} elseif {[catch {mql print person $ME select system dump} text] || ![regexp -nocase {^\s*true} $text]} {
+    puts "SPEC STOP: system administrator needed"
+} else {
+    set TMP /tmp
+    foreach n {TMP TEMP} { if {[info exists env($n)]} { set TMP [string map {\\ /} $env($n)] } }
+    append TMP /xx_spec_check
+    catch {unset VAL}
+    Let {$ME} $ME
+    Let {$VAULT} $VAULT
+    Let {$STORE} $STORE
+    Let {$TMP} $TMP
+    Let {$KO} "\uD55C\uAE00"
+    Let {$LONG} "[string repeat {x } 200]BRACKET"
+    Clean
+    set left ""
+    set broken [catch {
+        file mkdir $TMP
+        Setup
+        Tests
+    } text]
+    set pushed [expr {$pushed > 0 ? $pushed : 0}]
+    catch {Back "history on;"}
+    catch {Clean}
+    catch {file delete -force $TMP}
+    set line "SPEC $total  "
+    if {$same == $total && !$broken} { append line "ALL SAME" } else { append line "same $same  diff$diff" }
+    if {![string equal $setup ""]} { append line "  setup$setup" }
+    if {![string equal $left ""]} { append line "  left$left" }
+    if {$broken} { append line "  broken at $now: [string range $text 0 99]" }
+    puts $line
+}
+}
+exit

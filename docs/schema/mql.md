@@ -2,6 +2,8 @@
 
 MQL (Matrix Query Language) 은 3DSpace 의 명령 언어입니다. 스키마 정의(`add type` ...)도, 데이터 조작(`add bus` ...)도, 조회(`print`, `temp query`, `expand`)도 모두 MQL 입니다. 프로젝트의 `.mql` 파일과 JPO 의 `MqlUtil.mqlCommand(...)` 가 같은 문법을 씁니다.
 
+이 페이지는 처음 읽는 짧은 입문입니다. 명령마다 쓰는 절, 예, 결과 모양은 [MQL 명령 사양](/schema/api/) 에 있고, 바로 복사해 쓸 문장은 [하고 싶은 일로 찾기](/schema/api/recipes) 에 있습니다.
+
 샘플: [01_attribute_type.mql](https://github.com/LeeOuHyoun/3d-docs/blob/main/SchemaSample/01_attribute_type.mql) (attribute, type 정의), [02_policy.mql](https://github.com/LeeOuHyoun/3d-docs/blob/main/SchemaSample/02_policy.mql) (policy 정의)
 
 ## 기본 규칙
@@ -10,10 +12,12 @@ MQL (Matrix Query Language) 은 3DSpace 의 명령 언어입니다. 스키마 �
 | --- | --- |
 | 끝 | 명령 하나는 `;` 로 끝남. 그 전까지는 여러 줄로 나눠 써도 됨 |
 | 따옴표 | 이름은 `'...'` 또는 `"..."`. 공백이 있는 이름(`'EC Part'`)은 반드시 감쌈 |
-| 주석 | 줄 맨 앞 `#` |
+| 주석 | 줄 맨 앞이나 **공백 뒤** 의 `#` 부터 줄 끝까지. 그래서 `dump #` 은 구분자가 아니라 주석이 됨. 구분자는 `dump \|` 를 씀 |
 | 줄임말 | `mod` = `modify`, `del` = `delete`, `rel` / `relation` = `relationship`, `bus` = `businessobject` |
-| 대소문자 | 키워드는 섞어 써도 동작하는 것으로 보입니다 <Badge type="danger" text="검증 필요" /> (`add Trigger Delete Check`, `type String`). 이름은 구별함 |
-| 한글 | 명령 안에는 쓰지 않음 (인코딩 문제). 주석에는 씀 |
+| 대소문자 | 명령과 절 이름은 가리지 않음 (`add Trigger Delete Check`, `type String`). 타입, 속성 같은 이름과 값은 가림. 가리지 않게 설정한 서버도 있음 |
+| 한글 | 파일의 글자 인코딩이 서버와 다르면 값이 깨짐. 확실하지 않으면 주석에만 씀 |
+
+따옴표, 이름 패턴, 줄임말, 오류 읽는 법까지 모두 [문장 쓰는 법](/schema/api/syntax) 에 있습니다.
 
 ## 명령 형태
 
@@ -30,11 +34,11 @@ MQL (Matrix Query Language) 은 3DSpace 의 명령 언어입니다. 스키마 �
 | `list` | 이름 목록 | `list type 'XX*';` |
 | `print` | 정의 전체 또는 select 한 값 | <code>print type 'MyPart' select attribute dump &#124;;</code> |
 
-객체 종류는 `attribute`, `type`, `policy`, `relationship`, `role`, `rule`, `command`, `menu`, `table`, `form`, `channel`, `portal`, `program`, `person` 등입니다.
+객체 종류는 `attribute`, `type`, `policy`, `relationship`, `role`, `rule`, `command`, `menu`, `table`, `form`, `channel`, `portal`, `program`, `person` 등입니다. 종류가 달라도 같은 문장은 [관리 객체 공통](/schema/api/admin) 에 있습니다.
 
 ### property
 
-스키마 객체에 이름 / 값 쌍을 붙입니다. 버전 정보, 심볼릭 이름 등록에 씁니다.
+스키마 객체에 이름 / 값 쌍을 붙입니다. 버전 정보, 심볼릭 이름 등록에 씁니다 ([property](/schema/api/admin#property)).
 
 ```text
 add property type_MyPart on program eServiceSchemaVariableMapping.tcl to type 'MyPart';
@@ -66,7 +70,7 @@ print person 'userA' select assignment dump |;
 
 ## business object 명령
 
-데이터를 다루는 명령입니다. 이관(migration) 파일은 대부분 이 세 가지로 이루어집니다.
+데이터를 다루는 명령입니다. 이관(migration) 파일은 대부분 이 세 가지로 이루어집니다. 절 전체는 [bus](/schema/api/bus), [connection](/schema/api/connection) 에 있습니다.
 
 ```text
 add bus 'MyPart' 'MP-0000001' '1'
@@ -98,7 +102,7 @@ connect bus 'MyPart' 'MP-0000001' '1'
 | `promote bus id` / `demote bus id` | state 이동 |
 
 ::: tip preserve
-JPO 에는 `connect bus $1 preserve relationship ...` 처럼 `preserve` 를 붙인 호출이 있습니다. `DomainRelationship.connect(context, fromId, relName, toId, true)` 도 안에서 `connect businessobject $1 preserve relationship $2 to $3` 를 실행합니다. 대상 객체의 수정 일시를 바꾸지 않는 옵션으로 보입니다. <Badge type="danger" text="검증 필요" />
+JPO 에는 `connect bus $1 preserve relationship ...` 처럼 `preserve` 를 붙인 호출이 있습니다. `DomainRelationship.connect(context, fromId, relName, toId, true)` 도 안에서 `connect businessobject $1 preserve relationship $2 to $3` 를 실행합니다. 이어도 from 쪽 객체의 수정 일시(`modified`)를 바꾸지 않습니다 ([preserve](/schema/api/connection#preserve)).
 :::
 
 ## 조회
@@ -127,11 +131,17 @@ temp query bus 'MyPart' '*' '*'
 
 | 절 | 뜻 |
 | --- | --- |
-| `T N R` | type, name, revision 패턴. type 의 자식 type 도 함께 찾는 것으로 보입니다 <Badge type="danger" text="검증 필요" /> |
+| `T N R` | type, name, revision 패턴. type 의 자식 type 도 함께 찾음 |
 | `vault V` | vault 로 좁히기 |
 | `where "식"` | 조건 |
 | `limit n` | 최대 건수 |
 | `select ...` / `dump` / `recordsep` | `print` 와 같음 |
+
+개수만 필요하면 [eval expr](/schema/api/eval) 로 셉니다.
+
+```text
+eval expr 'count TRUE' on temp query bus 'MyPart' '*' '*' where "current == 'Release'";
+```
 
 ### expand bus
 
@@ -142,8 +152,8 @@ expand bus 'MyPart' 'MP-0000001' '1'
     from relationship 'XXRelMyPartToMyDoc'
     recurse to 1
     select bus id name
-    select rel attribute[MySeq]
     where "current == 'Release'"
+    select rel attribute[MySeq]
     dump |;
 ```
 
@@ -154,11 +164,11 @@ expand bus 'MyPart' 'MP-0000001' '1'
 | `type T` | 반대편 객체의 type |
 | `recurse to n` / `recurse to all` | 몇 단계까지 |
 | `select bus ...` / `select rel ...` | 반대편 객체 값 / 연결 값 |
-| `where "식"` | 반대편 객체 조건 |
-| `terse` | type / name / revision 대신 id 위주로 짧게 출력하는 것으로 보입니다 <Badge type="danger" text="검증 필요" /> |
+| `where "식"` | 바로 앞이 `select bus` 면 반대편 객체, `select rel` 이면 연결을 거름 |
+| `terse` | 반대편 type / name / revision 대신 객체 id 한 칸을 출력 |
 | `limit n` | 최대 건수 |
 
-출력은 한 줄에 연결 하나이고, 단계, 관계, 방향, 반대편 type / name / revision, select 값이 차례로 나오는 것으로 보입니다. <Badge type="danger" text="검증 필요" /> 코드에서는 `dump` 구분자로 잘라 씁니다. JPO 에서는 MQL `expand` (약 40 곳) 보다 같은 일을 하는 `getRelatedObjects` (약 1,800 곳) 를 훨씬 많이 씁니다. `temp query` 도 `findObjects` (약 450 곳) 로 대신하는 경우가 많습니다.
+출력은 한 줄에 연결 하나이고, 단계, 관계, 방향, 반대편 type / name / revision, select 값이 차례로 나옵니다 ([expand bus 의 결과](/schema/api/expand#결과)). 코드에서는 `dump` 구분자로 잘라 씁니다. JPO 에서는 MQL `expand` (약 40 곳) 보다 같은 일을 하는 `getRelatedObjects` (약 1,800 곳) 를 훨씬 많이 씁니다. `temp query` 도 `findObjects` (약 450 곳) 로 대신하는 경우가 많습니다.
 
 ### select 표현식
 
@@ -190,10 +200,12 @@ trace off;
 
 | 명령 | 설명 |
 | --- | --- |
-| `verb on` | 실행하는 명령을 화면에 함께 출력 |
-| `set context user ... role 'ctx::역할.조직.협업공간'` | 실행 사용자와 보안 컨텍스트. 권한 검사와 객체의 조직 / 협업공간에 영향을 주는 것으로 보입니다 <Badge type="danger" text="검증 필요" /> |
-| `trace type mql filename ...` / `trace off` | 실행 기록을 파일로 |
-| `run 파일` | 다른 `.mql` 파일을 이어서 실행 |
+| `verb on` | 실행하는 동안 메시지를 더 보여 주는 것으로 보임 <Badge type="danger" text="검증 필요" /> ([verbose](/schema/api/program#verbose)) |
+| `set context user ... role 'ctx::역할.조직.협업공간'` | 실행 사용자와 보안 컨텍스트. 권한은 이 역할, 조직, 협업공간으로 따짐 ([set context](/schema/api/context#set-context)) |
+| `trace type mql filename ...` / `trace off` | 그 사이 실행한 MQL 을 파일에 남김 ([trace](/schema/api/program#trace)) |
+| `run 파일` | 다른 `.mql` 파일을 이어서 실행 ([run](/schema/api/program#run)) |
+
+지금 누구로 접속해 있는지는 `print context;` 로 봅니다 ([print context](/schema/api/context#print-context)).
 
 ::: warning 비밀번호를 파일에 남기지 않기
 이관 파일 중에는 `set context ... password` 를 평문으로 적은 것이 있습니다. 저장소에 올리는 파일에는 비밀번호를 쓰지 말고, 실행할 때 직접 컨텍스트를 잡습니다.
@@ -210,6 +222,6 @@ String states = MqlUtil.mqlCommand(context,
         "print policy $1 select $2 dump $3", policyName, "state", "|");
 ```
 
-- `$1`, `$2` ... 자리에 인자가 차례로 들어갑니다. 공백이 있는 이름도 따옴표 없이 그대로 넘기는 것으로 보아 따옴표 처리를 대신해 주는 것으로 보입니다. <Badge type="danger" text="검증 필요" />
+- `$1`, `$2` ... 자리에 인자가 차례로 들어갑니다. 값은 값으로만 읽히므로 공백이 있는 이름도 따옴표 없이 그대로 넘깁니다 ([JPO 에서 부르기](/schema/api/program#jpo-에서-부르기)).
 - 사용자가 입력한 값을 문자열 이어 붙이기로 명령에 넣지 않습니다. 값이 명령으로 해석될 수 있습니다.
 - type, policy, state 이름은 `PropertyUtil.getSchemaProperty` 로 얻은 값을 넘깁니다. [심볼릭 이름](/schema/#심볼릭-이름)

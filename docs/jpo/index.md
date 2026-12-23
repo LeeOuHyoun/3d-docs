@@ -21,6 +21,9 @@ JPO (Java Program Object) 는 3DSpace 서버에서 돌아가는 Java 클래스�
 | 화면 문구 다국어, 오류 알리기 | `EnoviaResourceBundle.getProperty`, `throw new FrameworkException(msg)` | [다국어, 예외, 로그](/jpo/i18n-exception) |
 | 로그인 사용자, 날짜, HTML 이스케이프 | `PersonUtil`, `eMatrixDateFormat`, `XSSUtil` | [자주 쓰는 유틸리티](/jpo/utils) |
 | MQL 에서 한 번 돌리는 배치 | `execute program`, `mxMain` | [MQL 에서 실행](#mql-에서-실행-mxmain) |
+| 파일을 넣고 꺼내기 | `checkinBus`, `checkoutFiles` | [파일 다루기](/jpo/files) |
+| 구독한 사람에게 알리기 | `Notification` 객체, `SubscriptionUtil` | [구독과 알림](/jpo/subscription) |
+| 이력을 보이거나 내 기록 남기기 | `emxHistory.jsp`, `modify bus ... add history` | [이력 다루기](/jpo/history-guide) |
 
 ## 원본 위치
 
@@ -291,7 +294,7 @@ public int mxMain(Context context, String[] args) throws Exception {
 ```
 
 - `new BufferedWriter(new MatrixWriter(context))` 로 쓴 글자는 MQL 창에 나옵니다 (79 건). `BufferedWriter` 라서 `flush` 나 `close` 를 해야 보입니다.
-- OOTB 마이그레이션은 시작할 때 `context.isConnected()` 를 확인하고, `print person ... select system dump` 로 실행한 사람이 관리자인지 봅니다.
+- OOTB 마이그레이션은 시작할 때 `context.isConnected()` <Badge type="warning" text="폐기" /> 를 확인하고 (늘 `true` 라 새 코드에는 필요 없음), `print person ... select system dump` 로 실행한 사람이 관리자인지 봅니다.
 - 화면용 메서드 (`unpackArgs` 로 Map 을 받는 메서드) 는 인자 형태가 달라서 `execute program` 으로 바로 부를 수 없습니다. 같은 로직이 필요하면 위치 인자를 받는 메서드를 따로 둡니다.
 - 트리거와 `program[...]` select 도 같은 위치 인자 형태입니다 ([트리거 JPO 와 인자](/trigger/jpo-args)).
 

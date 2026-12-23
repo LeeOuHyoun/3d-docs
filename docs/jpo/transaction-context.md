@@ -13,9 +13,9 @@
 | `context.getLocale()` | `Locale`. 다국어 문구에 씀 |
 | `context.getSession().getLanguage()` | 언어 코드 (`ko`, `en` ...) |
 | `context.getVault().getName()` | 기본 vault |
-| `context.isConnected()` | 서버에 연결된 context 인지. `mxMain` 첫 줄에서 확인하는 관례 |
+| `context.isConnected()` | <Badge type="warning" text="폐기" /> 늘 `true` 라 새 코드에서는 부를 필요 없음. OOTB `mxMain` 첫 줄에 보이는 확인 |
 | `context.isTransactionActive()` | 트랜잭션 진행 중인지 |
-| `context.getApplication()` | 현재 앱 이름 |
+| `context.getApplication()` | <Badge type="warning" text="폐기" /> 늘 `"VPLM"`. 대신 쓸 메서드 없음 |
 | `context.getClientTasks()` | 쌓인 `notice` / `error` 메시지 ([MqlUtil](/jpo/mql-util#사용자에게-메시지-보내기)) |
 
 - 로그인 사용자의 Person 객체 id, 전체 이름, 역할, 조직, 보안 컨텍스트는 `PersonUtil` 로 얻습니다 ([현재 사용자](/jpo/utils#현재-사용자)).

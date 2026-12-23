@@ -44,7 +44,7 @@ mod prog emxSomeStyle.css code '...';
 
 JPO 소스는 파일이 아니라 **DB 의 program 객체** 에 들어 있습니다 ([JPO 개요](/jpo/#classname-class-이름)). `jpo/` 폴더의 `이름_mxJPO.java` 를 고친 뒤에는 그 코드를 program 객체에 넣고 컴파일해야 서버가 새 코드를 씁니다.
 
-소스 폴더에는 이 단계의 스크립트가 없습니다. 일반적으로 알려진 MQL 은 아래 형태입니다. <Badge type="danger" text="검증 필요" />
+소스 폴더에는 이 단계의 스크립트가 없습니다. MQL 두 문장으로 합니다. 절은 [insert program](/schema/api/program#insert-program), [compile program](/schema/api/program#compile-program) 에 있습니다.
 
 ```text
 insert program [작업폴더]/jpo/MyPartUI_mxJPO.java;
@@ -52,7 +52,7 @@ compile program 'MyPartUI' force update;
 ```
 
 - 컴파일 오류가 나면 이전 class 가 그대로 남는 것으로 보입니다. 컴파일 결과 메시지를 꼭 확인합니다. <Badge type="danger" text="검증 필요" />
-- 다른 JPO 가 `${CLASS:MyPartUI}` 로 참조하는 JPO 를 고쳤으면 참조하는 쪽도 다시 컴파일해야 하는 것으로 보입니다. <Badge type="danger" text="검증 필요" />
+- 다른 JPO 가 `${CLASS:MyPartUI}` 로 참조하는 JPO 를 고쳤으면 `update` 를 붙여 의존 관계를 새로 맞춥니다.
 - JPO 가 커스텀 Java (`src/`) 의 class 를 쓰면 그 class 가 먼저 서버에 있어야 컴파일됩니다. Java → JPO 순서로 반영합니다.
 - 트리거에서 부르는 JPO 는 컴파일만 하면 됩니다. 설정 객체(프로그램 이름, 메서드 이름)를 바꿨을 때만 [트리거 캐시](/trigger/register#_4-캐시) 를 비웁니다.
 

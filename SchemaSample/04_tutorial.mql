@@ -1,0 +1,229 @@
+################################################################################################
+# Admin Type : attribute, type, policy, relationship, table, inquiry, command
+# Name       : XX_Tut*, XX_RelTutPartToItem
+# 설명       : 문서 "MQL 따라 하기" 의 명령을 순서대로 모은 것. 학습용 시험 서버에서만 실행한다.
+#              접속은 실행하기 전에 직접 한다. 비밀번호를 이 파일에 적지 않는다.
+#              11 단계(정리)는 주석이다. 지울 때만 명령 줄 맨 앞의 # 을 지우고 그 부분만 실행한다.
+################################################################################################
+
+# ----------------------------------------------------------------------------------------------
+# 시작하기 전에
+# ----------------------------------------------------------------------------------------------
+#set context user '<사용자>' password '<비밀번호>';
+
+print context;
+list attribute 'XX_Tut*';
+list type 'XX_Tut*';
+list policy 'XX_Tut*';
+list relationship 'XX_RelTut*';
+
+# ----------------------------------------------------------------------------------------------
+# 1. attribute 만들기
+# ----------------------------------------------------------------------------------------------
+add attribute 'XX_TutColor'
+    type string
+    description 'Tutorial color'
+    default 'RED'
+    range = 'RED'
+    range = 'BLUE'
+    range = 'GREEN'
+;
+add attribute 'XX_TutSeq'
+    type integer
+    description 'Tutorial sequence on connection'
+    default 0
+;
+
+list attribute 'XX_Tut*';
+
+# ----------------------------------------------------------------------------------------------
+# 2. type 만들기
+# ----------------------------------------------------------------------------------------------
+add type 'XX_TutPart'
+    description 'Tutorial part'
+    attribute 'XX_TutColor'
+;
+add type 'XX_TutDoc'
+    description 'Tutorial document'
+;
+
+print type 'XX_TutPart' select attribute dump |;
+
+# ----------------------------------------------------------------------------------------------
+# 3. policy 만들기
+# ----------------------------------------------------------------------------------------------
+add policy 'XX_TutPolicy'
+    description 'Tutorial lifecycle'
+    store 'STORE'
+    type 'XX_TutPart','XX_TutDoc'
+    sequence '1,2,3,...'
+    format 'generic'
+    state 'In Work'
+        revision false version false promote false checkouthistory false
+        public all
+    state 'Release'
+        revision true version false promote false checkouthistory false
+        public all
+    property state_InWork value 'In Work'
+    property state_Release value 'Release'
+;
+
+print policy 'XX_TutPolicy' select state dump |;
+
+# ----------------------------------------------------------------------------------------------
+# 4. relationship 만들기
+# ----------------------------------------------------------------------------------------------
+add relationship 'XX_RelTutPartToItem'
+    description 'Tutorial part to part or document'
+    attribute 'XX_TutSeq'
+    from
+        type 'XX_TutPart'
+        cardinality 'many' revision 'none' clone 'none'
+    to
+        type 'XX_TutPart','XX_TutDoc'
+        cardinality 'many' revision 'none' clone 'none'
+;
+
+print relationship 'XX_RelTutPartToItem' select fromtype totype attribute dump |;
+
+# ----------------------------------------------------------------------------------------------
+# 5. 심볼릭 이름 등록하기
+# ----------------------------------------------------------------------------------------------
+add property attribute_XX_TutColor on program eServiceSchemaVariableMapping.tcl to attribute XX_TutColor;
+add property attribute_XX_TutSeq on program eServiceSchemaVariableMapping.tcl to attribute XX_TutSeq;
+add property type_XX_TutPart on program eServiceSchemaVariableMapping.tcl to type XX_TutPart;
+add property type_XX_TutDoc on program eServiceSchemaVariableMapping.tcl to type XX_TutDoc;
+add property policy_XX_TutPolicy on program eServiceSchemaVariableMapping.tcl to policy XX_TutPolicy;
+add property relationship_XX_RelTutPartToItem on program eServiceSchemaVariableMapping.tcl to relationship XX_RelTutPartToItem;
+
+print program eServiceSchemaVariableMapping.tcl select property[type_XX_TutPart].to dump |;
+
+# ----------------------------------------------------------------------------------------------
+# 6. 객체 만들기
+# ----------------------------------------------------------------------------------------------
+add bus 'XX_TutPart' 'TP-0001' '1'
+    policy 'XX_TutPolicy' vault 'eService Production'
+    description 'Top part' XX_TutColor 'RED'
+;
+add bus 'XX_TutPart' 'TP-0002' '1'
+    policy 'XX_TutPolicy' vault 'eService Production'
+    description 'Child part' XX_TutColor 'BLUE'
+;
+add bus 'XX_TutDoc' 'TD-0001' '1'
+    policy 'XX_TutPolicy' vault 'eService Production'
+    description 'Child document'
+;
+
+print bus 'XX_TutPart' 'TP-0001' '1' select current attribute[XX_TutColor] dump |;
+
+start transaction update;
+mod bus 'XX_TutPart' 'TP-0001' '1' XX_TutColor 'BLUE';
+print bus 'XX_TutPart' 'TP-0001' '1' select attribute[XX_TutColor] dump;
+abort transaction;
+print bus 'XX_TutPart' 'TP-0001' '1' select attribute[XX_TutColor] dump;
+
+# ----------------------------------------------------------------------------------------------
+# 7. 연결하기
+# ----------------------------------------------------------------------------------------------
+connect bus 'XX_TutPart' 'TP-0001' '1'
+    relationship 'XX_RelTutPartToItem' to 'XX_TutPart' 'TP-0002' '1'
+    XX_TutSeq '1'
+;
+connect bus 'XX_TutPart' 'TP-0002' '1'
+    relationship 'XX_RelTutPartToItem' to 'XX_TutDoc' 'TD-0001' '1'
+    XX_TutSeq '1'
+;
+
+print bus 'XX_TutPart' 'TP-0001' '1' select from[XX_RelTutPartToItem].to.name dump |;
+
+# ----------------------------------------------------------------------------------------------
+# 8. 조회하기
+# ----------------------------------------------------------------------------------------------
+temp query bus 'XX_TutPart' '*' '*'
+    where "attribute[XX_TutColor] == 'RED'"
+    select current dump |;
+
+eval expr 'count TRUE' on temp query bus 'XX_TutPart' '*' '*' where "current == 'In Work'";
+
+expand bus 'XX_TutPart' 'TP-0001' '1'
+    from relationship 'XX_RelTutPartToItem' recurse to all
+    select bus current
+    select rel attribute[XX_TutSeq]
+    dump |;
+
+# ----------------------------------------------------------------------------------------------
+# 9. 상태 바꾸기
+# ----------------------------------------------------------------------------------------------
+promote bus 'XX_TutPart' 'TP-0002' '1';
+promote bus 'XX_TutDoc' 'TD-0001' '1';
+demote bus 'XX_TutDoc' 'TD-0001' '1';
+
+print bus 'XX_TutPart' 'TP-0002' '1' select current dump;
+print bus 'XX_TutDoc' 'TD-0001' '1' select current dump;
+
+# ----------------------------------------------------------------------------------------------
+# 10. 목록 화면 만들기
+# ----------------------------------------------------------------------------------------------
+add table 'XX_TutPartSummary' system
+    column
+        name 'Name'
+        label 'emxFramework.Basic.Name'
+        businessobject 'name'
+        setting 'Registered Suite' 'Framework' setting 'Field Type' 'basic'
+    column
+        name 'Color'
+        label 'Color'
+        businessobject '$<attribute[attribute_XX_TutColor].value>'
+        setting 'Registered Suite' 'Framework' setting 'Field Type' 'attribute'
+        setting 'Admin Type' 'attribute_XX_TutColor'
+    column
+        name 'State'
+        label 'emxFramework.Basic.State'
+        businessobject 'current'
+        setting 'Registered Suite' 'Framework' setting 'Field Type' 'basic'
+        setting 'Admin Type' 'State'
+;
+add property table_XX_TutPartSummary on program eServiceSchemaVariableMapping.tcl to table XX_TutPartSummary system;
+
+add inquiry 'XX_TutPartInquiry'
+    code 'temp query bus ${TUT_TYPE} * * select id dump |'
+    argument TUT_TYPE type_XX_TutPart
+    pattern '*|*|*|${OID}'
+    format '${OID}'
+;
+add property inquiry_XX_TutPartInquiry on program eServiceSchemaVariableMapping.tcl to inquiry XX_TutPartInquiry;
+
+add command 'XX_TutPartList'
+    description 'Tutorial part list'
+    label 'Tutorial Parts'
+    href '${COMMON_DIR}/emxIndentedTable.jsp?table=XX_TutPartSummary&inquiry=XX_TutPartInquiry&selection=none&sortColumnName=Name&sortDirection=ascending'
+    setting 'Registered Suite' 'Framework'
+    setting 'Target Location' 'content'
+;
+add property command_XX_TutPartList on program eServiceSchemaVariableMapping.tcl to command XX_TutPartList;
+mod menu 'PMCMyDesk' add command 'XX_TutPartList';
+
+print menu 'PMCMyDesk' select child dump |;
+
+# ----------------------------------------------------------------------------------------------
+# 11. 정리
+# ----------------------------------------------------------------------------------------------
+#mod menu 'PMCMyDesk' remove command 'XX_TutPartList';
+#del command 'XX_TutPartList';
+#del inquiry 'XX_TutPartInquiry';
+#del table 'XX_TutPartSummary' system;
+
+#disconnect bus 'XX_TutPart' 'TP-0002' '1' relationship 'XX_RelTutPartToItem' to 'XX_TutDoc' 'TD-0001' '1';
+#disconnect bus 'XX_TutPart' 'TP-0001' '1' relationship 'XX_RelTutPartToItem' to 'XX_TutPart' 'TP-0002' '1';
+#del bus 'XX_TutDoc' 'TD-0001' '1';
+#del bus 'XX_TutPart' 'TP-0002' '1';
+#del bus 'XX_TutPart' 'TP-0001' '1';
+
+#temp query bus 'XX_TutPart,XX_TutDoc' '*' '*' select id dump |;
+
+#del relationship 'XX_RelTutPartToItem';
+#del policy 'XX_TutPolicy';
+#del type 'XX_TutDoc';
+#del type 'XX_TutPart';
+#del attribute 'XX_TutSeq';
+#del attribute 'XX_TutColor';

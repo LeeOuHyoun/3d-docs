@@ -132,7 +132,7 @@ String rels = EnoviaResourceBundle.getProperty(context, "emxSystem", context.get
 | `FrameworkProperties.getProperty(context, 키)` | 예전 방식. 안에서 `EnoviaResourceBundle.getProperty(context, 키)` 를 그대로 부르므로 결과가 같음 |
 | `MessageUtil.getMessage(context, 키, null, null, null, "emxSystem")` | OOTB 트리거, 컨텍스트 JPO 에서 사용 |
 
-- 2 인자 `getProperty` 로 많이 읽는 접두어: `emxFramework` 168, `emxComponents` 103, `emxEngineeringCentral` 82, `emxProgramCentral` 73 건 (`jpo/` 의 OOTB 파일).
+- 2 인자 `getProperty` 로 많이 읽는 접두어: `emxFramework.` 168, `emxComponents.` 103, `emxEngineeringCentral.` 82, `emxProgramCentral.` 73 건 (`jpo/` 의 OOTB 파일).
 - 키가 없으면 키 문자열이나 빈 값이 올 수 있습니다. [키가 없을 때](/properties/string-resource#코드에서-읽기)
 - 값 끝의 공백은 남을 수 있으므로 `trim()` 합니다.
 

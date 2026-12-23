@@ -1,0 +1,80 @@
+################################################################################################
+# Admin Type : command, menu
+# Name       : XX_MyPart 객체 트리의 카테고리와 구조 트리
+# 설명       : 01_command_menu.mql 의 type_XX_MyPart menu 에 조건부 카테고리, 동적 카테고리,
+#              처음 열 카테고리, 구조 트리를 더한다.
+#              XX_MyPart 타입, JPO XX_MyPartTree, XX_MyPartUI, suite XXMyApp 은 가상의 이름이다.
+################################################################################################
+
+# ---------------------------------------------------------------------------------------------
+# 1. 수정 권한이 있을 때만 보이는 카테고리
+# ---------------------------------------------------------------------------------------------
+add command 'XX_MyPartDocuments'
+    description '문서 카테고리'
+    label   'emxXXMyApp.Command.Documents'
+    href    '${COMMON_DIR}/emxIndentedTable.jsp?table=XX_MyPartDocuments&program=XX_MyPartUI:getRelatedDocuments&header=emxXXMyApp.Header.Documents'
+    alt     ''
+    user    'all'
+    setting 'Registered Suite' 'XXMyApp'
+    setting 'Target Location'  'content'
+    setting 'Access Mask'      'modify'
+    property 'original name' value 'XX_MyPartDocuments'
+;
+add property command_XX_MyPartDocuments on program eServiceSchemaVariableMapping.tcl to command XX_MyPartDocuments;
+
+mod menu 'type_XX_MyPart' add command 'XX_MyPartDocuments';
+
+# ---------------------------------------------------------------------------------------------
+# 2. 처음 열 카테고리
+# ---------------------------------------------------------------------------------------------
+mod menu 'type_XX_MyPart'
+    add setting 'Default Category Program'  'XX_MyPartTree'
+    add setting 'Default Category Function' 'getDefaultCategory'
+;
+
+# ---------------------------------------------------------------------------------------------
+# 3. 동적 카테고리 (이 command 자리에 JPO 가 만든 목록이 들어간다)
+# ---------------------------------------------------------------------------------------------
+add command 'XX_MyPartDocumentCategories'
+    description '연결된 문서의 타입마다 카테고리 하나'
+    label   ''
+    href    ''
+    alt     ''
+    user    'all'
+    setting 'Registered Suite'         'XXMyApp'
+    setting 'Dynamic Command Program'  'XX_MyPartTree'
+    setting 'Dynamic Command Function' 'getDocumentCategories'
+    property 'original name' value 'XX_MyPartDocumentCategories'
+;
+add property command_XX_MyPartDocumentCategories on program eServiceSchemaVariableMapping.tcl to command XX_MyPartDocumentCategories;
+
+mod menu 'type_XX_MyPart' add command 'XX_MyPartDocumentCategories';
+
+# ---------------------------------------------------------------------------------------------
+# 4. 구조 트리 (command 하나가 구조 하나)
+# ---------------------------------------------------------------------------------------------
+add command 'XX_MyPartStructureTree'
+    description '자식 부품 구조'
+    label   'emxXXMyApp.Command.Structure'
+    href    ''
+    alt     ''
+    user    'all'
+    setting 'Registered Suite'   'XXMyApp'
+    setting 'Structure Program'  'XX_MyPartTree'
+    setting 'Structure Function' 'getChildParts'
+    property 'original name' value 'XX_MyPartStructureTree'
+;
+add property command_XX_MyPartStructureTree on program eServiceSchemaVariableMapping.tcl to command XX_MyPartStructureTree;
+
+add menu 'XX_MyPartStructureMenu'
+    description '구조 트리 menu'
+    label   ''
+    href    ''
+    alt     ''
+    setting 'Registered Suite' 'XXMyApp'
+    command 'XX_MyPartStructureTree'
+    property 'original name' value 'XX_MyPartStructureMenu'
+;
+add property menu_XX_MyPartStructureMenu on program eServiceSchemaVariableMapping.tcl to menu XX_MyPartStructureMenu;
+
+mod menu 'type_XX_MyPart' add setting 'Structure Menu' 'XX_MyPartStructureMenu';

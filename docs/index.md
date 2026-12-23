@@ -40,12 +40,13 @@ features:
 
 | 분야 | 내용 | 문서 |
 | --- | --- | --- |
-| 데이터 모델 / MQL | type, attribute, policy, relationship, role. MQL 문법과 조회 | [개요](/schema/) · [Admin 객체](/schema/admin) · [Policy](/schema/policy) · [MQL 문법](/schema/mql) · [mql 폴더 규칙](/schema/conventions) |
-| UI 구성 요소 | command, menu, table, webform, portal, channel 로 화면 조립 | [개요](/ui-components/) · [command, menu](/ui-components/command-menu) · [table](/ui-components/table) · [webform](/ui-components/webform) · [portal, channel](/ui-components/portal-channel) · [URL 파라미터](/ui-components/url-parameters) · [settings](/ui-components/settings) |
-| JPO | 화면과 트리거에서 부르는 서버 Java 코드 | [개요](/jpo/) · [인자 구조](/jpo/args) · [DomainObject, select](/jpo/domain-object) · [MqlUtil](/jpo/mql-util) · [유틸리티](/jpo/utils) · [트랜잭션, 권한 전환](/jpo/transaction-context) · [다국어, 예외](/jpo/i18n-exception) · [메서드 레퍼런스](/jpo/api/) |
-| 트리거 | 생성, 수정, promote 때 실행되는 검사와 후처리 | [개요](/trigger/) · [등록](/trigger/register) · [JPO 인자](/trigger/jpo-args) · [라이프사이클](/trigger/lifecycle) · [채번기](/trigger/generator) |
+| 데이터 모델 / MQL | type, attribute, policy, relationship, role. MQL 문법과 조회 | [개요](/schema/) · [Admin 객체](/schema/admin) · [Policy](/schema/policy) · [MQL 문법](/schema/mql) · [MQL 명령 사양](/schema/api/) · [mql 폴더 규칙](/schema/conventions) |
+| UI 구성 요소 | command, menu, table, webform, portal, channel 로 화면 조립 | [개요](/ui-components/) · [command, menu](/ui-components/command-menu) · [table](/ui-components/table) · [webform](/ui-components/webform) · [폼 만들기](/ui-components/form-recipes) · [트리](/ui-components/tree) · [portal, channel](/ui-components/portal-channel) · [URL 파라미터](/ui-components/url-parameters) · [settings](/ui-components/settings) |
+| JPO | 화면과 트리거에서 부르는 서버 Java 코드 | [개요](/jpo/) · [인자 구조](/jpo/args) · [DomainObject, select](/jpo/domain-object) · [MqlUtil](/jpo/mql-util) · [유틸리티](/jpo/utils) · [트랜잭션, 권한 전환](/jpo/transaction-context) · [다국어, 예외](/jpo/i18n-exception) · [파일](/jpo/files) · [구독과 알림](/jpo/subscription) · [이력](/jpo/history-guide) · [메서드 레퍼런스](/jpo/api/) |
+| 트리거 | 생성, 수정, promote 때 실행되는 검사와 후처리 | [개요](/trigger/) · [등록](/trigger/register) · [시나리오](/trigger/scenarios) · [JPO 인자](/trigger/jpo-args) · [라이프사이클](/trigger/lifecycle) · [채번기](/trigger/generator) |
 | properties | 다국어 문자열과 시스템 설정 | [개요](/properties/) · [문자열 리소스](/properties/string-resource) · [시스템 설정](/properties/system-settings) |
 | 서버 Java | JPO 밖의 서버 코드. REST 주소, 배치, 외부 DB, 메일 | [개요](/server-java/) · [커스텀 REST 서비스](/server-java/rest-service) · [스케줄러](/server-java/scheduler) · [외부 DB](/server-java/external-db) · [메일](/server-java/mail) |
+| OOTB 지도 | 주요 JPO, JSP 를 업무별로 "언제 쓰는지" 한 줄씩 | [찾기](/ootb-map/) · [JPO](/ootb-map/jpo) · [JSP](/ootb-map/jsp) |
 | 서버 반영 | 고친 것을 서버에 넣는 방법과 순서 | [서버 반영 절차](/deploy/) |
 
 ## webapps
@@ -67,16 +68,28 @@ features:
 
 | 하고 싶은 일 | 문서 |
 | --- | --- |
+| MQL 을 처음부터 해 보며 배우고 싶다 | [MQL 따라 하기](/schema/tutorial) → [연습 문제](/schema/practice) |
 | 새 type 과 attribute 를 만들고 싶다 | [Admin 객체](/schema/admin) → [mql 폴더 규칙](/schema/conventions) |
 | 상태별 권한을 바꾸고 싶다 | [Policy](/schema/policy) |
 | 메뉴에 명령을 추가하고 싶다 | [command, menu](/ui-components/command-menu) |
+| 펼치는 BOM 화면을 만들고 싶다 | [구조 브라우저 시작하기](/ui-components/structure-browser/) |
+| 표에서 바로 고치고 저장하게 하고 싶다 | [편집과 저장](/ui-components/structure-browser/edit) |
 | 목록 화면(표)을 만들고 싶다 | [table](/ui-components/table) → [JPO 인자 구조](/jpo/args) |
-| 상세 / 생성 화면을 만들고 싶다 | [webform](/ui-components/webform) → [JPO 인자 구조](/jpo/args) |
+| 표의 칸에 색을 넣거나 합계를 보이고 싶다 | [표 열 만들기](/ui-components/table-recipes) |
+| 상세 / 생성 화면을 만들고 싶다 | [폼 만들기](/ui-components/form-recipes) → [webform](/ui-components/webform) |
+| 폼에서 값을 고르면 다른 필드가 바뀌게 하고 싶다 | [필드끼리 연동하기](/ui-components/form-recipes#필드끼리-연동하기) → [폼 JavaScript](/ui-components/form-js) |
+| 객체 화면 왼쪽의 카테고리나 구조 트리를 바꾸고 싶다 | [객체 트리, 구조 트리](/ui-components/tree) |
 | 명령을 특정 사람에게만 보이고 싶다 | [settings 레퍼런스](/ui-components/settings) → [JPO 인자 구조](/jpo/args) |
 | 객체와 연결된 객체를 조회하고 싶다 | [DomainObject, select](/jpo/domain-object) |
-| 저장이나 승인 전에 검사하고 싶다 | [트리거](/trigger/) → [트리거 JPO 인자](/trigger/jpo-args) |
+| 저장이나 승인 전에 검사하거나, 바뀔 때 다른 일도 하고 싶다 | [트리거](/trigger/) → [트리거 시나리오](/trigger/scenarios) |
+| 서버 화면이나 JPO 에서 파일을 올리고 내려받고 싶다 | [파일 다루기](/jpo/files) |
+| 객체가 바뀌면 구독한 사람에게 알리고 싶다 | [구독과 알림](/jpo/subscription) |
+| 이력을 화면에 보이거나 내 기록을 남기고 싶다 | [이력 다루기](/jpo/history-guide) |
+| 비슷한 기능이 OOTB 어디에 있는지 찾고 싶다 | [OOTB 지도](/ootb-map/) |
 | 화면 글자를 다국어로 바꾸고 싶다 | [문자열 리소스](/properties/string-resource) |
 | JPO 에서 MQL 을 실행하고 싶다 | [MqlUtil](/jpo/mql-util) |
+| 지금 할 일에 맞는 MQL 문장을 바로 복사하고 싶다 | [하고 싶은 일로 찾기](/schema/api/recipes) |
+| MQL 명령의 절과 결과 모양을 찾고 싶다 | [MQL 명령 사양](/schema/api/) |
 | JPO 에서 로그인 사용자, 날짜 속성, HTML 열을 다루고 싶다 | [자주 쓰는 유틸리티](/jpo/utils) |
 | MQL 에서 JPO 를 한 번 실행하고 싶다 (마이그레이션, 정리) | [MQL 에서 실행](/jpo/#mql-에서-실행-mxmain) |
 | 권한이 없는 사용자 대신 서버가 처리하게 하고 싶다 | [Context, 트랜잭션, 권한 전환](/jpo/transaction-context) |
@@ -96,7 +109,7 @@ features:
 | 위젯에서 3DSpace 데이터를 읽고 쓰고 싶다 | [3DSpace 주소, SecurityContext](/widget/space-url) → [서버 호출](/uwa/request) → [REST API](/rest-api/) |
 | 3DSpace 주소, SecurityContext, CSRF 토큰, 서버 호출 코드를 줄이고 싶다 | [위젯 보조 함수 모음 (WidgetUtils)](/widget/utils) |
 | 로그인 사용자와 보안 컨텍스트를 알고 싶다 | [PlatformAPI](/widget/platform-api) · [보안 컨텍스트](/rest-api/security-context) |
-| 문서(파일)를 조회하거나 만들고 싶다 | [문서 (documents)](/rest-api/documents) |
+| 위젯에서 문서(파일)를 조회하거나 만들고 싶다 | [문서 (documents)](/rest-api/documents) |
 | 위젯에서 객체의 상태(성숙도)를 바꾸고 싶다 | [성숙도 변경, 개정](/rest-api/lifecycle) → [라이프사이클과 promote](/trigger/lifecycle) |
 | 위젯에서 새 revision 을 만들거나 소유자를 넘기고 싶다 | [성숙도 변경, 개정](/rest-api/lifecycle) |
 | 타입, 상태 이름을 사용자 언어로 보이고 싶다 | [타입, 속성 정보](/rest-api/dictionary#값-번역-getnlsofpropertiesvalues) |

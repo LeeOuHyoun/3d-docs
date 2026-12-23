@@ -1,6 +1,6 @@
 # 메일, 알림 <Badge type="info" text="원본 분석" />
 
-JPO 에서 사용자에게 3DEXPERIENCE 알림 (IconMail) 과 메일을 보내는 방법입니다. 받는 사람, 제목, 본문, 객체 링크를 넘기는 법과 보내는 사람을 정하는 법을 다룹니다. 예제의 `part` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다. 화면에 경고창 문구를 띄우는 `notice` 는 메일이 아니라 [MQL 실행, 환경 변수](/jpo/api/util/mql) 에 있습니다.
+JPO 에서 사용자에게 3DEXPERIENCE 알림 (IconMail) 과 메일을 보내는 방법입니다. 받는 사람, 제목, 본문, 객체 링크를 넘기는 법과 보내는 사람을 정하는 법을 다룹니다. 구독한 사람에게 알리는 것은 [구독과 알림](/jpo/subscription) 에 있습니다. 예제의 `part` 같은 변수는 [예제에서 쓰는 변수](/jpo/api/#예제에서-쓰는-변수) 에 있습니다. util 전체를 하고 싶은 일로 찾으려면 [유틸리티](/jpo/api/utilities) 를 봅니다. 화면에 경고창 문구를 띄우는 `notice` 는 메일이 아니라 [MQL 실행, 환경 변수](/jpo/api/util/mql) 에 있습니다.
 
 샘플: [XX_UtilMail_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/util/XX_UtilMail_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 

@@ -92,7 +92,7 @@ suite 이름 `X` 는 `emxSystem.properties` 의 `eServiceSuiteX.*` 묶음을 가
 | `Dynamic Label Program` / `Function` | JPO | label 을 JPO 로 | 1 / 1 | `UIToolbar` |
 | `Pull Right` | `true` | 하위 메뉴를 오른쪽으로 펼치는 것으로 보입니다 <Badge type="danger" text="검증 필요" /> | - | `UIToolbar` |
 | `table` | table 이름 | `tableMenu` 안 command 일 때 그 보기의 table | 1 | `UIToolbar`, `UITable*` |
-| `Label Program` / `Function`, `Structure Program` / `Function` | JPO | 트리 노드 글자 / 구조 트리 자식 | 1 / 1 | `UITreeUtil` |
+| `Label Program` / `Function`, `Structure Program` / `Function` | JPO | 트리 노드 글자 (트리 menu 에) / 구조 트리 자식 ([구조용 menu 의 command 에](/ui-components/tree#구조-트리-만들기)) | 1 / 1 | `UITreeUtil` |
 
 `Row Select` 프로젝트 값: `Multiple` 24, `single` 15, `multiple` 11, `true` 6, `multi` 5, `Multi` 3, `Single` 2, `none` 2. [Row Select 값](/ui-components/command-menu#툴바-command-선택-행-넘기기)
 
@@ -141,6 +141,7 @@ suite 이름 `X` 는 `emxSystem.properties` 의 `eServiceSuiteX.*` 묶음을 가
 | `Group Header` | 문자열 키 | 열 묶음 제목 | 47 |
 | `Popup Size` | 공통 참고 | 링크 팝업 크기 | 35 |
 | `Style Program` / `Style Function` | JPO | 칸 CSS 클래스 | 25 / 25 |
+| `Style Column` | CSS 클래스 이름 | 열 전체에 붙일 클래스 | - |
 | `RMB Menu` | menu 이름 / `false` | 오른쪽 클릭 메뉴 | 22 |
 | `Column Icon` | 이미지 경로 | `icon` 열 그림 | 19 |
 | `Printer Friendly` | `true` / `false` | 인쇄 포함 | 19 |
@@ -150,6 +151,8 @@ suite 이름 `X` 는 `emxSystem.properties` 의 `eServiceSuiteX.*` 묶음을 가
 | `Draggable` | `true` / `false` | 끌어 놓기 | 5 |
 | `Image Size` | 이미지 format 이름 | `Image` 열 크기 | 2 |
 | `Calculate Sum` | `true` | 합계 줄 (`calculations=true` 와 함께) | 1 |
+| `Arithmetic Expression` | `Amount=Quantity[CURRENT]*Price[CURRENT]` | 다른 열로 계산 (`calculations=true` 와 함께). [합계와 계산](/ui-components/table-recipes#합계와-계산) | - |
+| `Decimal Precision` | 숫자 | 합계와 계산의 소수 자리. 기본 5 | - |
 | `Group By` | `true` | 행 묶기 기준 열로 보입니다 <Badge type="danger" text="검증 필요" /> | 1 |
 
 ### 편집
@@ -160,13 +163,18 @@ suite 이름 `X` 는 `emxSystem.properties` 의 `eServiceSuiteX.*` 묶음을 가
 | `Input Type` | `textbox`, `textarea`, `combobox`, `listbox` | 편집 칸 | 43 |
 | `Update Program` / `Update Function` | JPO | 저장 | 25 / 25 |
 | `Edit Access Program` / `Edit Access Function` | JPO | 행별 편집 가능 (`StringList` of `"true"` / `"false"`) | 22 / 22 |
+| `Edit Access Mask` | `modify` ... | 이 권한이 있는 행만 편집 | - |
+| `Mass Update` | `false` | 한꺼번에 고치기 목록에서 뺌 | - |
 | `Range Program` / `Range Function` | JPO | 선택지 (`field_choices`, `field_display_choices`) | 11 / 11 |
 | `Reload Program` / `Reload Function` | JPO | 선택지 다시 받기 | 5 / 5 |
 | `OnFocus Handler` | JS 함수 | 칸에 들어갈 때 | 5 |
 | `On Change Handler` | JS 함수 (`:` 구분) | 값이 바뀐 뒤 | 3 |
 | `Validate` | JS 함수 | 값 확인 | 3 |
 | `Data Type` | `numeric` | 숫자 확인 | 5 |
-| `Lookup Input Type` | `textbox` | 검색으로 고르는 칸 | - |
+| `ValidateOnApply` | JS 함수 | 저장할 때 값 확인. 오류 글자를 돌려줌. [값 확인하기](/ui-components/structure-browser/edit#값-확인하기) | - |
+| `Add Input Type` | `textbox`, `combobox` ... | 화면에서 새 행을 적을 때의 칸 | - |
+| `Lookup Input Type` | `textbox` | 이름을 적어 있는 객체를 찾을 때의 칸 | - |
+| `Default Program` / `Default Function` | JPO | 새 행의 기본값 | - |
 | `Sort Range Values` | `disable` | 선택지 정렬 끔 | 2 |
 | `Calendar Program` / `Calendar Function` | JPO | 달력 휴일 | 4 / 4 |
 
@@ -203,15 +211,15 @@ suite 이름 `X` 는 `emxSystem.properties` 의 `eServiceSuiteX.*` 묶음을 가
 | `Reload Program` / `Reload Function` | JPO | 다른 필드가 바뀌면 다시 받기 | 29 / 29 |
 | `OnChange Handler` | JS 함수 (`;` 구분) | 값이 바뀐 뒤. 있으면 `On Change Handler` 보다 먼저 | 23 |
 | `On Change Handler` | JS 함수 (`:` 구분) | 위의 예전 이름 | 15 |
-| `Type Ahead Mapping` | `NAME`, `LABEL` | 자동 완성 결과에서 칸에 넣을 값으로 보입니다 <Badge type="danger" text="검증 필요" /> | 20 |
+| `Type Ahead Mapping` | `NAME`, `LABEL` | 추천 목록에 보일 값. 없으면 `NAME` | 20 |
 | `Lookup Input Type` | `textbox` | 검색 선택 칸 | 17 |
 | `Validate` | JS 함수 | 값 확인 | 12 |
 | `Calendar Program` / `Calendar Function` | JPO | 달력 휴일 | 11 / 11 |
-| `Validate Type` | `Basic` | 기본 금지 문자 검사로 보입니다 <Badge type="danger" text="검증 필요" /> | 9 |
-| `Allow Manual Edit` | `false` | 직접 입력 금지 | 6 |
+| `Validate Type` | `Basic`, `Name`, `Restricted` | 쓸 수 없는 글자를 막음 | 9 |
+| `Allow Manual Edit` | `false` | 직접 입력 금지. `emxFullSearch.jsp` 필드는 `TypeAhead` `false` 도 함께 적어야 함 | 6 |
 | `Field Size` | 숫자 | 칸 너비 | 4 |
 | `readonly` | `true` | 읽기 전용 | 4 |
-| `Type Ahead Validate` | `true` | 자동 완성 결과 값만 허용하는 것으로 보입니다 <Badge type="danger" text="검증 필요" /> | 3 |
+| `Type Ahead Validate` | `true` | 찾을 수 없는 값은 받지 않음. `emxFullSearch.jsp` 필드는 처음부터 `true` | 3 |
 | `Edit Access Program` / `Edit Access Function` | JPO | 편집 가능 여부 | 1 / 1 |
 | `Remove Range Blank` | `true` | 빈 선택지 제거 | 1 |
 

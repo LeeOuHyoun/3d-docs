@@ -10,7 +10,9 @@ const SERVER_SIDEBAR = [
       {
         text: '시작하기',
         items: [
-          { text: '개요', link: '/schema/' }
+          { text: '개요', link: '/schema/' },
+          { text: 'MQL 따라 하기', link: '/schema/tutorial' },
+          { text: 'MQL 연습 문제', link: '/schema/practice' }
         ]
       },
       {
@@ -25,6 +27,59 @@ const SERVER_SIDEBAR = [
         items: [
           { text: 'MQL 문법과 조회', link: '/schema/mql' },
           { text: 'mql 폴더 작성 규칙', link: '/schema/conventions' }
+        ]
+      },
+      {
+        text: 'MQL 명령 사양',
+        items: [
+          { text: '개요와 명령 색인', link: '/schema/api/' },
+          { text: '하고 싶은 일로 찾기', link: '/schema/api/recipes' },
+          { text: '문장 쓰는 법', link: '/schema/api/syntax' },
+          { text: '3D MQL 도구가 쓰는 문장', link: '/schema/api/tools' },
+          { text: '내 서버에서 확인하기', link: '/schema/api/check' }
+        ]
+      },
+      {
+        text: 'MQL 사양: 조회',
+        items: [
+          { text: '하나 읽기 (print)', link: '/schema/api/print' },
+          { text: '찾기 (temp query)', link: '/schema/api/query' },
+          { text: '연결 따라 펼치기 (expand)', link: '/schema/api/expand' },
+          { text: '개수, 최댓값 (eval expr)', link: '/schema/api/eval' },
+          { text: 'select 표현식', link: '/schema/api/select' },
+          { text: 'where 식', link: '/schema/api/where' },
+          { text: '결과 모양 (dump, tcl, json)', link: '/schema/api/output' },
+          { text: '집합과 정렬 (set)', link: '/schema/api/set' }
+        ]
+      },
+      {
+        text: 'MQL 사양: 데이터 바꾸기',
+        items: [
+          { text: '객체 (bus)', link: '/schema/api/bus' },
+          { text: '연결 (connection)', link: '/schema/api/connection' },
+          { text: '상태와 서명 (promote, approve)', link: '/schema/api/lifecycle' },
+          { text: '소유자, 잠금, 공유 (access)', link: '/schema/api/access' },
+          { text: '파일 (checkin, checkout)', link: '/schema/api/file' },
+          { text: '이력 (history)', link: '/schema/api/history' }
+        ]
+      },
+      {
+        text: 'MQL 사양: 접속과 실행',
+        items: [
+          { text: '접속 계정 (context)', link: '/schema/api/context' },
+          { text: '세션, 트랜잭션, 환경', link: '/schema/api/session' },
+          { text: '파일과 프로그램 실행 (run, exec)', link: '/schema/api/program' },
+          { text: '사람, 역할, 그룹 (person)', link: '/schema/api/person' },
+          { text: '서버 정보와 관리', link: '/schema/api/server' }
+        ]
+      },
+      {
+        text: 'MQL 사양: 관리 객체',
+        items: [
+          { text: '공통 (list, print, add, modify)', link: '/schema/api/admin' },
+          { text: '스키마 (attribute, type, relationship)', link: '/schema/api/admin-schema' },
+          { text: '정책 (policy, rule, trigger)', link: '/schema/api/admin-policy' },
+          { text: '화면 부품 (command, table, form)', link: '/schema/api/admin-ui' }
         ]
       }
     ]
@@ -44,8 +99,22 @@ const SERVER_SIDEBAR = [
         items: [
           { text: 'command, menu', link: '/ui-components/command-menu' },
           { text: 'table (목록, 구조)', link: '/ui-components/table' },
+          { text: '표 열 만들기', link: '/ui-components/table-recipes' },
           { text: 'webform (상세, 생성)', link: '/ui-components/webform' },
+          { text: '폼 만들기', link: '/ui-components/form-recipes' },
+          { text: '폼 JavaScript', link: '/ui-components/form-js' },
+          { text: '객체 트리, 구조 트리', link: '/ui-components/tree' },
           { text: 'portal, channel', link: '/ui-components/portal-channel' }
+        ]
+      },
+      {
+        text: '구조 브라우저',
+        items: [
+          { text: '시작하기', link: '/ui-components/structure-browser/' },
+          { text: '펼치기', link: '/ui-components/structure-browser/expand' },
+          { text: '편집과 저장', link: '/ui-components/structure-browser/edit' },
+          { text: '행 추가와 연결', link: '/ui-components/structure-browser/rows' },
+          { text: 'JavaScript API', link: '/ui-components/structure-browser/js-api' }
         ]
       },
       {
@@ -81,6 +150,14 @@ const SERVER_SIDEBAR = [
         items: [
           { text: 'Context, 트랜잭션, 권한 전환', link: '/jpo/transaction-context' },
           { text: '다국어, 예외, 로그', link: '/jpo/i18n-exception' }
+        ]
+      },
+      {
+        text: '업무 기능',
+        items: [
+          { text: '파일 체크인, 체크아웃', link: '/jpo/files' },
+          { text: '구독과 알림', link: '/jpo/subscription' },
+          { text: '이력 다루기', link: '/jpo/history-guide' }
         ]
       },
       {
@@ -123,6 +200,7 @@ const SERVER_SIDEBAR = [
     items: [
       { text: '개요', link: '/trigger/' },
       { text: '트리거 등록', link: '/trigger/register' },
+      { text: '시나리오로 따라 하기', link: '/trigger/scenarios' },
       { text: 'JPO 와 인자', link: '/trigger/jpo-args' },
       { text: '라이프사이클과 promote', link: '/trigger/lifecycle' },
       { text: '채번기', link: '/trigger/generator' }
@@ -148,6 +226,15 @@ const SERVER_SIDEBAR = [
       { text: '메일', link: '/server-java/mail' },
       { text: 'Slack 알림', link: '/server-java/slack' },
       { text: '독립 실행 이관 프로그램', link: '/server-java/migration' }
+    ]
+  },
+  {
+    text: 'OOTB 지도',
+    collapsed: true,
+    items: [
+      { text: '하고 싶은 일로 찾기', link: '/ootb-map/' },
+      { text: '주요 JPO', link: '/ootb-map/jpo' },
+      { text: '주요 JSP', link: '/ootb-map/jsp' }
     ]
   },
   {
@@ -501,6 +588,7 @@ export default defineConfig({
           { text: '트리거', link: '/trigger/' },
           { text: 'properties', link: '/properties/' },
           { text: '서버 Java', link: '/server-java/' },
+          { text: 'OOTB 지도', link: '/ootb-map/' },
           { text: '서버 반영', link: '/deploy/' }
         ]
       },
@@ -523,6 +611,7 @@ export default defineConfig({
           {
             text: '3DSpace 서버',
             items: [
+              { text: 'MQL 명령', link: '/schema/api/' },
               { text: 'UI settings', link: '/ui-components/settings' },
               { text: 'URL 파라미터', link: '/ui-components/url-parameters' },
               { text: 'JPO 인자 구조', link: '/jpo/args' },
@@ -558,7 +647,7 @@ export default defineConfig({
         },
         { text: '찾아보기', items: LOOKUP_ITEMS }
       ],
-      ...sidebarFor(['/schema/', '/ui-components/', '/jpo/', '/trigger/', '/properties/', '/server-java/', '/deploy/'], SERVER_SIDEBAR),
+      ...sidebarFor(['/schema/', '/ui-components/', '/jpo/', '/trigger/', '/properties/', '/server-java/', '/ootb-map/', '/deploy/'], SERVER_SIDEBAR),
       ...sidebarFor(['/amd/', '/widget/', '/uwa/', '/controls/', '/events/', '/rest-api/', '/datagridview/', '/tweakers/'], WEBAPPS_SIDEBAR)
     },
     socialLinks: [

@@ -24,9 +24,9 @@ ENOVIA 개발이 처음이라면 아래 순서로 읽습니다. 화면 하나는
 
 | 순서 | 문서 | 알게 되는 것 |
 | --- | --- | --- |
-| 1 | [데이터 모델 / MQL](/schema/) | type, attribute, policy, relationship 이 무엇이고 어떻게 정의하는지 |
+| 1 | [데이터 모델 / MQL](/schema/) → [MQL 따라 하기](/schema/tutorial) | type, attribute, policy, relationship 이 무엇이고 어떻게 정의하는지 |
 | 2 | [mql 폴더 작성 규칙](/schema/conventions) | 이 프로젝트에서 MQL 파일을 쓰는 방법과 팀 규칙 |
-| 3 | [UI 구성 요소](/ui-components/) | 메뉴, 목록, 상세 화면이 어떻게 조립되는지 |
+| 3 | [UI 구성 요소](/ui-components/) → [구조 브라우저](/ui-components/structure-browser/) | 메뉴, 목록, 상세 화면이 어떻게 조립되는지 |
 | 4 | [settings 레퍼런스](/ui-components/settings) | command, table, webform 에 넣는 설정 키 |
 | 5 | [JPO 개요](/jpo/) → [인자 구조](/jpo/args) | 화면에서 부르는 서버 코드의 모양과 인자 |
 | 6 | [DomainObject 와 select](/jpo/domain-object) | 객체 조회, 관계 탐색, 값 저장 |

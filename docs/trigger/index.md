@@ -35,7 +35,8 @@ admin (type / relationship / attribute / policy 의 state)
 | attribute | `Modify` | `AttributeAllModifyAction` |
 | policy 의 state | `Promote`, `Demote` (문법상 `Approve`, `Reject`, `Ignore`, `Override`, `Schedule`, `Enable`, `Disable`, `Unsign` 도 있음) | 프로젝트 / OOTB policy |
 
-- type 의 Connect / Disconnect 는 그 type 객체에 관계가 연결 / 해제될 때 실행되는 것으로 보입니다. <Badge type="danger" text="검증 필요" /> 관계 쪽 규칙은 relationship 의 Create / Delete 에 거는 편이 분명합니다.
+- type 의 Connect / Disconnect 는 그 type 객체에 관계가 연결 / 해제될 때 실행됩니다. 관계 쪽 규칙은 relationship 의 Create / Delete 에 거는 편이 분명합니다.
+- 연결할 때는 from 객체의 `Connect` Check, to 객체의 `Connect` Check, 관계의 `Create` Check, 관계의 `Create` Override 순으로 실행되고, Action 도 from, to, 관계 순입니다. 객체의 `Connect` / `Disconnect` 에 건 Override 는 실행되지 않습니다.
 - policy 트리거는 **떠나는 state** 에 붙입니다. `In Work` 의 Promote Action 은 `In Work` 에서 다음 state 로 올라간 직후에 실행됩니다. [라이프사이클](/trigger/lifecycle)
 
 ## Check, Action, Override
@@ -43,8 +44,8 @@ admin (type / relationship / attribute / policy 의 state)
 | 종류 | 실행 시점 | JPO 가 1 을 돌려주면 |
 | --- | --- | --- |
 | `Check` | 이벤트 직전 | 이벤트가 취소됨. 남은 트리거도 실행 안 됨 |
-| `Action` | 이벤트 직후 (같은 트랜잭션) | `emxTriggerManager` 가 예외 "Trigger program failed" 를 던짐. 이벤트도 실패로 끝남 |
-| `Override` | 이벤트의 기본 동작 대신 실행되는 것으로 보입니다 <Badge type="danger" text="검증 필요" /> | Check 와 같이 1 을 그대로 돌려줌 |
+| `Action` | 이벤트 자신의 트랜잭션이 끝난 직후 | `emxTriggerManager` 가 예외 "Trigger program failed" 를 던짐. 부른 쪽이 트랜잭션을 열어 두었으면 함께 되돌릴 수 있음 ([순서](/trigger/lifecycle)) |
+| `Override` | Check 다음. 이벤트의 기본 동작을 대신할 수 있음 | Check 와 같이 1 을 그대로 돌려줌 |
 
 검사는 Check, 후처리(다른 객체 갱신, 알림, 인터페이스 호출)는 Action 에 둡니다. Override 는 OOTB 의 `TypeMessageDeleteOverride`, `RelationshipEBOMDeleteOverride` 같은 삭제 처리에서 보이고 프로젝트에서는 쓰지 않습니다.
 
@@ -65,6 +66,7 @@ admin (type / relationship / attribute / policy 의 state)
 
 | 문서 | 내용 |
 | --- | --- |
+| [시나리오로 따라 하기](/trigger/scenarios) | 기본값, promote 막기, 문서 함께 올리기, 중복 연결, 삭제 막기 |
 | [트리거 등록](/trigger/register) | 설정 객체 속성, 이름 규칙, admin 에 붙이기, 끄기, 캐시 |
 | [JPO 와 인자](/trigger/jpo-args) | 메서드 형태, `${...}` 치환 규칙, 이벤트별 값, 막기와 메시지 |
 | [라이프사이클](/trigger/lifecycle) | promote / demote 순서, 코드에서 state 바꾸기, Route 와의 관계 |

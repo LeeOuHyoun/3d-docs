@@ -97,7 +97,7 @@ public static Context getContext(String user, String password, String securityCo
 | `context.resetContext(user, password, vault)` | 사용자 지정. vault 는 `null` |
 | `context.resetRole("ctx::역할.회사.협업공간")` | 보안 컨텍스트 지정 ([형식](/rest-api/security-context#형식)) |
 | `PersonUtil.isValidSecurityContext(context, sc)` | 그 사용자가 쓸 수 있는 보안 컨텍스트인지 확인 |
-| `context.shutdown()` / `context.disconnect()` | 다 쓴 뒤 닫기. `finally` 에서 부름 |
+| `context.close()` / `context.shutdown()` | 다 쓴 뒤 닫기. `finally` 에서 부름. `disconnect()` 는 <Badge type="warning" text="폐기" /> 이므로 `close()` 를 씀 |
 
 ```java
 Context context = null;

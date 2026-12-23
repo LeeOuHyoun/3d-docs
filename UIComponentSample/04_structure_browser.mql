@@ -1,0 +1,139 @@
+################################################################################################
+# Admin Type : table, command, menu
+# Name       : XX_MyPartStructure (구조 table, 편집 화면 command, 툴바)
+# 설명       : 구조 브라우저 문서의 예제. JPO 는 JPOSample/XX_MyPartStructure_mxJPO.java,
+#              JS 는 XX_MyPartStructure.js, 처리 JSP 는 XX_MyPartAddProcess.jsp, XX_MyPartRemoveProcess.jsp.
+#              type_MyPart, policy_MyPart, relationship_MyPartStructure, attribute_MyQuantity, attribute_MyNote,
+#              suite XXMyApp 은 가상의 이름이다.
+################################################################################################
+
+# ---------------------------------------------------------------------------------------------
+# 1. 구조 table
+# ---------------------------------------------------------------------------------------------
+#del table 'XX_MyPartStructure' system;
+add table 'XX_MyPartStructure' system
+    column
+        name 'Name'
+        label 'emxFramework.Basic.Name'
+        businessobject 'name'
+        href '${COMMON_DIR}/emxTree.jsp'
+        sorttype 'none'
+        setting 'Registered Suite'  'Framework'
+        setting 'Field Type'        'basic'
+        setting 'Show Type Icon'    'true'
+        setting 'Target Location'   'popup'
+        setting 'Add Input Type'    'textbox'
+        setting 'Lookup Input Type' 'textbox'
+    column
+        name 'State'
+        label 'emxFramework.Basic.State'
+        businessobject 'current'
+        sorttype 'none'
+        setting 'Registered Suite' 'Framework'
+        setting 'Field Type'       'basic'
+        setting 'Admin Type'       'State'
+    column
+        name 'Quantity'
+        label 'emxXXMyApp.Label.Quantity'
+        relationship '$<attribute[attribute_MyQuantity].value>'
+        sorttype 'none'
+        setting 'Registered Suite'  'XXMyApp'
+        setting 'Field Type'        'attribute'
+        setting 'Admin Type'        'attribute_MyQuantity'
+        setting 'Editable'          'true'
+        setting 'Input Type'        'textbox'
+        setting 'Validate'          'checkMyQuantity'
+        setting 'ValidateOnApply'   'checkMyQuantityOnApply'
+        setting 'On Change Handler' 'onMyQuantityChange'
+    column
+        name 'Note'
+        label 'emxXXMyApp.Label.Note'
+        relationship '$<attribute[attribute_MyNote].value>'
+        sorttype 'none'
+        setting 'Registered Suite' 'XXMyApp'
+        setting 'Field Type'       'attribute'
+        setting 'Admin Type'       'attribute_MyNote'
+        setting 'Editable'         'true'
+        setting 'Input Type'       'textbox'
+    property 'original name' value 'XX_MyPartStructure'
+;
+add property table_XX_MyPartStructure on program eServiceSchemaVariableMapping.tcl to table XX_MyPartStructure system;
+
+# ---------------------------------------------------------------------------------------------
+# 2. 툴바: 있는 부품 붙이기(검색 팝업), 떼기(숨은 프레임)
+# ---------------------------------------------------------------------------------------------
+add command 'XX_MyPartAddExisting'
+    description '검색한 부품을 현재 객체 아래에 붙인다'
+    label   'emxXXMyApp.Command.AddExisting'
+    href    '${COMMON_DIR}/emxFullSearch.jsp?field=TYPES=type_MyPart&table=AEFGeneralSearchResults&selection=multiple&submitURL=${SUITE_DIR}/XX_MyPartAddProcess.jsp'
+    alt     ''
+    user    'all'
+    setting 'Registered Suite' 'XXMyApp'
+    setting 'Target Location'  'popup'
+    setting 'Access Mask'      'fromconnect'
+    property 'original name' value 'XX_MyPartAddExisting'
+;
+add property command_XX_MyPartAddExisting on program eServiceSchemaVariableMapping.tcl to command XX_MyPartAddExisting;
+
+add command 'XX_MyPartRemove'
+    description '고른 행의 연결을 끊는다'
+    label   'emxXXMyApp.Command.Remove'
+    href    '${SUITE_DIR}/XX_MyPartRemoveProcess.jsp'
+    alt     ''
+    user    'all'
+    setting 'Registered Suite' 'XXMyApp'
+    setting 'Target Location'  'listHidden'
+    setting 'Submit'           'true'
+    setting 'Row Select'       'multiple'
+    setting 'Confirm Message'  'emxXXMyApp.Confirm.Remove'
+    setting 'Access Mask'      'fromdisconnect'
+    property 'original name' value 'XX_MyPartRemove'
+;
+add property command_XX_MyPartRemove on program eServiceSchemaVariableMapping.tcl to command XX_MyPartRemove;
+
+add menu 'XX_MyPartStructureToolbar'
+    description '구조 화면 툴바'
+    label   ''
+    href    ''
+    alt     ''
+    setting 'Registered Suite' 'XXMyApp'
+    command 'XX_MyPartAddExisting'
+    command 'XX_MyPartRemove'
+    property 'original name' value 'XX_MyPartStructureToolbar'
+;
+add property menu_XX_MyPartStructureToolbar on program eServiceSchemaVariableMapping.tcl to menu XX_MyPartStructureToolbar;
+
+# ---------------------------------------------------------------------------------------------
+# 3. 화면 command: 보기 전용(JPO 없음), 편집
+# ---------------------------------------------------------------------------------------------
+add command 'XX_MyPartStructureView'
+    description '관계로 펼치는 가장 간단한 구조 화면'
+    label   'emxXXMyApp.Command.Structure'
+    href    '${COMMON_DIR}/emxIndentedTable.jsp?table=XX_MyPartStructure&relationship=relationship_MyPartStructure&direction=from&header=emxXXMyApp.Header.Structure'
+    alt     ''
+    user    'all'
+    setting 'Registered Suite' 'XXMyApp'
+    setting 'Target Location'  'content'
+    property 'original name' value 'XX_MyPartStructureView'
+;
+add property command_XX_MyPartStructureView on program eServiceSchemaVariableMapping.tcl to command XX_MyPartStructureView;
+
+add command 'XX_MyPartStructureEdit'
+    description '편집, 행 추가까지 되는 구조 화면'
+    label   'emxXXMyApp.Command.StructureEdit'
+    href    '${COMMON_DIR}/emxIndentedTable.jsp?table=XX_MyPartStructure&expandProgram=XX_MyPartStructure:expandMyParts&header=emxXXMyApp.Header.Structure&toolbar=XX_MyPartStructureToolbar&selection=multiple&editLink=true&insertNewRow=true&connectionProgram=XX_MyPartStructure:connectMyParts&lookupJPO=XX_MyPartStructure:lookupMyParts&preProcessJPO=XX_MyPartStructure:checkBeforeEdit&postProcessJPO=XX_MyPartStructure:checkAfterSave'
+    alt     ''
+    user    'all'
+    setting 'Registered Suite' 'XXMyApp'
+    setting 'Target Location'  'content'
+    property 'original name' value 'XX_MyPartStructureEdit'
+;
+add property command_XX_MyPartStructureEdit on program eServiceSchemaVariableMapping.tcl to command XX_MyPartStructureEdit;
+
+# ---------------------------------------------------------------------------------------------
+# 4. 객체 트리 menu 에 넣기 (type_MyPart menu 가 이미 있어야 함)
+# ---------------------------------------------------------------------------------------------
+mod menu 'type_MyPart'
+    add command 'XX_MyPartStructureView'
+    add command 'XX_MyPartStructureEdit'
+;

@@ -44,7 +44,7 @@ DomainObject plain = new DomainObject(objectId);
 | `getInfo(context, StringList selects, Collection multiSelects)` | `Map` | 여러 값 select 를 항상 `StringList` 로 받음 |
 | `getInfoList(context, String select)` | `StringList` | 여러 값 select 하나 (`from[X].to.id` 등) |
 | `DomainObject.getInfo(context, String[] ids, StringList selects)` | `MapList` | 여러 객체를 한 번에. 열 function 에서 씀 |
-| `BusinessObject.getSelectBusinessObjectData(context, String[] ids, StringList selects)` | `BusinessObjectWithSelectList` | 위와 같은 일을 하는 하위 API (OOTB 168 건). 값은 `list.getElement(i).getSelectData(select)`, 여러 값은 `getSelectDataList(select)` |
+| `BusinessObject.getSelectBusinessObjectData(context, StringList idList, StringList selects, true)` | `BusinessObjectWithSelectList` | 위와 같은 일을 하는 하위 API. OOTB 168 건은 `String[]` 를 받는 <Badge type="warning" text="폐기" /> 형태. 값은 `list.getElement(i).getSelectData(select)`, 여러 값은 `getSelectDataList(select)` |
 | `getAttributeValue(context, attrName)` | `String` | 속성 하나 |
 | `getAttributeMap(context)` | `Map` | 모든 속성 |
 | `isKindOf(context, type)` | `boolean` | 타입 (하위 포함) 확인 |
@@ -181,7 +181,7 @@ String newId = doc.getId(context);
 | `obj.connectTo(context, relName, toObj)` / `connectFrom(...)` <Badge type="warning" text="폐기" /> | 이 객체 기준. 안에서 `DomainRelationship.connect(context, from, rel, to)` 를 부르므로 그것을 씀 |
 | `obj.addToObject(context, new RelationshipType(rel), id)` / `addFromObject(...)` | 생성 화면 프레임워크가 쓰는 형태 |
 | `DomainRelationship.disconnect(context, relId)` | 관계 id 로 끊기. 여러 개는 `String[]` |
-| `DomainRelationship.modifyTo(context, relId, newToObj)` | 관계의 to 쪽 바꾸기 |
+| `DomainRelationship.setToObject(context, relId, newToObj)` | 관계의 to 쪽 바꾸기. `modifyTo` <Badge type="warning" text="폐기" /> 대신 씀 |
 
 ```java
 DomainRelationship rel = DomainRelationship.connect(context, part, relName, doc);
@@ -207,7 +207,7 @@ MapList found = DomainObject.findObjects(context, type, "*", whereExpr, new Stri
 
 ## select 문법
 
-select 는 MQL `print bus ... select` 와 같은 문법입니다.
+select 는 MQL `print bus ... select` 와 같은 문법입니다. 읽을 수 있는 값 전체는 [select 표현식](/schema/api/select) 에 있습니다.
 
 ### 객체
 

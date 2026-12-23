@@ -2,6 +2,8 @@
 
 **table** 은 목록 화면의 열(column) 정의입니다. 행(어떤 객체를 보여 줄지)은 table 이 아니라 **URL 의 `program` / `expandProgram` JPO** 가 정합니다. 둘을 이어 붙여 화면을 그리는 것이 `emxIndentedTable.jsp` (구조 브라우저, Structure Browser, 줄여서 SB) 입니다.
 
+색 표시, 합계, 동적 열처럼 자주 하는 일은 [표 열 만들기](/ui-components/table-recipes) 에 예제로 모았습니다.
+
 샘플: [02_table.mql](https://github.com/LeeOuHyoun/3d-docs/blob/main/UIComponentSample/02_table.mql)
 
 ## table 정의
@@ -143,14 +145,18 @@ column
 | `Range Program` / `Range Function` | JPO | 선택지 목록. `field_choices` (저장 값), `field_display_choices` (보일 글자) 를 담은 Map 을 돌려줌 |
 | `Update Program` / `Update Function` | JPO | 저장. 지정하면 기본 저장 대신 이 메서드를 부름 |
 | `Edit Access Program` / `Edit Access Function` | JPO | 행마다 편집 가능 여부. 행 순서대로 `"true"` / `"false"` 목록(`StringList`)을 돌려줌 |
-| `Validate` | JS 함수 이름 | 값 확인. `(값, 행상태)` 로 불리고 `true` / `false` 를 돌려줌 |
-| `On Change Handler` | JS 함수 이름 (`:` 로 여러 개) | 값이 바뀐 뒤 실행 |
+| `Validate` | JS 함수 이름 | 셀을 고친 직후 값 확인. `(값, 행상태)` 로 불리고 `true` / `false` 를 돌려줌 |
+| `ValidateOnApply` | JS 함수 이름 | 저장할 때 값 확인. `(값, rowId)` 로 불리고 오류 글자를 돌려줌. 문제가 없으면 `''` |
+| `On Change Handler` | JS 함수 이름 (`:` 로 여러 개) | 값이 바뀐 뒤 실행. `(값, rowId, 열이름)` 으로 불리고 `true` 를 돌려줌 |
 | `OnFocus Handler` | JS 함수 이름 | 칸에 들어갈 때 실행 |
 | `Reload Program` / `Reload Function` | JPO | 다른 칸이 바뀌면 이 칸의 선택지를 다시 받음 |
-| `Lookup Input Type` | `textbox` | 검색으로 고르는 칸 |
+| `Add Input Type` | `textbox`, `combobox` ... | 화면에서 새 행을 적을 때의 칸. 이 열은 필수가 됨 |
+| `Lookup Input Type` | `textbox` | 이름을 적어 있는 객체를 찾을 때의 칸. 이 열은 필수가 됨 |
 | `Data Type` | `numeric` | 숫자 확인 |
 
-`Field Type` `attribute` 열은 `Update ...` 가 없어도 attribute 에 바로 저장되는 것으로 보입니다. <Badge type="danger" text="검증 필요" /> JPO 열이나 연결 / 다른 객체 값은 `Update ...` 가 있어야 저장됩니다.
+`Field Type` `attribute` 열은 `Update ...` 가 없어도 attribute 에 바로 저장됩니다. JPO 열이나 연결 / 다른 객체 값은 `Update ...` 가 있어야 저장됩니다.
+
+저장 순서, 저장 앞뒤에 끼어들기, 값 확인 예제는 [편집과 저장](/ui-components/structure-browser/edit) 에 있습니다.
 
 ::: tip Validate 함수는 어디에 두나
 `Validate` 에 적은 함수는 `eServiceSuite이름.UIFreezePane.ValidationFile` 에 등록한 JS 파일에서 찾습니다 (`GetValidations.jsp` 가 읽음). `Registered Suite` 에 맞는 suite 의 파일에 함수를 넣고, properties 에 파일 이름을 추가합니다.
@@ -158,7 +164,7 @@ column
 
 ## emxIndentedTable.jsp
 
-table 정의를 화면으로 만드는 JSP 입니다. 행을 얻는 방법에 따라 두 가지로 씁니다.
+table 정의를 화면으로 만드는 JSP 입니다. 처음이면 [구조 브라우저 시작하기](/ui-components/structure-browser/) 부터 봅니다. 행을 얻는 방법에 따라 아래처럼 씁니다.
 
 | 방식 | URL | 행 |
 | --- | --- | --- |

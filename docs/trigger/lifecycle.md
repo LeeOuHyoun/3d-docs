@@ -11,11 +11,12 @@
 | 1 | `In Work` 의 **Promote Check** 트리거들 | 이벤트 취소. 메시지 표시 |
 | 2 | promote 조건 확인 (권한, 서명 등) | 이벤트 취소 |
 | 3 | state 가 `Review` 로 바뀜 | |
-| 4 | `In Work` 의 **Promote Action** 트리거들 | 예외. promote 도 실패로 끝남 |
+| 4 | promote 트랜잭션 commit | |
+| 5 | `In Work` 의 **Promote Action** 트리거들 | promote 를 부른 쪽에 예외 |
 
 - 트리거는 **떠나는 state** 기준입니다. `Review` 진입 시 할 일은 `In Work` 의 Promote Action 에 둡니다.
 - demote 도 같습니다. `Review` → `In Work` 반려 처리는 `Review` 의 Demote Check / Action 에 둡니다.
-- Check 와 Action 은 같은 트랜잭션 안에서 돕니다. Action 이 예외를 던지면 state 변경도 남지 않는 것으로 보입니다. <Badge type="danger" text="검증 필요" />
+- Check 는 promote 트랜잭션 **안**, Action 은 그 트랜잭션이 끝난 **뒤** 에 돕니다. 그래서 Action 의 예외만으로 state 가 돌아간다고 기대하지 않습니다. 함께 되돌려야 하면 promote 를 부르는 쪽에서 [트랜잭션](/jpo/transaction-context) 을 열고, 예외가 나면 abort 합니다.
 
 ::: tip 진입 후 처리와 Target States
 한 state 에서 promote 하면 다음 state 는 하나뿐이므로 Target States 는 대부분 필요 없습니다. OOTB 의 `PolicyAllStateAllTransitionControlCheck` 처럼 **같은 설정 객체를 여러 state 에 붙여 두고** 특정 전이에서만 실행할 때 씁니다. [Target States](/trigger/register#target-states)
