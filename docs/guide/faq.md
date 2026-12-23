@@ -244,6 +244,16 @@ ENOVIA 코드는 잘못 넣은 키나 이름을 **오류 없이 무시**하는 �
 | `postProcessJPO` 에서 알림만 띄웠는데 저장이 취소됨 | `Message` 만 넣고 `Action` 을 뺌. `continue` 를 함께 넣음 | [postProcessJPO](/ui-components/structure-browser/edit#저장-뒤-postprocessjpo) |
 | 연결했는데 구조 브라우저에 새 행이 안 보임 | `refreshStructureWithOutSort` 는 있는 행의 값만 다시 읽음 | [새로 고침 고르기](/ui-components/structure-browser/js-api#새로-고침-고르기) |
 | `setCellValueByRowId` 를 불러도 셀이 안 바뀜 | 편집 화면에서만 동작. 보기 화면이면 `null` 을 돌려줌 | [셀 값 읽고 바꾸기](/ui-components/structure-browser/js-api#셀-값-읽고-바꾸기) |
+| JPO 로 파일을 다시 올렸는데 버전이 늘지 않음 | 잠그지 않으면 오류 없이 파일만 바뀜. 먼저 잠금 | [문서에 넣기](/jpo/files#문서에-넣기) |
+| 넣은 파일이 문서 화면에 안 보임 | `checkinFromServer` 로 바로 넣어 버전 객체가 없음. `checkinBus` 를 씀 | [문서에 넣기](/jpo/files#문서에-넣기) |
+| Create 트리거에서 입력한 속성이 비어 있음 | 속성은 그 뒤에 들어감 | [만들 때 기본값 채우기](/trigger/scenarios#만들-때-기본값-채우기) |
+| Action 트리거가 실패했는데 앞의 변경은 남음 | Action 은 이벤트의 트랜잭션이 끝난 뒤 실행됨. 부르는 쪽에서 트랜잭션으로 감쌈 | [연결된 문서 올리기](/trigger/scenarios#promote-뒤-연결된-문서-올리기) |
+| 생성 화면에서 타입을 바꾸면 적던 값이 사라짐 | 화면을 새로 엶. 타입을 맨 위에서 먼저 고르게 함 | [이름, 타입, policy](/ui-components/form-recipes#이름-타입-policy) |
+| 필드를 연동했는데 이전 목록이 그대로 남음 | `RangeValues` 가 비어 있음. 빈 글자 하나를 넣어 돌려줌 | [필드끼리 연동하기](/ui-components/form-recipes#필드끼리-연동하기) |
+| 표에서 쓰던 JS 함수를 폼에 걸었더니 값이 이상함 | 폼과 표는 받는 인자가 다름. 함수를 따로 만듦 | [언제 불리나](/ui-components/form-js#언제-불리나) |
+| 폼 필드를 숨겼는데 그대로 보임 | slidein 은 이름표와 입력칸이 다른 줄임 | [필드 숨기기](/ui-components/form-js#필드-숨기기) |
+| 표의 계산 열이 `NaN` | 식의 열 이름 뒤에 `[CURRENT]` 를 붙임 | [다른 열로 계산하기](/ui-components/table-recipes#다른-열로-계산하기) |
+| 표의 합계가 실제보다 작음 | 화면에 불러온 행만 더함 | [합계와 계산](/ui-components/table-recipes#합계와-계산) |
 | 내 트리거를 붙였더니 OOTB 트리거가 빠짐 | 기존 이름 목록까지 함께 `input` 에 적음 | [admin 에 붙이기](/trigger/register#_2-admin-에-붙이기) |
 | 화면에서 막았는데 다른 길로 통과 | 상태 규칙은 화면이 아니라 Check 트리거에 둠 | [화면에 보이는 것](/trigger/jpo-args#화면에-보이는-것) |
 | `mod type ... add attribute` 실패 | attribute 를 먼저 만듦 (`01.attribute` 먼저 실행) | [나중에 고치기](/schema/admin#나중에-고치기) |

@@ -2,6 +2,8 @@
 
 **webform** (MQL 이름은 `form`) 은 객체 하나의 필드(field) 목록입니다. 같은 form 을 `emxForm.jsp` 로 열면 **보기 / 편집** 화면, `emxCreate.jsp` 로 열면 **생성** 화면이 됩니다. 필드 정의는 table 의 column 과 거의 같고, 화면 배치용 필드 종류(섹션, 묶음)가 더 있습니다.
 
+처음 만든다면 [폼 만들기](/ui-components/form-recipes) 부터 봅니다. 화면의 JavaScript 는 [폼 JavaScript](/ui-components/form-js) 에 있습니다.
+
 샘플: [03_webform_portal.mql](https://github.com/LeeOuHyoun/3d-docs/blob/main/UIComponentSample/03_webform_portal.mql)
 
 ## form 정의
@@ -65,7 +67,7 @@ JPO 필드의 메서드는 **현재 객체 하나** 기준으로 값을 돌려�
 | `Range Program` / `Range Function` | JPO | 선택지. `field_choices` / `field_display_choices` Map | 44 |
 | `Update Program` / `Update Function` | JPO | 저장을 직접 처리 | 44 |
 | `Edit Access Program` / `Edit Access Function` | JPO | 편집 가능 여부 | 1 |
-| `Validate` | JS 함수 이름 | 값 확인. `eServiceSuite이름.UIForm.ValidationFile` 의 JS 에서 찾음 | 12 |
+| `Validate` | JS 함수 이름 | 저장을 누를 때 값 확인. 인자는 없고 `this` 가 입력칸. `true` 를 돌려주면 통과. [함수를 넣을 파일](/ui-components/form-recipes#함수를-넣을-파일) 은 생성 화면과 편집 화면의 키가 다름 | 12 |
 | `OnChange Handler` | JS 함수 이름 (`;` 로 여러 개) | 값이 바뀌면 실행 | 23 |
 | `On Change Handler` | JS 함수 이름 (`:` 로 여러 개) | 위와 같음 (예전 이름) | 15 |
 | `OnFocus Handler` | JS 함수 이름 | 칸에 들어갈 때 | - |
@@ -73,7 +75,7 @@ JPO 필드의 메서드는 **현재 객체 하나** 기준으로 값을 돌려�
 | `Show Clear Button` | `true` | 선택 칸 옆 지우기 버튼 | 96 |
 | `format` | `date`, `user`, `integer` | 값 형식. `date` 면 달력 | 60 |
 | `Calendar Program` / `Calendar Function` | JPO | 달력의 휴일 표시 | 11 |
-| `Allow Manual Edit` | `false` | 선택 칸에 직접 입력 금지 | 6 |
+| `Allow Manual Edit` | `false` | 선택 칸에 직접 입력 금지. `emxFullSearch.jsp` 필드는 `TypeAhead` `false` 도 함께 적어야 함 | 6 |
 | `Hide Label` | `true` | 왼쪽 label 칸 숨김 | 7 |
 | `Field Size` | 숫자 | textbox 글자 수 너비 | 4 |
 | `Remove Range Blank` | `true` | combobox 의 빈 선택지 제거 | 1 |
@@ -104,7 +106,7 @@ field
 | `emxTypeChooser.jsp?SelectType=single&InclusionList=type_X` | 타입 고르기 |
 | 프로젝트 JSP | `fieldNameActual`, `fieldNameDisplay`, `fieldNameOID` 파라미터로 값을 돌려줄 칸 이름을 넘김 |
 
-[emxFullSearch 파라미터](/ui-components/url-parameters#emxfullsearch-jsp)
+[emxFullSearch 파라미터](/ui-components/url-parameters#emxfullsearch-jsp), [글자를 적으면 추천하기](/ui-components/form-recipes#글자를-적으면-추천하기)
 
 ## 배치
 

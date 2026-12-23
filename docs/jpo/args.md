@@ -178,7 +178,7 @@ public Vector getStatusColumn(Context context, String[] args) throws Exception {
 
 ### 셀 스타일 (Style Function)
 
-`StringList` 로 행마다 CSS 클래스 이름을 돌려줍니다. 클래스는 OOTB 스타일 시트에 있는 이름 (예: `ResourcePlanningRedBackGroundColor`) 을 씁니다. 열 설정에 붙으므로 그 열의 셀에 적용되는 것으로 보입니다. <Badge type="danger" text="검증 필요" /> 행 전체 스타일은 표 program 에서 행 Map 에 `styleRows` 를 넣는 방법이 있습니다 (emxProjectSpaceBase_mxJPO.java:5500).
+`StringList` 로 행마다 CSS 클래스 이름을 돌려줍니다. 그 열의 칸에만 붙습니다. 클래스의 모양은 화면에 있어야 합니다 ([칸에 색 넣기](/ui-components/table-recipes#칸에-색-넣기)). 행 전체 스타일은 표 program 에서 행 Map 에 `styleRows` 를 넣는 방법이 있습니다 (emxProjectSpaceBase_mxJPO.java:5500).
 
 ## 폼 필드 function
 

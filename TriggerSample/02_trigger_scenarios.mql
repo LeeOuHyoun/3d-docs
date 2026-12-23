@@ -1,0 +1,105 @@
+#region defaults
+add bus 'eService Trigger Program Parameters' 'TypeMyPartCreateAction' 'fillDefaults'
+    policy 'eService Trigger Program Policy'
+    vault  'eService Administration'
+    owner  'creator'
+    'eService Program Name'       'MyPartScenarioTrigger'
+    'eService Method Name'        'fillDefaults'
+    'eService Sequence Number'    '100'
+    'eService Error Type'         'Error'
+    'eService Program Argument 1' '${OBJECTID}'
+;
+promote bus 'eService Trigger Program Parameters' 'TypeMyPartCreateAction' 'fillDefaults';
+
+mod type 'MyPart'
+    add trigger Create Action emxTriggerManager input 'TypeMyPartCreateAction';
+#endregion defaults
+
+#region required
+add bus 'eService Trigger Program Parameters' 'PolicyMyPartStateInWorkPromoteCheck' 'checkRequired'
+    policy 'eService Trigger Program Policy'
+    vault  'eService Administration'
+    owner  'creator'
+    'eService Program Name'       'MyPartScenarioTrigger'
+    'eService Method Name'        'checkRequired'
+    'eService Sequence Number'    '200'
+    'eService Error Type'         'Error'
+    'eService Program Argument 1' '${OBJECTID}'
+    'eService Program Argument 2' 'attribute_Title,attribute_MyDueDate'
+;
+promote bus 'eService Trigger Program Parameters' 'PolicyMyPartStateInWorkPromoteCheck' 'checkRequired';
+
+mod policy 'MyPartPolicy' state 'In Work'
+    add trigger Promote Check emxTriggerManager input 'PolicyMyPartStateInWorkPromoteCheck';
+#endregion required
+
+#region documents
+add bus 'eService Trigger Program Parameters' 'PolicyMyPartStateReviewPromoteAction' 'promoteDocuments'
+    policy 'eService Trigger Program Policy'
+    vault  'eService Administration'
+    owner  'creator'
+    'eService Program Name'       'MyPartScenarioTrigger'
+    'eService Method Name'        'promoteDocuments'
+    'eService Sequence Number'    '100'
+    'eService Error Type'         'Error'
+    'eService Program Argument 1' '${OBJECTID}'
+;
+promote bus 'eService Trigger Program Parameters' 'PolicyMyPartStateReviewPromoteAction' 'promoteDocuments';
+
+mod policy 'MyPartPolicy' state 'Review'
+    add trigger Promote Action emxTriggerManager input 'PolicyMyPartStateReviewPromoteAction';
+#endregion documents
+
+#region duplicate
+add bus 'eService Trigger Program Parameters' 'RelationshipMyPartDocumentCreateCheck' 'checkDuplicateLink'
+    policy 'eService Trigger Program Policy'
+    vault  'eService Administration'
+    owner  'creator'
+    'eService Program Name'       'MyPartScenarioTrigger'
+    'eService Method Name'        'checkDuplicateLink'
+    'eService Sequence Number'    '100'
+    'eService Error Type'         'Error'
+    'eService Program Argument 1' '${FROMOBJECTID}'
+    'eService Program Argument 2' '${TOOBJECTID}'
+    'eService Program Argument 3' 'relationship_MyPartDocument'
+;
+promote bus 'eService Trigger Program Parameters' 'RelationshipMyPartDocumentCreateCheck' 'checkDuplicateLink';
+
+mod relationship 'MyPartDocument'
+    add trigger Create Check emxTriggerManager input 'RelationshipMyPartDocumentCreateCheck';
+#endregion duplicate
+
+#region used
+add bus 'eService Trigger Program Parameters' 'TypeMyPartDeleteCheck' 'checkWhereUsed'
+    policy 'eService Trigger Program Policy'
+    vault  'eService Administration'
+    owner  'creator'
+    'eService Program Name'       'MyPartScenarioTrigger'
+    'eService Method Name'        'checkWhereUsed'
+    'eService Sequence Number'    '200'
+    'eService Error Type'         'Error'
+    'eService Program Argument 1' '${OBJECTID}'
+;
+promote bus 'eService Trigger Program Parameters' 'TypeMyPartDeleteCheck' 'checkWhereUsed';
+
+mod type 'MyPart'
+    add trigger Delete Check emxTriggerManager input 'TypeMyPartDeleteCheck';
+#endregion used
+
+#region locked
+add bus 'eService Trigger Program Parameters' 'PolicyMyDocumentStateInWorkPromoteCheck' 'blockPromotionForLockedDocuments'
+    policy 'eService Trigger Program Policy'
+    vault  'eService Administration'
+    owner  'creator'
+    'eService Program Name'       'emxCommonDocument'
+    'eService Method Name'        'blockPromotionForLockedDocuments'
+    'eService Sequence Number'    '100'
+    'eService Error Type'         'Error'
+    'eService Constructor Arguments' '${OBJECTID}'
+    'eService Program Argument 1' '${OBJECTID}'
+;
+promote bus 'eService Trigger Program Parameters' 'PolicyMyDocumentStateInWorkPromoteCheck' 'blockPromotionForLockedDocuments';
+
+mod policy 'MyDocumentPolicy' state 'In Work'
+    add trigger Promote Check emxTriggerManager input 'PolicyMyDocumentStateInWorkPromoteCheck';
+#endregion locked

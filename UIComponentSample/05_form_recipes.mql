@@ -1,0 +1,93 @@
+################################################################################################
+# Admin Type : form, command
+# Name       : XX_MyPartForm (생성 form), XX_MyPartFormCreate (생성 화면 command)
+# 설명       : 폼 만들기 문서의 예제. JPO 는 JPOSample/XX_MyPartForm_mxJPO.java, JS 는 XX_MyPartForm.js.
+#              type_MyPart, policy_MyPart, relationship_MyPartStructure, relationship_MyPartSupplier,
+#              attribute_MyCategory, attribute_MySubCategory, attribute_MyQuantity, attribute_MyNote,
+#              suite XXMyApp 은 가상의 이름이다.
+#              attribute_MyCategory 의 range 는 Electric, Mechanic 이고 attribute_MySubCategory 는 range 가 없다.
+#              emxSystem.properties: emxXXMyApp.UIForm.Create.ValidationFile = XX_MyPartForm.js
+#                                    eServiceSuiteXXMyApp.UIForm.ValidationFile = XX_MyPartForm.js
+################################################################################################
+
+# ---------------------------------------------------------------------------------------------
+# 1. 생성 form. Quantity, Supplier 는 식이 없는 필드라 afterCreate 가 저장한다
+# ---------------------------------------------------------------------------------------------
+#del form 'XX_MyPartForm';
+add form 'XX_MyPartForm' web
+    field
+        name 'Description'
+        label 'emxFramework.Basic.Description'
+        businessobject 'description'
+        setting 'Registered Suite' 'Framework'
+        setting 'Field Type'       'basic'
+        setting 'Input Type'       'textarea'
+    field
+        name 'Category'
+        label 'emxXXMyApp.Label.Category'
+        businessobject '$<attribute[attribute_MyCategory].value>'
+        setting 'Registered Suite' 'XXMyApp'
+        setting 'Field Type'       'attribute'
+        setting 'Admin Type'       'attribute_MyCategory'
+        setting 'Input Type'       'combobox'
+        setting 'Required'         'true'
+        setting 'OnChange Handler' 'onMyCategoryChange'
+    field
+        name 'SubCategory'
+        label 'emxXXMyApp.Label.SubCategory'
+        businessobject '$<attribute[attribute_MySubCategory].value>'
+        setting 'Registered Suite' 'XXMyApp'
+        setting 'Field Type'       'attribute'
+        setting 'Admin Type'       'attribute_MySubCategory'
+        setting 'Input Type'       'combobox'
+        setting 'Range Program'    'XX_MyPartForm'
+        setting 'Range Function'   'getSubCategoryRange'
+        setting 'Reload Program'   'XX_MyPartForm'
+        setting 'Reload Function'  'reloadSubCategory'
+    field
+        name 'Quantity'
+        label 'emxXXMyApp.Label.Quantity'
+        setting 'Registered Suite' 'XXMyApp'
+        setting 'Field Type'       'basic'
+        setting 'Input Type'       'textbox'
+        setting 'Required'         'true'
+        setting 'format'           'numeric'
+        setting 'Default'          '1'
+        setting 'Validate'         'checkMyFormQuantity'
+    field
+        name 'Supplier'
+        label 'emxXXMyApp.Label.Supplier'
+        range '${COMMON_DIR}/emxFullSearch.jsp?field=TYPES=type_Company&table=APPOrganizationSummary&selection=single&showInitialResults=true'
+        setting 'Registered Suite'    'XXMyApp'
+        setting 'Field Type'          'basic'
+        setting 'Input Type'          'textbox'
+        setting 'Type Ahead Mapping'  'NAME'
+        setting 'Show Clear Button'   'true'
+    field
+        name 'Note'
+        label 'emxXXMyApp.Label.Note'
+        businessobject '$<attribute[attribute_MyNote].value>'
+        setting 'Registered Suite' 'XXMyApp'
+        setting 'Field Type'       'attribute'
+        setting 'Admin Type'       'attribute_MyNote'
+        setting 'Input Type'       'textarea'
+    property 'original name' value 'XX_MyPartForm'
+;
+add property form_XX_MyPartForm on program eServiceSchemaVariableMapping.tcl to form 'XX_MyPartForm';
+
+# ---------------------------------------------------------------------------------------------
+# 2. 생성 화면 command. 구조 화면의 툴바 menu 에 넣으면 보고 있는 부품 아래에 새 부품이 붙는다
+# ---------------------------------------------------------------------------------------------
+#del command 'XX_MyPartFormCreate';
+add command 'XX_MyPartFormCreate'
+    description '현재 객체 아래에 새 부품을 만든다'
+    label   'emxXXMyApp.Command.CreatePart'
+    href    '${COMMON_DIR}/emxCreate.jsp?type=type_MyPart&policy=policy_MyPart&form=XX_MyPartForm&nameField=autoname&header=emxXXMyApp.Header.CreatePart&relationship=relationship_MyPartStructure&direction=from&postProcessJPO=XX_MyPartForm:afterCreate&preProcessJavaScript=toggleMyNote&submitAction=refreshCaller'
+    alt     ''
+    user    'all'
+    setting 'Registered Suite' 'XXMyApp'
+    setting 'Target Location'  'slidein'
+    setting 'Access Mask'      'fromconnect'
+    property 'original name' value 'XX_MyPartFormCreate'
+;
+add property command_XX_MyPartFormCreate on program eServiceSchemaVariableMapping.tcl to command XX_MyPartFormCreate;

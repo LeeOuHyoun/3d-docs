@@ -1,0 +1,141 @@
+# 주요 JSP <Badge type="info" text="원본 분석" />
+
+`3dspace/common` 과 `3dspace/components` 의 JSP 가운데 URL 로 부르거나 내 JSP 를 만들 때 참고할 만한 것을 골랐습니다. 이름을 보면 종류를 짐작할 수 있습니다.
+
+| 이름 끝 | 뜻 | 부르는 법 |
+| --- | --- | --- |
+| `...FS.jsp` | 머리글, 단추, 본문을 갖춘 창. 본문은 `FS` 를 뺀 JSP | 창은 `FS` 쪽으로 엶 |
+| `...Dialog.jsp`, 그냥 이름 | 화면 | `FS` 가 있으면 직접 열지 않음 |
+| `...PreProcess.jsp` | 화면을 열기 전 검사, 옮겨 갈 주소 정하기 | command 의 href |
+| `...Process.jsp` | 저장, 삭제 같은 처리. 끝나면 스크립트로 화면을 고침 | 숨은 프레임 (`listHidden`) 이나 form 의 action |
+| `.inc` | 다른 JSP 가 끼워 넣는 조각 | `<%@ include %>` |
+
+## 화면 틀 (common)
+
+command 의 href 에 `${COMMON_DIR}/` 를 붙여 씁니다.
+
+| JSP | 언제 쓰나 | 문서 |
+| --- | --- | --- |
+| `emxIndentedTable.jsp` | 구조, 목록 화면 | [구조 브라우저](/ui-components/structure-browser/) |
+| `emxTable.jsp` | 펼치지 않는 목록 | [table](/ui-components/table) |
+| `emxForm.jsp` | 상세, 편집 화면 | [webform](/ui-components/webform) |
+| `emxCreate.jsp` | 생성 화면 | [폼 만들기](/ui-components/form-recipes) |
+| `emxPortal.jsp` | 여러 화면을 탭과 칸으로 묶기 | [portal, channel](/ui-components/portal-channel) |
+| `emxTree.jsp` | 객체 하나를 카테고리와 함께 열기 | [객체 트리](/ui-components/tree), [URL 파라미터](/ui-components/url-parameters#emxtree-jsp) |
+| `emxNavigator.jsp` | 전체 화면(메뉴 포함)으로 열기 | [URL 파라미터](/ui-components/url-parameters#emxnavigator-jsp) |
+| `emxFullSearch.jsp` | 객체 고르기 창 | [URL 파라미터](/ui-components/url-parameters#emxfullsearch-jsp) |
+| `emxLifecycle.jsp` | 라이프사이클 화면 | [URL 파라미터](/ui-components/url-parameters#emxlifecycle-jsp) |
+| `emxTypeChooser.jsp` | 타입 고르기 창 | |
+| `emxVaultChooser.jsp` | vault 고르기 창 | |
+| `emxHistory.jsp` | 객체 이력 화면 | [이력 다루기](/jpo/history-guide) |
+| `emxTimeline.jsp` | JPO 가 준 일정을 시간 축으로 그리기 (제품 로드맵이 사용) | |
+| `emxChart.jsp` | 표 데이터를 차트로 그리기 | |
+| `emxStructureCompare.jsp` | 두 구조 비교 | |
+| `emxRenderPDF.jsp` | 보고 있는 폼, 표를 PDF 로 내려받기 | |
+
+## 처리 (common)
+
+| JSP | 언제 쓰나 |
+| --- | --- |
+| `emxAEFSubmitJPO.jsp` | 툴바 입력 값과 표 데이터를 JPO 에 넘길 때. `submitProgram`, `submitFunction` 을 받음 ([툴바 setting](/ui-components/settings)) |
+| `emxAEFSubmitPopupAction.jsp` | 고른 행을 팝업 창으로 넘길 때. 프레임워크 스크립트가 끼워 넣음 |
+| `emxAEFSubmitSlideInAction.jsp` | 고른 행을 슬라이드인 창으로 넘길 때 |
+| `emxAEFCheckUniqueResult.jsp` | 고르기 필드에 직접 친 값으로 찾은 결과가 하나뿐인지 볼 때 |
+| `emxGetNameFromId.jsp` | 스크립트에서 id 로 이름을 글자로 받을 때. `action=objectname` 은 객체 이름, `typename` 은 번역된 타입 이름, `objecttype` 과 `relname` 은 심볼릭 이름 (`type_Part`) |
+| `emxGenericDeleteProcess.jsp` | 표에서 고른 객체를 지우고 못 지운 것을 오류 표로 보일 때 |
+| `emxMassPromoteDemote.jsp` | 고른 객체를 한꺼번에 승격, 강등 |
+| `emxExtendedPageHeaderAction.jsp` | 객체 머리글의 승격, 강등 단추 처리 |
+| `emxFileUpload.jsp` | 끌어 놓은 파일 올리기. `emxDnD:checkinFile` 을 부름 |
+| `emxTableExport.jsp` | `emxTable` 목록 내보내기 |
+| `emxFreezePaneExport.jsp` | `emxIndentedTable` 화면 내보내기 |
+| `emxFormRefresh.jsp` | 폼에서 다른 필드의 값을 다시 읽어 올 때 (JSON 으로 주고받음) |
+| `emxFreezePaneGetData.jsp` | 구조 브라우저의 행 데이터 읽기 |
+| `emxFreezePaneProcessXML.jsp` | 구조 브라우저에서 고친 값 저장 |
+| `emxLifecycleTasksMassApprovalProcess.jsp` | 표에 모은 결재 Task 를 한꺼번에 승인, 반려 |
+| `emxTriggerIntermediatePage.jsp` | 고른 객체의 검사 트리거를 미리 돌려 결과 표 보이기 |
+| `emxDomainAccessProcess.jsp` | 소유권 공유 화면에서 사람, 조직을 넣고 빼기 |
+
+## 관리 도구 (common)
+
+`emxHelpAbout.jsp` 말고는 `role_AdministrationManager` 나 `role_VPLMAdmin` 역할이 있어야 내용이 나옵니다.
+
+| JSP | 언제 쓰나 |
+| --- | --- |
+| `emxReloadCache.jsp` | UI 정의를 고친 뒤 [캐시 비우기](/deploy/#reload-cache) |
+| `emxRunMQL.jsp` | 브라우저에서 MQL 실행. `execute` 와 `print program`, `list program` 은 막혀 있음 |
+| `emxTriggerReportFS.jsp` | 타입, 정책에 걸린 트리거 보기. `adminObjectType`, `adminObjectName` 을 받음 |
+| `emxHelpAbout.jsp` | 설치한 앱과 버전, HotFix 보기 |
+
+## 문서, 파일 (components)
+
+command 의 href 에 `${COMPONENT_DIR}/` 를 붙여 씁니다. 파라미터와 쓰는 순서는 [파일 다루기](/jpo/files) 에 있습니다.
+
+| JSP | 언제 쓰나 |
+| --- | --- |
+| `emxCommonDocumentPreCheckin.jsp` | 문서 만들기, 파일 올리기의 시작점. `objectAction` 에 따라 다음 화면으로 보냄 |
+| `emxCommonDocumentCheckinProcess.jsp` | 파일을 저장하는 처리. `JPOName`, `appProcessPage` 로 저장 JPO 와 다음 화면을 바꿀 수 있음 |
+| `emxCommonDocumentPreCheckout.jsp` | 파일 내려받기의 시작점 |
+| `emxComponentsCheckout.jsp` | `objectId`, `format`, `fileName` 으로 파일 하나 내려받기 |
+| `emxCommonDocumentLock.jsp`, `emxCommonDocumentUnlock.jsp` | 고른 문서 잠그기, 풀기 |
+| `emxCommonDocumentRevise.jsp` | 문서 개정 |
+| `emxCommonDocumentRemove.jsp` | 고른 문서의 연결 끊기, 파일이나 버전 지우기 |
+| `emxImageManager.jsp` | 객체 이미지 관리 창 |
+| `emxLaunch3DPlay.jsp` | 객체를 3DPlay 로 보기 |
+
+## 객체 고르기, 연결, 삭제 (components)
+
+| JSP | 언제 쓰나 |
+| --- | --- |
+| `emxCommonSelectObject.jsp` | 검색 창에서 고른 객체를 부른 화면의 필드에 넣기. `submitURL` 에 적음 |
+| `emxCommonSelectPerson.jsp` | 같은 일을 사람으로 |
+| `emxCommonConnectObjects.jsp` | 검색 창에서 고른 객체를 관계로 연결 |
+| `emxCommonDeleteObjects.jsp` | 예전 검색 결과 표 (`emxTable`) 에서 고른 객체 삭제. OOTB `...Central` 앱 전용이라 새로 만들 때는 `emxGenericDeleteProcess.jsp` 를 씀 |
+| `emxComponentsConfigurableTableDisconnectProcess.jsp` | 고른 행의 관계를 끊는 예. 조직 관리 역할이 없으면 아무 일도 하지 않음 |
+| `emxComponentsStoreFormDataToSession.jsp` | 폼 값을 세션에 넣고 열쇠를 받기. URL 이 길어질 때 |
+
+## Route, 결재 (components)
+
+| JSP | 언제 쓰나 |
+| --- | --- |
+| `emxRouteWizardCreateDialogFS.jsp` | Route 만들기 마법사 |
+| `emxRouteStart.jsp` | Route 시작, 다시 진행. 시작해도 되는지 `emxRoute` 로 먼저 검사 |
+| `emxStopRouteProcess.jsp` | 진행 중인 Route 멈추기 |
+| `emxRouteRestart.jsp` | Route 를 개정해 처음부터 다시 시작 |
+| `emxRouteTaskDetailsFS.jsp` | 결재 Task 상세 |
+| `emxTaskCompleteProcess.jsp` | 결재 Task 하나 끝내기 |
+| `emxUserTasksSummaryLinksProcess.jsp` | 내 Task 목록에서 고른 것을 한꺼번에 끝내기. 전자 서명이 필요한지도 확인 |
+| `emxRouteAcceptTask.jsp` | 그룹, 역할로 온 Task 를 내가 받기 |
+
+## 구독, 이슈, 사람 (components)
+
+| JSP | 언제 쓰나 |
+| --- | --- |
+| `emxSubscriptionDialog.jsp` | 객체 이벤트 구독 창 |
+| `emxPushSubscriptionDialog.jsp` | 다른 사람을 구독시키는 창 |
+| `emxIssueCreateDialog.jsp` | 이슈 만들기 |
+| `emxIssueUtil.jsp` | 이슈 만들기, 지우기, 닫기 처리 |
+| `emxComponentsPeopleDetailsFS.jsp` | 사람 상세 |
+
+## 내 JSP 에 끼워 넣는 것 (include)
+
+| 파일 | 하는 일 |
+| --- | --- |
+| `common/emxNavigatorInclude.inc` | 로그인 확인, `context`, `emxGetParameter` 를 한 번에. common 의 JSP 382 개가 씀 |
+| `emxUICommonAppInclude.inc` | 앱 폴더 JSP 의 시작. 로그인 확인과 요청 함수 |
+| `emxUICommonHeaderBeginInclude.inc`, `emxUICommonHeaderEndInclude.inc` | `<head>` 를 열고 닫기, 공통 스크립트 |
+| `emxUICommonEndOfPageInclude.inc` | 페이지 끝맺음 |
+| `common/emxUIConstantsInclude.inc` | 화면 스크립트 상수 (`emxUIConstants`) |
+| `common/emxNavigatorTopErrorInclude.inc`, `common/emxNavigatorBottomErrorInclude.inc` | 세션의 `error.message` 를 경고창으로 띄우기. 위와 아래에 짝으로 넣음 |
+| `emxMQLNotice.inc` | 트리거가 올린 notice 를 경고창으로 띄우기 |
+| `common/enoviaCSRFTokenInjection.inc` | form 안에 CSRF 토큰 숨은 필드 넣기 |
+| `common/enoviaCSRFTokenValidation.inc` | 처리 JSP 에서 그 토큰 검사 |
+| `emxRequestWrapperMethods.inc` | `emxGetParameter`, `emxGetParameterValues` 함수 |
+| `emxTagLibInclude.inc` | `emxUtil`, `xss` 태그 쓰기 |
+
+## 자주 하는 실수
+
+| 증상 | 원인 |
+| --- | --- |
+| 팝업에 제목과 단추가 없음 | `FS` 를 뺀 본문 JSP 를 열었음. `...FS.jsp` 로 엶 |
+| 관리 도구 JSP 를 열었는데 빈 화면 | 관리자 역할이 없으면 바로 `return` 함 |
+| 처리 JSP 에서 예외가 났는데 아무 표시가 없음 | 오류는 `session` 의 `error.message` 에 담음. `emxNavigatorBottomErrorInclude.inc` 를 넣어야 경고창이 뜸 |

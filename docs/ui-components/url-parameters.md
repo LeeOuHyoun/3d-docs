@@ -112,9 +112,12 @@ command 의 `href` 는 프레임워크 JSP 에 URL 파라미터로 화면을 지
 | `slideinType` | `wider` | 넓은 슬라이드인 | 7 |
 | `preProcessJavaScript` | JS 함수 | 화면 직후 | 3 |
 | `formFieldsOnly` | `true` | 필드만 | 3 |
-| `typeChooser`, `autoNameChecked` | `false` | 타입 고르기 / 자동 채번 체크 기본값 | 2 / 2 |
+| `typeChooser`, `autoNameChecked` | `true` / `false` | 타입 고르기 단추 / 자동 채번을 처음부터 체크 | 2 / 2 |
+| `relationship`, `direction` | 심볼릭 관계, `from` / `to` | 화면을 연 객체와 새 객체를 연결. `from` 이면 연 객체에서 새 객체 쪽으로 | - |
+| `showPolicy` | `false` | policy 칸을 숨김 | - |
+| `vaultChooser` | `true` | vault 고르는 칸 | - |
 
-`submitAction` 동작은 [webform](/ui-components/webform#emxcreate-jsp-생성) 에 정리했습니다.
+`submitAction` 동작은 [webform](/ui-components/webform#emxcreate-jsp-생성) 에, 만드는 순서는 [폼 만들기](/ui-components/form-recipes) 에 정리했습니다.
 
 ## emxPortal.jsp
 

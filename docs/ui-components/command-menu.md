@@ -226,6 +226,6 @@ OOTB 타입은 `type_` menu 가 이미 있지만 프로젝트에서 만든 타�
 | `Dynamic Command Program` / `Function` | menu, channel | 실행 시점에 command 목록을 JPO 로 만듦 |
 | `Dynamic Label Program` / `Function` | command | label 을 JPO 로 만듦 (개수 표시 등) |
 | `Label Program` / `Function` | 트리 menu | 트리 노드 글자를 JPO 로 만듦 |
-| `Structure Program` / `Function` | 트리 menu | 왼쪽 구조 트리 자식을 JPO 로 만듦 |
+| `Structure Program` / `Function` | `Structure Menu` 로 연결한 menu 안의 command | 왼쪽 구조 트리 자식을 JPO 로 만듦 ([구조 트리 만들기](/ui-components/tree#구조-트리-만들기)) |
 
 전체 키 목록: [settings 레퍼런스](/ui-components/settings#command)

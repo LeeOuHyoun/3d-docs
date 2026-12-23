@@ -58,7 +58,11 @@ const SERVER_SIDEBAR = [
         items: [
           { text: 'command, menu', link: '/ui-components/command-menu' },
           { text: 'table (목록, 구조)', link: '/ui-components/table' },
+          { text: '표 열 만들기', link: '/ui-components/table-recipes' },
           { text: 'webform (상세, 생성)', link: '/ui-components/webform' },
+          { text: '폼 만들기', link: '/ui-components/form-recipes' },
+          { text: '폼 JavaScript', link: '/ui-components/form-js' },
+          { text: '객체 트리, 구조 트리', link: '/ui-components/tree' },
           { text: 'portal, channel', link: '/ui-components/portal-channel' }
         ]
       },
@@ -108,6 +112,14 @@ const SERVER_SIDEBAR = [
         ]
       },
       {
+        text: '업무 기능',
+        items: [
+          { text: '파일 체크인, 체크아웃', link: '/jpo/files' },
+          { text: '구독과 알림', link: '/jpo/subscription' },
+          { text: '이력 다루기', link: '/jpo/history-guide' }
+        ]
+      },
+      {
         text: 'API 레퍼런스',
         items: [
           { text: '개요 (하고 싶은 일로 찾기)', link: '/jpo/api/' },
@@ -147,6 +159,7 @@ const SERVER_SIDEBAR = [
     items: [
       { text: '개요', link: '/trigger/' },
       { text: '트리거 등록', link: '/trigger/register' },
+      { text: '시나리오로 따라 하기', link: '/trigger/scenarios' },
       { text: 'JPO 와 인자', link: '/trigger/jpo-args' },
       { text: '라이프사이클과 promote', link: '/trigger/lifecycle' },
       { text: '채번기', link: '/trigger/generator' }
@@ -172,6 +185,15 @@ const SERVER_SIDEBAR = [
       { text: '메일', link: '/server-java/mail' },
       { text: 'Slack 알림', link: '/server-java/slack' },
       { text: '독립 실행 이관 프로그램', link: '/server-java/migration' }
+    ]
+  },
+  {
+    text: 'OOTB 지도',
+    collapsed: true,
+    items: [
+      { text: '하고 싶은 일로 찾기', link: '/ootb-map/' },
+      { text: '주요 JPO', link: '/ootb-map/jpo' },
+      { text: '주요 JSP', link: '/ootb-map/jsp' }
     ]
   },
   {
@@ -525,6 +547,7 @@ export default defineConfig({
           { text: '트리거', link: '/trigger/' },
           { text: 'properties', link: '/properties/' },
           { text: '서버 Java', link: '/server-java/' },
+          { text: 'OOTB 지도', link: '/ootb-map/' },
           { text: '서버 반영', link: '/deploy/' }
         ]
       },
@@ -584,7 +607,7 @@ export default defineConfig({
         },
         { text: '찾아보기', items: LOOKUP_ITEMS }
       ],
-      ...sidebarFor(['/schema/', '/ui-components/', '/jpo/', '/trigger/', '/properties/', '/server-java/', '/deploy/'], SERVER_SIDEBAR),
+      ...sidebarFor(['/schema/', '/ui-components/', '/jpo/', '/trigger/', '/properties/', '/server-java/', '/ootb-map/', '/deploy/'], SERVER_SIDEBAR),
       ...sidebarFor(['/amd/', '/widget/', '/uwa/', '/controls/', '/events/', '/rest-api/', '/datagridview/', '/tweakers/'], WEBAPPS_SIDEBAR)
     },
     socialLinks: [

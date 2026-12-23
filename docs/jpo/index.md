@@ -21,6 +21,9 @@ JPO (Java Program Object) 는 3DSpace 서버에서 돌아가는 Java 클래스�
 | 화면 문구 다국어, 오류 알리기 | `EnoviaResourceBundle.getProperty`, `throw new FrameworkException(msg)` | [다국어, 예외, 로그](/jpo/i18n-exception) |
 | 로그인 사용자, 날짜, HTML 이스케이프 | `PersonUtil`, `eMatrixDateFormat`, `XSSUtil` | [자주 쓰는 유틸리티](/jpo/utils) |
 | MQL 에서 한 번 돌리는 배치 | `execute program`, `mxMain` | [MQL 에서 실행](#mql-에서-실행-mxmain) |
+| 파일을 넣고 꺼내기 | `checkinBus`, `checkoutFiles` | [파일 다루기](/jpo/files) |
+| 구독한 사람에게 알리기 | `Notification` 객체, `SubscriptionUtil` | [구독과 알림](/jpo/subscription) |
+| 이력을 보이거나 내 기록 남기기 | `emxHistory.jsp`, `modify bus ... add history` | [이력 다루기](/jpo/history-guide) |
 
 ## 원본 위치
 

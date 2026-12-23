@@ -1,0 +1,73 @@
+################################################################################################
+# Admin Type : command, menu, property / 객체 : Notification, eService Trigger Program Parameters
+# Name       : XX_MyPart 구독 이벤트와 알림
+# 설명       : XX_MyPart 가 Release 로 올라가면 구독한 사람에게 알린다.
+#              XX_MyPart 타입, XX_MyPartPolicy 정책(In Work, Release), suite XXMyApp 은 가상의 이름이다.
+################################################################################################
+
+# ---------------------------------------------------------------------------------------------
+# 1. 이벤트 command (구독 창의 한 줄)
+# ---------------------------------------------------------------------------------------------
+add command 'XX_MyPartReleasedEvent'
+    description '배포 이벤트'
+    label   'emxXXMyApp.Event.MyPartReleased'
+    href    ''
+    alt     ''
+    user    'all'
+    setting 'Registered Suite' 'XXMyApp'
+    setting 'Event Type'       'XX My Part Released'
+    property 'original name' value 'XX_MyPartReleasedEvent'
+;
+add property command_XX_MyPartReleasedEvent on program eServiceSchemaVariableMapping.tcl to command XX_MyPartReleasedEvent;
+
+# ---------------------------------------------------------------------------------------------
+# 2. 이벤트 menu 를 만들고 타입에 연결
+# ---------------------------------------------------------------------------------------------
+add menu 'XX_MyPartSubscriptionEvents'
+    description 'XX_MyPart 를 구독할 때 고를 이벤트'
+    label   ''
+    href    ''
+    alt     ''
+    setting 'Registered Suite' 'XXMyApp'
+    command 'XX_MyPartReleasedEvent'
+    property 'original name' value 'XX_MyPartSubscriptionEvents'
+;
+add property menu_XX_MyPartSubscriptionEvents on program eServiceSchemaVariableMapping.tcl to menu XX_MyPartSubscriptionEvents;
+
+add property 'SubscriptionEventsMenu' on type 'XX_MyPart' to menu 'XX_MyPartSubscriptionEvents';
+
+# ---------------------------------------------------------------------------------------------
+# 3. 알림 내용 (이름은 이벤트 command 와 같게)
+# ---------------------------------------------------------------------------------------------
+add bus 'Notification' 'XX_MyPartReleasedEvent' '1'
+    policy 'Business Rule'
+    vault  'eService Administration'
+    'Subject Text'    'Released: $<name> $<revision>'
+    'Body Text'       '$<type> $<name> $<revision> was released.'
+    'Static To List'  'JPO emxSubscriptionUtil:getSubscribersList'
+    'Attachments'     'id'
+;
+promote bus 'Notification' 'XX_MyPartReleasedEvent' '1';
+
+# ---------------------------------------------------------------------------------------------
+# 4. 언제 보낼지 (In Work 에서 promote 한 뒤)
+# ---------------------------------------------------------------------------------------------
+add bus 'eService Trigger Program Parameters' 'PolicyXX_MyPartStateInWorkPromoteAction' 'notifyReleased'
+    policy 'eService Trigger Program Policy'
+    vault  'eService Administration'
+    'eService Program Name'       'emxNotificationUtil'
+    'eService Method Name'        'objectNotification'
+    'eService Sequence Number'    '100'
+    'eService Error Type'         'Error'
+    'eService Program Argument 1' '${OBJECTID}'
+    'eService Program Argument 2' 'XX_MyPartReleasedEvent'
+;
+promote bus 'eService Trigger Program Parameters' 'PolicyXX_MyPartStateInWorkPromoteAction' 'notifyReleased';
+
+mod policy 'XX_MyPartPolicy' state 'In Work'
+    add trigger Promote Action emxTriggerManager input 'PolicyXX_MyPartStateInWorkPromoteAction';
+
+# ---------------------------------------------------------------------------------------------
+# 5. 속성 화면 툴바에 구독 단추
+# ---------------------------------------------------------------------------------------------
+mod menu 'XX_MyPartPropertiesToolbar' add command 'APPSubscribe';
