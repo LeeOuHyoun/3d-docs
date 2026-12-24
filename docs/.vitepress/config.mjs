@@ -27,8 +27,7 @@ const SERVER_SIDEBAR = [
       {
         text: 'MQL',
         items: [
-          { text: 'MQL 문법과 조회', link: '/schema/mql' },
-          { text: 'mql 폴더 작성 규칙', link: '/schema/conventions' }
+          { text: 'MQL 문법과 조회', link: '/schema/mql' }
         ]
       },
       {

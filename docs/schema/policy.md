@@ -285,7 +285,7 @@ mod policy 'MyPartPolicy' state 'In Work'
 
 이벤트는 `promote`, `demote`, `approve`, `reject` 등이 있습니다. type 에도 같은 방식으로 `Create`, `Delete`, `ModifyAttribute` 등의 trigger 를 붙입니다 (`mod type ... add trigger ...`).
 
-`input` 에 적은 이름은 실제로 실행할 JPO 를 가리키는 business object 입니다 (`mql/12.trigger/`).
+`input` 에 적은 이름은 실제로 실행할 JPO 를 가리키는 business object 입니다.
 
 ```text
 add bus 'eService Trigger Program Parameters' 'MyPolicyInWorkPromoteCheck' 'checkRequired'

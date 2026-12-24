@@ -15,7 +15,7 @@ ENOVIA 개발이 처음이라면 아래 순서로 읽습니다. 화면 하나는
  ├─ 스키마: type, attribute, policy, relationship, role   (mql/)
  ├─ UI 정의: command, menu, table, webform, portal        (mql/)
  ├─ JPO: *_mxJPO.java                                      (jpo/)
- ├─ 트리거: 생성, 수정, promote 때 JPO 실행                 (mql/12.trigger)
+ ├─ 트리거: 생성, 수정, promote 때 JPO 실행                 (mql/)
  ├─ properties: 다국어 문자열, 시스템 설정                   (properties/)
  └─ 서버 Java: REST 주소, 배치, 외부 DB, 메일               (src/, resources/custom/)
 ```
@@ -25,16 +25,15 @@ ENOVIA 개발이 처음이라면 아래 순서로 읽습니다. 화면 하나는
 | 순서 | 문서 | 알게 되는 것 |
 | --- | --- | --- |
 | 1 | [데이터 모델 / MQL](/schema/) → [MQL 따라 하기](/schema/tutorial) | type, attribute, policy, relationship 이 무엇이고 어떻게 정의하는지 |
-| 2 | [mql 폴더 작성 규칙](/schema/conventions) | 이 프로젝트에서 MQL 파일을 쓰는 방법과 팀 규칙 |
-| 3 | [UI 구성 요소](/ui-components/) → [구조 브라우저](/ui-components/structure-browser/) | 메뉴, 목록, 상세 화면이 어떻게 조립되는지 |
-| 4 | [settings 레퍼런스](/ui-components/settings) | command, table, webform 에 넣는 설정 키 |
-| 5 | [JPO 개요](/jpo/) → [인자 구조](/jpo/args) | 화면에서 부르는 서버 코드의 모양과 인자 |
-| 6 | [DomainObject 와 select](/jpo/domain-object) | 객체 조회, 관계 탐색, 값 저장 |
-| 7 | [트리거](/trigger/) | 생성, 수정, 상태 변경 때 실행되는 검사와 후처리 |
-| 8 | [properties](/properties/) | 다국어 문자열과 설정 키 |
-| 9 | [서버 반영 절차](/deploy/) | 고친 MQL, JPO, properties 를 서버에 넣는 방법과 순서 |
-| 10 | [서버 Java](/server-java/) | JPO 밖의 코드가 필요할 때. REST 주소, 배치, 외부 DB, 메일 |
-| 11 | [업무 데이터 모델](/data-model/) | 부품, 변경, 문서, 결재, 이슈가 실제로 저장되는 모양. 맡은 업무만 골라 읽음 |
+| 2 | [UI 구성 요소](/ui-components/) → [구조 브라우저](/ui-components/structure-browser/) | 메뉴, 목록, 상세 화면이 어떻게 조립되는지 |
+| 3 | [settings 레퍼런스](/ui-components/settings) | command, table, webform 에 넣는 설정 키 |
+| 4 | [JPO 개요](/jpo/) → [인자 구조](/jpo/args) | 화면에서 부르는 서버 코드의 모양과 인자 |
+| 5 | [DomainObject 와 select](/jpo/domain-object) | 객체 조회, 관계 탐색, 값 저장 |
+| 6 | [트리거](/trigger/) | 생성, 수정, 상태 변경 때 실행되는 검사와 후처리 |
+| 7 | [properties](/properties/) | 다국어 문자열과 설정 키 |
+| 8 | [서버 반영 절차](/deploy/) | 고친 MQL, JPO, properties 를 서버에 넣는 방법과 순서 |
+| 9 | [서버 Java](/server-java/) | JPO 밖의 코드가 필요할 때. REST 주소, 배치, 외부 DB, 메일 |
+| 10 | [업무 데이터 모델](/data-model/) | 부품, 변경, 문서, 결재, 이슈가 실제로 저장되는 모양. 맡은 업무만 골라 읽음 |
 
 ## 2 단계: webapps (위젯을 만들 때)
 

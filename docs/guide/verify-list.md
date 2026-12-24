@@ -4,19 +4,20 @@ search: false
 
 # 검증 대기 목록
 
-본문에 <Badge type="danger" text="검증 필요" /> 배지가 붙은 추정 사양 492 곳을 모은 목록입니다. 실무에 쓰기 전에 서버에서 확인합니다.
+본문에 <Badge type="danger" text="검증 필요" /> 배지가 붙은 추정 사양 488 곳을 모은 목록입니다. 실무에 쓰기 전에 서버에서 확인합니다.
 
 - 각 줄 앞의 링크는 그 문장이 있는 절로 갑니다.
 - MQL 명령 사양의 추정은 [내 서버에서 확인하기](/schema/api/check) 의 파일 하나로 한 번에 확인합니다.
 - 확인했으면 원래 페이지에서 배지를 지우고 문장을 단정형으로 고칩니다. 다르게 동작하면 내용을 고칩니다.
 - 이 페이지는 `npm run docs:verify-list` 로 다시 만듭니다. 직접 고치지 않습니다.
 
-## 데이터 모델 / MQL (205)
+## 데이터 모델 / MQL (201)
 
-### Attribute, Type, Relationship, Role (2)
+### Attribute, Type, Relationship, Role (3)
 
 - [자료형](/schema/admin#자료형) : `timestamp` : `date` 와 저장 정밀도가 어떻게 다른지는 확인하지 못했습니다
 - [나중에 고치기](/schema/admin#나중에-고치기) : `mod type ... remove attribute` 를 하면 그 type 의 기존 객체에 있던 값도 사라지는 것으로 보입니다.
+- [OOTB 를 고칠 때](/schema/admin#ootb-를-고칠-때) : 정의를 지우면 그 attribute 값이나 연결이 함께 사라지는 것으로 보입니다.
 
 ### access (소유자, 잠금, 예약, 위임, 공유) (10)
 
@@ -287,14 +288,6 @@ search: false
 - [긴 글자 (matchlong)](/schema/api/where#긴-글자-matchlong) : 긴 글자에 `~~` 를 쓰면 무엇이 달라지는지는 확인하지 못했습니다.
 - [값이 여러 개인 select](/schema/api/where#값이-여러-개인-select) : `from[EBOM].to.current != 'Obsolete'` : `Obsolete` 가 아닌 자식이 하나라도 있음
 - [날짜](/schema/api/where#날짜) : 날짜를 적는 꼴은 서버의 날짜 형식 설정을 따르는 것으로 보입니다.
-
-### mql 폴더 작성 규칙 (5)
-
-- [본문 순서](/schema/conventions#본문-순서) : 운영에 이미 반영된 객체는 `mod` 만 다시 실행하면 되기 때문으로 보입니다.
-- [본문 순서](/schema/conventions#본문-순서) : 정의를 지우면 그 attribute 값이나 연결이 함께 사라지는 것으로 보입니다.
-- [OOTB 수정 규칙](/schema/conventions#ootb-수정-규칙) : 같은 이름의 사본이 있으면 `copy` 가 실패하기 때문으로 보입니다.
-- [데이터 이관 (98.migration)](/schema/conventions#데이터-이관-98-migration) : 엑셀 같은 원본에서 한 줄 = 명령 하나로 만들어 낸 것으로 보입니다.
-- [데이터 이관 (98.migration)](/schema/conventions#데이터-이관-98-migration) : 이관한 번호와 채번기의 `eService Next Number` 가 겹치지 않도록 번호 구간을 나누거나 다음 번호를 맞춰 두어야 하는 것으로 보입니다.
 
 ### MQL 문법과 조회 (1)
 
@@ -631,12 +624,12 @@ search: false
 ### 서버 반영 절차 (8)
 
 - [한눈에 보기](/deploy/#한눈에-보기) : JPO : 필요 없는 것으로 보입니다
-- [MQL (스키마, UI 정의)](/deploy/#mql-스키마-ui-정의) : `-del` 은 되돌릴 때 쓰는 삭제 묶음으로 보입니다.
 - [JPO](/deploy/#jpo) : 컴파일 결과 메시지를 꼭 확인합니다.
 - [캐시 하나만 비우기 (JPO)](/deploy/#캐시-하나만-비우기-jpo) : `emxUtil` `loadFrameworkProperty` : 다시 읽기를 일으키는 용도로 보임
 - [문자열 리소스까지 비우기](/deploy/#문자열-리소스까지-비우기) : JDK 버전이 바뀌면 필드 이름이나 접근 제한 때문에 실패할 수 있는 것으로 보입니다.
 - [커스텀 Java (src/)](/deploy/#커스텀-java-src) : 서블릿이나 필터를 직접 추가하면 제품 업데이트 때 다시 만들어지면서 사라질 수 있으므로 추가한 블록을 따로 보관해 둡니다.
 - [커스텀 리소스 (resources/custom/)](/deploy/#커스텀-리소스-resources-custom) : 메일 템플릿 (`.vm`) : 엔진 캐시 설정에 따름
+- [MQL 로 하는 이관](/deploy/#mql-로-하는-이관) : 이관한 번호와 채번기의 `eService Next Number` 가 겹치지 않도록 번호 구간을 나누거나 다음 번호를 맞춰 두어야 하는 것으로 보입니다.
 - [반영 순서](/deploy/#반영-순서) : 이 순서는 참조 관계에서 정리한 것이고 원본에 반영 절차서가 있는 것은 아닙니다.
 
 ## AMD 로딩 (5)

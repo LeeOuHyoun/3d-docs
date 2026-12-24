@@ -194,7 +194,7 @@ expand bus 'MyPart' 'MP-0000001' '1'
 verb on;
 set context user 'adminUser' password '********' role 'ctx::VPLMProjectLeader.Company Name.MySpace';
 trace type mql filename 'my_migration.log';
-run 'C:\work\mql\01.attribute\MyColor.mql';
+run 'C:\work\MyColor.mql';
 trace off;
 ```
 

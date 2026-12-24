@@ -40,7 +40,7 @@ features:
 
 | 분야 | 내용 | 문서 |
 | --- | --- | --- |
-| 데이터 모델 / MQL | type, attribute, policy, relationship, role. MQL 문법과 조회 | [개요](/schema/) · [Admin 객체](/schema/admin) · [Policy](/schema/policy) · [MQL 문법](/schema/mql) · [MQL 명령 사양](/schema/api/) · [mql 폴더 규칙](/schema/conventions) |
+| 데이터 모델 / MQL | type, attribute, policy, relationship, role. MQL 문법과 조회 | [개요](/schema/) · [Admin 객체](/schema/admin) · [Policy](/schema/policy) · [MQL 문법](/schema/mql) · [MQL 명령 사양](/schema/api/) |
 | 업무 데이터 모델 | 부품, 변경, 문서, 결재, 이슈가 어떤 타입과 관계로 저장되고, 단추를 누르면 무엇이 바뀌나 | [개요와 색인](/data-model/) · [EBOM](/data-model/ebom) · [변경](/data-model/change) · [문서](/data-model/document) · [결재](/data-model/route) · [이슈](/data-model/issue) · [경로(path)](/data-model/path) |
 | UI 구성 요소 | command, menu, table, webform, portal, channel 로 화면 조립 | [개요](/ui-components/) · [command, menu](/ui-components/command-menu) · [table](/ui-components/table) · [webform](/ui-components/webform) · [폼 만들기](/ui-components/form-recipes) · [트리](/ui-components/tree) · [portal, channel](/ui-components/portal-channel) · [URL 파라미터](/ui-components/url-parameters) · [settings](/ui-components/settings) |
 | JPO | 화면과 트리거에서 부르는 서버 Java 코드 | [개요](/jpo/) · [인자 구조](/jpo/args) · [DomainObject, select](/jpo/domain-object) · [MqlUtil](/jpo/mql-util) · [유틸리티](/jpo/utils) · [트랜잭션, 권한 전환](/jpo/transaction-context) · [다국어, 예외](/jpo/i18n-exception) · [파일](/jpo/files) · [구독과 알림](/jpo/subscription) · [이력](/jpo/history-guide) · [메서드 레퍼런스](/jpo/api/) |
@@ -70,7 +70,7 @@ features:
 | 하고 싶은 일 | 문서 |
 | --- | --- |
 | MQL 을 처음부터 해 보며 배우고 싶다 | [MQL 따라 하기](/schema/tutorial) |
-| 새 type 과 attribute 를 만들고 싶다 | [Admin 객체](/schema/admin) → [mql 폴더 규칙](/schema/conventions) |
+| 새 type 과 attribute 를 만들고 싶다 | [Admin 객체](/schema/admin) → [새 type 을 추가할 때](/schema/admin#새-type-을-추가할-때) |
 | 상태별 권한을 바꾸고 싶다 | [Policy](/schema/policy) |
 | 메뉴에 명령을 추가하고 싶다 | [command, menu](/ui-components/command-menu) |
 | 펼치는 BOM 화면을 만들고 싶다 | [구조 브라우저 시작하기](/ui-components/structure-browser/) |

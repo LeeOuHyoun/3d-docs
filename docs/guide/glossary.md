@@ -14,7 +14,7 @@
 | Platform Management | 구성원, 역할, 앱을 관리하는 관리자 화면 | [Additional App 으로 등록](/widget/dashboard-register#additional-app-으로-등록) |
 | Additional App | 관리자가 주소를 넣어 Compass 에 추가한 앱 (위젯, 웹 페이지, PC 프로그램) | [Additional App 으로 등록](/widget/dashboard-register#additional-app-으로-등록) |
 | Run Your App | 주소를 넣으면 그 위젯으로 바뀌는 OOTB 위젯. 개발 중 확인용 | [Run Your App 으로 열기](/widget/dashboard-register#run-your-app-으로-열기) |
-| OOTB | Out Of The Box. 제품이 처음부터 주는 것. "커스텀" 의 반대말 | [OOTB 수정 규칙](/schema/conventions#ootb-수정-규칙) |
+| OOTB | Out Of The Box. 제품이 처음부터 주는 것. "커스텀" 의 반대말 | [OOTB 를 고칠 때](/schema/admin#ootb-를-고칠-때) |
 | tenant, 플랫폼 id | 한 서버 묶음을 가리키는 id. 온프레미스는 보통 `OnPremise` | [플랫폼 id](/widget/space-url#플랫폼-id) |
 | webapps | 3DSpace 의 `webapps/` 폴더. 웹 화면 모듈이 폴더 하나씩 들어 있음 | [모듈 경로 색인](/guide/module-index) |
 
@@ -48,7 +48,7 @@
 | temp query, expand | 조건으로 객체를 찾는 MQL 명령, 연결을 따라 펼치는 MQL 명령 | [찾기](/schema/api/query), [펼치기](/schema/api/expand) |
 | RPE | 프로그램, 트리거, MQL 이 문자열 값을 주고받는 환경 변수 공간. `set env`, `get env` 로 다룸 | [환경 변수](/schema/api/session#환경-변수) |
 | property | admin 객체에 붙이는 이름-값 표시. 설치 버전, 원래 이름 등을 적음 | [property](/schema/mql#property) |
-| 채번기 | 이름을 접두어 + 일련번호로 자동으로 만드는 객체 (`eService Object Generator`) | [채번기](/schema/conventions#채번기-13-generator) |
+| 채번기 | 이름을 접두어 + 일련번호로 자동으로 만드는 객체 (`eService Object Generator`) | [채번기](/trigger/generator) |
 | SecurityContext | `ctx::역할.조직.협업공간`. 어떤 자격으로 일하는지를 나타내는 문자열 | [SecurityContext](/rest-api/security-context#형식) |
 | 협업공간 | Collaborative Space. 데이터를 나눠 담는 공간. 권한의 한 축 | [SecurityContext](/rest-api/security-context#형식) |
 

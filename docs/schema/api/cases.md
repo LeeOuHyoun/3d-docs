@@ -284,5 +284,5 @@ temp query !expand bus 'MyDoc' * * where "format[generic].hasfile == FALSE" sele
 | --- | --- |
 | 빈 값이 하나도 없음 | 안 넣은 속성에는 **기본값** 이 들어감. 기본값인 것의 개수도 셈 |
 | 소유자가 모두 같음 | 이관을 돌린 계정으로 만들어진 것. [소유자](/schema/api/access#소유자) 를 바꿈 |
-| 새로 만들 때 이름이 겹침 | 채번기의 다음 번호가 이관한 번호보다 작음 <Badge type="danger" text="검증 필요" /> ([데이터 이관](/schema/conventions#데이터-이관-98-migration)) |
+| 새로 만들 때 이름이 겹침 | 채번기의 다음 번호가 이관한 번호보다 작음 <Badge type="danger" text="검증 필요" /> ([MQL 로 하는 이관](/deploy/#mql-로-하는-이관)) |
 | 화면 검색에 안 나옴 | 색인이 아직 안 됨 ([searchindex](/schema/api/server#searchindex)) |

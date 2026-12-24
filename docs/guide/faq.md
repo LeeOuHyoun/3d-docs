@@ -256,7 +256,7 @@ ENOVIA 코드는 잘못 넣은 키나 이름을 **오류 없이 무시**하는 �
 | 표의 합계가 실제보다 작음 | 화면에 불러온 행만 더함 | [합계와 계산](/ui-components/table-recipes#합계와-계산) |
 | 내 트리거를 붙였더니 OOTB 트리거가 빠짐 | 기존 이름 목록까지 함께 `input` 에 적음 | [admin 에 붙이기](/trigger/register#_2-admin-에-붙이기) |
 | 화면에서 막았는데 다른 길로 통과 | 상태 규칙은 화면이 아니라 Check 트리거에 둠 | [화면에 보이는 것](/trigger/jpo-args#화면에-보이는-것) |
-| `mod type ... add attribute` 실패 | attribute 를 먼저 만듦 (`01.attribute` 먼저 실행) | [나중에 고치기](/schema/admin#나중에-고치기) |
+| `mod type ... add attribute` 실패 | attribute 를 먼저 만듦 | [나중에 고치기](/schema/admin#나중에-고치기) |
 | 고친 properties 가 업그레이드 뒤 사라짐 | OOTB 파일 대신 Custom 파일, 내 앱 문자열 파일에 둠 | [고친 뒤 반영](/properties/#고친-뒤-반영) |
 | 화면의 상태 이름으로 찾았는데 결과가 없음 | 화면 글자와 실제 상태 이름이 다름. 작업 중이 부품에서는 `Preliminary` | [화면의 상태와 실제 상태](/data-model/#화면의-상태와-실제-상태) |
 | 화면에는 대상이 보이는데 `expand bus` 로 안 나옴 | 이슈와 변경은 대상을 관계가 아니라 경로로 가리킴 | [경로](/data-model/path) |
