@@ -4,7 +4,7 @@ outline: 2
 
 # 하고 싶은 일로 찾기 <Badge type="info" text="원본 분석" />
 
-자주 하는 일을 질문으로 모았습니다. 문장을 복사해 이름과 id 만 자기 환경의 값으로 바꿉니다. 한 칸에 여러 문장이 있으면 필요한 줄만 씁니다. 이 쪽 안에서는 `Ctrl+F`, 문서 전체에서는 위쪽 검색으로 찾습니다.
+자주 하는 일을 질문으로 모았습니다. 문장을 복사해 이름과 id 만 자기 환경의 값으로 바꿉니다. 한 칸에 여러 문장이 있으면 필요한 줄만 씁니다. 이 쪽 안에서는 `Ctrl+F`, 문서 전체에서는 위쪽 검색으로 찾습니다. 여러 문장을 차례로 쳐서 까닭을 찾는 일은 [상황별 쿼리](/schema/api/cases) 에 있습니다.
 
 - `1234.5678.9012.3456` 자리에는 객체 id, `5678.1234.9012.3456` 자리에는 연결 id 를 넣습니다. 모르면 [이름으로 찾기](#이름으로-찾기-id-알아내기) 부터 합니다.
 - `dump |` 를 붙인 결과는 `|` 로 나뉜 한 줄입니다. `temp query` 는 앞 세 칸, `expand` 는 앞 여섯 칸이 저절로 붙습니다 ([앞에 붙는 칸](/schema/api/output#앞에-붙는-칸)).
@@ -363,7 +363,7 @@ print bus 1234.5678.9012.3456 select current policy current.access[promote] curr
 print bus 1234.5678.9012.3456 select current.signature.name current.signature.signed current.signature.rejected;
 ```
 
-셋째 칸이 `FALSE` 면 권한이 없고, 넷째 칸이 `FALSE` 면 서명이 덜 됐습니다. 둘 다 `TRUE` 인데 안 되면 트리거입니다. → [올라가지 않을 때](/schema/api/lifecycle#올라가지-않을-때)
+셋째 칸이 `FALSE` 면 권한이 없고, 넷째 칸이 `FALSE` 면 서명이 덜 됐습니다. 둘 다 `TRUE` 인데 안 되면 대개 트리거이고, 마지막 상태이거나 [막아 둔](/schema/api/lifecycle#enable-bus) 객체일 수도 있습니다. → [승급이 안 될 때](/schema/api/cases#승급이-안-될-때)
 
 ### 승인하기, 거부하기
 

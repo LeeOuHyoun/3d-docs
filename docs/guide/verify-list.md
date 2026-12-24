@@ -4,14 +4,14 @@ search: false
 
 # 검증 대기 목록
 
-본문에 <Badge type="danger" text="검증 필요" /> 배지가 붙은 추정 사양 474 곳을 모은 목록입니다. 실무에 쓰기 전에 서버에서 확인합니다.
+본문에 <Badge type="danger" text="검증 필요" /> 배지가 붙은 추정 사양 476 곳을 모은 목록입니다. 실무에 쓰기 전에 서버에서 확인합니다.
 
 - 각 줄 앞의 링크는 그 문장이 있는 절로 갑니다.
 - MQL 명령 사양의 추정은 [내 서버에서 확인하기](/schema/api/check) 의 파일 하나로 한 번에 확인합니다.
 - 확인했으면 원래 페이지에서 배지를 지우고 문장을 단정형으로 고칩니다. 다르게 동작하면 내용을 고칩니다.
 - 이 페이지는 `npm run docs:verify-list` 로 다시 만듭니다. 직접 고치지 않습니다.
 
-## 데이터 모델 / MQL (203)
+## 데이터 모델 / MQL (205)
 
 ### Attribute, Type, Relationship, Role (2)
 
@@ -110,6 +110,11 @@ search: false
 - [revise bus](/schema/api/bus#revise-bus) : `linear`, `!linear` : minor 에만 씀
 - [revise bus](/schema/api/bus#revise-bus) : 이때 오류가 나는지 가지가 생기는지는 확인하지 못했습니다.
 - [이름만 알아 둘 명령](/schema/api/bus#이름만-알아-둘-명령) : `updatestate bus 객체` : 상태 정보를 정책의 지금 정의와 맞추는 것으로 보임
+
+### 상황별 쿼리 (2)
+
+- [이관한 뒤에](/schema/api/cases#이관한-뒤에) : 권한이 모자라면 멀쩡한 객체도 빠진 것처럼 보일 수 있습니다.
+- [이관한 뒤에](/schema/api/cases#이관한-뒤에) : 새로 만들 때 이름이 겹침 : 채번기의 다음 번호가 이관한 번호보다 작음
 
 ### connection (잇기, 끊기, 연결 고치기) (6)
 

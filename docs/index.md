@@ -68,7 +68,7 @@ features:
 
 | 하고 싶은 일 | 문서 |
 | --- | --- |
-| MQL 을 처음부터 해 보며 배우고 싶다 | [MQL 따라 하기](/schema/tutorial) → [연습 문제](/schema/practice) |
+| MQL 을 처음부터 해 보며 배우고 싶다 | [MQL 따라 하기](/schema/tutorial) |
 | 새 type 과 attribute 를 만들고 싶다 | [Admin 객체](/schema/admin) → [mql 폴더 규칙](/schema/conventions) |
 | 상태별 권한을 바꾸고 싶다 | [Policy](/schema/policy) |
 | 메뉴에 명령을 추가하고 싶다 | [command, menu](/ui-components/command-menu) |
@@ -89,6 +89,7 @@ features:
 | 화면 글자를 다국어로 바꾸고 싶다 | [문자열 리소스](/properties/string-resource) |
 | JPO 에서 MQL 을 실행하고 싶다 | [MqlUtil](/jpo/mql-util) |
 | 지금 할 일에 맞는 MQL 문장을 바로 복사하고 싶다 | [하고 싶은 일로 찾기](/schema/api/recipes) |
+| 승급이 안 되거나 객체가 안 보이는 까닭을 찾고 싶다 | [상황별 쿼리](/schema/api/cases) |
 | MQL 명령의 절과 결과 모양을 찾고 싶다 | [MQL 명령 사양](/schema/api/) |
 | JPO 에서 로그인 사용자, 날짜 속성, HTML 열을 다루고 싶다 | [자주 쓰는 유틸리티](/jpo/utils) |
 | MQL 에서 JPO 를 한 번 실행하고 싶다 (마이그레이션, 정리) | [MQL 에서 실행](/jpo/#mql-에서-실행-mxmain) |

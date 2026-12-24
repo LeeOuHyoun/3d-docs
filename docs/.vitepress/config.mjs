@@ -13,8 +13,7 @@ const SERVER_SIDEBAR = [
         text: '시작하기',
         items: [
           { text: '개요', link: '/schema/' },
-          { text: 'MQL 따라 하기', link: '/schema/tutorial' },
-          { text: 'MQL 연습 문제', link: '/schema/practice' }
+          { text: 'MQL 따라 하기', link: '/schema/tutorial' }
         ]
       },
       {
@@ -36,6 +35,7 @@ const SERVER_SIDEBAR = [
         items: [
           { text: '개요와 명령 색인', link: '/schema/api/' },
           { text: '하고 싶은 일로 찾기', link: '/schema/api/recipes' },
+          { text: '상황별 쿼리', link: '/schema/api/cases' },
           { text: '문장 쓰는 법', link: '/schema/api/syntax' },
           { text: '3D MQL 도구가 쓰는 문장', link: '/schema/api/tools' },
           { text: '내 서버에서 확인하기', link: '/schema/api/check' }

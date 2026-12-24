@@ -418,7 +418,7 @@ print menu 'PMCMyDesk' select child dump |;
 
 ## 11. 정리
 
-[연습 문제](/schema/practice) 를 풀 계획이면 풀고 나서 정리합니다. 만든 순서의 반대로 지웁니다. 쓰는 쪽을 먼저, 쓰이는 쪽을 나중에 지웁니다.
+만든 순서의 반대로 지웁니다. 쓰는 쪽을 먼저, 쓰이는 쪽을 나중에 지웁니다.
 
 아래 명령은 되돌릴 수 없으니 `XX_` 로 시작하는 실습 이름인지 보고 실행합니다. 먼저 화면을 지웁니다.
 
@@ -460,7 +460,7 @@ del attribute 'XX_TutColor';
 
 ## 다음에 볼 것
 
-- [MQL 연습 문제](/schema/practice) : 배운 명령을 직접 써 보기
+- [상황별 쿼리](/schema/api/cases) : 문제가 생겼을 때 차례로 쳐 볼 문장
 - [Policy](/schema/policy) : 상태별 권한 설계
 - [mql 폴더 작성 규칙](/schema/conventions) : 파일로 관리하고 운영에 반영하기, 이름을 자동으로 붙이는 채번기
 - [MQL 명령 사양](/schema/api/) : 명령별 절과 결과 모양
