@@ -4,7 +4,7 @@ search: false
 
 # 검증 대기 목록
 
-본문에 <Badge type="danger" text="검증 필요" /> 배지가 붙은 추정 사양 476 곳을 모은 목록입니다. 실무에 쓰기 전에 서버에서 확인합니다.
+본문에 <Badge type="danger" text="검증 필요" /> 배지가 붙은 추정 사양 492 곳을 모은 목록입니다. 실무에 쓰기 전에 서버에서 확인합니다.
 
 - 각 줄 앞의 링크는 그 문장이 있는 절로 갑니다.
 - MQL 명령 사양의 추정은 [내 서버에서 확인하기](/schema/api/check) 의 파일 하나로 한 번에 확인합니다.
@@ -313,6 +313,54 @@ search: false
 - [여는 링크: command](/schema/tutorial#여는-링크-command) : 메뉴에서 `Tutorial Parts` 를 누르면 부품 두 개가 보입니다.
 - [여는 링크: command](/schema/tutorial#여는-링크-command) : 키를 찾지 못해 적은 글자가 그대로 보이는 것으로 보입니다.
 - [11. 정리](/schema/tutorial#_11-정리) : 심볼릭 이름 등록은 대상을 지울 때 함께 없어지는 것으로 보입니다.
+
+## 업무 데이터 모델 (16)
+
+### 변경: 단추를 누르면 (4)
+
+- [완료와 릴리스](/data-model/change-actions#완료와-릴리스) : 실패한 뒤 변경과 대상이 각각 어느 상태에 남는지는 서버에서 확인합니다
+- [보류와 취소](/data-model/change-actions#보류와-취소) : 취소할 때 이미 고친 내용이나 새로 만든 리비전을 되돌리는 처리는 찾지 못했습니다
+- [변경이 잡은 객체를 건드리면](/data-model/change-actions#변경이-잡은-객체를-건드리면) : 개정 : 부품은 끄더라도 막힐 수 있음
+- [변경이 잡은 객체를 건드리면](/data-model/change-actions#변경이-잡은-객체를-건드리면) : 속성 고치기 : 모든 타입에 똑같이 막는 곳은 찾지 못함
+
+### 변경: 쿼리와 JPO (1)
+
+- [변경이 완료로 안 넘어갈 때](/data-model/change-queries#변경이-완료로-안-넘어갈-때) : 일반 사용자에게 안 나올 수 있습니다
+
+### 변경 (2)
+
+- [설정](/data-model/change#설정) : 서버마다 고쳐 쓰므로 자기 서버의 값을 확인합니다
+- [설정](/data-model/change#설정) : `DisableStandaloneCA`, `ChangeReviewerBaseline` : 읽는 문장이 `print expression` 이라 오류가 날 수 있음
+
+### 문서: 단추를 누르면 (1)
+
+- [개정](/data-model/document-actions#개정) : 새 리비전의 소유자는 개정한 사람으로 보입니다.
+
+### 문서 (1)
+
+- [상태](/data-model/document#상태) : `PRIVATE` 문서는 소유자 말고는 못 보게 되어 있을 수 있습니다.
+
+### EBOM: 단추를 누르면 (2)
+
+- [BOM 줄 고치기, 바꾸기, 빼기](/data-model/ebom-actions#bom-줄-고치기-바꾸기-빼기) : 옛 부품과 새 부품을 잇는지는 서버에서 확인합니다.
+- [부품 개정](/data-model/ebom-actions#부품-개정) : 개정한 부품의 줄에 옛 유효 시작일이 남아 있으면 이 때문일 수 있습니다.
+
+### EBOM (1)
+
+- [설정](/data-model/ebom#설정) : `ReplaceBOM.Derived` : 줄을 바꿀 때 `Derived` 연결도 만듦
+
+### 이슈 (1)
+
+- [완료로 표시](/data-model/issue#완료로-표시) : 어느 단계에 있든 `Closed` 로 바로 건너뜁니다. 한 단계씩 올리지 않으므로, 중간 상태의 승급 트리거에 걸어 둔 우리 처리는 실행되지 않는 것으로 보입니다.
+
+### 결재: 단추를 누르면 (2)
+
+- [마지막 승인 뒤](/data-model/route-actions#마지막-승인-뒤) : 마지막 까닭이면 "연결된 개체 진행 실패" 라는 말만 나오고 결재는 끝난 채로 남을 수 있습니다.
+- [승급이 결재를 만들 때](/data-model/route-actions#승급이-결재를-만들-때) : JPO 의 `promote` 나 MQL `promote bus` 는 이 규칙을 거치지 않고 올리는 것으로 보입니다.
+
+### 결재: 쿼리와 JPO (1)
+
+- [담당자를 한꺼번에 바꾸기](/data-model/route-queries#담당자를-한꺼번에-바꾸기) : 넣는 JPO 는 `emxRoute:grantAccessOnRouteForMembers` 입니다.
 
 ## UI 구성 요소 (18)
 

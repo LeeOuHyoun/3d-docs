@@ -34,6 +34,7 @@ ENOVIA 개발이 처음이라면 아래 순서로 읽습니다. 화면 하나는
 | 8 | [properties](/properties/) | 다국어 문자열과 설정 키 |
 | 9 | [서버 반영 절차](/deploy/) | 고친 MQL, JPO, properties 를 서버에 넣는 방법과 순서 |
 | 10 | [서버 Java](/server-java/) | JPO 밖의 코드가 필요할 때. REST 주소, 배치, 외부 DB, 메일 |
+| 11 | [업무 데이터 모델](/data-model/) | 부품, 변경, 문서, 결재, 이슈가 실제로 저장되는 모양. 맡은 업무만 골라 읽음 |
 
 ## 2 단계: webapps (위젯을 만들 때)
 

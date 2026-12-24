@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { javadocLinks } from './javadocLinks.mjs'
+import { modelMap } from './modelMap.mjs'
 
 const REPO = 'https://github.com/LeeOuHyoun/3d-docs'
 const JAVADOC_URL = process.env.DOCS_JAVADOC_URL
@@ -82,6 +83,57 @@ const SERVER_SIDEBAR = [
           { text: '스키마 (attribute, type, relationship)', link: '/schema/api/admin-schema' },
           { text: '정책 (policy, rule, trigger)', link: '/schema/api/admin-policy' },
           { text: '화면 부품 (command, table, form)', link: '/schema/api/admin-ui' }
+        ]
+      }
+    ]
+  },
+  {
+    text: '업무 데이터 모델',
+    collapsed: true,
+    items: [
+      {
+        text: '시작하기',
+        items: [
+          { text: '개요와 색인', link: '/data-model/' },
+          { text: '경로(path)로 저장된 연결', link: '/data-model/path' }
+        ]
+      },
+      {
+        text: 'EBOM (부품, 실제 제품)',
+        items: [
+          { text: '타입, 관계, 상태', link: '/data-model/ebom' },
+          { text: '단추를 누르면', link: '/data-model/ebom-actions' },
+          { text: '쿼리와 JPO', link: '/data-model/ebom-queries' }
+        ]
+      },
+      {
+        text: '변경 (CR, CO, CA)',
+        items: [
+          { text: '타입, 관계, 상태', link: '/data-model/change' },
+          { text: '단추를 누르면', link: '/data-model/change-actions' },
+          { text: '쿼리와 JPO', link: '/data-model/change-queries' }
+        ]
+      },
+      {
+        text: '문서와 파일',
+        items: [
+          { text: '타입, 관계, 상태', link: '/data-model/document' },
+          { text: '단추를 누르면', link: '/data-model/document-actions' },
+          { text: '쿼리와 JPO', link: '/data-model/document-queries' }
+        ]
+      },
+      {
+        text: '결재 (Route)',
+        items: [
+          { text: '타입, 관계, 상태', link: '/data-model/route' },
+          { text: '단추를 누르면', link: '/data-model/route-actions' },
+          { text: '쿼리와 JPO', link: '/data-model/route-queries' }
+        ]
+      },
+      {
+        text: '이슈',
+        items: [
+          { text: '이슈', link: '/data-model/issue' }
         ]
       }
     ]
@@ -577,6 +629,7 @@ export default defineConfig({
   markdown: {
     anchor: { slugify: slugifyHeading },
     config: (md) => {
+      modelMap(md)
       md.renderer.rules.table_open = () => '<div class="table-wrap"><table>\n'
       md.renderer.rules.table_close = () => '</table></div>\n'
       if (JAVADOC_URL) javadocLinks(md, JAVADOC_URL)
@@ -589,6 +642,7 @@ export default defineConfig({
         text: '3DSpace 서버',
         items: [
           { text: '데이터 모델 / MQL', link: '/schema/' },
+          { text: '업무 데이터 모델', link: '/data-model/' },
           { text: 'UI 구성 요소', link: '/ui-components/' },
           { text: 'JPO', link: '/jpo/' },
           { text: '트리거', link: '/trigger/' },
@@ -654,7 +708,7 @@ export default defineConfig({
         },
         { text: '찾아보기', items: LOOKUP_ITEMS }
       ],
-      ...sidebarFor(['/schema/', '/ui-components/', '/jpo/', '/trigger/', '/properties/', '/server-java/', '/ootb-map/', '/deploy/'], SERVER_SIDEBAR),
+      ...sidebarFor(['/schema/', '/data-model/', '/ui-components/', '/jpo/', '/trigger/', '/properties/', '/server-java/', '/ootb-map/', '/deploy/'], SERVER_SIDEBAR),
       ...sidebarFor(['/amd/', '/widget/', '/uwa/', '/controls/', '/events/', '/rest-api/', '/datagridview/', '/tweakers/'], WEBAPPS_SIDEBAR)
     },
     socialLinks: [

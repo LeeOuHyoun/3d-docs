@@ -12,6 +12,7 @@
 │  ├─ guide/                 이 문서에 대해, 처음 읽는 순서, 찾아보기
 │  │
 │  ├─ schema/                3DSpace 서버: 데이터 모델 / MQL
+│  ├─ data-model/            3DSpace 서버: 업무 데이터 모델 (EBOM, 변경, 문서, 결재, 이슈)
 │  ├─ ui-components/         3DSpace 서버: command, table, webform ...
 │  ├─ jpo/                   3DSpace 서버: JPO
 │  ├─ trigger/, properties/  3DSpace 서버: 트리거, properties
@@ -83,6 +84,24 @@ const grid = new DataGridView({ ... });
 - `##`, `###` 제목은 오른쪽 "이 페이지에서" 목차에 나타납니다.
 - 다른 페이지 링크는 `/datagridview/row-height` 처럼 `/` 로 시작하는 경로로 씁니다.
 - 본문에 꺾쇠(`<`)나 중괄호 두 개를 그대로 쓰면 Vue 템플릿으로 해석되어 화면이 깨질 수 있습니다. 코드는 백틱(`` ` ``)이나 코드 블록으로 감쌉니다.
+
+## 관계 그림 그리기
+
+타입과 관계의 그림은 그림 파일을 만들지 않고 `model` 코드 블록에 글로 적습니다. 밝은 화면과 어두운 화면에 모두 맞춰 그려집니다.
+
+````md
+```model
+MyPart @ 1,1 부품
+MyDoc @ 2,1 문서
+대상 객체 @ 2,2 경로로 가리킴
+MyPart -> MyDoc : Reference Document
+MyPart ~> 대상 객체 : Issue.Affected Item
+```
+````
+
+- `이름 @ 열,줄 설명` 이 상자 하나입니다. 화면 너비에 맞게 세 열까지만 씁니다.
+- `->` 는 관계(실선), `~>` 는 [경로](/data-model/path)(점선)입니다. 이름이 여럿이면 쉼표로 적습니다.
+- 상자로 적지 않은 이름을 선에 쓰면 오류가 납니다.
 
 ## 샘플 코드를 문서에 불러오기
 

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { indexApi, keyOf, parseCall, resolveCall, resolveName } from '../../scripts/javadoc-resolve.mjs'
 
 const JAVADOC = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'build', 'javadoc')
-const PAGES = /^(schema|ui-components|jpo|trigger|properties|server-java|ootb-map|deploy|guide)\//
+const PAGES = /^(schema|data-model|ui-components|jpo|trigger|properties|server-java|ootb-map|deploy|guide)\//
 const UNUSED = '3d-docs 에서 쓰지 않는 메서드입니다.'
 const ENTITIES = { lt: '<', gt: '>', quot: '"', nbsp: ' ', amp: '&' }
 

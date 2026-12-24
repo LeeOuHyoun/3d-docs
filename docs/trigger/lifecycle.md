@@ -57,6 +57,8 @@ obj.setState(context, release);
 
 그래서 "결재 완료 시 처리" 는 Route 쪽이 아니라 **대상 객체 policy 의 Promote Action** 에 둡니다. Route content 로 연결하지 않은 하위 객체는 promote 되지 않으므로, 하위 객체 state 를 맞춰야 하면 상위 객체의 Promote Action 에서 직접 바꿉니다 (아래).
 
+승인 단추를 누를 때부터 대상이 올라갈 때까지 바뀌는 것은 [마지막 승인 뒤](/data-model/route-actions#마지막-승인-뒤) 에 있습니다.
+
 ## 같은 policy 를 상위 / 하위 객체가 함께 쓸 때
 
 상위(헤더)와 하위(항목)를 같은 policy 로 두고 상위 전이 때 하위를 따라 올리는 경우가 많습니다.
