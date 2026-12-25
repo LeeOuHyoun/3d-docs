@@ -99,7 +99,7 @@ mod type 'MyPart' add trigger Delete Check emxTriggerManager input 'MyTypeDelete
 ```
 
 ::: warning attribute 가 먼저 있어야 합니다
-`mod type ... add attribute` 는 attribute 가 이미 있어야 성공합니다. 소스에도 "attribute 가 먼저 있어야 한다" 는 메모가 있습니다. 새 attribute 와 type 변경을 함께 반영할 때는 `01.attribute` 파일을 먼저 실행합니다.
+`mod type ... add attribute` 는 attribute 가 이미 있어야 성공합니다. 소스에도 "attribute 가 먼저 있어야 한다" 는 메모가 있습니다. 새 attribute 와 type 변경을 함께 반영할 때는 attribute 를 먼저 만듭니다.
 :::
 
 ::: warning remove attribute
@@ -181,7 +181,7 @@ mod relationship 'Object Route' from add type 'MyPart';
 mod relationship 'Classified Item' to add type 'MyPart';
 ```
 
-결재(Route) 를 붙이는 `Object Route`, 분류에 넣는 `Classified Item` 이 이런 식으로 확장되어 있습니다. `copy` 로 원본을 백업하는 규칙은 [작성 규칙](/schema/conventions#ootb-수정-규칙) 을 봅니다.
+결재(Route) 를 붙이는 `Object Route`, 분류에 넣는 `Classified Item` 이 이런 식으로 확장되어 있습니다. 고치기 전에 [OOTB 를 고칠 때](#ootb-를-고칠-때) 를 봅니다.
 
 ## role
 
@@ -221,3 +221,45 @@ role 은 정의 자체는 짧고, **쓰는 곳** 이 여러 군데입니다.
 ::: tip 커스텀 role 과 OOTB role
 이 프로젝트에서 커스텀 role(`XX...Engineer`) 은 command 의 노출 조건(`isassigned`)과 JPO 안의 권한 검사(`context.isAssigned("XX...Engineer")`)에 쓰입니다. 사용자 관리 JPO 는 접두어로 커스텀 role 목록을 골라 사람에게 할당 / 해제합니다(`mod person ... assign role`, `remove assign role`). policy 에는 나오지 않습니다. policy 의 `user` 대상은 `VPLMCreator`, `VPLMProjectLeader` 가 대부분(각각 약 450 곳)입니다. 객체 권한은 OOTB role + 조직 / 협업공간 조건으로 거는 방식입니다. role 이름에 따른 화면 글자는 `emxFramework.Role.역할` 키에 둡니다.
 :::
+
+## property 블록
+
+예제의 `property ...` 줄은 대부분 누가 언제 설치했는지를 남기는 정보입니다.
+
+| property | 값 |
+| --- | --- |
+| `version` | 설치한 릴리스 (`R2025x`) |
+| `application` | 앱 이름. 보통 `Framework` |
+| `installer` | 만든 쪽의 코드 |
+| `original name` | 객체 이름 그대로 |
+| `installed date` | 설치한 날짜 |
+
+policy 의 `state_...` property 는 다릅니다. 상태의 심볼릭 이름이라 코드가 이 값으로 상태를 찾습니다 ([심볼릭 이름](/schema/#심볼릭-이름)).
+
+## OOTB 를 고칠 때
+
+| 하려는 일 | 방법 |
+| --- | --- |
+| 원래 정의 남기기 | 고치기 전에 `copy 종류 '원본' '원본_OOTB'` 로 사본을 만듦 |
+| 고치기 | `mod` 로 필요한 부분만. 지우고 다시 만들지 않음 |
+| 비슷한 것 새로 만들기 | OOTB 것을 `copy` 해 새 이름으로 만든 뒤 고침 |
+
+::: warning 지우고 다시 만들지 않습니다
+정의를 지우면 그 attribute 값이나 연결이 함께 사라지는 것으로 보입니다. <Badge type="danger" text="검증 필요" /> 데이터가 있는 객체는 `mod` 로만 고칩니다.
+:::
+
+## 새 type 을 추가할 때
+
+위에서부터 차례로 합니다. 뒤의 것이 앞의 것을 가리킵니다.
+
+| 순서 | 할 일 | 볼 곳 |
+| --- | --- | --- |
+| 1 | attribute 를 만들고 심볼릭 이름 등록 | [attribute](#attribute) |
+| 2 | type 을 만들고 (`derived`, attribute 목록) 등록 | [type](#type) |
+| 3 | policy 를 새로 만들거나 기존 policy 의 `type` 에 추가. 상태의 `state_...` property 포함 | [Policy](/schema/policy) |
+| 4 | 상태별 권한. `public all` 을 그대로 둘지 결정 | [public all](/schema/policy#템플릿-기본값-public-all) |
+| 5 | relationship 을 만들거나 OOTB 관계에 type 추가 | [relationship](#relationship) |
+| 6 | 필요하면 트리거 | [트리거 등록](/trigger/register) |
+| 7 | 이름을 자동으로 붙이려면 채번기 | [채번기](/trigger/generator) |
+| 8 | 화면 글자 (type, attribute, range, state 이름) | [화면에 보이는 이름](/schema/#화면에-보이는-이름) |
+| 9 | 화면 검색에서 찾아야 하면 색인 설정 | [설정 XML](/schema/api/server#설정-xml) |

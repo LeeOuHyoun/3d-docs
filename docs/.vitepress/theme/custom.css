@@ -51,6 +51,50 @@
   }
 }
 
+.vp-doc .model-map {
+  margin: 20px 0;
+  overflow-x: auto;
+}
+
+.model-map svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.model-map .node {
+  fill: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-border);
+}
+
+.model-map .node-name {
+  fill: var(--vp-c-text-1);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.model-map .node-note {
+  fill: var(--vp-c-text-2);
+  font-size: 12px;
+}
+
+.model-map .edge {
+  fill: none;
+  stroke: var(--vp-c-text-3);
+}
+
+.model-map .edge.dashed {
+  stroke-dasharray: 5 4;
+}
+
+.model-map marker path {
+  fill: var(--vp-c-text-3);
+}
+
+.model-map .edge-label {
+  fill: var(--vp-c-brand-1);
+  font-size: 12px;
+}
+
 .VPHome .VPHero.has-image {
   padding-bottom: 28px;
 }

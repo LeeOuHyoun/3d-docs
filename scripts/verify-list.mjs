@@ -6,6 +6,7 @@ const OUTPUT = join(DOCS, 'guide', 'verify-list.md')
 const BADGE = /\s*<Badge type="danger" text="검증 필요" \/>/
 const TOPICS = [
   ['schema', '데이터 모델 / MQL'],
+  ['data-model', '업무 데이터 모델'],
   ['ui-components', 'UI 구성 요소'],
   ['jpo', 'JPO'],
   ['trigger', '트리거'],

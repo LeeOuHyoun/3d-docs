@@ -132,7 +132,7 @@ print context select user role.role role.project dump |;
 print bus 'MyPart' 'MP-0000001' '1' select current.access dump |;
 ```
 
-이관 파일의 첫머리에도 이 꼴을 둡니다 ([데이터 이관](/schema/conventions#데이터-이관-98-migration)). 누구로 넣었는지가 새 객체의 소유자와 이력에 남습니다.
+이관 파일의 첫머리에도 이 꼴을 둡니다 ([MQL 로 하는 이관](/deploy/#mql-로-하는-이관)). 누구로 넣었는지가 새 객체의 소유자와 이력에 남습니다.
 
 **role 에 무엇을 적나**
 

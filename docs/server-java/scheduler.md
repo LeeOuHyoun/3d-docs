@@ -1,6 +1,16 @@
-# 스케줄러 <Badge type="info" text="원본 분석" />
+# 스케줄러 (Quartz) <Badge type="info" text="원본 분석" /> <Badge type="warning" text="OOTB 아님" />
 
-정해진 시각마다 JPO 를 실행하는 방법입니다. 프로젝트는 [Quartz](https://www.quartz-scheduler.org/) 를 웹앱 안에서 띄우고, 외부 시스템이 인터페이스 테이블에 넣어 둔 데이터를 몇 분마다 읽어 오는 데 씁니다.
+정해진 시각마다 JPO 를 실행하는 방법의 한 가지 예입니다. [Quartz](https://www.quartz-scheduler.org/) 를 웹앱 안에서 띄우고, 외부 시스템이 인터페이스 테이블에 넣어 둔 데이터를 몇 분마다 읽어 오는 구성입니다.
+
+::: warning ENOVIA 의 기본 기능이 아닙니다
+Quartz 는 골라 넣은 라이브러리입니다. OOTB 에는 [다른 타이머 설정](#ootb-의-다른-방법) 이 있습니다.
+
+| ENOVIA 가 주는 것 | 골라서 만든 것 (예) |
+| --- | --- |
+| `Context`, `JPO.invoke`, `EnoviaResourceBundle` | Quartz, 스케줄러 서블릿, Job, cron 키 |
+
+본문의 "분석한 소스" 는 OOTB 가 아니라 한 프로젝트의 소스입니다. class 이름과 키 이름은 모두 예입니다.
+:::
 
 | class | 역할 |
 | --- | --- |
@@ -74,7 +84,7 @@ Quartz 의 cron 식은 **초부터 시작하는 6 칸** 입니다. 리눅스 cro
 | 요일 | 1 ~ 7 (일 ~ 토) | `?` |
 
 - `일` 과 `요일` 중 하나는 `?` 로 둡니다. 둘 다 `*` 이면 식이 틀렸다는 예외가 납니다.
-- 원본은 같은 5 분 주기의 Job 들에 초를 1, 2, 3, 4 로 다르게 줘서 같은 순간에 한꺼번에 시작하지 않게 했습니다.
+- 분석한 소스는 같은 5 분 주기의 Job 들에 초를 1, 2, 3, 4 로 다르게 줘서 같은 순간에 한꺼번에 시작하지 않게 했습니다.
 - cron 식은 서블릿 생성자에서 한 번 읽습니다. 값을 고치면 서버를 다시 시작해야 합니다 ([properties 반영](/properties/#고친-뒤-반영)).
 
 ## Job
@@ -99,10 +109,10 @@ public class MyCustomerInterfaceJob implements Job {
 ```
 
 - Job 에는 업무 로직이 없습니다. [Context 를 만들고](/server-java/#서버에서-context-만들기) `JPO.invoke` 를 부르는 것이 전부입니다. 처리 내용을 고칠 때는 JPO 만 다시 컴파일하면 됩니다.
-- **보안 컨텍스트를 명시합니다.** 배치가 만드는 객체의 소유 조직과 협업공간이 여기서 정해집니다. 원본은 일부 Job 에서 기본값으로 만들던 것을 명시하는 방식으로 고쳐 두었습니다.
+- **보안 컨텍스트를 명시합니다.** 배치가 만드는 객체의 소유 조직과 협업공간이 여기서 정해집니다. 분석한 소스는 일부 Job 에서 기본값으로 만들던 것을 명시하는 방식으로 고쳐 두었습니다.
 - 예외를 밖으로 던지지 않고 모두 잡습니다. 한 번 실패해도 다음 주기에 다시 실행됩니다.
-- 원본 Job 은 만든 Context 를 닫지 않습니다. 몇 분마다 도는 Job 이므로 `finally` 에서 닫는 편이 안전한 것으로 보입니다. <Badge type="danger" text="검증 필요" />
-- 앞 실행이 끝나기 전에 다음 주기가 오면 같은 Job 이 겹쳐 실행됩니다. 겹치면 안 되는 Job 은 class 에 Quartz 의 `@DisallowConcurrentExecution` 을 붙입니다. 원본에는 붙어 있지 않습니다. <Badge type="danger" text="검증 필요" />
+- 분석한 Job 은 만든 Context 를 닫지 않습니다. 몇 분마다 도는 Job 이므로 `finally` 에서 닫는 편이 안전한 것으로 보입니다. <Badge type="danger" text="검증 필요" />
+- 앞 실행이 끝나기 전에 다음 주기가 오면 같은 Job 이 겹쳐 실행됩니다. 겹치면 안 되는 Job 은 class 에 Quartz 의 `@DisallowConcurrentExecution` 을 붙입니다. 분석한 소스에는 붙어 있지 않습니다. <Badge type="danger" text="검증 필요" />
 
 ## 서버에 넣기
 
@@ -123,12 +133,12 @@ public class MyCustomerInterfaceJob implements Job {
 `<load-on-startup>` 이 있어야 서버가 뜰 때 생성자가 실행됩니다. 없으면 그 서블릿으로 요청이 올 때까지 스케줄러가 시작되지 않습니다. 분석한 `web.xml` 에는 이 등록이 없어서 위 형태는 서블릿 표준에 따른 추정입니다. <Badge type="danger" text="검증 필요" />
 
 ::: warning 서버가 여러 대면 대수만큼 실행됩니다
-스케줄러는 웹앱마다 따로 뜹니다. 3DSpace 를 두 대로 운영하면 같은 Job 이 두 서버에서 동시에 돌아 같은 행을 두 번 처리할 수 있습니다. 한 대에만 서블릿을 등록하거나 Quartz 의 클러스터 설정을 써야 합니다. 원본에는 이에 대한 처리가 보이지 않습니다. <Badge type="danger" text="검증 필요" />
+스케줄러는 웹앱마다 따로 뜹니다. 3DSpace 를 두 대로 운영하면 같은 Job 이 두 서버에서 동시에 돌아 같은 행을 두 번 처리할 수 있습니다. 한 대에만 서블릿을 등록하거나 Quartz 의 클러스터 설정을 써야 합니다. 분석한 소스에는 이에 대한 처리가 보이지 않습니다. <Badge type="danger" text="검증 필요" />
 :::
 
 ## Job 켜고 끄기
 
-원본은 쓰지 않는 Job 을 서블릿의 등록 묶음과 properties 의 cron 키 두 곳에서 모두 주석으로 막아 두었습니다.
+분석한 소스는 쓰지 않는 Job 을 서블릿의 등록 묶음과 properties 의 cron 키 두 곳에서 모두 주석으로 막아 두었습니다.
 
 | 하려는 일 | 고칠 곳 |
 | --- | --- |
@@ -142,4 +152,4 @@ public class MyCustomerInterfaceJob implements Job {
 
 ## OOTB 의 다른 방법
 
-`web.xml` 에는 OOTB 가 주는 타이머 설정(`ematrix.timer.*` 파라미터와 타이머 서블릿)이 주석으로 남아 있습니다. 프로젝트는 이것을 쓰지 않고 Quartz 를 골랐습니다. OOTB 타이머의 사용법은 분석하지 않았습니다.
+`web.xml` 에는 OOTB 가 주는 타이머 설정(`ematrix.timer.*` 파라미터와 타이머 서블릿)이 주석으로 남아 있습니다. 분석한 소스는 이것을 쓰지 않고 Quartz 를 골랐습니다. OOTB 타이머의 사용법은 분석하지 않았습니다.

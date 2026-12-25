@@ -27,13 +27,13 @@ JPO (Java Program Object) 는 3DSpace 서버에서 돌아가는 Java 클래스�
 
 ## 원본 위치
 
-| 경로 | 내용 |
+| 위치 | 내용 |
 | --- | --- |
 | `jpo/*_mxJPO.java` | JPO 소스. OOTB 는 `emx*`, `ENO*`, `enoX*` 등, 사용자 정의는 회사 접두어를 붙임 |
 | `jpo/jpo/**`, `jpo/com/**` | 패키지가 있는 JPO 55 개 ([패키지가 있는 JPO](#패키지가-있는-jpo)) |
-| `mql/08.table`, `mql/09.webform`, `mql/06.command` | JPO 를 부르는 쪽. `setting "program"` / `"function"`, href 의 `program=JPO:method` |
-| `mql/12.trigger` | 트리거가 부르는 JPO 이름과 메서드 ([트리거](/trigger/)) |
-| `mql/03.policy` | 접근 조건 `program[이름 -method 메서드 ${OBJECTID}]` 에서 JPO 를 부름 ([Policy](/schema/policy)) |
+| table, webform, command 정의 (MQL) | JPO 를 부르는 쪽. `setting "program"` / `"function"`, href 의 `program=JPO:method` |
+| 트리거 설정 객체 (MQL) | 트리거가 부르는 JPO 이름과 메서드 ([트리거](/trigger/)) |
+| policy 정의 (MQL) | 접근 조건 `program[이름 -method 메서드 ${OBJECTID}]` 에서 JPO 를 부름 ([Policy](/schema/policy)) |
 | `3dspace/common/*.jsp` | JSP 에서 `JPO.invoke` 로 직접 부르는 곳 (402 개 파일) |
 | `3dspace/WEB-INF/lib/*.jar` | `DomainObject`, `MqlUtil` 같은 API 클래스. 소스는 없고 class 파일만 있음 |
 

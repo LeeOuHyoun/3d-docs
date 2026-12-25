@@ -4,15 +4,15 @@
 
 ## 구성 요소 한눈에
 
-| 객체 | 역할 | 화면에서 보이는 모습 | 프로젝트 폴더 | 문서 |
-| --- | --- | --- | --- | --- |
-| command | 링크 하나. `href` (열 URL) + label + setting | 메뉴 항목, 툴바 버튼, 왼쪽 카테고리, 포털 탭 | `06.command` | [command, menu](/ui-components/command-menu) |
-| menu | command 와 menu 를 담는 묶음 | 툴바, 드롭다운, 객체 트리(카테고리 목록), 앱 메뉴 | `07.menu` | [command, menu](/ui-components/command-menu) |
-| table | 목록 화면의 열(column) 정의 | 목록 / 구조(BOM) 화면의 열 | `08.table` | [table](/ui-components/table) |
-| webform (form) | 한 객체의 상세 화면 필드(field) 정의 | 속성 보기 / 편집 / 생성 화면 | `09.webform` | [webform](/ui-components/webform) |
-| channel | command 를 탭으로 묶은 칸 하나 | 포털 안의 탭 묶음 | `10.channel` | [portal, channel](/ui-components/portal-channel) |
-| portal | channel 을 행 / 열로 배치한 대시보드 | 한 화면에 여러 칸이 나뉜 페이지 | `11.portal` | [portal, channel](/ui-components/portal-channel) |
-| page | 설정 파일 성격의 텍스트(XML 등) 저장 | 직접 보이지 않음. 화면 동작 설정으로 읽힘 | `21.page` | - |
+| 객체 | 역할 | 화면에서 보이는 모습 | 문서 |
+| --- | --- | --- | --- |
+| command | 링크 하나. `href` (열 URL) + label + setting | 메뉴 항목, 툴바 버튼, 왼쪽 카테고리, 포털 탭 | [command, menu](/ui-components/command-menu) |
+| menu | command 와 menu 를 담는 묶음 | 툴바, 드롭다운, 객체 트리(카테고리 목록), 앱 메뉴 | [command, menu](/ui-components/command-menu) |
+| table | 목록 화면의 열(column) 정의 | 목록 / 구조(BOM) 화면의 열 | [table](/ui-components/table) |
+| webform (form) | 한 객체의 상세 화면 필드(field) 정의 | 속성 보기 / 편집 / 생성 화면 | [webform](/ui-components/webform) |
+| channel | command 를 탭으로 묶은 칸 하나 | 포털 안의 탭 묶음 | [portal, channel](/ui-components/portal-channel) |
+| portal | channel 을 행 / 열로 배치한 대시보드 | 한 화면에 여러 칸이 나뉜 페이지 | [portal, channel](/ui-components/portal-channel) |
+| page | 설정 파일 성격의 텍스트(XML 등) 저장 | 직접 보이지 않음. 화면 동작 설정으로 읽힘 | - |
 
 table, webform, portal 은 **혼자서는 열리지 않습니다**. 반드시 어떤 command(또는 menu)의 `href` 가 `emxIndentedTable.jsp?table=...`, `emxForm.jsp?form=...`, `emxPortal.jsp?portal=...` 처럼 이름을 넘겨야 화면이 됩니다.
 

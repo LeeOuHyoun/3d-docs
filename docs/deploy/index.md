@@ -15,25 +15,23 @@
 | 커스텀 Java (`src/`) | class 파일을 `WEB-INF/classes` 에 교체 | 필요 |
 | 커스텀 리소스 (`resources/custom/`) | `WEB-INF/classes/custom` 에 교체 | [읽는 방식에 따라 다름](#커스텀-리소스-resources-custom) |
 | `web.xml` (서블릿, 필터) | 파일 교체 | 필요 |
-| 검색 설정 (`99.config`) | 서버별 설정 파일에 항목 추가 | [검색 설정](/schema/conventions#검색-설정-99-config) 참고 |
+| 검색 색인 설정 (XML) | 서버의 설정 XML 에 항목 추가 | [설정 XML](/schema/api/server#설정-xml) 참고 |
 
 ## MQL (스키마, UI 정의)
 
-정의 파일은 `mql/` 의 폴더 번호 순서대로 실행합니다. 뒤 번호 폴더가 앞 번호 폴더의 객체를 참조하기 때문입니다 (type 은 attribute 를, policy 는 type 을, command 는 role 을 참조).
+참조되는 것부터 실행합니다. type 은 attribute 를, policy 는 type 을, command 는 role 을 참조하기 때문입니다.
 
-| 단계 | 내용 | 문서 |
-| --- | --- | --- |
-| 1. 개발 서버 | 폴더별 정의 파일을 실행. 다시 실행할 때는 파일 위쪽의 `#del ...` 주석을 풀어 지우고 다시 만들거나 `mod` 로 고침 | [본문 순서](/schema/conventions#본문-순서) |
-| 2. 운영 반영 묶음 | `97.prod-mql/YYMM/DD.mql` 에 그날 반영할 명령을 폴더 번호 순서로 모음 | [운영 반영](/schema/conventions#운영-반영-97-prod-mql) |
-| 3. 운영 서버 | 묶음 파일을 한 번 실행 | |
-| 4. 캐시 | UI 정의나 심볼릭 이름이 바뀌었으면 Reload Cache | [아래](#reload-cache) |
+| 단계 | 내용 |
+| --- | --- |
+| 1. 개발 서버 | 실행해서 확인. 이미 있는 것은 `add` 가 아니라 `mod` 로 고침 |
+| 2. 운영 서버 | 확인한 문장을 같은 순서로 실행 |
+| 3. 캐시 | UI 정의나 심볼릭 이름이 바뀌었으면 [Reload Cache](#reload-cache) |
 
-- 묶음 파일 이름에 `-v1`, `-del` 같은 꼬리를 붙여 같은 날의 묶음을 나눕니다 (`08-기능-v1.mql`, `09-기능-v1-del.mql`). `-del` 은 되돌릴 때 쓰는 삭제 묶음으로 보입니다. <Badge type="danger" text="검증 필요" />
 - 스키마(type, attribute, policy)는 MQL 실행 직후부터 새 정의가 적용됩니다. UI 정의는 서버가 캐시에 담아 두므로 Reload Cache 전에는 이전 화면이 보입니다.
 
 ### OOTB program 을 고칠 때
 
-program 객체에는 JPO 뿐 아니라 CSS 같은 리소스도 들어 있습니다. `19.program` 폴더는 OOTB program (화면 스타일 CSS) 을 고치기 전에 같은 이름에 `_OOTB` 를 붙여 복사해 두고, 그 다음에 `code` 를 통째로 바꿉니다. 되돌릴 때는 복사본의 코드를 다시 넣습니다.
+program 객체에는 JPO 뿐 아니라 CSS 같은 리소스도 들어 있습니다. OOTB program (예: 화면 스타일 CSS) 을 고치기 전에 같은 이름에 `_OOTB` 를 붙여 복사해 두고, 그 다음에 `code` 를 통째로 바꿉니다. 되돌릴 때는 복사본의 코드를 다시 넣습니다.
 
 ```text
 copy prog emxSomeStyle.css emxSomeStyle.css_OOTB ;
@@ -42,9 +40,9 @@ mod prog emxSomeStyle.css code '...';
 
 ## JPO
 
-JPO 소스는 파일이 아니라 **DB 의 program 객체** 에 들어 있습니다 ([JPO 개요](/jpo/#classname-class-이름)). `jpo/` 폴더의 `이름_mxJPO.java` 를 고친 뒤에는 그 코드를 program 객체에 넣고 컴파일해야 서버가 새 코드를 씁니다.
+JPO 소스는 파일이 아니라 **DB 의 program 객체** 에 들어 있습니다 ([JPO 개요](/jpo/#classname-class-이름)). `이름_mxJPO.java` 를 고친 뒤에는 그 코드를 program 객체에 넣고 컴파일해야 서버가 새 코드를 씁니다.
 
-소스 폴더에는 이 단계의 스크립트가 없습니다. MQL 두 문장으로 합니다. 절은 [insert program](/schema/api/program#insert-program), [compile program](/schema/api/program#compile-program) 에 있습니다.
+MQL 두 문장으로 합니다. 절은 [insert program](/schema/api/program#insert-program), [compile program](/schema/api/program#compile-program) 에 있습니다.
 
 ```text
 insert program [작업폴더]/jpo/MyPartUI_mxJPO.java;
@@ -136,6 +134,8 @@ cache.clear();
 
 JPO 가 아닌 Java (REST 서비스, 스케줄러, 유틸, 메일 → [서버 Java](/server-java/)) 는 컴파일한 class 를 웹앱에 넣습니다.
 
+`src/` 와 `resources/custom/` 은 ENOVIA 가 정한 폴더가 아니라 예로 든 이름입니다. 정해진 곳은 웹앱의 `WEB-INF/classes` 와 `WEB-INF/lib` 입니다.
+
 ```text
 <TomEE>/
 ├─ lib/                          서버 공통 jar
@@ -156,7 +156,7 @@ JPO 가 아닌 Java (REST 서비스, 스케줄러, 유틸, 메일 → [서버 Ja
 
 `resources/custom/` 아래 파일은 `WEB-INF/classes/custom/` 에 같은 구조로 복사되고 Java 가 클래스패스에서 읽습니다.
 
-| 파일 | 읽는 방식 | 고친 뒤 |
+| 파일 (예) | 읽는 방식 | 고친 뒤 |
 | --- | --- | --- |
 | 설정 properties (접속 정보, 계정, 환경 이름) | class 의 `static { }` 블록에서 한 번 읽어 `Map` 에 담음 | 재시작 |
 | 메일 문구 properties | class 로딩 때 한 번 읽음 | 재시작 |
@@ -186,7 +186,24 @@ java -cp "<classes>;<WEB-INF/lib>\*;<TomEE/lib>\*" -Xmx1024m -Dfile.encoding=UTF
 계층 구조 이관 스크립트(bat)는 기본값이 `abort` 입니다. 인자를 빼먹고 실행해도 데이터가 바뀌지 않게 한 것입니다. 로그에서 오류가 없는 것을 확인한 뒤 `commit` 으로 다시 실행합니다. 엑셀 이관 프로그램은 `abort` 를 줘도 저장되므로 테스트 서버에서 먼저 돌립니다 ([이관 프로그램의 주의](/server-java/migration#실행-bat)).
 :::
 
-MQL 로 하는 이관은 [데이터 이관 (98.migration)](/schema/conventions#데이터-이관-98-migration) 을 봅니다. 이관 스크립트 머리말에도 "로드 후 UI 캐시 갱신 (emxReloadCache.jsp) 필요" 라고 적힌 것이 있습니다.
+## MQL 로 하는 이관
+
+객체와 연결을 만드는 MQL 문장을 파일에 모아 실행합니다.
+
+```text
+verb on;
+set context user 'adminUser' role 'ctx::VPLMProjectLeader.Company Name.MySpace';
+trace type mql filename 'my_migration.log';
+add bus 'MyPart' 'MP-0000001' '1' policy 'MyPartPolicy' vault 'eService Production' description 'Migration data' MyColor 'RED';
+connect bus 'MyPart' 'MP-0000001' '1' relationship 'MyRel' to 'MyDoc' 'MD-0000001' '1';
+trace off;
+```
+
+- 이름은 채번기를 거치지 않고 직접 적습니다. 이관한 번호와 채번기의 `eService Next Number` 가 겹치지 않도록 번호 구간을 나누거나 다음 번호를 맞춰 두어야 하는 것으로 보입니다. <Badge type="danger" text="검증 필요" />
+- 비밀번호는 파일에 남기지 않습니다.
+- 한글 값은 파일 인코딩을 서버와 맞춥니다.
+- 로드한 뒤 UI 캐시 갱신이 필요하다고 적어 둔 이관 스크립트도 있습니다 ([Reload Cache](#reload-cache)).
+- 넣은 뒤 확인하는 문장은 [이관한 뒤에](/schema/api/cases#이관한-뒤에) 에 있습니다.
 
 ## 반영 순서
 
@@ -197,7 +214,7 @@ MQL 로 하는 이관은 [데이터 이관 (98.migration)](/schema/conventions#�
 | 1 | 외부 DB 테이블 (`sql/`) | Java, JPO 가 조회함 |
 | 2 | 커스텀 Java, 리소스, `web.xml` → 재시작 | JPO 가 이 class 를 import 함 |
 | 3 | properties | UI 정의의 label 이 문자열 키를 참조함 |
-| 4 | MQL (`97.prod-mql` 묶음) | 폴더 번호 순서 |
+| 4 | MQL (스키마, UI 정의) | JPO 와 화면이 이 정의를 씀. 안에서는 참조되는 것부터 |
 | 5 | JPO 넣기, 컴파일 | UI 정의, 트리거가 부름 |
 | 6 | Reload Cache, 트리거 캐시 | |
 | 7 | 화면에서 확인 | [트리거 확인하기](/trigger/register#_5-확인하기) |

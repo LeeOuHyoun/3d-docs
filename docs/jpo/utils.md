@@ -169,6 +169,6 @@ if (icons == null) {
 | --- | --- | --- |
 | `BusinessObject.getSelectBusinessObjectData` | 168 | 여러 객체의 select 를 한 번에 ([DomainObject](/jpo/domain-object#정보-읽기)) |
 | `DomainAccess.createObjectOwnership` / `deleteObjectOwnership` | 132 / 57 | 객체를 다른 조직·협업공간, 사람과 함께 쓰게 하거나 다른 객체의 소유권을 물려받게 하고, 그 항목을 뗌 ([소유권 공유, 접근 권한](/jpo/api/util/access)) |
-| `MailUtil.sendNotification`, `sendMessage` | 12, 13 | OOTB 알림. 이 프로젝트는 메일을 SMTP 로 직접 보냄 ([메일](/server-java/mail)) |
+| `MailUtil.sendNotification`, `sendMessage` | 12, 13 | OOTB 알림. SMTP 로 직접 보내는 구성의 예는 [메일](/server-java/mail) |
 | `FrameworkProperties.getProperty(context, 키)` <Badge type="warning" text="폐기" /> | 137 | 안에서 `EnoviaResourceBundle.getProperty(context, 키)` 를 그대로 부름 |
 | `ComponentsUtil.i18nStringNow(키, 언어)` | 140 | context 없이 `i18nNow` 로 문자열 리소스를 읽는 예전 형태. 새 코드는 [EnoviaResourceBundle](/jpo/i18n-exception#문자열-리소스) |

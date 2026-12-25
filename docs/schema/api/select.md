@@ -125,7 +125,7 @@ print bus 1234.5678.9012.3456 select revision last last.id last.current dump |;
 print bus 1234.5678.9012.3456 select revisions.revision revisions.current;
 ```
 
-**메이저와 마이너.** 3DEXPERIENCE 의 물리 제품 같은 타입은 리비전이 두 겹(`A.1`, `A.2`, `B.1`)입니다. 리비전이 한 겹인 정책이면 위 표만 쓰면 됩니다.
+**메이저와 마이너.** 3DEXPERIENCE 의 실제 제품 같은 타입은 리비전이 두 겹(`A.1`, `A.2`, `B.1`)입니다. 리비전이 한 겹인 정책이면 위 표만 쓰면 됩니다.
 
 | select | 값 |
 | --- | --- |
@@ -309,7 +309,7 @@ print bus 1234.5678.9012.3456 select from[EBOM|to.id == '2345.6789.0123.4567'].i
 | `from[*].to.name` | 모든 관계를 따라감 <Badge type="danger" text="검증 필요" /> OOTB 는 쓰지 않으므로 관계 이름을 적습니다 |
 | `from[EBOM].businessobject.name` | `from[EBOM].to.name` 과 같은 것으로 보임 <Badge type="danger" text="검증 필요" /> |
 | `from[R].torel.to.name` | 반대편이 객체가 아니라 **연결** 일 때, 그 연결의 값 |
-| `paths[P].path.element.physicalid` | 물리 제품이 쓰는 경로(path)의 끝. 프로젝트 타입에는 없음 |
+| `paths[P].path.element.physicalid` | [경로(path)](/data-model/path) 에 든 객체의 물리 id. 이슈와 변경이 대상을 가리키는 방식 |
 
 ## 연결
 

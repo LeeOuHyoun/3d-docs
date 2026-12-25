@@ -40,12 +40,13 @@ features:
 
 | 분야 | 내용 | 문서 |
 | --- | --- | --- |
-| 데이터 모델 / MQL | type, attribute, policy, relationship, role. MQL 문법과 조회 | [개요](/schema/) · [Admin 객체](/schema/admin) · [Policy](/schema/policy) · [MQL 문법](/schema/mql) · [MQL 명령 사양](/schema/api/) · [mql 폴더 규칙](/schema/conventions) |
+| 데이터 모델 / MQL | type, attribute, policy, relationship, role. MQL 문법과 조회 | [개요](/schema/) · [Admin 객체](/schema/admin) · [Policy](/schema/policy) · [MQL 문법](/schema/mql) · [MQL 명령 사양](/schema/api/) |
+| 업무 데이터 모델 | 부품, 변경, 문서, 결재, 이슈가 어떤 타입과 관계로 저장되고, 단추를 누르면 무엇이 바뀌나 | [개요와 색인](/data-model/) · [EBOM](/data-model/ebom) · [변경](/data-model/change) · [문서](/data-model/document) · [결재](/data-model/route) · [이슈](/data-model/issue) · [경로(path)](/data-model/path) |
 | UI 구성 요소 | command, menu, table, webform, portal, channel 로 화면 조립 | [개요](/ui-components/) · [command, menu](/ui-components/command-menu) · [table](/ui-components/table) · [webform](/ui-components/webform) · [폼 만들기](/ui-components/form-recipes) · [트리](/ui-components/tree) · [portal, channel](/ui-components/portal-channel) · [URL 파라미터](/ui-components/url-parameters) · [settings](/ui-components/settings) |
 | JPO | 화면과 트리거에서 부르는 서버 Java 코드 | [개요](/jpo/) · [인자 구조](/jpo/args) · [DomainObject, select](/jpo/domain-object) · [MqlUtil](/jpo/mql-util) · [유틸리티](/jpo/utils) · [트랜잭션, 권한 전환](/jpo/transaction-context) · [다국어, 예외](/jpo/i18n-exception) · [파일](/jpo/files) · [구독과 알림](/jpo/subscription) · [이력](/jpo/history-guide) · [메서드 레퍼런스](/jpo/api/) |
 | 트리거 | 생성, 수정, promote 때 실행되는 검사와 후처리 | [개요](/trigger/) · [등록](/trigger/register) · [시나리오](/trigger/scenarios) · [JPO 인자](/trigger/jpo-args) · [라이프사이클](/trigger/lifecycle) · [채번기](/trigger/generator) |
 | properties | 다국어 문자열과 시스템 설정 | [개요](/properties/) · [문자열 리소스](/properties/string-resource) · [시스템 설정](/properties/system-settings) |
-| 서버 Java | JPO 밖의 서버 코드. REST 주소, 배치, 외부 DB, 메일 | [개요](/server-java/) · [커스텀 REST 서비스](/server-java/rest-service) · [스케줄러](/server-java/scheduler) · [외부 DB](/server-java/external-db) · [메일](/server-java/mail) |
+| 서버 Java | JPO 밖의 서버 코드. REST 주소 방식과, 배치·외부 DB·메일의 구성 예 (OOTB 아님) | [개요](/server-java/) · [커스텀 REST 서비스](/server-java/rest-service) · [스케줄러](/server-java/scheduler) · [외부 DB](/server-java/external-db) · [메일](/server-java/mail) |
 | OOTB 지도 | 주요 JPO, JSP 를 업무별로 "언제 쓰는지" 한 줄씩 | [찾기](/ootb-map/) · [JPO](/ootb-map/jpo) · [JSP](/ootb-map/jsp) |
 | 서버 반영 | 고친 것을 서버에 넣는 방법과 순서 | [서버 반영 절차](/deploy/) |
 
@@ -69,7 +70,7 @@ features:
 | 하고 싶은 일 | 문서 |
 | --- | --- |
 | MQL 을 처음부터 해 보며 배우고 싶다 | [MQL 따라 하기](/schema/tutorial) |
-| 새 type 과 attribute 를 만들고 싶다 | [Admin 객체](/schema/admin) → [mql 폴더 규칙](/schema/conventions) |
+| 새 type 과 attribute 를 만들고 싶다 | [Admin 객체](/schema/admin) → [새 type 을 추가할 때](/schema/admin#새-type-을-추가할-때) |
 | 상태별 권한을 바꾸고 싶다 | [Policy](/schema/policy) |
 | 메뉴에 명령을 추가하고 싶다 | [command, menu](/ui-components/command-menu) |
 | 펼치는 BOM 화면을 만들고 싶다 | [구조 브라우저 시작하기](/ui-components/structure-browser/) |
@@ -87,6 +88,9 @@ features:
 | 이력을 화면에 보이거나 내 기록을 남기고 싶다 | [이력 다루기](/jpo/history-guide) |
 | 비슷한 기능이 OOTB 어디에 있는지 찾고 싶다 | [OOTB 지도](/ootb-map/) |
 | 화면 글자를 다국어로 바꾸고 싶다 | [문자열 리소스](/properties/string-resource) |
+| 화면의 값이 어느 타입, 관계에 들어 있는지 알고 싶다 | [업무 데이터 모델](/data-model/) |
+| 승인, 릴리스, 개정 단추가 데이터를 어떻게 바꾸는지 알고 싶다 | [업무로 찾기](/data-model/#업무로-찾기) |
+| 부품이 어느 변경, 이슈에 걸려 있는지 찾고 싶다 | [이 부품이 걸린 변경](/data-model/change-queries#이-부품이-걸린-변경) · [이 부품에 걸린 이슈](/data-model/issue#이-부품에-걸린-이슈) |
 | JPO 에서 MQL 을 실행하고 싶다 | [MqlUtil](/jpo/mql-util) |
 | 지금 할 일에 맞는 MQL 문장을 바로 복사하고 싶다 | [하고 싶은 일로 찾기](/schema/api/recipes) |
 | 승급이 안 되거나 객체가 안 보이는 까닭을 찾고 싶다 | [상황별 쿼리](/schema/api/cases) |
@@ -97,9 +101,9 @@ features:
 | 객체 이름을 자동으로 채번하고 싶다 | [채번기](/trigger/generator) |
 | 고친 것을 서버에 반영하고 싶다 | [서버 반영 절차](/deploy/) |
 | 위젯이나 외부 시스템이 부를 REST 주소를 만들고 싶다 | [커스텀 REST 서비스](/server-java/rest-service) |
-| 정해진 시각마다 배치를 돌리고 싶다 | [스케줄러](/server-java/scheduler) |
-| 외부 시스템의 DB 테이블을 읽고 쓰고 싶다 | [외부 DB](/server-java/external-db) |
-| 서버에서 메일을 보내고 싶다 | [메일](/server-java/mail) |
+| 정해진 시각마다 배치를 돌리고 싶다 | [Quartz 스케줄러 예](/server-java/scheduler) |
+| 외부 시스템의 DB 테이블을 읽고 쓰고 싶다 | [MyBatis 구성 예](/server-java/external-db) |
+| 서버에서 메일을 보내고 싶다 | [OOTB 알림·메일](/jpo/api/util/mail) · [SMTP 로 직접 보내는 예](/server-java/mail) |
 | 위젯을 처음 만들고 싶다 | [위젯 개요](/widget/) → [AMD 로딩](/amd/) |
 | 만든 위젯을 3DDashboard 에 올리고 싶다 | [3DDashboard 에 위젯 올리기](/widget/dashboard-register) |
 | 위젯 설정 화면(preferences)을 만들고 싶다 | [위젯 설정](/widget/preferences) |

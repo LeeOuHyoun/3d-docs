@@ -241,7 +241,7 @@ kill transaction session 세션id true;
 
 ## searchindex
 
-화면의 전체 검색은 데이터베이스가 아니라 따로 만든 **색인** 을 봅니다. 방금 만든 객체가 `temp query` 에는 나오는데 화면 검색에 안 나오면 색인 문제입니다. 색인할 타입과 속성은 설정 XML 이 정합니다 ([검색 설정](/schema/conventions#검색-설정-99-config)).
+화면의 전체 검색은 데이터베이스가 아니라 따로 만든 **색인** 을 봅니다. 방금 만든 객체가 `temp query` 에는 나오는데 화면 검색에 안 나오면 색인 문제입니다. 색인할 타입과 속성은 [설정 XML](#설정-xml) 이 정합니다.
 
 **문법**
 
@@ -270,6 +270,28 @@ start searchindex mode partial vault 'eService Production';
 
 - 새 타입이나 속성을 설정에 더했으면 이미 있던 객체는 전체를 다시 색인해야 나옵니다. 오래 걸리므로 시간을 정해 관리자가 합니다. <Badge type="danger" text="검증 필요" />
 - 설정 XML 을 바꿔 넣는 방법은 서버 관리자와 정합니다. 잘못 넣으면 전체 검색이 멈춥니다.
+
+### 설정 XML
+
+새 타입이나 속성을 화면 검색에서 찾으려면 설정 XML 에 항목을 더합니다.
+
+```xml
+<BOTYPE name="MyPart" includes="basic,MyPartFields"/>
+<BOTYPEFIELDS name="MyPartFields">
+    <FIELD name="MyPart.MyColor" customized="true" fts="true" searchable="true"
+           select="attribute[MyColor]" sixw="ds6wg:MyPart.MyColor" type="STRING"/>
+</BOTYPEFIELDS>
+<BOTYPE.EXTFIELDS name="VPMReference" includes="MyPartFields"/>
+```
+
+| 태그 | 쓰는 때 |
+| --- | --- |
+| `<BOTYPE name includes>` | 그 타입을 색인 대상으로 정하고 필드 묶음을 붙임. `basic` 은 기본 필드 묶음 |
+| `<BOTYPEFIELDS name>` | 필드 묶음 정의. 안에 `<FIELD>` 를 여러 개 둠. `usage="path"` (경로 select 묶음), `application="..."` 이 붙은 것도 있음 |
+| `<BOTYPE.EXTFIELDS name includes>` | 이미 정의된 타입(OOTB 포함)에 필드 묶음만 더함. 타입 정의를 다시 쓰지 않음 |
+| `<FIELD>` 속성 | `select` (값을 읽는 select 식, `CONST:값` 이면 고정 값), `type` (`STRING`, `STRING,PARAMETRIC` 등), `sixw` (검색 화면의 6W 술어), `key`, `hidden`, `onlyForSXI`, `customized`, `fts`, `searchable` |
+
+서버마다 설정 내용이 다를 수 있습니다. 항목을 더할 때는 개발 서버와 운영 서버에 같이 반영합니다.
 
 ### validate index
 

@@ -27,7 +27,7 @@ JPO 에서 사용자에게 3DEXPERIENCE 알림 (IconMail) 과 메일을 보내�
 
 - `IconMail.send` 의 세 번째 값은 서버에 그대로 넘어갑니다. OOTB 는 메일을 따로 보낼 때 이 값에 `false` 를 넣습니다 (`MxMessageBase.sendJavaMail` 은 알림을 `false` 로 보낸 뒤 메일을 따로 보냄). 그래서 "메일도 함께" 로 보이지만 서버 동작은 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
 - 메일 주소는 받는 사람 Person 의 메일 주소를 씁니다. 메일 서버 설정은 서버 쪽 (`MxMessageSupport.getSendMailInfo`) 에서 읽습니다.
-- 이 프로젝트처럼 SMTP 로 직접 보내는 방법은 [메일](/server-java/mail) 에 있습니다.
+- OOTB 를 쓰지 않고 SMTP 로 직접 보내는 구성의 예는 [메일](/server-java/mail) 에 있습니다.
 
 ## 알림 보내기
 

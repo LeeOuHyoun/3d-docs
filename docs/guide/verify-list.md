@@ -4,19 +4,20 @@ search: false
 
 # 검증 대기 목록
 
-본문에 <Badge type="danger" text="검증 필요" /> 배지가 붙은 추정 사양 476 곳을 모은 목록입니다. 실무에 쓰기 전에 서버에서 확인합니다.
+본문에 <Badge type="danger" text="검증 필요" /> 배지가 붙은 추정 사양 488 곳을 모은 목록입니다. 실무에 쓰기 전에 서버에서 확인합니다.
 
 - 각 줄 앞의 링크는 그 문장이 있는 절로 갑니다.
 - MQL 명령 사양의 추정은 [내 서버에서 확인하기](/schema/api/check) 의 파일 하나로 한 번에 확인합니다.
 - 확인했으면 원래 페이지에서 배지를 지우고 문장을 단정형으로 고칩니다. 다르게 동작하면 내용을 고칩니다.
 - 이 페이지는 `npm run docs:verify-list` 로 다시 만듭니다. 직접 고치지 않습니다.
 
-## 데이터 모델 / MQL (205)
+## 데이터 모델 / MQL (201)
 
-### Attribute, Type, Relationship, Role (2)
+### Attribute, Type, Relationship, Role (3)
 
 - [자료형](/schema/admin#자료형) : `timestamp` : `date` 와 저장 정밀도가 어떻게 다른지는 확인하지 못했습니다
 - [나중에 고치기](/schema/admin#나중에-고치기) : `mod type ... remove attribute` 를 하면 그 type 의 기존 객체에 있던 값도 사라지는 것으로 보입니다.
+- [OOTB 를 고칠 때](/schema/admin#ootb-를-고칠-때) : 정의를 지우면 그 attribute 값이나 연결이 함께 사라지는 것으로 보입니다.
 
 ### access (소유자, 잠금, 예약, 위임, 공유) (10)
 
@@ -288,14 +289,6 @@ search: false
 - [값이 여러 개인 select](/schema/api/where#값이-여러-개인-select) : `from[EBOM].to.current != 'Obsolete'` : `Obsolete` 가 아닌 자식이 하나라도 있음
 - [날짜](/schema/api/where#날짜) : 날짜를 적는 꼴은 서버의 날짜 형식 설정을 따르는 것으로 보입니다.
 
-### mql 폴더 작성 규칙 (5)
-
-- [본문 순서](/schema/conventions#본문-순서) : 운영에 이미 반영된 객체는 `mod` 만 다시 실행하면 되기 때문으로 보입니다.
-- [본문 순서](/schema/conventions#본문-순서) : 정의를 지우면 그 attribute 값이나 연결이 함께 사라지는 것으로 보입니다.
-- [OOTB 수정 규칙](/schema/conventions#ootb-수정-규칙) : 같은 이름의 사본이 있으면 `copy` 가 실패하기 때문으로 보입니다.
-- [데이터 이관 (98.migration)](/schema/conventions#데이터-이관-98-migration) : 엑셀 같은 원본에서 한 줄 = 명령 하나로 만들어 낸 것으로 보입니다.
-- [데이터 이관 (98.migration)](/schema/conventions#데이터-이관-98-migration) : 이관한 번호와 채번기의 `eService Next Number` 가 겹치지 않도록 번호 구간을 나누거나 다음 번호를 맞춰 두어야 하는 것으로 보입니다.
-
 ### MQL 문법과 조회 (1)
 
 - [실행 환경](/schema/mql#실행-환경) : `verb on` : 실행하는 동안 메시지를 더 보여 주는 것으로 보임
@@ -313,6 +306,54 @@ search: false
 - [여는 링크: command](/schema/tutorial#여는-링크-command) : 메뉴에서 `Tutorial Parts` 를 누르면 부품 두 개가 보입니다.
 - [여는 링크: command](/schema/tutorial#여는-링크-command) : 키를 찾지 못해 적은 글자가 그대로 보이는 것으로 보입니다.
 - [11. 정리](/schema/tutorial#_11-정리) : 심볼릭 이름 등록은 대상을 지울 때 함께 없어지는 것으로 보입니다.
+
+## 업무 데이터 모델 (16)
+
+### 변경: 단추를 누르면 (4)
+
+- [완료와 릴리스](/data-model/change-actions#완료와-릴리스) : 실패한 뒤 변경과 대상이 각각 어느 상태에 남는지는 서버에서 확인합니다
+- [보류와 취소](/data-model/change-actions#보류와-취소) : 취소할 때 이미 고친 내용이나 새로 만든 리비전을 되돌리는 처리는 찾지 못했습니다
+- [변경이 잡은 객체를 건드리면](/data-model/change-actions#변경이-잡은-객체를-건드리면) : 개정 : 부품은 끄더라도 막힐 수 있음
+- [변경이 잡은 객체를 건드리면](/data-model/change-actions#변경이-잡은-객체를-건드리면) : 속성 고치기 : 모든 타입에 똑같이 막는 곳은 찾지 못함
+
+### 변경: 쿼리와 JPO (1)
+
+- [변경이 완료로 안 넘어갈 때](/data-model/change-queries#변경이-완료로-안-넘어갈-때) : 일반 사용자에게 안 나올 수 있습니다
+
+### 변경 (2)
+
+- [설정](/data-model/change#설정) : 서버마다 고쳐 쓰므로 자기 서버의 값을 확인합니다
+- [설정](/data-model/change#설정) : `DisableStandaloneCA`, `ChangeReviewerBaseline` : 읽는 문장이 `print expression` 이라 오류가 날 수 있음
+
+### 문서: 단추를 누르면 (1)
+
+- [개정](/data-model/document-actions#개정) : 새 리비전의 소유자는 개정한 사람으로 보입니다.
+
+### 문서 (1)
+
+- [상태](/data-model/document#상태) : `PRIVATE` 문서는 소유자 말고는 못 보게 되어 있을 수 있습니다.
+
+### EBOM: 단추를 누르면 (2)
+
+- [BOM 줄 고치기, 바꾸기, 빼기](/data-model/ebom-actions#bom-줄-고치기-바꾸기-빼기) : 옛 부품과 새 부품을 잇는지는 서버에서 확인합니다.
+- [부품 개정](/data-model/ebom-actions#부품-개정) : 개정한 부품의 줄에 옛 유효 시작일이 남아 있으면 이 때문일 수 있습니다.
+
+### EBOM (1)
+
+- [설정](/data-model/ebom#설정) : `ReplaceBOM.Derived` : 줄을 바꿀 때 `Derived` 연결도 만듦
+
+### 이슈 (1)
+
+- [완료로 표시](/data-model/issue#완료로-표시) : 어느 단계에 있든 `Closed` 로 바로 건너뜁니다. 한 단계씩 올리지 않으므로, 중간 상태의 승급 트리거에 걸어 둔 우리 처리는 실행되지 않는 것으로 보입니다.
+
+### 결재: 단추를 누르면 (2)
+
+- [마지막 승인 뒤](/data-model/route-actions#마지막-승인-뒤) : 마지막 까닭이면 "연결된 개체 진행 실패" 라는 말만 나오고 결재는 끝난 채로 남을 수 있습니다.
+- [승급이 결재를 만들 때](/data-model/route-actions#승급이-결재를-만들-때) : JPO 의 `promote` 나 MQL `promote bus` 는 이 규칙을 거치지 않고 올리는 것으로 보입니다.
+
+### 결재: 쿼리와 JPO (1)
+
+- [담당자를 한꺼번에 바꾸기](/data-model/route-queries#담당자를-한꺼번에-바꾸기) : 넣는 JPO 는 `emxRoute:grantAccessOnRouteForMembers` 입니다.
 
 ## UI 구성 요소 (18)
 
@@ -552,11 +593,11 @@ search: false
 - [서버에서 Context 만들기](/server-java/#서버에서-context-만들기) : 객체를 만드는 배치는 소유 조직과 협업공간이 여기서 정해지므로 반드시 지정합니다.
 - [JPO 에서 요청 객체 쓰기](/server-java/#jpo-에서-요청-객체-쓰기) : 분석한 `web.xml` 에는 이 등록이 없어서 실제 등록 형태는 확인하지 못했습니다.
 
-### 메일 (3)
+### 메일 (SMTP 직접 보내기) (3)
 
-- [시스템 오류 메일](/server-java/mail#시스템-오류-메일) : 원본에는 같은 오류를 묶거나 횟수를 제한하는 처리가 보이지 않습니다.
+- [시스템 오류 메일](/server-java/mail#시스템-오류-메일) : 분석한 소스에는 같은 오류를 묶거나 횟수를 제한하는 처리가 보이지 않습니다.
 - [서버에 넣기](/server-java/mail#서버에-넣기) : jar : 분석한 `WEB-INF/lib` 에는 없어서 실제 위치는 확인하지 못했습니다.
-- [서버에 넣기](/server-java/mail#서버에-넣기) : 원본 설정에는 템플릿 캐시를 켜는 키가 없어서 바로 반영되는 것으로 보입니다.
+- [서버에 넣기](/server-java/mail#서버에-넣기) : 분석한 설정에는 템플릿 캐시를 켜는 키가 없어서 바로 반영되는 것으로 보입니다.
 
 ### 독립 실행 이관 프로그램 (1)
 
@@ -569,26 +610,26 @@ search: false
 - [로그인 사용자의 Context](/server-java/rest-service#로그인-사용자의-context) : OOTB 서비스와 같은 틀을 쓰므로 필요한 것으로 보입니다.
 - [응답 형식](/server-java/rest-service#응답-형식) : Context 를 얻지 못한 경우(로그인 만료)도 같은 형태로 오는 것으로 보입니다.
 - [외부 시스템이 부르는 주소](/server-java/rest-service#외부-시스템이-부르는-주소) : 외부 시스템이 어떤 방식으로 CAS 인증을 통과해 부르는지는 확인하지 못했습니다.
-- [위젯에서 부르기](/server-java/rest-service#위젯에서-부르기) : 원본 webapps 폴더에는 이 서비스를 부르는 위젯 소스가 없어서 위 호출은 OOTB 서비스를 부르는 방식([서버 호출](/uwa/request))을 그대로 적용한 것입니다.
+- [위젯에서 부르기](/server-java/rest-service#위젯에서-부르기) : 분석한 webapps 폴더에는 이 서비스를 부르는 위젯 소스가 없어서 위 호출은 OOTB 서비스를 부르는 방식([서버 호출](/uwa/request))을 그대로 적용한 것입니다.
 
-### 스케줄러 (4)
+### 스케줄러 (Quartz) (4)
 
 - [Job](/server-java/scheduler#job) : 몇 분마다 도는 Job 이므로 `finally` 에서 닫는 편이 안전한 것으로 보입니다.
-- [Job](/server-java/scheduler#job) : 원본에는 붙어 있지 않습니다.
+- [Job](/server-java/scheduler#job) : 분석한 소스에는 붙어 있지 않습니다.
 - [서버에 넣기](/server-java/scheduler#서버에-넣기) : 분석한 `web.xml` 에는 이 등록이 없어서 위 형태는 서블릿 표준에 따른 추정입니다.
-- [서버에 넣기](/server-java/scheduler#서버에-넣기) : 원본에는 이에 대한 처리가 보이지 않습니다.
+- [서버에 넣기](/server-java/scheduler#서버에-넣기) : 분석한 소스에는 이에 대한 처리가 보이지 않습니다.
 
 ## 서버 반영 (8)
 
 ### 서버 반영 절차 (8)
 
 - [한눈에 보기](/deploy/#한눈에-보기) : JPO : 필요 없는 것으로 보입니다
-- [MQL (스키마, UI 정의)](/deploy/#mql-스키마-ui-정의) : `-del` 은 되돌릴 때 쓰는 삭제 묶음으로 보입니다.
 - [JPO](/deploy/#jpo) : 컴파일 결과 메시지를 꼭 확인합니다.
 - [캐시 하나만 비우기 (JPO)](/deploy/#캐시-하나만-비우기-jpo) : `emxUtil` `loadFrameworkProperty` : 다시 읽기를 일으키는 용도로 보임
 - [문자열 리소스까지 비우기](/deploy/#문자열-리소스까지-비우기) : JDK 버전이 바뀌면 필드 이름이나 접근 제한 때문에 실패할 수 있는 것으로 보입니다.
 - [커스텀 Java (src/)](/deploy/#커스텀-java-src) : 서블릿이나 필터를 직접 추가하면 제품 업데이트 때 다시 만들어지면서 사라질 수 있으므로 추가한 블록을 따로 보관해 둡니다.
 - [커스텀 리소스 (resources/custom/)](/deploy/#커스텀-리소스-resources-custom) : 메일 템플릿 (`.vm`) : 엔진 캐시 설정에 따름
+- [MQL 로 하는 이관](/deploy/#mql-로-하는-이관) : 이관한 번호와 채번기의 `eService Next Number` 가 겹치지 않도록 번호 구간을 나누거나 다음 번호를 맞춰 두어야 하는 것으로 보입니다.
 - [반영 순서](/deploy/#반영-순서) : 이 순서는 참조 관계에서 정리한 것이고 원본에 반영 절차서가 있는 것은 아닙니다.
 
 ## AMD 로딩 (5)

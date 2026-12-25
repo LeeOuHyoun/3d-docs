@@ -12,18 +12,18 @@
 
 ## admin 객체 한눈에
 
-| 객체 | 역할 | 프로젝트 폴더 | 심볼릭 이름 접두어 | 문서 |
-| --- | --- | --- | --- | --- |
-| attribute | 값 하나를 담는 칸. 자료형, 기본값, 선택지(range) | `01.attribute` | `attribute_` | [Attribute, Type ...](/schema/admin#attribute) |
-| type | 객체의 종류. attribute 묶음. 상속(`derived`) 가능 | `02.type` | `type_` | [Attribute, Type ...](/schema/admin#type) |
-| policy | 상태(state) 흐름, 리비전 규칙, 상태별 권한 | `03.policy` | `policy_`, 상태는 `state_` | [Policy](/schema/policy) |
-| relationship | 두 type 을 잇는 연결의 종류. 연결에도 attribute 가능 | `04.relationship` | `relationship_` | [Attribute, Type ...](/schema/admin#relationship) |
-| role | 사용자 역할. 권한 규칙과 화면 노출 조건에서 씀 | `05.role` | `role_` | [Attribute, Type ...](/schema/admin#role) |
-| rule | 여러 policy 에서 다시 쓰는 권한 묶음 | `20.rule` | `rule_` | [Policy](/schema/policy#rule) |
-| trigger | type / policy 이벤트에 붙는 프로그램 | `12.trigger` | - | [Policy](/schema/policy#trigger) |
-| vault, store, format | 객체 저장 구역, 파일 저장소, 파일 형식 | 프로젝트에서는 OOTB 것만 씀 | `vault_` | - |
+| 객체 | 역할 | 심볼릭 이름 접두어 | 문서 |
+| --- | --- | --- | --- |
+| attribute | 값 하나를 담는 칸. 자료형, 기본값, 선택지(range) | `attribute_` | [Attribute, Type ...](/schema/admin#attribute) |
+| type | 객체의 종류. attribute 묶음. 상속(`derived`) 가능 | `type_` | [Attribute, Type ...](/schema/admin#type) |
+| policy | 상태(state) 흐름, 리비전 규칙, 상태별 권한 | `policy_`, 상태는 `state_` | [Policy](/schema/policy) |
+| relationship | 두 type 을 잇는 연결의 종류. 연결에도 attribute 가능 | `relationship_` | [Attribute, Type ...](/schema/admin#relationship) |
+| role | 사용자 역할. 권한 규칙과 화면 노출 조건에서 씀 | `role_` | [Attribute, Type ...](/schema/admin#role) |
+| rule | 여러 policy 에서 다시 쓰는 권한 묶음 | `rule_` | [Policy](/schema/policy#rule) |
+| trigger | type / policy 이벤트에 붙는 프로그램 | - | [Policy](/schema/policy#trigger) |
+| vault, store, format | 객체 저장 구역, 파일 저장소, 파일 형식 | `vault_` | - |
 
-`06.command` 부터 `11.portal`, `21.page` 까지는 화면(UI) 정의입니다. 이 섹션에서는 다루지 않습니다.
+command, menu, table 같은 화면(UI) 정의는 [UI 구성 요소](/ui-components/) 에서 다룹니다.
 
 ## 관계 그림
 
@@ -56,7 +56,7 @@
 - 권한은 policy 의 state 안에 적습니다. 대상은 owner, public, 특정 role(`user 역할이름`) 입니다.
 
 ::: tip 정의 순서
-위 그림의 화살표 방향대로 먼저 있어야 합니다. 그래서 폴더 번호가 `01.attribute` → `02.type` → `03.policy` → `04.relationship` 순서이고, 운영 반영 스크립트도 이 순서로 실행합니다. [작성 규칙](/schema/conventions#운영-반영-97-prod-mql)
+위 그림의 화살표 방향대로 먼저 있어야 합니다. attribute, type, policy 와 relationship 순서로 만듭니다. [새 type 을 추가할 때](/schema/admin#새-type-을-추가할-때)
 :::
 
 ## business object 식별
@@ -79,7 +79,7 @@ add bus 'MyPart' 'MP-0000001' '1'
 | current | 현재 state 이름 |
 | id | 시스템이 붙이는 고유 id. 화면과 코드는 보통 이 값으로 객체를 찾음 |
 
-name 은 보통 채번기(`eService Object Generator` / `eService Number Generator`)가 접두어 + 일련번호로 만듭니다. [작성 규칙](/schema/conventions#채번기-13-generator)
+name 은 보통 채번기(`eService Object Generator` / `eService Number Generator`)가 접두어 + 일련번호로 만듭니다. [채번기](/trigger/generator)
 
 ## 심볼릭 이름
 
@@ -133,4 +133,3 @@ String stateActive = PropertyUtil.getSchemaProperty(context, "policy", policyNam
 | [MQL 명령 사양](/schema/api/) | 명령마다 문법, 절, 예, 결과 모양, 자주 하는 실수. 조회, 데이터 바꾸기, 접속과 실행, 관리 객체 |
 | [하고 싶은 일로 찾기](/schema/api/recipes) | "지금 접속한 계정 보기", "개수 세기" 처럼 할 일로 찾아 바로 복사하는 문장 모음 |
 | [상황별 쿼리](/schema/api/cases) | 승급이 안 될 때, 객체가 안 보일 때, 지우기 전, 이관 뒤처럼 여러 문장을 차례로 치며 판단하는 방법 |
-| [mql 폴더 작성 규칙](/schema/conventions) | 폴더 구조, 헤더 템플릿, OOTB 수정 규칙, 운영 반영 |

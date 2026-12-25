@@ -17,6 +17,7 @@ outline: 2
 
 - `1234.5678.9012.3456` 자리에 객체 id 를 넣습니다. 모르면 [이름으로 찾기](/schema/api/recipes#이름으로-찾기-id-알아내기) 부터 합니다.
 - 타입, 관계, 속성, 상태 이름은 자기 환경의 것으로 바꿉니다. 지우기를 해 보는 문장 말고는 모두 조회라서 데이터가 바뀌지 않습니다.
+- BOM, 변경, 문서, 결재처럼 업무가 정해진 일은 [업무 데이터 모델](/data-model/#업무로-찾기) 의 쿼리 쪽이 더 자세합니다.
 
 ## 승급이 안 될 때
 
@@ -58,7 +59,11 @@ print policy 'MyPartPolicy' select state[In Approval].trigger dump |;
 expand bus 1234.5678.9012.3456 from rel 'EBOM' select bus id current where "current != 'Release'" dump |;
 ```
 
-작업 중인 자식이 나오면 그 자식부터 올립니다. `Obsolete` 인 자식은 더 올릴 수 없으므로 다른 부품으로 바꿉니다. 여기까지 봐도 모르면 되돌리면서 올려 보고 오류 글을 읽습니다. 오류 글의 뜻과 되돌리면서 해 보는 방법은 [올라가지 않을 때](/schema/api/lifecycle#올라가지-않을-때) 에 있습니다.
+작업 중인 자식이 나오면 그 자식부터 올립니다. `Obsolete` 인 자식은 더 올릴 수 없으므로 다른 부품으로 바꿉니다.
+
+**5. 변경이나 결재가 잡고 있나.** 진행 중인 변경(CA)이 맡은 부품은 승인, 릴리스, 폐기 상태로 직접 올릴 수 없습니다. 동결까지는 됩니다. 끝나지 않은 결재가 붙은 객체도 막힐 수 있습니다. [변경이 잡고 있어서 안 될 때](/data-model/change-queries#변경이-잡고-있어서-안-될-때), [이 객체의 결재 모두 보기](/data-model/route-queries#이-객체의-결재-모두-보기) 로 봅니다.
+
+여기까지 봐도 모르면 되돌리면서 올려 보고 오류 글을 읽습니다. 오류 글의 뜻과 되돌리면서 해 보는 방법은 [올라가지 않을 때](/schema/api/lifecycle#올라가지-않을-때) 에 있습니다.
 
 ## 객체가 화면에 안 보일 때
 
@@ -279,5 +284,5 @@ temp query !expand bus 'MyDoc' * * where "format[generic].hasfile == FALSE" sele
 | --- | --- |
 | 빈 값이 하나도 없음 | 안 넣은 속성에는 **기본값** 이 들어감. 기본값인 것의 개수도 셈 |
 | 소유자가 모두 같음 | 이관을 돌린 계정으로 만들어진 것. [소유자](/schema/api/access#소유자) 를 바꿈 |
-| 새로 만들 때 이름이 겹침 | 채번기의 다음 번호가 이관한 번호보다 작음 <Badge type="danger" text="검증 필요" /> ([데이터 이관](/schema/conventions#데이터-이관-98-migration)) |
+| 새로 만들 때 이름이 겹침 | 채번기의 다음 번호가 이관한 번호보다 작음 <Badge type="danger" text="검증 필요" /> ([MQL 로 하는 이관](/deploy/#mql-로-하는-이관)) |
 | 화면 검색에 안 나옴 | 색인이 아직 안 됨 ([searchindex](/schema/api/server#searchindex)) |

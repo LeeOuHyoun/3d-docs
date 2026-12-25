@@ -57,6 +57,8 @@
 
 `DOCUMENTS` 계열이 아닌 type(예: `MyPart`)에는 버전이 없습니다. 파일을 객체에 바로 넣고, 잠금도 객체 하나에 걸립니다. type 에 `DISALLOW_VERSIONING` property 가 `true` 여도 같습니다.
 
+문서에 달린 관계와 상태는 [문서](/data-model/document), 개정, 복사, 지우기까지 단추마다 바뀌는 것은 [문서: 단추를 누르면](/data-model/document-actions) 에 있습니다.
+
 ## 화면에서 열기
 
 ### 올리기 창 열기
@@ -187,7 +189,7 @@ JPO 는 서버에서 돌기 때문에 파일도 **서버의 작업 폴더**(`con
 `true, true` 는 차례로 "넣은 뒤 잠금 풀기", "기존 파일을 두고 더하기" 입니다. 두 번째를 `false` 로 주면 **그 포맷의 기존 파일을 바꿉니다**. [checkinFromServer](/jpo/api/domain-object#checkinfromserver)
 
 ::: warning 문서 객체에 checkinFromServer 를 바로 쓰지 않습니다
-파일은 들어가지만 버전 객체가 생기지 않습니다. OOTB 파일 목록은 버전 객체를 보고 그리므로 올린 파일이 화면에 나오지 않습니다. 문서에는 위의 `checkinBus` 를 씁니다.
+파일은 들어가지만 버전 객체가 생기지 않습니다. 옛 화면의 파일 목록은 버전 객체를 보고 그리므로 올린 파일이 나오지 않습니다. 새 화면(위젯)도 버전 객체가 하나라도 있는 문서면 그 파일을 빼고 보여 줍니다. 문서에는 위의 `checkinBus` 를 씁니다.
 :::
 
 ### 꺼내 읽기

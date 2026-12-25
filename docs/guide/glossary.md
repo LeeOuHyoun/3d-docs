@@ -14,7 +14,7 @@
 | Platform Management | 구성원, 역할, 앱을 관리하는 관리자 화면 | [Additional App 으로 등록](/widget/dashboard-register#additional-app-으로-등록) |
 | Additional App | 관리자가 주소를 넣어 Compass 에 추가한 앱 (위젯, 웹 페이지, PC 프로그램) | [Additional App 으로 등록](/widget/dashboard-register#additional-app-으로-등록) |
 | Run Your App | 주소를 넣으면 그 위젯으로 바뀌는 OOTB 위젯. 개발 중 확인용 | [Run Your App 으로 열기](/widget/dashboard-register#run-your-app-으로-열기) |
-| OOTB | Out Of The Box. 제품이 처음부터 주는 것. "커스텀" 의 반대말 | [OOTB 수정 규칙](/schema/conventions#ootb-수정-규칙) |
+| OOTB | Out Of The Box. 제품이 처음부터 주는 것. "커스텀" 의 반대말 | [OOTB 를 고칠 때](/schema/admin#ootb-를-고칠-때) |
 | tenant, 플랫폼 id | 한 서버 묶음을 가리키는 id. 온프레미스는 보통 `OnPremise` | [플랫폼 id](/widget/space-url#플랫폼-id) |
 | webapps | 3DSpace 의 `webapps/` 폴더. 웹 화면 모듈이 폴더 하나씩 들어 있음 | [모듈 경로 색인](/guide/module-index) |
 
@@ -29,6 +29,12 @@
 | type | 객체의 종류. 상속 구조를 가짐 | [type](/schema/admin#type) |
 | attribute | type 이나 relationship 에 붙는 값 | [attribute](/schema/admin#attribute) |
 | relationship | 두 객체를 잇는 연결. from 쪽과 to 쪽이 있음 | [relationship](/schema/admin#relationship) |
+| 경로 (path) | 관계 대신 순서가 있는 요소로 객체를 가리키는 저장 방식. 이슈와 변경이 대상을 가리킬 때 씀 | [경로](/data-model/path) |
+| EBOM | 부모 부품에 자식 부품이 몇 개 들어가는지 저장한 관계 | [EBOM](/data-model/ebom) |
+| 실제 제품 | Physical Product. CAD 쪽의 제품. 타입 이름은 `VPMReference` | [EBOM 의 타입](/data-model/ebom#타입) |
+| CR, CO, CA | 변경 요청(Change Request), 변경 묶음(Change Order), 부품을 고치고 릴리스하는 작업(Change Action) | [변경](/data-model/change) |
+| 버전 객체 | 문서에 올린 파일마다 따로 생겨 파일 이름과 버전을 가지는 객체 | [문서](/data-model/document) |
+| Route, Inbox Task | 결재 한 건, 결재자 한 명에게 온 결재 요청 | [결재](/data-model/route) |
 | 관계 id | 연결 하나하나에 붙는 id. select `id[connection]` 으로 읽고, 관계 속성을 고치거나 관계를 끊을 때 넘김 | [API 레퍼런스](/jpo/api/#_1-객체는-id-로-관계는-관계-id-로-가리킵니다) |
 | policy | type 의 상태 흐름과 상태별 권한을 정한 것 | [policy](/schema/policy) |
 | state, current | policy 안의 상태. 객체의 지금 상태가 `current` | [정의](/schema/policy#정의) |
@@ -42,7 +48,7 @@
 | temp query, expand | 조건으로 객체를 찾는 MQL 명령, 연결을 따라 펼치는 MQL 명령 | [찾기](/schema/api/query), [펼치기](/schema/api/expand) |
 | RPE | 프로그램, 트리거, MQL 이 문자열 값을 주고받는 환경 변수 공간. `set env`, `get env` 로 다룸 | [환경 변수](/schema/api/session#환경-변수) |
 | property | admin 객체에 붙이는 이름-값 표시. 설치 버전, 원래 이름 등을 적음 | [property](/schema/mql#property) |
-| 채번기 | 이름을 접두어 + 일련번호로 자동으로 만드는 객체 (`eService Object Generator`) | [채번기](/schema/conventions#채번기-13-generator) |
+| 채번기 | 이름을 접두어 + 일련번호로 자동으로 만드는 객체 (`eService Object Generator`) | [채번기](/trigger/generator) |
 | SecurityContext | `ctx::역할.조직.협업공간`. 어떤 자격으로 일하는지를 나타내는 문자열 | [SecurityContext](/rest-api/security-context#형식) |
 | 협업공간 | Collaborative Space. 데이터를 나눠 담는 공간. 권한의 한 축 | [SecurityContext](/rest-api/security-context#형식) |
 

@@ -109,7 +109,7 @@ list attribute 'XX_Tut*';
 ```
 
 - 자료형과 절은 [attribute](/schema/admin#attribute) 에 있습니다.
-- 실제 프로젝트 파일은 `property version ...` 같은 [property 블록](/schema/conventions#property-블록) 을 함께 적습니다. 여기서는 줄였습니다.
+- 설치 정보를 남기는 [property 블록](/schema/admin#property-블록) 은 여기서 줄였습니다.
 
 ## 2. type 만들기
 
@@ -413,7 +413,7 @@ print menu 'PMCMyDesk' select child dump |;
 화면 정의는 서버가 캐시에 담아 두므로 [Reload Cache](/deploy/#reload-cache) 를 실행한 뒤 다시 접속합니다. 메뉴에서 `Tutorial Parts` 를 누르면 부품 두 개가 보입니다. <Badge type="danger" text="검증 필요" />
 
 - `Color`, `Tutorial Parts` 는 문자열 키가 아니라 글자를 그대로 적은 것입니다. 키를 찾지 못해 적은 글자가 그대로 보이는 것으로 보입니다. <Badge type="danger" text="검증 필요" /> 실무에서는 [문자열 리소스](/properties/string-resource) 키를 씁니다.
-- 실무에서 OOTB 메뉴를 고칠 때는 먼저 `copy` 로 원본을 남깁니다. [OOTB 수정 규칙](/schema/conventions#ootb-수정-규칙)
+- 실무에서 OOTB 메뉴를 고칠 때는 먼저 `copy` 로 원본을 남깁니다. [OOTB 를 고칠 때](/schema/admin#ootb-를-고칠-때)
 - 열과 링크의 설정은 [table](/ui-components/table), [command, menu](/ui-components/command-menu) 에 있습니다.
 
 ## 11. 정리
@@ -462,6 +462,7 @@ del attribute 'XX_TutColor';
 
 - [상황별 쿼리](/schema/api/cases) : 문제가 생겼을 때 차례로 쳐 볼 문장
 - [Policy](/schema/policy) : 상태별 권한 설계
-- [mql 폴더 작성 규칙](/schema/conventions) : 파일로 관리하고 운영에 반영하기, 이름을 자동으로 붙이는 채번기
+- [채번기](/trigger/generator) : 이름을 자동으로 붙이는 방법
+- [서버 반영 절차](/deploy/) : 만든 정의를 서버에 넣는 순서
 - [MQL 명령 사양](/schema/api/) : 명령별 절과 결과 모양
 - [하고 싶은 일로 찾기](/schema/api/recipes) : 바로 복사해 쓸 문장

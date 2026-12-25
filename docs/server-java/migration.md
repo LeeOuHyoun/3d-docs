@@ -1,6 +1,16 @@
-# 독립 실행 이관 프로그램 <Badge type="info" text="원본 분석" />
+# 독립 실행 이관 프로그램 <Badge type="info" text="원본 분석" /> <Badge type="warning" text="OOTB 아님" />
 
-대량 데이터를 넣는 Java 프로그램입니다. 서버 안에서 돌지 않고, 웹앱의 class 와 jar 를 클래스패스로 잡아 `main` 으로 따로 실행합니다. 실행 명령은 [서버 반영 절차](/deploy/#독립-실행-프로그램-이관) 에 있고, 여기서는 프로그램의 구조를 정리합니다.
+대량 데이터를 넣는 Java 프로그램의 한 가지 예입니다. 서버 안에서 돌지 않고, 웹앱의 class 와 jar 를 클래스패스로 잡아 `main` 으로 따로 실행합니다. 실행 명령은 [서버 반영 절차](/deploy/#독립-실행-프로그램-이관) 에 있고, 여기서는 프로그램의 구조를 정리합니다.
+
+::: warning ENOVIA 의 이관 도구가 아닙니다
+직접 만든 프로그램의 구조입니다. MQL 로 넣는 방법은 [MQL 로 하는 이관](/deploy/#mql-로-하는-이관) 에 있습니다.
+
+| ENOVIA 가 주는 것 | 골라서 만든 것 (예) |
+| --- | --- |
+| `Context`, `ContextUtil` 트랜잭션, `MqlUtil`, `DomainObject` | 실행·처리·결과 class, 입력 파일 형식, 실행 bat |
+
+본문의 "분석한 소스" 는 OOTB 가 아니라 한 프로젝트의 소스입니다. class 이름과 파일 형식은 모두 예입니다.
+:::
 
 | 층 | class | 역할 |
 | --- | --- | --- |
@@ -62,7 +72,7 @@ private static int migration(String type, String sourceFile, String commit) {
 - 종료 코드는 성공 0, 실패 1 입니다. bat 이 이 값으로 성공 / 실패를 출력합니다.
 
 ::: warning 계정을 코드에 적지 않습니다
-원본 실행 class 중 하나는 관리자 계정과 비밀번호를 `getContext("계정", "비밀번호", ...)` 로 코드에 그대로 적었습니다. 다른 class 처럼 설정 로더의 암호화 키에서 읽습니다.
+분석한 실행 class 중 하나는 관리자 계정과 비밀번호를 `getContext("계정", "비밀번호", ...)` 로 코드에 그대로 적었습니다. 다른 class 처럼 설정 로더의 암호화 키에서 읽습니다.
 :::
 
 ## 처리 class
@@ -142,7 +152,7 @@ try {
 
 ## 실행 bat
 
-`resources/custom/migration/*.bat` 은 이관 종류마다 하나입니다. 하는 일은 같습니다.
+분석한 소스는 `resources/custom/migration/` 에 이관 종류마다 bat 을 하나씩 둡니다. 하는 일은 같습니다.
 
 | 순서 | 내용 |
 | --- | --- |

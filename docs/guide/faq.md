@@ -256,8 +256,14 @@ ENOVIA 코드는 잘못 넣은 키나 이름을 **오류 없이 무시**하는 �
 | 표의 합계가 실제보다 작음 | 화면에 불러온 행만 더함 | [합계와 계산](/ui-components/table-recipes#합계와-계산) |
 | 내 트리거를 붙였더니 OOTB 트리거가 빠짐 | 기존 이름 목록까지 함께 `input` 에 적음 | [admin 에 붙이기](/trigger/register#_2-admin-에-붙이기) |
 | 화면에서 막았는데 다른 길로 통과 | 상태 규칙은 화면이 아니라 Check 트리거에 둠 | [화면에 보이는 것](/trigger/jpo-args#화면에-보이는-것) |
-| `mod type ... add attribute` 실패 | attribute 를 먼저 만듦 (`01.attribute` 먼저 실행) | [나중에 고치기](/schema/admin#나중에-고치기) |
+| `mod type ... add attribute` 실패 | attribute 를 먼저 만듦 | [나중에 고치기](/schema/admin#나중에-고치기) |
 | 고친 properties 가 업그레이드 뒤 사라짐 | OOTB 파일 대신 Custom 파일, 내 앱 문자열 파일에 둠 | [고친 뒤 반영](/properties/#고친-뒤-반영) |
+| 화면의 상태 이름으로 찾았는데 결과가 없음 | 화면 글자와 실제 상태 이름이 다름. 작업 중이 부품에서는 `Preliminary` | [화면의 상태와 실제 상태](/data-model/#화면의-상태와-실제-상태) |
+| 화면에는 대상이 보이는데 `expand bus` 로 안 나옴 | 이슈와 변경은 대상을 관계가 아니라 경로로 가리킴 | [경로](/data-model/path) |
+| 변경(CA)을 승인했는데 부품이 릴리스되지 않음 | 릴리스는 승인이 아니라 완료 때 함. CO 에 든 CA 는 CO 와 함께 완료됨 | [차례로 보기](/data-model/change-queries#승인했는데-부품이-릴리스되지-않을-때) |
+| 결재가 끝났는데 대상의 상태가 그대로임 | 완료 동작, 대상에 적힌 상태, 대상의 승급 검사를 차례로 봄 | [까닭 찾기](/data-model/route-queries#끝났는데-대상이-그대로인-까닭-찾기) |
+| 문서 목록에 파일 이름을 제목으로 한 객체가 섞임 | 파일의 버전 객체도 타입이 문서와 같음. `policy != 'Version'` 으로 거름 | [문서만 찾기](/data-model/document-queries#문서만-찾기) |
+| 문서를 개정했더니 파일이 없음 | 개정과 파일로 개정은 다른 단추. 코드로 개정하면 버전 객체가 빠질 수 있음 | [파일이 안 보일 때](/data-model/document-queries#개정했더니-파일이-안-보일-때) |
 | command, table 을 MQL 로 고쳤는데 화면이 그대로 | 서버가 UI 정의를 기억해 둠. Reload Cache 실행 | [Reload Cache](/deploy/#reload-cache) |
 | 커스텀 설정 파일 값을 고쳤는데 그대로 | `static` 블록에서 한 번만 읽는 값은 재시작해야 바뀜 | [설정 로더](/server-java/#설정-로더) |
 | 커스텀 REST 가 실패했는데 `onFailure` 가 안 불림 | 예외여도 HTTP 200. 응답의 `result` 값을 확인 | [응답 형식](/server-java/rest-service#응답-형식) |

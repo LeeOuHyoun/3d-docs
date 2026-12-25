@@ -125,8 +125,6 @@ print policy 'Product' select state[Review].trigger dump;
 | 다시 켜기 | `promote bus ...` |
 | admin 에서 떼기 | `mod type 'MyPart' remove trigger Delete Check;` |
 
-프로젝트 템플릿은 `#del bus ...` 를 주석으로 두고, 다시 배포할 때만 주석을 풀어 실행합니다.
-
 ## 4. 캐시
 
 `emxTriggerManager` 는 설정 객체 정보(`TRIGGEROBJECTS`)와 "프로그램이 JPO 인지"(`TRIGGERPROGRAM`)를 캐시에 둡니다. 설정 객체를 바꿨는데 반영되지 않으면 캐시를 비웁니다.
