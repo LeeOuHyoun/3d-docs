@@ -273,13 +273,23 @@ const SERVER_SIDEBAR = [
     text: '서버 Java',
     collapsed: true,
     items: [
-      { text: '개요', link: '/server-java/' },
-      { text: '커스텀 REST 서비스', link: '/server-java/rest-service' },
-      { text: '스케줄러', link: '/server-java/scheduler' },
-      { text: '외부 DB (MyBatis)', link: '/server-java/external-db' },
-      { text: '메일', link: '/server-java/mail' },
-      { text: 'Slack 알림', link: '/server-java/slack' },
-      { text: '독립 실행 이관 프로그램', link: '/server-java/migration' }
+      {
+        text: 'ENOVIA 방식',
+        items: [
+          { text: '개요', link: '/server-java/' },
+          { text: '커스텀 REST 서비스', link: '/server-java/rest-service' }
+        ]
+      },
+      {
+        text: '골라 쓰는 구성 예 (OOTB 아님)',
+        items: [
+          { text: '스케줄러 (Quartz)', link: '/server-java/scheduler' },
+          { text: '외부 DB (MyBatis)', link: '/server-java/external-db' },
+          { text: '메일 (SMTP, Velocity)', link: '/server-java/mail' },
+          { text: 'Slack 알림', link: '/server-java/slack' },
+          { text: '독립 실행 이관 프로그램', link: '/server-java/migration' }
+        ]
+      }
     ]
   },
   {

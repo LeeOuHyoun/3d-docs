@@ -17,7 +17,7 @@ ENOVIA 개발이 처음이라면 아래 순서로 읽습니다. 화면 하나는
  ├─ JPO: *_mxJPO.java                                      (jpo/)
  ├─ 트리거: 생성, 수정, promote 때 JPO 실행                 (mql/)
  ├─ properties: 다국어 문자열, 시스템 설정                   (properties/)
- └─ 서버 Java: REST 주소, 배치, 외부 DB, 메일               (src/, resources/custom/)
+ └─ 서버 Java: REST 주소, 배치, 외부 DB, 메일               (직접 만드는 Java)
 ```
 
 ## 1 단계: 3DSpace 서버 (먼저)
@@ -32,7 +32,7 @@ ENOVIA 개발이 처음이라면 아래 순서로 읽습니다. 화면 하나는
 | 6 | [트리거](/trigger/) | 생성, 수정, 상태 변경 때 실행되는 검사와 후처리 |
 | 7 | [properties](/properties/) | 다국어 문자열과 설정 키 |
 | 8 | [서버 반영 절차](/deploy/) | 고친 MQL, JPO, properties 를 서버에 넣는 방법과 순서 |
-| 9 | [서버 Java](/server-java/) | JPO 밖의 코드가 필요할 때. REST 주소, 배치, 외부 DB, 메일 |
+| 9 | [서버 Java](/server-java/) | JPO 밖의 코드가 필요할 때. REST 주소 방식과, 배치·외부 DB·메일의 구성 예 |
 | 10 | [업무 데이터 모델](/data-model/) | 부품, 변경, 문서, 결재, 이슈가 실제로 저장되는 모양. 맡은 업무만 골라 읽음 |
 
 ## 2 단계: webapps (위젯을 만들 때)

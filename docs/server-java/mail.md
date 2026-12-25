@@ -1,6 +1,16 @@
-# 메일 <Badge type="info" text="원본 분석" />
+# 메일 (SMTP 직접 보내기) <Badge type="info" text="원본 분석" /> <Badge type="warning" text="OOTB 아님" />
 
-서버 코드에서 HTML 메일을 보내는 방법입니다. 프로젝트는 OOTB 의 알림 기능을 쓰지 않고 SMTP 로 직접 보내는 class 를 두었습니다. 본문은 [Velocity](https://velocity.apache.org/) 템플릿으로 만들고, 문구는 properties 에 둡니다.
+서버 코드에서 HTML 메일을 보내는 구성의 한 가지 예입니다. OOTB 의 알림 기능을 쓰지 않고 SMTP 로 직접 보내는 class 를 둡니다. 본문은 [Velocity](https://velocity.apache.org/) 템플릿으로 만들고, 문구는 properties 에 둡니다.
+
+::: warning ENOVIA 의 기본 메일 기능이 아닙니다
+OOTB 알림과 메일은 [메일, 알림](/jpo/api/util/mail) 의 `MailUtil` 입니다. 객체 링크를 붙여 사용자에게 알리는 정도라면 그쪽이 간단합니다. 본문 모양을 HTML 템플릿으로 직접 정하고 싶을 때 이런 방식을 씁니다.
+
+| ENOVIA 가 주는 것 | 골라서 만든 것 (예) |
+| --- | --- |
+| `PersonUtil.getEmail`, `Context` | SMTP 발송 class, Velocity 템플릿, 문구 키, 결재 메일 |
+
+본문의 "분석한 소스" 는 OOTB 가 아니라 한 프로젝트의 소스입니다. class 이름, 파일 위치, 키 이름은 모두 예입니다.
+:::
 
 | 층 | class | 역할 |
 | --- | --- | --- |
@@ -125,7 +135,7 @@ List<MailRecipient> many = MyMailRecipients.ofPersons(context, userNames);
 | `$!{VAR}` 로 씀 | 값이 `null` 이면 빈 문자열이 됨. `$VAR` 나 `${VAR}` 로 쓰면 `$VAR` 글자가 그대로 메일에 나옴 |
 | `table` 배치와 인라인 `style` | 메일 프로그램은 `<style>` 블록과 `flex`, `grid` 를 지원하지 않는 경우가 많음 |
 | 문구는 템플릿에 두지 않음 | 템플릿은 틀만 담고 문구는 값으로 받음. 여러 업무가 한 템플릿을 같이 씀 |
-| 주석은 `#* ... *#` | 렌더링 결과에 나오지 않음. 원본은 파일 머리에 변수 목록을 적어 둠 |
+| 주석은 `#* ... *#` | 렌더링 결과에 나오지 않음. 분석한 소스는 파일 머리에 변수 목록을 적어 둠 |
 
 ### 렌더러
 
@@ -151,7 +161,7 @@ public class MyMailRenderer {
 ```
 
 ::: warning Velocity 2.x 의 설정 키
-위 키는 Velocity 2.x 의 이름입니다. 검색하면 많이 나오는 1.x 의 키(`resource.loader`, `classpath.resource.loader.class`)를 2.x 에 쓰면 오류 없이 무시되고, 클래스패스 로더가 등록되지 않아 `getTemplate()` 에서 템플릿을 찾지 못한다는 예외가 납니다. 원본 렌더러의 주석에 이 문제를 겪은 기록이 있습니다.
+위 키는 Velocity 2.x 의 이름입니다. 검색하면 많이 나오는 1.x 의 키(`resource.loader`, `classpath.resource.loader.class`)를 2.x 에 쓰면 오류 없이 무시되고, 클래스패스 로더가 등록되지 않아 `getTemplate()` 에서 템플릿을 찾지 못한다는 예외가 납니다. 분석한 렌더러의 주석에 이 문제를 겪은 기록이 있습니다.
 :::
 
 ## 문구 (properties)
@@ -171,7 +181,7 @@ ITEM.REQUEST.Footer = Open the link to approve or reject.
 | 부분 | `Subject`, `Header`, `Footer` |
 
 - 키는 `업무.종류.부분` 입니다. 업무 하나에 4 종류 × 3 부분 = 12 줄입니다.
-- `%s` 는 `String.format` 으로 채웁니다. **넣는 순서가 부분마다 다릅니다.** 원본은 `Subject` 에 (기안자, 대상), `Header` 에 (대상, 기안자) 순서로 넣습니다. 문구를 고칠 때 `%s` 의 순서를 바꾸면 이름이 뒤바뀝니다.
+- `%s` 는 `String.format` 으로 채웁니다. **넣는 순서가 부분마다 다릅니다.** 분석한 소스는 `Subject` 에 (기안자, 대상), `Header` 에 (대상, 기안자) 순서로 넣습니다. 문구를 고칠 때 `%s` 의 순서를 바꾸면 이름이 뒤바뀝니다.
 - 한글 문구는 `\uXXXX` 로 바꿔 적습니다 ([파일 규칙](/properties/string-resource#파일-규칙)).
 - 이 파일은 class 가 로딩될 때 `static` 블록에서 한 번 읽어 담아 둡니다. 문구를 고치면 서버를 다시 시작해야 합니다.
 
@@ -246,7 +256,7 @@ try {
 | 예외 | **밖으로 던지지 않음**. 오류를 알리다가 다시 오류가 나서 원래 처리를 가리지 않게 함 |
 | 인자 | `(종류, 이름, Throwable)` 또는 `(종류, 이름, 메시지)` |
 
-짧은 주기로 도는 Job 이 계속 실패하면 주기마다 메일이 갑니다. 원본에는 같은 오류를 묶거나 횟수를 제한하는 처리가 보이지 않습니다. <Badge type="danger" text="검증 필요" />
+짧은 주기로 도는 Job 이 계속 실패하면 주기마다 메일이 갑니다. 분석한 소스에는 같은 오류를 묶거나 횟수를 제한하는 처리가 보이지 않습니다. <Badge type="danger" text="검증 필요" />
 
 ## SMTP 설정
 
@@ -258,7 +268,7 @@ try {
 | `ENCRYPTED_mail.smtp.auth` | 인증 사용 여부 |
 | `ENCRYPTED_mail.smtp.id`, `ENCRYPTED_mail.smtp.pw` | 인증 계정 |
 | `ENCRYPTED_mail.smtp.sender` | 기본 보내는 주소 |
-| `mail.smtp.starttls.enable`, `ENCRYPTED_mail.smtp.ssl.trust` | TLS 설정. 원본은 이 값을 쓰는 코드를 막아 둠 |
+| `mail.smtp.starttls.enable`, `ENCRYPTED_mail.smtp.ssl.trust` | TLS 설정. 분석한 소스는 이 값을 쓰는 코드를 막아 둠 |
 | `mail.exception` | [발송 실패를 예외로 올릴지](#발송-실패와-업무-처리) |
 
 ## 서버에 넣기
@@ -270,4 +280,4 @@ try {
 | jar | Velocity 2.x 와 메일 API jar. 분석한 `WEB-INF/lib` 에는 없어서 실제 위치는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" /> |
 | 방화벽 | 3DSpace 서버에서 메일 서버의 SMTP 포트로 나가는 길 |
 
-템플릿만 고친 경우에도 Velocity 가 읽은 템플릿을 기억하고 있으면 재시작해야 바뀝니다. 원본 설정에는 템플릿 캐시를 켜는 키가 없어서 바로 반영되는 것으로 보입니다. <Badge type="danger" text="검증 필요" />
+템플릿만 고친 경우에도 Velocity 가 읽은 템플릿을 기억하고 있으면 재시작해야 바뀝니다. 분석한 설정에는 템플릿 캐시를 켜는 키가 없어서 바로 반영되는 것으로 보입니다. <Badge type="danger" text="검증 필요" />

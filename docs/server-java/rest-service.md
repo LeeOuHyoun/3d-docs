@@ -2,6 +2,14 @@
 
 위젯이나 외부 시스템이 부를 주소를 3DSpace 에 직접 만드는 방법입니다. OOTB 가 주는 `resources/v1/modeler/*` ([REST API](/rest-api/)) 로 부족할 때, 곧 여러 객체를 한 번에 처리하거나 업무 규칙이 들어간 처리를 한 번의 호출로 끝내고 싶을 때 씁니다.
 
+::: info ENOVIA 가 주는 것과 직접 정하는 것
+| ENOVIA 가 주는 것 | 직접 정한 것 (예) |
+| --- | --- |
+| `ModelerBase`, `RestService`, `getAuthenticatedContext`, `JPO.invoke` | 업무 로직을 JPO 에 두는 모양, 응답의 `result` / `message` 형식, 주소의 `/v1`, 요청 기록 테이블 |
+
+본문의 "분석한 소스" 는 OOTB 가 아니라 한 프로젝트의 소스입니다. class 이름과 주소는 모두 예입니다.
+:::
+
 class 는 두 가지를 만듭니다.
 
 | class | 부모 | 역할 |
@@ -107,13 +115,13 @@ matrix.db.Context context = this.getAuthenticatedContext(request, true);
 ```
 
 - 브라우저의 3DSpace 로그인 세션과 요청 헤더 `SecurityContext` 를 써서 Context 를 만듭니다. 위젯에서는 [WAFData.authenticatedRequest](/uwa/request) 로 부르고 헤더에 [SecurityContext](/rest-api/security-context#헤더에-넣기) 를 넣습니다.
-- 얻은 Context 의 `context.getRole()` 에 그 보안 컨텍스트가 들어 있습니다. 원본은 호출 로그에 이 값을 함께 남깁니다.
-- 두 번째 인자는 원본의 모든 호출이 `true` 입니다. 뜻은 확인하지 못했습니다. <Badge type="danger" text="검증 필요" />
+- 얻은 Context 의 `context.getRole()` 에 그 보안 컨텍스트가 들어 있습니다. 분석한 소스는 호출 로그에 이 값을 함께 남깁니다.
+- 두 번째 인자는 분석한 소스의 모든 호출이 `true` 입니다. 뜻은 확인하지 못했습니다. <Badge type="danger" text="검증 필요" />
 - `POST`, `PUT` 에 [CSRF 토큰](/uwa/request#csrf-토큰-3dspace-쓰기-요청) 이 필요한지는 확인하지 못했습니다. OOTB 서비스와 같은 틀을 쓰므로 필요한 것으로 보입니다. <Badge type="danger" text="검증 필요" />
 
 ## JPO 로 넘기기
 
-Service 메서드에는 업무 로직을 두지 않습니다. 공통 메서드 하나가 "Context 얻기 → `JPO.invoke` → 로그 → 오류 변환" 을 하고, 주소별 메서드는 그 메서드를 부르기만 합니다.
+이 예는 Service 메서드에 업무 로직을 두지 않습니다. 공통 메서드 하나가 "Context 얻기 → `JPO.invoke` → 로그 → 오류 변환" 을 하고, 주소별 메서드는 그 메서드를 부르기만 합니다.
 
 ```java
 private Response invokeJpo(HttpServletRequest request, String method, String json) {
@@ -158,6 +166,8 @@ public Map<String, Object> getUsers(Context context, String[] args) throws Excep
 
 ## 응답 형식
 
+ENOVIA 가 정한 형식이 아니라 직접 정하는 것입니다. 아래는 예입니다.
+
 ```json
 { "result": "success", "users": [ { "id": "...", "name": "..." } ] }
 ```
@@ -173,8 +183,8 @@ public Map<String, Object> getUsers(Context context, String[] args) throws Excep
 | `warnings` | 처리는 됐지만 알릴 것이 있을 때 문자열 목록 |
 | 그 밖의 키 | 주소마다 다른 결과 (`users`, `id` ...) |
 
-::: warning 실패해도 HTTP 상태는 200 입니다
-모든 메서드가 `Response.ok(resultMap)` 로 끝납니다. 예외가 나도 HTTP 200 에 `result: "error"` 가 담겨 옵니다. 부르는 쪽은 `onFailure` 만 믿지 말고 `onComplete` 에서 `result` 값을 확인해야 합니다. Context 를 얻지 못한 경우(로그인 만료)도 같은 형태로 오는 것으로 보입니다. <Badge type="danger" text="검증 필요" />
+::: warning 이 형식은 실패해도 HTTP 상태가 200 입니다
+이 예는 모든 메서드가 `Response.ok(resultMap)` 로 끝납니다. 예외가 나도 HTTP 200 에 `result: "error"` 가 담겨 옵니다. 부르는 쪽은 `onFailure` 만 믿지 말고 `onComplete` 에서 `result` 값을 확인해야 합니다. Context 를 얻지 못한 경우(로그인 만료)도 같은 형태로 오는 것으로 보입니다. <Badge type="danger" text="검증 필요" />
 :::
 
 ## 외부 시스템이 부르는 주소
@@ -219,7 +229,7 @@ public Response createItem(@Context HttpServletRequest request, String json) {
 | Context 닫기 | `finally` 에서 `context.shutdown()` |
 
 ::: warning 로그인한 사용자라면 누구나 부를 수 있습니다
-`web.xml` 의 `CAS Authentication Filter` 가 `/*` 에 걸려 있고, 로그인 없이 여는 예외 목록(`skipFilterUrlPatterns`)에는 OOTB 주소만 있습니다. 그래서 `resources/` 아래 프로젝트 주소도 기본으로 3DPassport(CAS) 로그인을 요구합니다. 하지만 `getAuthenticatedContext` 를 부르지 않는 메서드는 코드에서 사용자를 확인하지 않으므로, 로그인만 되어 있으면 **누구나** 부를 수 있습니다. 원본에는 부른 쪽을 확인하는 코드(토큰, IP 확인)가 보이지 않습니다. 이런 주소를 만들 때는 서버 앞단(방화벽, 프록시)에서 막고 있는지, 메서드 안에서 공유 키를 확인할지를 먼저 정합니다. 외부 시스템이 어떤 방식으로 CAS 인증을 통과해 부르는지는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" />
+`web.xml` 의 `CAS Authentication Filter` 가 `/*` 에 걸려 있고, 로그인 없이 여는 예외 목록(`skipFilterUrlPatterns`)에는 OOTB 주소만 있습니다. 그래서 `resources/` 아래 직접 만든 주소도 기본으로 3DPassport(CAS) 로그인을 요구합니다. 하지만 `getAuthenticatedContext` 를 부르지 않는 메서드는 코드에서 사용자를 확인하지 않으므로, 로그인만 되어 있으면 **누구나** 부를 수 있습니다. 분석한 소스에는 부른 쪽을 확인하는 코드(토큰, IP 확인)가 보이지 않습니다. 이런 주소를 만들 때는 서버 앞단(방화벽, 프록시)에서 막고 있는지, 메서드 안에서 공유 키를 확인할지를 먼저 정합니다. 외부 시스템이 어떤 방식으로 CAS 인증을 통과해 부르는지는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" />
 :::
 
 ## 위젯에서 부르기
@@ -243,7 +253,7 @@ WAFData.authenticatedRequest(spaceUrl + '/resources/my-integration/user-mgmt/v1/
 ```
 
 - `spaceUrl` 과 `securityContext` 를 얻는 방법은 [3DSpace 주소와 SecurityContext](/widget/space-url) 에 있습니다.
-- 원본 webapps 폴더에는 이 서비스를 부르는 위젯 소스가 없어서 위 호출은 OOTB 서비스를 부르는 방식([서버 호출](/uwa/request))을 그대로 적용한 것입니다. <Badge type="danger" text="검증 필요" />
+- 분석한 webapps 폴더에는 이 서비스를 부르는 위젯 소스가 없어서 위 호출은 OOTB 서비스를 부르는 방식([서버 호출](/uwa/request))을 그대로 적용한 것입니다. <Badge type="danger" text="검증 필요" />
 
 ## 새 주소 추가 체크리스트
 

@@ -593,11 +593,11 @@ search: false
 - [서버에서 Context 만들기](/server-java/#서버에서-context-만들기) : 객체를 만드는 배치는 소유 조직과 협업공간이 여기서 정해지므로 반드시 지정합니다.
 - [JPO 에서 요청 객체 쓰기](/server-java/#jpo-에서-요청-객체-쓰기) : 분석한 `web.xml` 에는 이 등록이 없어서 실제 등록 형태는 확인하지 못했습니다.
 
-### 메일 (3)
+### 메일 (SMTP 직접 보내기) (3)
 
-- [시스템 오류 메일](/server-java/mail#시스템-오류-메일) : 원본에는 같은 오류를 묶거나 횟수를 제한하는 처리가 보이지 않습니다.
+- [시스템 오류 메일](/server-java/mail#시스템-오류-메일) : 분석한 소스에는 같은 오류를 묶거나 횟수를 제한하는 처리가 보이지 않습니다.
 - [서버에 넣기](/server-java/mail#서버에-넣기) : jar : 분석한 `WEB-INF/lib` 에는 없어서 실제 위치는 확인하지 못했습니다.
-- [서버에 넣기](/server-java/mail#서버에-넣기) : 원본 설정에는 템플릿 캐시를 켜는 키가 없어서 바로 반영되는 것으로 보입니다.
+- [서버에 넣기](/server-java/mail#서버에-넣기) : 분석한 설정에는 템플릿 캐시를 켜는 키가 없어서 바로 반영되는 것으로 보입니다.
 
 ### 독립 실행 이관 프로그램 (1)
 
@@ -610,14 +610,14 @@ search: false
 - [로그인 사용자의 Context](/server-java/rest-service#로그인-사용자의-context) : OOTB 서비스와 같은 틀을 쓰므로 필요한 것으로 보입니다.
 - [응답 형식](/server-java/rest-service#응답-형식) : Context 를 얻지 못한 경우(로그인 만료)도 같은 형태로 오는 것으로 보입니다.
 - [외부 시스템이 부르는 주소](/server-java/rest-service#외부-시스템이-부르는-주소) : 외부 시스템이 어떤 방식으로 CAS 인증을 통과해 부르는지는 확인하지 못했습니다.
-- [위젯에서 부르기](/server-java/rest-service#위젯에서-부르기) : 원본 webapps 폴더에는 이 서비스를 부르는 위젯 소스가 없어서 위 호출은 OOTB 서비스를 부르는 방식([서버 호출](/uwa/request))을 그대로 적용한 것입니다.
+- [위젯에서 부르기](/server-java/rest-service#위젯에서-부르기) : 분석한 webapps 폴더에는 이 서비스를 부르는 위젯 소스가 없어서 위 호출은 OOTB 서비스를 부르는 방식([서버 호출](/uwa/request))을 그대로 적용한 것입니다.
 
-### 스케줄러 (4)
+### 스케줄러 (Quartz) (4)
 
 - [Job](/server-java/scheduler#job) : 몇 분마다 도는 Job 이므로 `finally` 에서 닫는 편이 안전한 것으로 보입니다.
-- [Job](/server-java/scheduler#job) : 원본에는 붙어 있지 않습니다.
+- [Job](/server-java/scheduler#job) : 분석한 소스에는 붙어 있지 않습니다.
 - [서버에 넣기](/server-java/scheduler#서버에-넣기) : 분석한 `web.xml` 에는 이 등록이 없어서 위 형태는 서블릿 표준에 따른 추정입니다.
-- [서버에 넣기](/server-java/scheduler#서버에-넣기) : 원본에는 이에 대한 처리가 보이지 않습니다.
+- [서버에 넣기](/server-java/scheduler#서버에-넣기) : 분석한 소스에는 이에 대한 처리가 보이지 않습니다.
 
 ## 서버 반영 (8)
 

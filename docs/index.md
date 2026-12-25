@@ -46,7 +46,7 @@ features:
 | JPO | 화면과 트리거에서 부르는 서버 Java 코드 | [개요](/jpo/) · [인자 구조](/jpo/args) · [DomainObject, select](/jpo/domain-object) · [MqlUtil](/jpo/mql-util) · [유틸리티](/jpo/utils) · [트랜잭션, 권한 전환](/jpo/transaction-context) · [다국어, 예외](/jpo/i18n-exception) · [파일](/jpo/files) · [구독과 알림](/jpo/subscription) · [이력](/jpo/history-guide) · [메서드 레퍼런스](/jpo/api/) |
 | 트리거 | 생성, 수정, promote 때 실행되는 검사와 후처리 | [개요](/trigger/) · [등록](/trigger/register) · [시나리오](/trigger/scenarios) · [JPO 인자](/trigger/jpo-args) · [라이프사이클](/trigger/lifecycle) · [채번기](/trigger/generator) |
 | properties | 다국어 문자열과 시스템 설정 | [개요](/properties/) · [문자열 리소스](/properties/string-resource) · [시스템 설정](/properties/system-settings) |
-| 서버 Java | JPO 밖의 서버 코드. REST 주소, 배치, 외부 DB, 메일 | [개요](/server-java/) · [커스텀 REST 서비스](/server-java/rest-service) · [스케줄러](/server-java/scheduler) · [외부 DB](/server-java/external-db) · [메일](/server-java/mail) |
+| 서버 Java | JPO 밖의 서버 코드. REST 주소 방식과, 배치·외부 DB·메일의 구성 예 (OOTB 아님) | [개요](/server-java/) · [커스텀 REST 서비스](/server-java/rest-service) · [스케줄러](/server-java/scheduler) · [외부 DB](/server-java/external-db) · [메일](/server-java/mail) |
 | OOTB 지도 | 주요 JPO, JSP 를 업무별로 "언제 쓰는지" 한 줄씩 | [찾기](/ootb-map/) · [JPO](/ootb-map/jpo) · [JSP](/ootb-map/jsp) |
 | 서버 반영 | 고친 것을 서버에 넣는 방법과 순서 | [서버 반영 절차](/deploy/) |
 
@@ -101,9 +101,9 @@ features:
 | 객체 이름을 자동으로 채번하고 싶다 | [채번기](/trigger/generator) |
 | 고친 것을 서버에 반영하고 싶다 | [서버 반영 절차](/deploy/) |
 | 위젯이나 외부 시스템이 부를 REST 주소를 만들고 싶다 | [커스텀 REST 서비스](/server-java/rest-service) |
-| 정해진 시각마다 배치를 돌리고 싶다 | [스케줄러](/server-java/scheduler) |
-| 외부 시스템의 DB 테이블을 읽고 쓰고 싶다 | [외부 DB](/server-java/external-db) |
-| 서버에서 메일을 보내고 싶다 | [메일](/server-java/mail) |
+| 정해진 시각마다 배치를 돌리고 싶다 | [Quartz 스케줄러 예](/server-java/scheduler) |
+| 외부 시스템의 DB 테이블을 읽고 쓰고 싶다 | [MyBatis 구성 예](/server-java/external-db) |
+| 서버에서 메일을 보내고 싶다 | [OOTB 알림·메일](/jpo/api/util/mail) · [SMTP 로 직접 보내는 예](/server-java/mail) |
 | 위젯을 처음 만들고 싶다 | [위젯 개요](/widget/) → [AMD 로딩](/amd/) |
 | 만든 위젯을 3DDashboard 에 올리고 싶다 | [3DDashboard 에 위젯 올리기](/widget/dashboard-register) |
 | 위젯 설정 화면(preferences)을 만들고 싶다 | [위젯 설정](/widget/preferences) |

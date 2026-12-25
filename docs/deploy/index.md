@@ -134,6 +134,8 @@ cache.clear();
 
 JPO 가 아닌 Java (REST 서비스, 스케줄러, 유틸, 메일 → [서버 Java](/server-java/)) 는 컴파일한 class 를 웹앱에 넣습니다.
 
+`src/` 와 `resources/custom/` 은 ENOVIA 가 정한 폴더가 아니라 예로 든 이름입니다. 정해진 곳은 웹앱의 `WEB-INF/classes` 와 `WEB-INF/lib` 입니다.
+
 ```text
 <TomEE>/
 ├─ lib/                          서버 공통 jar
@@ -154,7 +156,7 @@ JPO 가 아닌 Java (REST 서비스, 스케줄러, 유틸, 메일 → [서버 Ja
 
 `resources/custom/` 아래 파일은 `WEB-INF/classes/custom/` 에 같은 구조로 복사되고 Java 가 클래스패스에서 읽습니다.
 
-| 파일 | 읽는 방식 | 고친 뒤 |
+| 파일 (예) | 읽는 방식 | 고친 뒤 |
 | --- | --- | --- |
 | 설정 properties (접속 정보, 계정, 환경 이름) | class 의 `static { }` 블록에서 한 번 읽어 `Map` 에 담음 | 재시작 |
 | 메일 문구 properties | class 로딩 때 한 번 읽음 | 재시작 |

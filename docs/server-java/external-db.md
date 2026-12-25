@@ -1,8 +1,18 @@
-# 외부 DB (MyBatis) <Badge type="info" text="원본 분석" />
+# 외부 DB (MyBatis) <Badge type="info" text="원본 분석" /> <Badge type="warning" text="OOTB 아님" />
 
-ENOVIA 의 데이터는 `DomainObject` 와 MQL 로 다루고 DB 에 직접 SQL 을 보내지 않습니다. 직접 SQL 을 쓰는 곳은 **ENOVIA 스키마 밖의 테이블**, 곧 외부 시스템(ERP 등)과 데이터를 주고받는 인터페이스 테이블입니다. 프로젝트는 여기에 [MyBatis](https://mybatis.org/mybatis-3/) 를 씁니다.
+ENOVIA 의 데이터는 `DomainObject` 와 MQL 로 다루고 DB 에 직접 SQL 을 보내지 않습니다. 직접 SQL 을 쓰는 곳은 **ENOVIA 스키마 밖의 테이블**, 곧 외부 시스템(ERP 등)과 데이터를 주고받는 인터페이스 테이블입니다. 이 쪽은 여기에 [MyBatis](https://mybatis.org/mybatis-3/) 를 쓰는 구성의 한 가지 예입니다.
 
-| 구성 | 위치 | 역할 |
+::: warning ENOVIA 의 기본 구성이 아닙니다
+MyBatis, 인터페이스 테이블, 전용 DB 계정은 직접 정한 것입니다. JDBC 를 바로 쓰거나 다른 라이브러리를 써도 됩니다.
+
+| ENOVIA 가 주는 것 | 골라서 만든 것 (예) |
+| --- | --- |
+| 받은 데이터를 객체로 넣는 API (`DomainObject`, `FrameworkUtil.autoName`) | MyBatis 설정과 mapper, `MyBatisManager`, 암호화 DataSource, 인터페이스 테이블 |
+
+본문의 "분석한 소스" 는 OOTB 가 아니라 한 프로젝트의 소스입니다. 파일 위치, class 이름, 테이블과 컬럼 이름은 모두 예입니다.
+:::
+
+| 구성 | 위치 (예) | 역할 |
 | --- | --- | --- |
 | 설정 | `resources/custom/db/mybatis-config.xml` | 접속 정보, mapper 목록 |
 | mapper | `src/com/example/mybatis/query_*.xml` | SQL |
@@ -37,8 +47,8 @@ CREATE TABLE MY_IF.PLM_RCV_SAMPLE (
 | `IN_MSG` | 받는 쪽 | `SUCCESS` 또는 실패 사유 (200 자) |
 | `INSERT_DATE` | 보내는 쪽 | 행이 들어온 시각 |
 
-- 테이블은 ENOVIA 스키마와 다른 DB 계정(스키마)에 만듭니다. `sql/` 폴더에 테이블마다 `.sql` 파일 하나와 계정 생성문이 있습니다.
-- 방향은 테이블 이름으로 구분합니다. 원본은 받는 테이블에 `RCV`, 보내는 테이블에 `IFC` 를 넣었습니다.
+- 테이블은 ENOVIA 스키마와 다른 DB 계정(스키마)에 만듭니다. 분석한 소스는 `sql/` 폴더에 테이블마다 `.sql` 파일 하나와 계정 생성문을 둡니다.
+- 방향은 테이블 이름으로 구분하면 알아보기 쉽습니다. 분석한 소스는 받는 테이블에 `RCV`, 보내는 테이블에 `IFC` 를 넣었습니다.
 
 ## 설정 (mybatis-config.xml)
 
@@ -140,7 +150,7 @@ public class MyBatisManager {
 - `SqlSessionFactory` 는 처음 쓸 때 한 번 만들어 계속 씁니다. 설정 파일이나 mapper 를 고치면 서버를 다시 시작해야 합니다.
 - `build(inputStream, environment)` 의 두 번째 인자로 `<environment id>` 를 고릅니다. 같은 설정 파일을 개발, 운영 서버에 그대로 두고 properties 의 `ENVIRONMENT` 값만 다르게 줍니다.
 - `openSession()` 은 자동 커밋이 꺼진 세션을 줍니다. `commit()` 을 부르지 않고 닫으면 변경이 버려집니다.
-- 원본의 필드에는 `volatile` 이 없습니다. 위 예는 이중 확인 잠금이 바르게 동작하도록 `volatile` 을 붙인 형태입니다.
+- 분석한 소스의 필드에는 `volatile` 이 없습니다. 위 예는 이중 확인 잠금이 바르게 동작하도록 `volatile` 을 붙인 형태입니다.
 
 ## mapper
 
@@ -224,7 +234,7 @@ public void transferItem(Context context, String[] args) throws Exception {
 | 실패하면 `E` 와 사유 | 다음 주기에 다시 읽지 않음. 사유를 보고 보내는 쪽이 고쳐서 새 행으로 다시 보냄 |
 | 메시지를 200 자로 자름 | 컬럼 길이를 넘으면 갱신 자체가 실패해 그 행이 `N` 으로 남고 매 주기마다 다시 실패 |
 
-`createOrUpdate` 자리에는 ENOVIA 쪽 처리가 들어갑니다. 원본의 흐름은 다음과 같습니다.
+`createOrUpdate` 자리에는 ENOVIA 쪽 처리가 들어갑니다. 분석한 소스의 흐름은 다음과 같습니다.
 
 | 순서 | 호출 |
 | --- | --- |
@@ -234,7 +244,7 @@ public void transferItem(Context context, String[] args) throws Exception {
 
 - 값이 같으면 수정하지 않습니다. 같은 데이터가 다시 와도 이력과 수정 시각이 바뀌지 않습니다.
 - ENOVIA 쪽 처리와 인터페이스 테이블 갱신은 한 트랜잭션이 아닙니다. 객체는 만들어졌는데 상태 갱신 전에 서버가 내려가면 그 행은 `N` 으로 남아 다시 처리됩니다. "있으면 수정, 없으면 생성" 으로 짜 두면 다시 처리해도 결과가 같습니다.
-- 원본은 메서드 전체의 처리 건수와 걸린 시간을 로그로 남기고, 5 분(스케줄 주기)을 넘으면 경고를 남깁니다.
+- 분석한 소스는 메서드 전체의 처리 건수와 걸린 시간을 로그로 남기고, 5 분(스케줄 주기)을 넘으면 경고를 남깁니다.
 
 ## 서버에 넣기
 
