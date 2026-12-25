@@ -30,7 +30,9 @@
 | attribute | type 이나 relationship 에 붙는 값 | [attribute](/schema/admin#attribute) |
 | relationship | 두 객체를 잇는 연결. from 쪽과 to 쪽이 있음 | [relationship](/schema/admin#relationship) |
 | 경로 (path) | 관계 대신 순서가 있는 요소로 객체를 가리키는 저장 방식. 이슈와 변경이 대상을 가리킬 때 씀 | [경로](/data-model/path) |
-| EBOM | 부모 부품에 자식 부품이 몇 개 들어가는지 저장한 관계 | [EBOM](/data-model/ebom) |
+| BOM | Bill of Materials. 제품에 어떤 부품이 몇 개 들어가는지 적은 구성표 | [EBOM](/data-model/ebom) |
+| EBOM | 설계 기준의 BOM (Engineering BOM). ENOVIA 에서는 부모 부품과 자식 부품을 잇는 관계 이름이기도 하며, 수량은 이 관계에 저장 | [EBOM](/data-model/ebom) |
+| MBOM | 생산 기준의 BOM (Manufacturing BOM). 조립 순서와 생산에 드는 자재를 기준으로 해 EBOM 과 다를 수 있음 | 이 문서에서는 다루지 않음 |
 | 실제 제품 | Physical Product. CAD 쪽의 제품. 타입 이름은 `VPMReference` | [EBOM 의 타입](/data-model/ebom#타입) |
 | CR, CO, CA | 변경 요청(Change Request), 변경 묶음(Change Order), 부품을 고치고 릴리스하는 작업(Change Action) | [변경](/data-model/change) |
 | 버전 객체 | 문서에 올린 파일마다 따로 생겨 파일 이름과 버전을 가지는 객체 | [문서](/data-model/document) |
