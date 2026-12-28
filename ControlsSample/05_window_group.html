@@ -241,6 +241,12 @@
           log('삭제 확인: true (저장된 다시 묻지 않음)');
           return;
         }
+        let confirmed = false;
+        const confirmDelete = function (label) {
+          confirmed = true;
+          dlg.close();
+          log('삭제 확인: true (' + label + ')');
+        };
         const dlg = new Dialog({
           identifier: 'sample-delete-confirm',
           title: '삭제',
@@ -253,13 +259,20 @@
               label: '삭제',
               emphasize: 'primary',
               role: 'validate',
-              onClick: function () { dlg.close(); log('삭제 확인: true (삭제)'); },
+              onClick: function () { confirmDelete('삭제'); },
               secondaryActions: [
-                { label: '하위까지 삭제', onClick: function () { dlg.close(); log('삭제 확인: true (하위까지 삭제)'); } }
+                { label: '하위까지 삭제', onClick: function () { confirmDelete('하위까지 삭제'); } }
               ]
             },
-            { label: '취소', role: 'escape', onClick: function () { dlg.close(); log('삭제 확인: false (취소)'); } }
+            { label: '취소', role: 'escape', onClick: function () { dlg.close(); } }
           ]
+        });
+        dlg.addEventListener('close', function () {
+          if (confirmed) {
+            return;
+          }
+          dlg.deleteWindowPreferences();
+          log('삭제 확인: false');
         });
       });
       // #endregion dontask

@@ -31,7 +31,7 @@
 | 서식 있는 텍스트 편집 | `DS/CKEditor/CKEditor` (CKEditor 4), 2026 `DS/WUXRichText/CKEditor` (CKEditor 5) | - | [서식 있는 텍스트 편집기](/controls/rich-text) |
 | 모달 다이얼로그 | `DS/Windows/Dialog` | `DS/UIKIT/Modal`, `SuperModal` | [다이얼로그](/controls/dialog) |
 | 목록에서 행을 골라 받는 창 | `DS/Windows/Dialog` + `DS/DataGridView/DataGridView` (레시피) | - | [그리드 선택 창](/controls/grid-dialog) |
-| 확인 / 취소 묻기 | `DS/Windows/Dialog` + 버튼 2개 | `SuperModal.confirm` | [다이얼로그](/controls/dialog#확인-취소-묻기) · [DialogUtils](/controls/dialog-utils#확인-묻기) |
+| 확인 / 취소 묻기 | `DS/Windows/Dialog` + 버튼 2개 | `SuperModal.confirm` | [다이얼로그](/controls/dialog#확인-취소-묻기) · [DialogUtils](/controls/dialog-utils#확인-취소-묻기) |
 | 패널 탭 묶기, 가장자리에 붙이기, 창 위치 저장 | `DS/Windows/Panel`, `ImmersiveFrame` | - | [창 묶기, 붙이기, 위치 저장](/controls/window-layout) |
 | 왼쪽 / 가운데 / 오른쪽 분할 화면 | `DS/Windows/DockingElement` | - | [분할 레이아웃](/controls/docking-element) |
 | ENOVIA 앱과 같은 3단 화면, 떠 있는 패널, 빈 화면 안내 | `DS/ENOXTriptych/js/ENOXTriptych`, `DS/ENOFloatingPanel/ENOFloatingPanel` | - | [ENOVIA 공용 컴포넌트](/controls/enox-components) |
