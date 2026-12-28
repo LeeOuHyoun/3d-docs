@@ -31,7 +31,7 @@ add policy 'MyPartPolicy'
     property application value 'Framework'
     property installer value 'XX'
     property 'original name' value 'MyPartPolicy'
-    property 'installed date' value '01-01-2025'
+    property 'installed date' value '2025-01-01'
 ;
 add property policy_MyPartPolicy on program 'eServiceSchemaVariableMapping.tcl' to policy 'MyPartPolicy';
 ```

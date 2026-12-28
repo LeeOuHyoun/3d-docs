@@ -19,7 +19,7 @@ add attribute 'MyColor'
     property application value 'Framework'
     property installer value 'XX'
     property 'original name' value 'MyColor'
-    property 'installed date' value '01-01-2025'
+    property 'installed date' value '2025-01-01'
     ;
 add property attribute_MyColor on program eServiceSchemaVariableMapping.tcl to attribute MyColor;
 ```
@@ -75,7 +75,7 @@ add type 'MyPart'
     property application value 'Framework'
     property installer value 'XX'
     property 'original name' value 'MyPart'
-    property 'installed date' value '01-01-2025'
+    property 'installed date' value '2025-01-01'
 ;
 add property type_MyPart on program eServiceSchemaVariableMapping.tcl to type MyPart;
 ```
@@ -145,7 +145,7 @@ add relation 'XXRelMyPartToMyDoc'
     property application value 'Framework'
     property installer value 'XX'
     property 'original name' value 'XXRelMyPartToMyDoc'
-    property 'installed date' value '01-01-2025'
+    property 'installed date' value '2025-01-01'
     ;
 add property relationship_XXRelMyPartToMyDoc on program eServiceSchemaVariableMapping.tcl to relationship 'XXRelMyPartToMyDoc';
 ```
