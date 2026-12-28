@@ -51,7 +51,7 @@ save.setProperties({ label: '수정', disabled: true });  // 여러 개
 | <code>tooltipInfos</code> | - | 툴팁. 아래 [툴팁](#툴팁) |
 | <code>domId</code> | <code>null</code> | 화면 요소의 <code>id</code> |
 | <code>touchMode</code> | - | 터치하기 쉽게 크게 표시. 비우면 페이지 전체의 터치 모드를 따름 (휴대폰과 태블릿이면 켜짐) |
-| <code>fireOnlyFromUIInteractionFlag</code> | <code>false</code> | <code>true</code> 면 사용자 조작으로 생긴 이벤트만 발생 |
+| <code>fireOnlyFromUIInteractionFlag</code> | <code>false</code> | <code>true</code> 면 사용자 조작으로 생긴 이벤트만 발생 (<code>dimensionsChanged</code> 는 예외). <code>change</code> 만이 아니라 모든 이벤트에 적용되고, 타이머나 서버 응답 뒤에 생기는 이벤트는 발생하지 않음 |
 | <code>animation</code> | <code>null</code> | <code>{ show: '이름', hide: '이름' }</code>. <code>wux-ui-animation-이름-in/out</code> 클래스를 붙임 |
 
 ::: warning 읽기 전용 속성에는 대입하지 않습니다
@@ -305,7 +305,7 @@ state.value = 'RELEASED';
 | --- | --- |
 | <code>change</code> | 선택 변경 |
 | <code>preselectionChange</code> | 열린 목록에서 키보드 / 마우스로 가리키는 항목이 바뀔 때 (선택을 확정하기 전) |
-| <code>preDropdown</code> | 목록을 열기 직전. 이때 서버에서 목록을 받아 넣을 수 있음 |
+| <code>preDropdown</code> | 목록을 열기 직전. 이때 서버에서 목록을 받아 넣을 수 있음. <code>fireOnlyFromUIInteractionFlag: true</code> 이고 검색이 켜져 있으면, 텍스트를 입력해서 열 때는 발생하지 않음 ([드롭다운을 열 때 받기](/controls/combobox-list#드롭다운을-열-때-받기)) |
 | <code>show</code> / <code>hide</code> | 목록 열림 / 닫힘 |
 | <code>uncommittedChange</code> | 검색 입력 중 |
 

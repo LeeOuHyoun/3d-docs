@@ -30,7 +30,7 @@ btn.addEventListener('buttonclick', function (e) { console.log(e.dsModel.label);
 | <code>touchMode</code> | <code>boolean</code> | - | 터치하기 쉽게 크게 표시. 비우면 기기 설정을 따름 |
 | <code>tooltipInfos</code> | <code>DS/Core/TooltipModel</code> | - | 툴팁 (일반 객체도 됨) |
 | <code>recId</code> | <code>string</code> | <code>null</code> | 화면 조작을 녹화하고 재생하는 테스트 도구가 요소를 찾는 id (<code>data-rec-id</code>) |
-| <code>fireOnlyFromUIInteractionFlag</code> | <code>boolean</code> | <code>false</code> | <code>true</code> 면 사용자 조작으로 생긴 이벤트만 발생 |
+| <code>fireOnlyFromUIInteractionFlag</code> | <code>boolean</code> | <code>false</code> | <code>true</code> 면 사용자 조작으로 생긴 이벤트만 발생 (<code>dimensionsChanged</code> 는 예외). 타이머나 서버 응답 뒤에 생기는 이벤트는 발생하지 않음 |
 | <code>identifier</code> | <code>string</code> | - | 컨트롤 식별자. 기본은 자동 테스트용이고, 그리드·창·DockingElement·Popup 에서는 화면 상태 저장 키로도 쓰임 (읽기 전용) |
 
 | 메서드 | 설명 |
@@ -208,7 +208,7 @@ btn.addEventListener('buttonclick', function (e) { console.log(e.dsModel.label);
 | <code>currentLabel</code> | <code>string</code> | <code>''</code> | <code>label</code> 과 같은 값. 읽기 전용 |
 | <code>elementsList</code> | <code>array</code> | <code>[]</code> | 항목 배열. 문자열 또는 <code>{ label, value, icon, description }</code> |
 | <code>elementsTree</code> | <code>TreeDocument</code> | - | 계층이 있는 목록일 때 <code>elementsList</code> 대신 넣는 TreeDocument |
-| <code>multiSelFlag</code> | <code>boolean</code> | <code>false</code> | 여러 개 선택 |
+| <code>multiSelFlag</code> | <code>boolean</code> | <code>false</code> | 여러 개 선택. 생성자에 함께 넣은 <code>value</code> 는 무시되므로 만든 뒤에 넣어야 함. 검색이 켜져 있으면 <code>value</code> 가 <code>undefined</code> 로 읽히므로 <code>selectedIndexes</code> 로 읽음 |
 | <code>showToggleColumnForMultiSelFlag</code> | <code>boolean</code> | <code>true</code> | 여러 개 선택할 때 목록에 체크박스 표시 |
 | <code>reachablePlaceholderFlag</code> | <code>boolean</code> | <code>false</code> | <code>enableSearchFlag: false</code> 에서 선택 없음(<code>-1</code>) 상태를 허용. <code>false</code> 면 첫 항목이 자동으로 선택됨 |
 | <code>popupSizeAdjustPolicy</code> | <code>integer</code> | <code>1</code> | 드롭다운 목록 크기 조절 정책 (<code>SizeAdjustPolicyEnum</code>: 0 조절 안 함, 1 보이는 항목에 맞춤, 2 전체 항목에 맞춤, 3 영역에 맞춰 자름) |
@@ -240,7 +240,7 @@ btn.addEventListener('buttonclick', function (e) { console.log(e.dsModel.label);
 | --- | --- |
 | <code>change</code> | 선택 변경 |
 | <code>preselectionChange</code> | 목록에서 확정 전 가리키는 항목 변경 |
-| <code>preDropdown</code> | 목록을 열기 직전 |
+| <code>preDropdown</code> | 목록을 열기 직전. <code>fireOnlyFromUIInteractionFlag: true</code> 이고 검색이 켜져 있으면, 텍스트를 입력해서 열 때는 발생하지 않음 |
 | <code>show</code> / <code>hide</code> | 목록 열림 / 닫힘 |
 | <code>popupVisibilityChange</code> | 목록이 열린 뒤 목록 너비를 정했을 때. 닫힐 때는 발생하지 않음 |
 | <code>modelLoaded</code> | 목록 모델 준비 완료 |

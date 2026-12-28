@@ -147,7 +147,7 @@
 | ContextualMenu | 요소에 오른쪽 클릭 메뉴를 붙이는 모듈 (`DS/Menu/ContextualMenu`). 누른 요소부터 `window` 까지 올라가며, 등록된 `callback` 이 반환한 항목을 모두 한 메뉴에 합쳐서 엶 | [오른쪽 클릭 메뉴](/controls/menu#오른쪽-클릭-메뉴-contextualmenu) |
 | PushItem / CheckItem / RadioItem | 메뉴(`DS/Menu`) 항목의 종류를 정하는 `type` 값. 차례로 일반 항목, 체크 항목, 하나만 고르는 라디오 항목. 체크했는지는 앱이 직접 관리함 | [메뉴 항목](/controls/menu#항목) |
 | elementsTree | WUXAutoComplete 에 후보 목록을 주는 옵션. 배열, TreeDocument, 함수, Promise 를 받음 | [후보를 주는 방법](/controls/autocomplete#후보를-주는-방법) |
-| customNode | WUXAutoComplete 에서 후보에 없던 항목임을 나타내는 표시. 자유 입력으로 넣은 항목처럼 후보 밖에서 추가한 노드는 `options.customNode` 가 `true` | [자유 입력과 칩](/controls/autocomplete#자유-입력과-칩) |
+| customNode | WUXAutoComplete 에서 후보에 없던 항목임을 나타내는 표시. 자유 입력으로 넣은 항목처럼 후보 밖에서 추가한 노드는 `options.customNode` 가 `true`. 서버 검색에서는 앞에서 고른 항목도 `true` 가 될 수 있음 | [자유 입력과 칩](/controls/autocomplete#자유-입력과-칩) |
 | ENOX | OOTB ENOVIA 앱(ENX*, ENO*)이 함께 쓰는 공용 컴포넌트 모음 (ENOXTriptych, ENOXIDCard, ENOXEmptyContent ...). 컴포넌트끼리는 ModelEvents 객체 하나를 함께 쓰며 이벤트로 동작을 맞춤 | [ENOVIA 공용 컴포넌트](/controls/enox-components) |
 | Triptych | 왼쪽 / 가운데 / 오른쪽 3단 화면 (`DS/ENOXTriptych/js/ENOXTriptych`) | [3단 화면](/controls/enox-components#_3단-화면-enoxtriptych) |
 | 시작 패널 (Welcome Panel) | ENX 앱 왼쪽의 "앱 설명 + 할 일 목록" 패널 | [시작 패널](/controls/enox-components#시작-패널-다섯째-인자) |

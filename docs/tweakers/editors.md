@@ -70,6 +70,7 @@
 | `allowFreeInputFlag: true` | 목록에 없는 문자열도 그대로 확정 | 문자열 |
 
 - 하나만 고를 때는 항목을 고르거나 포커스가 빠질 때 `change` 가 발생합니다. 여러 개 선택은 칩을 추가하거나 지울 때마다 `liveChange` 만 발생하고, 편집 팝업이 닫힐 때 `change` 가 한 번 발생합니다. 그리드 셀이면 이때 행 데이터에 저장됩니다.
+- 자유 입력이 아닐 때 후보의 일부만 입력하고 Tab 을 누르거나 다른 곳을 클릭하면, 2025 는 앞 값으로 되돌리고 2026 은 목록에서 미리 선택된 후보를 고릅니다 ([2026 변경](/controls/autocomplete#_2026-변경)).
 - 목록 팝업은 `div.wux-controls-autoComplete-popup` 으로 `body` 아래에 붙습니다.
 - 콤보 모양을 유지하면서 검색만 되게 하려면 `TweakerEnum` 을 `displayStyle: 'searchableCombo'` 로 만듭니다. 콤보 안이 입력란으로 바뀌고, 입력한 문자열에 맞는 항목만 목록에 남습니다.
 - 이 편집기는 안에서 `DS/WUXAutoComplete/AutoComplete` 를 만듭니다. 서버 검색이나 고른 객체 데이터가 필요하면 [자동 완성 입력](/controls/autocomplete) 을 직접 씁니다. `viewOptions` 로 그 옵션을 전달할 수 있습니다.

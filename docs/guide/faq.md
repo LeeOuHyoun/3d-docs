@@ -161,6 +161,7 @@ ENOVIA 코드는 잘못 넣은 키나 이름을 **오류 없이 무시**하는 �
 | `UWA.merge` 가 값을 안 덮어씀 | merge 는 빈 키만 채움. 덮어쓰기는 `UWA.extend` (깊은 복사는 세 번째 인자 `true`) | [Core 유틸리티](/uwa/core#extend) |
 | `allSettled` 결과에 `status` 가 없음 | UWA Promise 는 `state: 'fullfilled'` (철자 그대로) | [Promise 메서드](/uwa/promise#메서드) |
 | Model 에 `null` 을 넣었는데 기본값이 됨 | UWA Model 은 만들 때 넣은 `null` 을 defaults 값으로 바꿈. 만든 뒤에 `set(키, null)` 로 넣으면 그대로 들어감 | [Model](/uwa/mvc#model) |
+| 2026 에서 자동 완성 입력란에 일부만 입력하고 벗어났는데 후보가 선택됨 | 2026 은 목록에서 미리 선택된 후보를 고름. 2025 는 앞 값으로 되돌림 | [2026 변경](/controls/autocomplete#_2026-변경) |
 | Model `sync` 로 보낸 본문을 서버가 읽지 못함 | `headers` 를 전달하면 기본 `Content-Type` 이 사라짐. 직접 넣음 | [서버 연동](/uwa/mvc#서버-연동) |
 | WAFData 오류에서 상태 코드를 찾지 못함 | `onFailure(error, data, headers)`. 상태 코드는 `error.message` 안에만 | [서버 호출 주의](/uwa/request#주의) |
 | REST 가 200 인데 처리가 안 됨 | 실패도 200 으로 오는 경우가 있음. `res.success` 를 먼저 확인 | [REST 오류](/rest-api/#오류) |
