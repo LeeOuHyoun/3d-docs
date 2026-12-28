@@ -208,7 +208,7 @@ toolbar.items.removeRoot(toolbar.getNodeModelByID('save'));
 
 ## 2026 버전 차이
 
-- 넘친 항목을 보여 주는 팝업의 모양(`popupDisplayStyle`) 기본값이 `'TreeListView'` 에서 `'DataGridView'` 로 바뀌었습니다.
+- 넘친 항목을 보여 주는 팝업의 모양(`popupDisplayStyle`) 기본값이 `'TreeListView'` 에서 `'DataGridView'` 로 바뀌었습니다. 이 팝업에는 라벨이 보이지 않으므로, 라벨도 보여 주려면 `displayLabel: true` 를 줍니다.
 - 생성자 옵션 `displayLabel` (툴바 전체 라벨 표시), `contextualMenu` (`{ displayLabel: true }` 면 우클릭으로 라벨 보이기/숨기기) 가 추가되었습니다.
 - 엔트리 키 `alwaysInOverflow: true` 로 항상 넘침 팝업에만 두는 항목을 만들 수 있습니다. `overflowManagement: 'dropdown'` 일 때만 씁니다. 기본값 `'scroll'` 에는 넘침 팝업이 없어 항목이 어디에도 보이지 않습니다.
 - `updateNodeModel` 이 찾았는지 여부(`true` / `false`)를 반환합니다. 하위 메뉴 항목을 찾았을 때도 `true` 입니다.

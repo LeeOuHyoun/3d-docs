@@ -33,7 +33,7 @@ TweakerNumber (displayStyle 'spinBox', semantics { stepValue: 1, decimals: 0 })
 | --- | --- | --- |
 | 콤보 (하나 선택), 표시 라벨과 저장 값 다르게 | `customEnumMember`, `possibleValues: [{ label, value }]` | [콤보](/tweakers/editors#콤보) |
 | 여러 개 선택, 입력하며 검색, 목록에 없는 값 입력 | `string` + `possibleValues`, `allowMultipleValuesFlag`, `allowFreeInputFlag` | [자동 완성](/tweakers/editors#자동-완성-검색-여러-개-선택-자유-입력) |
-| 숫자 범위, 소수 자리, 단위 | `minValue`, `maxValue`, `decimals`, `units`, `valueType: 'integer'` | [숫자](/tweakers/editors#숫자) |
+| 숫자 범위, 소수 자리, 단위 | `minValue`, `maxValue`, `decimals`, `units`. 정수는 `integer` 타입 | [숫자](/tweakers/editors#숫자) |
 | 날짜, 날짜와 시간, 비우기 | `TweakerDate`, `timePickerFlag`, `allowResetToUndefinedByUIFlag` | [날짜와 시간](/tweakers/editors#날짜와-시간) |
 | 버튼 그룹, 토글 아이콘, 체크박스 | `customSmallEnumMember`, `customBoolean`, `boolean` | [버튼 그룹과 토글 아이콘](/tweakers/editors#버튼-그룹과-토글-아이콘) |
 | 값이 어떤 형태로 들어오는지, change 가 언제 발생하는지 | `value`, `change`, `liveChange` | [change 발생 시점](/tweakers/editors#change-발생-시점) |

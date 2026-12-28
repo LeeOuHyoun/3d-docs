@@ -480,7 +480,7 @@ TweakersEx, TweakerAbstractMagnitude 가 쓰는 내부 함수(값 텍스트 + `.
 
 | 메서드 | 설명 |
 | --- | --- |
-| `new TypeRepresentationDirectory({ preLoadTemplates, parentDirectory })` | 기본은 `preLoadTemplates: false`, `parentDirectory: 전역 저장소` |
+| `new TypeRepresentationDirectory({ preLoadTemplates, parentDirectory })` | 기본은 `preLoadTemplates: false`. 부모 저장소에 등록한 타입도 찾게 하려면 `parentDirectory` 를 넣음 (2026 만. 2025 는 넣어도 찾지 못함) |
 | `TypeRepresentationDirectory.WebUXTypeRepresentationDirectory` (static) | 전역 저장소 |
 | `registerTypeRepresentations(obj 또는 JSON 문자열)` / `getRegisteredTypeRepresentation(name)` | 타입 등록 / 조회 |
 | `getAllRegisteredTypeRepresentationNames()` | 이 저장소에 등록된 타입 이름 (부모 제외) |

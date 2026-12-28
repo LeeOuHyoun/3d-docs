@@ -27,6 +27,8 @@
 | `liveUpdateFlag` | `true` / `false` (기본) | 편집을 끝내기 전에도 입력할 때마다 행 데이터에 반영합니다. Esc 로 취소하면 이전 값으로 돌아갑니다 |
 | `allowResetToUndefinedByUIFlag` | `true` / `false` (기본) | 편집할 때 값을 비울 수 있게 합니다 (값은 `undefined`). 문자열 편집기에는 지우기(×) 버튼이 생기고, 숫자 편집기는 입력란을 비우면 됩니다 |
 
+2025 에서는 1,000,000 이상인 수를 편집할 때 Enter 만 눌러도 값이 바뀔 수 있습니다 (`1234567` → `1000000`). 큰 수를 다루면 [이 예제](/tweakers/api/semantics#숫자-tweakernumber)의 `customFormatter` 를 넣습니다.
+
 ## 행마다 편집 가능 여부 다르게
 
 `getCellEditableState` 를 넣으면 `editableFlag` 대신 이 함수의 반환값으로 셀마다 편집 가능 여부가 정해집니다. false 를 반환한 셀은 편집되지 않고, true 를 반환한 셀은 `editableFlag: false` 인 컬럼이어도 편집됩니다. 콤보 목록이나 셀 타입을 행마다 다르게 하는 방법은 [컬럼 함수](/datagridview/cell-functions) 에 있습니다.

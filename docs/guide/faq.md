@@ -192,7 +192,7 @@ ENOVIA 코드는 잘못 넣은 키나 이름을 **오류 없이 무시**하는 �
 | 조회를 연달아 하면 그리드에 이전 결과가 남음 | 느린 응답이 나중에 와서 덮어씀. 요청 번호를 비교하거나 `GridUtils.loadRows` 를 씀 | [조회를 다시 할 때](/datagridview/async-values#조회를-다시-할-때-늦게-온-응답) |
 | 값을 나중에 채웠더니 사용자가 수정하지 않은 그리드 행이 "변경됨" 으로 표시됨 | 변경 트랜잭션 모드에서 이미 있는 키의 값을 바꾼 것이 원인. 키를 미리 넣지 않거나 채우는 동안 기록을 꺼야 함 | [변경 트랜잭션 모드와 같이 쓸 때](/datagridview/async-values#변경-트랜잭션-모드와-같이-쓸-때) |
 | 2026 에서 툴바 layout 값의 `.value` 가 `undefined` | 2025 는 객체, 2026 은 문자열로 옴. <code>data.value &#124;&#124; data</code> 로 읽음 | [보기 전환](/tweakers/generated-toolbar#보기-전환-layout-typeenums) |
-| 숫자 편집기 decimals 0 인데 값에 소수가 남음 | `decimals` 는 화면 자릿수일 뿐. 정수로 저장하려면 `valueType: 'integer'` | [숫자](/tweakers/editors#숫자) |
+| 숫자 편집기 decimals 0 인데 값에 소수가 남음 | `decimals` 는 화면 자릿수일 뿐. 정수로 저장하려면 `integer` 타입을 씀 (`TweakerNumber` 를 직접 만들 때는 `valueType: 'integer'`) | [숫자](/tweakers/editors#숫자) |
 | 그리드에서 `node.remove()` 해도 행이 남음 | 변경 트랜잭션 모드에서는 삭제 표시만 함. `acceptChanges()` 때 제거 | [행의 변경 상태](/datagridview/save-and-reflect#행의-변경-상태) |
 | 행을 묶은 그리드에서 선택된 행, CSV 에 빈 행이 섞임 | 그룹 행(트리 컬럼에 `상태: 승인 (3)` 같은 제목만 있는 행)이 TreeDocument 에 실제로 들어감. 헤더 전체 선택 체크박스로도 선택됨. `getNodeSource()` 로 걸러냄. `getRoots()` 도 그룹 행을 반환함 | [그룹 행의 특징](/datagridview/row-grouping#그룹-행의-특징) |
 | 행을 묶은 뒤 추가한 행이 그룹 밖에 나옴 | 자동으로 다시 묶지 않음. `grid.reapplyRowGrouping()` 호출 | [행을 추가한 뒤 다시 묶기](/datagridview/row-grouping#예제-9-행을-추가한-뒤-다시-묶기) |

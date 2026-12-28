@@ -95,6 +95,7 @@ partNo.addEventListener('validStateChange', function (e) {
 - `typePath` 에는 내장 타입 이름, [등록한 사용자 타입](/tweakers/custom-type), enum 이름을 넣을 수 있습니다. 샘플의 `percentage` 는 슬라이더, `customEnumMember` 는 콤보가 됩니다.
 - `semantics` 로 타입 기본값을 덮어씁니다. `generateView(90, { typePath: 'percentage', semantics: { maxValue: 80 } })` 는 값이 `80` 으로 보정됩니다.
 - `context: 'inlinedTemplate'` 을 주면 타입에 정의된 한 줄용 모양을 씁니다 (그리드 셀과 툴바 항목이 쓰는 모양). 기본은 `'stdTemplate'` 입니다.
+- 옵션 객체는 호출할 때마다 새로 만듭니다. 한 번 쓴 객체를 다시 전달하면 Promise 대신 `undefined` 를 반환합니다 ([generateView](/tweakers/api/type-representation-factory#generateview)).
 - 만들 때 넣는 초기값으로는 `change` 가 발생하지 않습니다.
 - 전체 옵션은 [TypeRepresentationFactory API](/tweakers/api/type-representation-factory#generateview) 에 있습니다.
 
