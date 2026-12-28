@@ -188,7 +188,7 @@ Dialog 에는 `className` 옵션이 없어서 `new Dialog({ className: 'my-dialo
 | <code>visibleStateChange</code> | <code>visibleFlag</code> 변경 |
 | <code>activate</code> / <code>deactivate</code> | 활성 창(마지막으로 열렸거나 누른 창)이 됨 / 다른 창이 활성 창이 됨 |
 | <code>move</code> | 위치 변경 |
-| <code>resize</code> | 크기 변경 (<code>width</code> / <code>height</code>, 최대화, 가장자리에 붙임). 안의 컨트롤에도 전달됨 |
+| <code>resize</code> | 크기 변경 (<code>width</code> / <code>height</code>, 최대화, 가장자리에 붙임) |
 | <code>startResize</code> / <code>stopResize</code> | 사용자가 크기 조절 손잡이를 누름 / 놓음 (<code>e.options.side</code>) |
 | <code>startWindowDrag</code> / <code>windowDrag</code> / <code>stopWindowDrag</code> | 제목줄 드래그 시작 / 이동 중 / 끝 |
 | <code>expand</code> / <code>collapse</code> | 펼침 / 접힘 |
@@ -368,7 +368,7 @@ const panel = new Panel({
 | <code>currentDockArea</code> | <code>NoneDockArea</code> | 붙는 위치. <code>WUXDockAreaEnum</code> 의 <code>NoneDockArea</code> (떠 있음), <code>LeftDockArea</code>, <code>RightDockArea</code>, <code>TopDockArea</code>, <code>BottomDockArea</code> |
 | <code>allowedDockAreas</code> | 상하좌우 모두 | 붙일 수 있는 위치 (<code>WUXDockAreaEnum</code> 값의 비트 합). 여기에 없는 위치에는 코드로도 붙지 않음 |
 | <code>verticallyStretchableFlag</code> | <code>false</code> | <code>true</code> 면 좌우에 붙은 패널이 세로를 꽉 채움. <code>false</code> 면 내용이나 <code>height</code> 만큼만 차지함 |
-| <code>collapsibleFlag</code> | <code>true</code> | 접기 버튼 표시 |
+| <code>collapsibleFlag</code> | <code>true</code> | 제목줄을 두 번 눌러 접고 펼칠 수 있음 |
 | <code>floatableFlag</code> | <code>true</code> | 떼어서 띄울 수 있음 |
 | <code>pinnedFlag</code> | <code>false</code> | 탭으로 묶었을 때 이 창의 탭을 고정함. 다른 탭을 골라도 함께 보임 |
 | <code>showTitleFlag</code> | <code>true</code> | 제목 표시 |

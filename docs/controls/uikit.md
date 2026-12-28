@@ -78,13 +78,13 @@ btn.load(false);                 // 원래대로
 | <code>active</code> | <code>false</code> | 눌린 상태로 표시 |
 | <code>disabled</code> | <code>false</code> | 비활성 |
 | <code>dropdown</code> | - | DropdownMenu 옵션 객체. 지정하면 버튼을 누를 때 메뉴가 열림 |
-| <code>rounded</code> <Badge type="warning" text="2026" /> | <code>false</code> | 모서리를 둥글게 표시 |
+| <code>rounded</code> <Badge type="warning" text="2026" /> | <code>false</code> | 모서리를 둥글게 표시. <code>className</code> 을 함께 지정해야 버튼의 기본 모양이 유지됨 |
 
 메서드: `setValue(t)`, `getValue()`, `setIcon(name)`, `removeIcon()`, `setActive(b)`, `toggleActive()`, `isActive()`, `load(b, text?)`, `setClassName(c)`, `setDisabled(b)`, `enable()`, `disable()`, `focus()`.
 
 이벤트: `onClick`, `onMouseDown`, `onChange`, `onKeyDown` (Input 공통).
 
-2026 에는 아이콘만 있는 둥근 버튼 `DS/UIKIT/Input/IconButton` <Badge type="warning" text="2026" /> 이 추가되었습니다 (기본 `className: 'lite'`, `rounded: true`).
+2026 에는 아이콘만 있는 둥근 버튼 `DS/UIKIT/Input/IconButton` <Badge type="warning" text="2026" /> 이 추가되었습니다. `className: 'lite'` 를 직접 지정해야 `lite` 모양이 적용됩니다.
 
 ## Input/Text
 
@@ -152,7 +152,7 @@ state.setValue('WIP');
 | <code>showTooltips</code> | - | 항목에 툴팁을 보일지 여부 |
 
 - `getValue()` 는 **배열** 을 반환합니다. 하나만 고르는 목록도 `getValue()[0]` 로 읽습니다.
-- `placeholder` 를 주지 않아도 `false` 가 아니면 빈 안내 항목이 맨 위에 들어갑니다.
+- `placeholder` 를 주지 않아도 `false` 가 아니면 기본 문구(한국어는 `(없음)`) 항목이 맨 위에 들어갑니다.
 - `setValue(v)`, `select(...)` 처럼 코드로 바꿔도 `onChange` 가 발생합니다.
 
 메서드: `add(opts)`, `addOption(opt)`, `remove(v)`, `getOption(v)`, `getOptions()`, `getSelection()`, `clear()`, `setValue(v)`, `getValue()`, `setPlaceholder(t)`, `setDisabled(b)`.
@@ -314,11 +314,11 @@ spinner.show();
 내용 요소에 UIKIT 모양 스크롤바를 붙입니다.
 
 ```js
-const list = UWA.createElement('div', { html: items });
+const list = UWA.createElement('div', { styles: { height: '100%' }, html: items });
 new Scroller({ element: list }).inject(container);
 ```
 
-`element` 가 스크롤될 내용입니다. 메서드: `scrollTo(x, y)`, `scrollToElement(el)`, `update()` (내용 크기가 바뀐 뒤 호출).
+`element` 가 스크롤될 내용입니다. 이 요소에 높이가 없으면 내용이 보이지 않으므로 `height: 100%` 를 지정하고, `container` 에는 높이를 정해 둡니다. 메서드: `scrollTo(x, y)`, `scrollToElement(el)`, `update()` (내용 크기가 바뀐 뒤 호출).
 
 ## DropdownMenu
 

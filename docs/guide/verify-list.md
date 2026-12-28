@@ -4,7 +4,7 @@ search: false
 
 # 검증 대기 목록
 
-본문에 <Badge type="danger" text="검증 필요" /> 배지가 붙은 추정 사양 350 곳을 모은 목록입니다. 실무에 쓰기 전에 서버에서 확인합니다.
+본문에 <Badge type="danger" text="검증 필요" /> 배지가 붙은 추정 사양 347 곳을 모은 목록입니다. 실무에 쓰기 전에 서버에서 확인합니다.
 
 - 각 줄 앞의 링크는 그 문장이 있는 절로 갑니다.
 - MQL 명령 사양의 추정은 [내 서버에서 확인하기](/schema/api/check) 의 파일 하나로 한 번에 확인합니다.
@@ -544,15 +544,7 @@ search: false
 - [이벤트](/widget/widget-api#이벤트) : `onDestroy` : 앱 코드나 대시보드가 발생시키는 것으로 보임
 - [endEdit](/widget/widget-api#endedit) : 3DDashboard 의 설정 창은 대시보드가 그리는 것으로 보입니다.
 
-## 화면 컨트롤 (16)
-
-### Windows API (1)
-
-- [DockingElement.COLLAPSER_STYLE](/controls/api/windows#dockingelement-collapser-style) : <code>MOVABLE</code> : 로컬 실행에서는 영역 밖(x = -23)에 숨은 채 나타나지 않았음
-
-### 확장 컨트롤 (ControlsEx) (1)
-
-- [툴바 버튼과 접기](/controls/controls-ex#툴바-버튼과-접기) : 앱(ENOProjectMgmtCommonComponents)은 주소 문자열을 그대로 넣는데, 그 앱 화면에서 아이콘이 어떻게 보이는지는 확인하지 못했습니다
+## 화면 컨트롤 (13)
 
 ### ENOVIA 공용 컴포넌트 (ENOX) (4)
 
@@ -560,10 +552,6 @@ search: false
 - [LinkManager API](/controls/enox-components#linkmanager-api) : PAD 앱이 아니면 연결 뒤 동기화 단계가 끝나지 않는 것으로 보입니다
 - [WidgetLink 직접 쓰기](/controls/enox-components#widgetlink-직접-쓰기) : 커스텀 위젯이 대시보드에서 연결 대상으로 인식되려면 주고받을 수 있는 기능 목록(`x3dLinkability`)이 서로 맞아야 하는데, 이 조건은 대시보드 쪽(`DS/Dashboard/WidgetLinkManager`, webapps 에 없음)에 있어 확인하지 못했습니다
 - [Skeleton](/controls/enox-components#skeleton) : 서버 목록(Collection 의 `url`, `fetch`)이 있어야 화면이 채워집니다
-
-### 메뉴 (DS/Menu) (1)
-
-- [키보드](/controls/menu#키보드) : 2025 에서 키보드 사용을 고려하면 메뉴를 열기 전에 버튼의 포커스를 빼 둡니다 (`document.activeElement.blur()`)
 
 ### 속성 패널 (EditPropWidget) (9)
 

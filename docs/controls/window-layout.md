@@ -43,7 +43,9 @@ Panel 제목줄을 다른 Panel 제목줄 위로 끌어 놓으면(드래그 앤 
 
 - 저장 키는 `wux-windows-window` 하나이고 값은 `{ "identifier 값": { position, ... } }` 입니다. 위치, 크기, 붙은 가장자리, 붙었을 때의 크기, 최대화 여부, 탭 묶음을 저장합니다.
 - **사용자가 직접 바꾼 값만 저장합니다.** 제목줄을 드래그해 놓았을 때, 크기 조절을 끝냈을 때, 최대화했을 때, 드래그해서 가장자리에 붙이거나 탭으로 묶었을 때 저장합니다. 코드로 바꾼 `position`, `width` 는 저장하지 않습니다.
-- `identifier` 는 생성 옵션으로만 지정합니다. 만든 뒤에 다른 값을 넣어도 바뀌지 않습니다. `'1'`, `'2'` 처럼 0 이상의 정수 문자열을 넣으면 저장하지 않습니다. ImmersiveFrame 이 `identifier` 가 없는 창에 자동으로 붙이는 값이기 때문입니다. `'myapp-parts-panel'` 처럼 앱 이름을 넣은 문자열을 씁니다.
+- `identifier` 는 생성 옵션으로만 지정합니다. 만든 뒤에 다른 값을 넣어도 바뀌지 않습니다. `'1'`, `'2'` 처럼 0 이상의 정수 문자열을 넣으면 저장하지 않습니다. `'myapp-parts-panel'` 처럼 앱 이름을 넣은 문자열을 씁니다.
+- 저장된 값은 코드로 지정한 위치와 크기보다 우선합니다. 저장된 값을 무시하고 붙이려면 `frame.dockWindow(win, area, { ignorePreferences: true })` 로 호출합니다.
+- 가장자리 영역의 접힘 상태는 ImmersiveFrame 의 `identifier` 로 구분해 저장합니다. `identifier` 를 지정하지 않으면 다른 화면과 접힘 상태를 함께 씁니다.
 - `win.deleteWindowPreferences()` 로 이 창의 저장 값을 지웁니다. 저장 값을 복원했는지는 `win.arePreferencesRestored()` 로 확인합니다.
 - localStorage 는 PC 와 브라우저마다 따로 저장됩니다. 다른 PC 나 다른 브라우저에서는 기본 위치로 열립니다.
 
@@ -72,10 +74,10 @@ Panel 제목줄을 다른 Panel 제목줄 위로 끌어 놓으면(드래그 앤 
 
 <<< @/../ControlsSample/05_window_group.html#immersive{js}
 
-- Panel 을 상속하지만 **가장자리에 붙지 않습니다** (`allowedDockAreas = NoneDockArea`). 3D 화면 위에 띄우는 도구 상자 같은 곳에 씁니다.
+- Panel 을 상속하지만 기본 설정에서는 **가장자리에 붙지 않습니다** (`allowedDockAreas` 의 기본값이 `NoneDockArea`). 붙게 하려면 `allowedDockAreas` 를 지정합니다. 3D 화면 위에 띄우는 도구 상자 같은 곳에 씁니다.
 - `useBackgroundFlag: false` 로 배경을 없애고, `decorationFlag: false` 로 테두리를 없애고, `opacity` 로 투명도를 지정합니다.
-- `useGripFlag: true` 면 위쪽에 드래그 손잡이가 생기고, `backgroundDraggableFlag: true` 면 내용의 빈 곳을 드래그해도 창이 움직입니다.
-- `snappableFlag`(탭으로 묶기)와 `collapsibleFlag`(접기 버튼 표시)의 기본값이 `false` 입니다 (Panel 은 `true`).
+- `useGripFlag: true` 면 창의 왼쪽 바깥에 드래그 손잡이가 생기고, `backgroundDraggableFlag: true` 면 내용의 빈 곳을 드래그해도 창이 움직입니다.
+- `snappableFlag`(탭으로 묶기)와 `collapsibleFlag`(제목줄을 두 번 눌러 접기)의 기본값이 `false` 입니다 (Panel 은 `true`).
 
 ## 활성 창과 맨 앞으로 가져오기 (WindowManager)
 
