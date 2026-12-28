@@ -462,7 +462,7 @@ const scroller = new Scroller(targetEl, { scrollEndTimeout: 300 }).inject(parent
 | <code>clickableFlag</code> | <code>boolean</code> | <code>false</code> | <code>true</code> 면 단계를 눌러 이동할 수 있음 |
 | <code>orientation</code> | <code>string</code> | <code>'horizontal'</code> | <code>horizontal</code>, <code>vertical</code> |
 | <code>detailsFlag</code> | <code>boolean</code> | <code>true</code> | 제목, 설명 표시 |
-| <code>disableStepsAfterActive</code> | <code>boolean</code> | <code>true</code> | 현재 단계 뒤에 있고 <code>status</code> 가 <code>default</code> 인 단계를 비활성화 |
+| <code>disableStepsAfterActive</code> | <code>boolean</code> | <code>true</code> | 현재 단계 뒤에 있고 <code>status</code> 가 <code>default</code> 인 단계를 비활성화. <code>activeStep</code> 이 바뀔 때 다시 정해짐 |
 
 단계(`Step`) 키입니다.
 

@@ -396,7 +396,7 @@ require(['DS/Controls/Stepper'], function (Stepper) {
 - `activeStepChange` 는 단계를 눌러 바꿨을 때만 발생합니다. 코드로 `activeStep` 을 바꾸면 발생하지 않습니다.
 
 ::: warning 뒤 단계는 누를 수 없습니다
-`disableStepsAfterActive` 기본값이 `true` 라서 현재 단계 뒤에 있고 `status` 가 `default` 인 단계는 비활성입니다. `clickableFlag: true` 여도 앞 단계로만 돌아갈 수 있습니다. 뒤 단계도 누르게 하려면 `disableStepsAfterActive: false` 를 주거나 그 단계의 `status` 를 바꿉니다.
+`disableStepsAfterActive` 기본값이 `true` 라서 현재 단계 뒤에 있고 `status` 가 `default` 인 단계는 비활성입니다. `clickableFlag: true` 여도 앞 단계로만 돌아갈 수 있습니다. 뒤 단계도 누르게 하려면 `disableStepsAfterActive: false` 를 지정합니다. 누를 수 있는지는 `activeStep` 이 바뀔 때 다시 정해지므로, 뒤 단계의 `status` 만 `done` 으로 바꾸면 바로 누를 수 없습니다.
 :::
 
 ## DropdownButton
