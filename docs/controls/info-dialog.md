@@ -6,7 +6,7 @@ title: 정보 표시 창 (infoDialog)
 
 부품 정보처럼 읽기만 하는 내용을 다이얼로그에 `라벨 : 값` 형태의 두 열로 보여 주는 레시피입니다. `table` 이 아니라 `div` 를 CSS grid 로 배치하고, 테두리가 없으며, 값은 텍스트로만 보여 줍니다. 서버에서 값을 받는 동안에는 창을 먼저 띄우고 가운데에 "로드 중..." 을 보여 줍니다. 체크 표시, 행 선택, 정렬 같은 그리드 기능은 없습니다.
 
-- 레시피는 ENOVIA 에 들어 있는 모듈이 **아닙니다.** 이 저장소의 `Recipes/infoDialog/infoDialog.js` 파일 하나를 3DSpace 의 webapps 에 넣어서 씁니다. 내부에서는 OOTB 모듈 `DS/Windows/Dialog`, `DS/Windows/ImmersiveFrame`, `DS/UIKIT/Mask` 만 불러옵니다.
+- 레시피는 ENOVIA 에 들어 있는 모듈이 **아닙니다.** 이 저장소의 `Recipes/infoDialog/infoDialog.js` 파일 하나를 3DSpace 의 webapps 에 넣어서 씁니다. 내부에서는 OOTB 모듈 `DS/Windows/Dialog`, `DS/Windows/ImmersiveFrame`, `DS/UIKIT/Mask` 를 불러옵니다.
 - 로딩 표시는 UIKIT Mask 라서 위젯에 `UIKIT.css` 가 있어야 아이콘이 나옵니다. 없으면 문구만 왼쪽 위에 나옵니다. 데모 html 은 `<link href="../../UIKIT/UIKIT.css">` 로 넣습니다.
 - 입력을 받는 창은 [보조 함수 모음 (DialogUtils)](/controls/dialog-utils), 목록에서 고르는 창은 [그리드 선택 창 (gridDialog)](/controls/grid-dialog) 에 있습니다.
 
@@ -32,11 +32,11 @@ title: 정보 표시 창 (infoDialog)
 
 - 아래쪽에 파란 `닫기` 버튼 하나만 있습니다. `닫기`, Esc, 제목줄 X 모두 창을 닫고 ImmersiveFrame 도 정리합니다. 로딩 중에도 닫을 수 있습니다.
 - 가장자리나 모서리를 드래그해 크기를 바꿀 수 있습니다.
-- `rows` 가 Promise 면 창을 먼저 띄우고 가운데에 막대 아이콘과 "로드 중..." 을 보여 줍니다 (UIKIT Mask, 기존 화면들의 `Mask.mask` / `Mask.unmask` 와 같음). 받으면 로딩 표시를 지우고 내용을 그리며, 창 높이가 내용에 맞춰 늘어납니다.
+- `rows` 가 Promise 면 창을 먼저 띄우고 가운데에 막대 아이콘과 "로드 중..." 을 보여 줍니다 (UIKIT 의 `Mask.mask` / `Mask.unmask`). 받으면 로딩 표시를 지우고 내용을 그리며, 창 높이가 내용에 맞춰 늘어납니다.
 - Promise 가 실패하면 로딩 표시만 사라지고 빈 창이 남으며, 콘솔에 오류가 나옵니다. 실패를 알리려면 전달하기 전에 `catch` 에서 처리합니다 (예: `load().catch(() => [{ label: '오류', value: '조회하지 못했습니다' }])`).
 - 모달입니다. 열 때마다 `ImmersiveFrame` 을 `document.body` 에 붙입니다.
-- `width` 를 주지 않으면 창이 내용의 너비에 맞춰져 좁아집니다 (짧은 값 두 줄일 때 206px). 데모처럼 `width` 를 주는 편이 보기 좋습니다.
-- 값이 길면 값 열 안에서 줄을 바꿉니다. 라벨은 줄을 바꾸지 않고, 값이 두 줄 이상이면 값의 첫 줄에 맞춰 위쪽에 정렬합니다 (OOTB 는 입력란 옆이라 가운데 정렬).
+- `width` 를 주지 않으면 창이 내용의 너비에 맞춰져 좁아집니다. 데모처럼 `width` 를 주는 편이 보기 좋습니다.
+- 값이 길면 값 열 안에서 줄을 바꿉니다. 라벨은 줄을 바꾸지 않고, 값이 두 줄 이상이면 값의 첫 줄에 맞춰 위쪽에 정렬합니다.
 
 ## 바꿔 쓰기
 

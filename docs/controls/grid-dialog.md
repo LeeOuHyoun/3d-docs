@@ -6,7 +6,8 @@ title: 그리드 선택 창 (gridDialog)
 
 목록에서 행을 골라 받는 선택 창을 띄우는 레시피입니다. 다이얼로그 안에 DataGridView 를 넣고, 아래쪽 `확인` / `취소` 버튼을 누를 때 실행할 함수를 전달합니다.
 
-- 레시피는 ENOVIA 에 들어 있는 모듈이 **아닙니다.** 이 저장소의 `Recipes/gridDialog/gridDialog.js` 파일 하나를 3DSpace 의 webapps 에 넣어서 씁니다. 내부에서는 OOTB 모듈 `DS/Windows/Dialog`, `DS/Windows/ImmersiveFrame`, `DS/Controls/Button`, `DS/DataGridView/DataGridView` 만 불러옵니다.
+- 레시피는 ENOVIA 에 들어 있는 모듈이 **아닙니다.** 이 저장소의 `Recipes/gridDialog/gridDialog.js` 파일 하나를 3DSpace 의 webapps 에 넣어서 씁니다. 내부에서는 OOTB 모듈 `DS/Windows/Dialog`, `DS/Windows/ImmersiveFrame`, `DS/Controls/Button`, `DS/DataGridView/DataGridView`, `DS/TreeModel/TreeDocument`, `DS/TreeModel/TreeNodeModel` 을 불러옵니다.
+- 기능이 비슷한 [`DialogUtils.pickRows`](/controls/dialog-utils#목록에서-고르기) 는 `onCancel` 을 생략할 수 있고, 만든 Dialog 를 반환하며, 그 밖의 Dialog 옵션도 받습니다. `gridDialog` 는 파일 하나만 넣으면 됩니다.
 - OOTB 모듈만으로 직접 만드는 방법(찾기 입력란 포함)은 [다이얼로그 안에 DataGridView 넣기](/controls/dialog#다이얼로그-안에-datagridview-넣기) 에 있습니다.
 
 소스: [gridDialog.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/gridDialog/gridDialog.js) · [gridDialog.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/Recipes/gridDialog/gridDialog.html) (바로 열어 보는 위젯) · [전체 소스](#전체-소스)
@@ -25,7 +26,7 @@ title: 그리드 선택 창 (gridDialog)
 | --- | --- | --- |
 | `title` | 문자열 | 다이얼로그 제목 |
 | `columns` | DataGridView 컬럼 배열 | `dataIndex` 는 행 객체의 키입니다 |
-| `rows` | 행 객체 배열 | `{ name: 'PRT-0001', title: '브라켓' }` 처럼 키와 값만 있으면 됩니다. 화면에 보이지 않는 키(`id` 같은)도 넣어 두면 `picked` 에 그대로 들어 있습니다 |
+| `rows` | 행 객체 배열 (Promise 는 안 됨) | `{ name: 'PRT-0001', title: '브라켓' }` 처럼 키와 값만 있으면 됩니다. 화면에 보이지 않는 키(`id` 같은)도 넣어 두면 `picked` 에 그대로 들어 있습니다 |
 | `onOk` | `function (picked, dialog)` | `확인` 버튼을 누를 때. `picked` 는 고른 행 객체 배열이고, 고르지 않았으면 `[]` 입니다. 창은 `dialog.close()` 로 닫습니다 |
 | `onCancel` | `function (dialog)` | `취소` 버튼이나 Esc 를 누를 때. 창은 `dialog.close()` 로 닫습니다 |
 | `width` | 숫자 (px) | 생략 가능. 다이얼로그 너비. 빼면 위젯 화면의 80% (810 이하) |
@@ -41,7 +42,7 @@ OOTB(ENOSubscriptionMgmt 의 구독 목록 다이얼로그)와 똑같이 동작�
 - 모달입니다. 열 때마다 `ImmersiveFrame` 을 `document.body` 에 붙이고, 닫히면 그리드와 함께 정리합니다.
 - 행을 누르면 그 행이 선택되고, Ctrl / Shift 로 여러 행을 선택합니다. 셀이 아니라 행이 선택되도록 그리드에 `cellSelection: 'none'` 을 줍니다. 빼면 행을 눌러도 `picked` 가 `[]` 입니다.
 - Esc 를 누르면 `취소` 버튼을 누른 것과 같아서 `onCancel` 이 호출됩니다. 제목줄 X 를 누르면 `onCancel` 을 호출하지 않고 바로 닫습니다.
-- `onOk` 에서 `dialog.close()` 를 호출하지 않으면 창이 열린 채 남습니다. 고른 값이 잘못되었을 때 알림만 띄우고 창을 그대로 둘 수 있습니다.
+- `onOk` 에서 `dialog.close()` 를 호출하지 않으면 창이 열린 채 남습니다. 고른 값이 잘못되었을 때 경고 메시지만 띄우고 창을 그대로 둘 수 있습니다.
 
 ## 바꿔 쓰기
 
