@@ -28,7 +28,7 @@ emxFramework.Common.Name= \uC774\uB984
 native2ascii -encoding MS949 emxFrameworkStringResource_koNative.properties emxFrameworkStringResource_ko.properties
 ```
 
-두 방법을 섞지 않습니다. 변환하면 `_ko` 가 통째로 새로 만들어지므로 `_ko` 에만 적은 키는 사라집니다.
+두 방법을 섞지 않습니다. 변환하면 `_ko` 가 통째로 새로 만들어지므로 `_ko` 에만 적은 키는 사라집니다. 이미 `_ko` 를 직접 고친 적이 있으면 계속 첫 번째 방법으로 고칩니다.
 :::
 
 ## 키 이름 규칙
@@ -40,7 +40,7 @@ native2ascii -encoding MS949 emxFrameworkStringResource_koNative.properties emxF
 | `emxFramework.Type.타입` | `emxFramework.Type.Part` |
 | `emxFramework.Attribute.속성` | `emxFramework.Attribute.Metal_Composition` |
 | `emxFramework.Range.속성.값` | `emxFramework.Range.Force_Part_Reuse.Yes` |
-| `emxFramework.State.정책.state` | `emxFramework.State.Route.In_Process` |
+| `emxFramework.State.정책.상태` | `emxFramework.State.Route.In_Process` |
 | `emxFramework.Policy.정책` | `emxFramework.Policy.eService_Trigger_Program_Policy` |
 | `emxFramework.Relationship.관계` | `emxFramework.Relationship.Library_Representation` |
 | `emxFramework.Interface.인터페이스` | `emxFramework.Interface.Structured_Element` |
@@ -80,7 +80,7 @@ String msg = EnoviaResourceBundle.getProperty(context, "emxComponentsStringResou
         context.getLocale(), "emxComponents.RouteDetails.UnAssignedTasksMessage");
 
 String label = EnoviaResourceBundle.getProperty(context, "Framework",
-        "emxFramework.Range.My_Category." + value, context.getLocale().getLanguage());
+        "emxFramework.Common.Name", context.getLocale().getLanguage());
 
 String text = EnoviaResourceBundle.getFrameworkStringResourceProperty(context,
         "emxFramework.Message.DesktopClient", new Locale(lang));
@@ -150,7 +150,7 @@ add command 'MyPartCreate'
 
 메시지, 버튼, 라벨은 내 앱 전용 파일에 둡니다. OOTB 파일과 섞이지 않아 업그레이드 때 안전합니다.
 
-1. `myAppStringResource.properties`, `myAppStringResource_ko.properties` 를 만듭니다.
+1. OOTB 문자열 파일과 [같은 폴더](/properties/#서버-위치)에 `myAppStringResource.properties`, `myAppStringResource_ko.properties` 를 만듭니다.
 2. `emxFrameworkCustom.properties` 에 앱을 등록합니다. [앱 등록](/properties/system-settings#앱-등록-키)
 
 ```text
@@ -166,7 +166,7 @@ EnoviaResourceBundle.getProperty(context, "MyApp", "myApp.Msg.CannotDeleteReleas
 
 ### 스키마 표시 이름
 
-type, 속성, range, state 의 표시 이름은 서버가 `emxFrameworkStringResource` 에서만 찾으므로 이 파일에 넣습니다. 기본 파일과 `_ko` 두 곳에 같은 키를 넣고, 블록 표시를 남겨 업그레이드 후 다시 옮길 수 있게 합니다.
+type, 속성, range, state 의 표시 이름은 서버가 `emxFrameworkStringResource` 에서만 찾으므로 이 파일에 넣습니다. 기본 파일과 `_ko` 두 곳에 같은 키를 넣습니다. 추가한 키의 시작(`[B]`)과 끝(`[E]`)을 주석으로 표시해 두면, 업그레이드로 파일이 바뀐 뒤 다시 옮기기 쉽습니다.
 
 ```text
 # MyPart [B]
@@ -177,11 +177,11 @@ emxFramework.State.MyPartPolicy.In_Work = In Work
 # MyPart [E]
 ```
 
-| 확인 | 이유 |
+| 확인할 것 | 설명 |
 | --- | --- |
-| 기본 파일에도 넣음 | 영어 사용자, `_en` 에 없는 키의 기본값 |
-| `_ko` 에는 `\u` 로 | 위 경고 참고 |
-| 공백은 `_` | `My Category` → `My_Category` |
-| range 값마다 한 줄 | 값을 추가하면 키도 추가 |
+| 기본 파일에도 키를 넣음 | `_ko`, `_en` 같은 언어 파일에 키가 없으면 기본 파일의 값이 나옴 |
+| `_ko` 에는 한글을 `\uXXXX` 로 적음 | 한글을 그대로 저장하면 깨질 수 있음 |
+| 이름의 공백을 `_` 로 바꿈 | `My Category` → `My_Category` |
+| range 값마다 키를 하나씩 넣음 | 속성에 range 값을 추가하면 키도 추가해야 함 |
 
 고친 뒤에는 서버를 다시 시작합니다. Reload Cache 는 `.properties` 파일을 다시 읽지 않습니다 ([고친 뒤 반영](/properties/#고친-뒤-반영)).

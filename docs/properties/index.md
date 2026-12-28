@@ -6,7 +6,7 @@
 
 ## 두 종류
 
-| 종류 | 파일 예 | 내용 | 언어별 |
+| 종류 | 파일 예 | 내용 | 언어별 파일 |
 | --- | --- | --- | --- |
 | 문자열 리소스 | `emxFrameworkStringResource.properties`, `emxComponentsStringResource_ko.properties` | 라벨, 메시지, type / 속성 표시 이름 | 있음 |
 | 설정 | `emxSystem.properties`, `emxComponents.properties`, `emxFrameworkCustom.properties` | 아이콘, 팝업 크기, 앱 등록, 기능 켜기 / 끄기 | 없음 |
@@ -55,7 +55,7 @@ emxFrameworkStringResource_zh_CN.properties    중국어 간체
 재시작하지 않고 파일을 다시 읽게 하는 방법은 [서버 반영 절차](/deploy/#properties-파일까지-다시-읽게-하기) 에 있습니다.
 
 ::: warning OOTB 파일을 고치면 업그레이드 때 덮어써집니다
-`emxSystem.properties`, `emxFrameworkStringResource*.properties` 는 제품 파일입니다. 설정은 [Custom 파일](/properties/system-settings#emxframeworkcustom-properties) 에, 메시지는 [내 앱의 문자열 파일](/properties/string-resource#내-문자열-파일-만들기) 에 둡니다. OOTB 파일에 꼭 넣어야 하는 키(타입과 속성의 표시 이름)는 블록으로 묶어 표시해 둡니다.
+`emxSystem.properties`, `emxFrameworkStringResource*.properties` 는 제품 파일입니다. 설정은 [Custom 파일](/properties/system-settings#emxframeworkcustom-properties) 에, 메시지는 [내 앱의 문자열 파일](/properties/string-resource#내-문자열-파일-만들기) 에 둡니다. OOTB 파일에 꼭 넣어야 하는 키(타입과 속성의 표시 이름)는 시작과 끝을 주석으로 표시해 두고, 업그레이드한 뒤 다시 옮깁니다.
 :::
 
 ## 이 섹션의 문서
