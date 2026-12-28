@@ -73,7 +73,7 @@
               possibleValues: [
                 { value: 'WIP', label: '작업중', icon: 'pencil' },
                 { value: 'REVIEW', label: '검토중', icon: 'eye' },
-                { value: 'RELEASED', label: '승인', icon: 'check' }
+                { value: 'RELEASED', label: '릴리스됨', icon: 'check' }
               ]
             }
           },
@@ -150,7 +150,7 @@
 
       /*
        * [4] 그리드를 만든 뒤에 등록
-       *   이미 그려진 셀은 빈 칸으로 남는다. 등록한 뒤 행을 다시 그려야(값 갱신 등) 등록한 모양이 나온다.
+       *   이미 그려진 셀은 빈 셀로 남는다. 등록한 뒤 행을 다시 그려야(값 갱신 등) 등록한 모양이 나온다.
        */
       // #region late-register
       document.getElementById('btnLateRegister').addEventListener('click', function () {

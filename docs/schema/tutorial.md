@@ -24,22 +24,23 @@ XX_TutDoc   TD-0001
 | type | `XX_TutPart` (부품), `XX_TutDoc` (문서) |
 | policy | `XX_TutPolicy`. 상태는 `In Work` → `Release` |
 | relationship | `XX_RelTutPartToItem` |
-| 화면 | table `XX_TutPartSummary`, inquiry `XX_TutPartInquiry`, command `XX_TutPartList` |
+| 화면 | table(목록의 열) `XX_TutPartSummary`, inquiry(목록에 나올 객체를 찾는 조회) `XX_TutPartInquiry`, command(화면을 여는 메뉴 항목) `XX_TutPartList` |
 
-### SQL 에 빗대면
+### SQL 과 비교하면
 
-| ENOVIA | SQL 로 치면 |
+| ENOVIA | SQL 에서 비슷한 것 |
 | --- | --- |
 | attribute | 컬럼 정의 |
 | type | 테이블 |
-| business object | 행 |
-| type + name + revision | 기본 키 |
+| 업무 객체(business object) | 행 |
+| `id` | 기본 키 |
+| type + name + revision | 유니크 키 (사람이 읽는 식별자) |
 | relationship, connection | 연결 테이블, 그 안의 행 |
 | policy | 상태 컬럼 + 상태별 권한 |
 | `temp query bus` | `SELECT ... WHERE` |
 | `expand bus` | 계층을 따라가는 재귀 쿼리 |
 
-빗댐이 틀리는 지점도 있습니다. attribute 는 테이블에 속하지 않고 따로 존재해서 여러 type 과 relationship 이 함께 쓰고, type 은 부모의 attribute 를 물려받습니다. 상태와 권한은 type 이 아니라 객체마다 고른 policy 가 정합니다.
+SQL 과 다른 점도 있습니다. SQL 의 컬럼은 테이블 하나에 속하지만, attribute 는 따로 정의해 두고 여러 type 과 relationship 이 함께 씁니다. type 은 부모 type 의 attribute 를 물려받습니다. 상태와 권한은 type 이 아니라 객체마다 고른 policy 가 정합니다.
 
 ## 시작하기 전에
 
@@ -56,7 +57,7 @@ XX_TutDoc   TD-0001
 | 객체, 연결 (6 ~ 9 단계) | `start transaction update` 로 묶고 `abort transaction`. [6 단계](#_6-객체-만들기)에서 해 봅니다 |
 | 스키마, 화면 (1 ~ 5, 10 단계) | 묶지 않고 하나씩 실행합니다. 지울 때는 [11 단계](#_11-정리) 를 씁니다 |
 
-스키마 명령을 묶지 않는 이유는 서버가 스키마와 권한 정보를 트랜잭션이 끝날 때까지 담아 두기 때문입니다. 한 트랜잭션 안에서 스키마를 바꾸고 바로 쓰면 예상과 다른 결과가 나올 수 있습니다. 자세한 내용은 [트랜잭션](/schema/api/session#트랜잭션) 에 있습니다.
+스키마 명령을 묶지 않는 이유는 서버가 스키마와 권한 정보를 트랜잭션이 끝날 때까지 캐시에 두고 쓰기 때문입니다. 한 트랜잭션 안에서 스키마를 바꾸고 바로 쓰면 예상과 다른 결과가 나올 수 있습니다. 자세한 내용은 [트랜잭션](/schema/api/session#트랜잭션) 에 있습니다.
 
 ### 접속하고 이름 확인하기
 
@@ -84,7 +85,7 @@ list relationship 'XX_RelTut*';
 
 ## 1. attribute 만들기
 
-값을 담을 칸을 먼저 만듭니다. 색은 정해진 값만 고르게 `range` 를 주고, 순번은 나중에 연결에 붙입니다.
+객체와 연결이 가질 값을 attribute 로 먼저 정의합니다. 색은 정해진 값만 고르게 `range` 를 주고, 순번은 나중에 연결에 붙입니다.
 
 ```text
 add attribute 'XX_TutColor'
@@ -131,11 +132,11 @@ add type 'XX_TutDoc'
 print type 'XX_TutPart' select attribute dump |;
 ```
 
-실무에서는 `derived 'Part'` 처럼 OOTB type 을 상속하는 일이 많습니다. 상속하면 부모의 attribute 뿐 아니라 트리거와 policy 도 따라오므로 실습에서는 상속하지 않았습니다. [type](/schema/admin#type)
+실무에서는 `derived 'Part'` 처럼 제품이 기본으로 제공하는(OOTB) type 을 상속하는 일이 많습니다. 상속하면 부모의 attribute 뿐 아니라 트리거와 policy 도 따라오므로 실습에서는 상속하지 않았습니다. [type](/schema/admin#type)
 
 ## 3. policy 만들기
 
-객체가 거칠 상태와 상태별 권한을 정합니다. `state` 를 적은 순서가 promote 순서입니다.
+객체가 거칠 상태와 상태별 권한을 정합니다. `state` 를 적은 순서가 승급(promote) 순서입니다.
 
 ```text
 add policy 'XX_TutPolicy'
@@ -161,10 +162,10 @@ add policy 'XX_TutPolicy'
 print policy 'XX_TutPolicy' select state dump |;
 ```
 
-- `promote` 는 promote 를 허용할지가 아니라, 조건이 차면 **저절로** 올릴지를 정합니다. 여기서는 9 단계에서 직접 올리려고 `false` 로 둡니다.
-- `public all` 은 모든 사용자에게 모든 권한을 줍니다. 실습이라 그대로 두지만 실무에서는 [기본 규칙을 비우고](/schema/policy#템플릿-기본값-public-all) 필요한 권한만 줍니다.
+- `promote` 플래그는 승급을 허용할지가 아니라, 조건이 채워지면 **자동으로** 승급할지를 정합니다. 여기서는 9 단계에서 직접 승급하려고 `false` 로 둡니다.
+- `public all` 은 모든 사용자에게 모든 권한을 줍니다. 실습이라 그대로 두지만 실무에서는 [기본 규칙을 비우고](/schema/policy#기본-규칙-public-all-바꾸기) 필요한 권한만 줍니다.
 
-**자주 하는 실수**: policy 의 `type` 에 새 type 을 빠뜨리면 그 type 의 객체를 이 policy 로 만들 수 없습니다. 나중에 넣으려면 `mod policy 이름 add type 'type이름'` 을 씁니다.
+**주의**: policy 의 `type` 에 새 type 이나 그 부모 type 을 꼭 적습니다. 빠뜨리면 그 type 의 객체를 이 policy 로 만들 수 없습니다. 나중에 넣으려면 `mod policy 이름 add type 'type이름'` 을 씁니다.
 
 ## 4. relationship 만들기
 
@@ -210,7 +211,7 @@ add property relationship_XX_RelTutPartToItem on program eServiceSchemaVariableM
 print program eServiceSchemaVariableMapping.tcl select property[type_XX_TutPart].to dump |;
 ```
 
-**자주 하는 실수**: 등록을 빠뜨려도 MQL 은 잘 되기 때문에 화면이나 JPO 에서야 문제가 드러납니다. 스키마를 만들 때 등록 줄까지 한 묶음으로 실행합니다. [심볼릭 이름](/schema/#심볼릭-이름)
+**주의**: 스키마를 만들 때 등록 문장까지 한 묶음으로 실행합니다. 등록을 빠뜨려도 MQL 은 정상으로 실행되므로, 화면이나 JPO 에서야 문제가 드러납니다. [심볼릭 이름](/schema/#심볼릭-이름)
 
 ## 6. 객체 만들기
 
@@ -251,7 +252,7 @@ print bus 'XX_TutPart' 'TP-0001' '1' select attribute[XX_TutColor] dump;
 
 `abort` 대신 `commit transaction` 을 쓰면 확정됩니다. 트랜잭션을 연 채로 두면 다른 사용자가 기다리게 되므로 바로 끝냅니다.
 
-**자주 하는 실수**: type, name, revision 이 모두 같은 객체는 하나만 만들 수 있습니다. 같은 `add bus` 를 두 번 실행하면 두 번째는 만들어지지 않습니다. [add bus](/schema/api/bus#add-bus)
+**주의**: 같은 `add bus` 를 두 번 실행하지 않습니다. type, name, revision 이 모두 같은 객체는 한 vault 에 하나만 만들 수 있어서, 두 번째는 만들어지지 않습니다. [add bus](/schema/api/bus#add-bus)
 
 ## 7. 연결하기
 
@@ -274,7 +275,7 @@ connect bus 'XX_TutPart' 'TP-0002' '1'
 print bus 'XX_TutPart' 'TP-0001' '1' select from[XX_RelTutPartToItem].to.name dump |;
 ```
 
-**자주 하는 실수**: 방향을 거꾸로 적는 것입니다. 문서는 to 쪽에만 올 수 있으므로 문서에서 시작할 때는 `to` 대신 `from` 을 씁니다. [방향](/schema/api/connection#방향)
+**주의**: 방향을 확인하고 적습니다. 문서는 to 쪽에만 올 수 있으므로, 문서에서 시작할 때는 `to` 대신 `from` 을 씁니다. [방향](/schema/api/connection#방향)
 
 ## 8. 조회하기
 
@@ -292,15 +293,15 @@ temp query bus 'XX_TutPart' '*' '*'
 XX_TutPart|TP-0001|1|In Work
 ```
 
-앞 세 칸은 언제나 type, name, revision 이고 `select` 값은 넷째 칸부터입니다. 개수만 필요하면 `eval expr` 를 씁니다. 결과는 숫자 `2` 입니다.
+앞 세 열은 언제나 type, name, revision 이고 `select` 값은 네 번째 열부터입니다. 개수만 필요하면 `eval expr` 를 씁니다. 결과는 숫자 `2` 입니다.
 
 ```text
 eval expr 'count TRUE' on temp query bus 'XX_TutPart' '*' '*' where "current == 'In Work'";
 ```
 
-### 연결을 따라 펼치기
+### 연결 따라 전개하기
 
-`expand bus` 는 한 객체에서 시작해 연결을 따라갑니다. `from` 은 자식 쪽, `to` 는 부모 쪽입니다.
+`expand bus` 는 한 객체에서 시작해 연결을 따라갑니다. `from` 을 쓰면 자식을 찾고, `to` 를 쓰면 부모를 찾습니다.
 
 ```text
 expand bus 'XX_TutPart' 'TP-0001' '1'
@@ -315,13 +316,13 @@ expand bus 'XX_TutPart' 'TP-0001' '1'
 2|XX_RelTutPartToItem|to|XX_TutDoc|TD-0001|1|In Work|1
 ```
 
-칸은 단계, 관계, 방향, type, name, revision, `select bus` 값, `select rel` 값 순서입니다. 단계 1 은 시작 객체가 아니라 바로 아래 객체입니다. [expand bus 의 결과](/schema/api/expand#결과)
+열은 단계, 관계, 방향, type, name, revision, `select bus` 값, `select rel` 값 순서입니다. 방향은 나온 객체가 연결의 어느 쪽인지입니다. 자식은 연결의 to 쪽이라 `to` 로 나옵니다. 단계 1 은 시작 객체가 아니라 바로 아래 객체입니다. [expand bus 의 결과](/schema/api/expand#결과)
 
-**자주 하는 실수**: `In Work` 처럼 공백이 있는 값에 작은따옴표를 빼는 것입니다. 식 전체는 큰따옴표로, 값은 작은따옴표로 감싸는 습관을 들입니다. [where 식](/schema/api/where#기본-형태)
+**주의**: `In Work` 처럼 공백이 있는 값은 작은따옴표로 감쌉니다. 식 전체는 큰따옴표로, 값은 작은따옴표로 감싸는 습관을 들입니다. [where 식](/schema/api/where#기본-형태)
 
 ## 9. 상태 바꾸기
 
-부품은 `Release` 로 올려 두고, 문서는 올렸다가 다시 내립니다.
+부품 `TP-0002` 는 `Release` 로 승급(promote, 화면에는 "승격")해 두고, 문서는 승급했다가 다시 강등(demote)합니다.
 
 ```text
 promote bus 'XX_TutPart' 'TP-0002' '1';
@@ -336,11 +337,11 @@ print bus 'XX_TutPart' 'TP-0002' '1' select current dump;
 print bus 'XX_TutDoc' 'TD-0001' '1' select current dump;
 ```
 
-promote 는 다음 상태로 한 단계만 갑니다. 실제 업무 policy 에는 확인 트리거가 걸려 있어 조건이 맞지 않으면 막힙니다. [라이프사이클과 promote](/trigger/lifecycle)
+승급은 한 번에 한 단계씩만 합니다. 실제 업무 policy 에는 조건을 확인하는 트리거가 있어서, 조건이 맞지 않으면 승급이 막힙니다. [라이프사이클과 promote](/trigger/lifecycle)
 
 ## 10. 목록 화면 만들기
 
-화면은 세 조각입니다. **table** 은 열, **inquiry** 는 행, **command** 는 화면을 여는 링크입니다. 행을 JPO 로 만드는 경우가 더 많지만, 여기서는 8 단계의 `temp query` 를 그대로 쓰는 inquiry 로 Java 없이 만듭니다.
+목록 화면은 세 가지를 만들어 엮습니다. **table** 은 열을 정하고, **inquiry** 는 행이 될 객체를 찾고, **command** 는 화면을 여는 링크입니다. 행을 JPO 로 만드는 경우가 더 많지만, 여기서는 8 단계의 `temp query` 를 그대로 쓰는 inquiry 로 Java 없이 만듭니다.
 
 ### 열: table
 
@@ -384,9 +385,9 @@ add property inquiry_XX_TutPartInquiry on program eServiceSchemaVariableMapping.
 | 절 | 뜻 |
 | --- | --- |
 | `code` | 실행할 MQL |
-| `argument` | `${TUT_TYPE}` 자리에 넣을 값. 심볼릭 이름을 실제 이름으로 바꿔 넣음 |
-| `pattern` | 결과 한 줄을 읽는 법. 앞 세 칸(type, name, revision)은 버리고 넷째 칸을 `OID` 로 받음 |
-| `format` | 화면에 넘길 값. 객체 id |
+| `argument` | `${TUT_TYPE}` 자리에 넣을 값. 심볼릭 이름은 목록 화면이 실제 이름으로 바꿔 넣음. MQL 에서 바로 실행하면 바뀌지 않음 |
+| `pattern` | 결과 한 행을 읽는 형식. 앞 세 열(type, name, revision)은 버리고 네 번째 열을 `OID` 로 받음 |
+| `format` | 화면에 전달할 값. 객체 id |
 
 ### 여는 링크: command
 
@@ -404,21 +405,21 @@ add property command_XX_TutPartList on program eServiceSchemaVariableMapping.tcl
 mod menu 'PMCMyDesk' add command 'XX_TutPartList';
 ```
 
-확인합니다. 메뉴의 하위 목록에 `XX_TutPartList` 가 있어야 합니다.
+확인합니다. `menu` 의 하위 목록에 `XX_TutPartList` 가 있어야 합니다.
 
 ```text
 print menu 'PMCMyDesk' select child dump |;
 ```
 
-화면 정의는 서버가 캐시에 담아 두므로 [Reload Cache](/deploy/#reload-cache) 를 실행한 뒤 다시 접속합니다. 메뉴에서 `Tutorial Parts` 를 누르면 부품 두 개가 보입니다. <Badge type="danger" text="검증 필요" />
+화면 정의는 서버가 캐시에 두고 쓰므로 [Reload Cache](/deploy/#reload-cache) 를 실행한 뒤 다시 접속합니다. 메뉴에서 `Tutorial Parts` 를 누르면 부품 두 개가 보입니다. <Badge type="danger" text="검증 필요" />
 
-- `Color`, `Tutorial Parts` 는 문자열 키가 아니라 글자를 그대로 적은 것입니다. 키를 찾지 못해 적은 글자가 그대로 보이는 것으로 보입니다. <Badge type="danger" text="검증 필요" /> 실무에서는 [문자열 리소스](/properties/string-resource) 키를 씁니다.
+- `Color`, `Tutorial Parts` 는 문자열 키가 아니라 화면에 보일 텍스트를 바로 적은 것입니다. 그 이름의 키가 없으면 적은 텍스트가 그대로 나옵니다. 실무에서는 [문자열 리소스](/properties/string-resource) 키를 씁니다.
 - 실무에서 OOTB 메뉴를 고칠 때는 먼저 `copy` 로 원본을 남깁니다. [OOTB 를 고칠 때](/schema/admin#ootb-를-고칠-때)
 - 열과 링크의 설정은 [table](/ui-components/table), [command, menu](/ui-components/command-menu) 에 있습니다.
 
 ## 11. 정리
 
-만든 순서의 반대로 지웁니다. 쓰는 쪽을 먼저, 쓰이는 쪽을 나중에 지웁니다.
+만든 순서의 반대로 지웁니다. 다른 것을 가리키는 쪽을 먼저 지우고, 가리켜지는 쪽을 나중에 지웁니다.
 
 아래 명령은 되돌릴 수 없으니 `XX_` 로 시작하는 실습 이름인지 보고 실행합니다. 먼저 화면을 지웁니다.
 
@@ -429,7 +430,7 @@ del inquiry 'XX_TutPartInquiry';
 del table 'XX_TutPartSummary' system;
 ```
 
-연결을 끊고 객체를 지웁니다.
+연결을 해제하고 객체를 지웁니다.
 
 ```text
 disconnect bus 'XX_TutPart' 'TP-0002' '1' relationship 'XX_RelTutPartToItem' to 'XX_TutDoc' 'TD-0001' '1';
@@ -460,7 +461,7 @@ del attribute 'XX_TutColor';
 
 ## 다음에 볼 것
 
-- [상황별 쿼리](/schema/api/cases) : 문제가 생겼을 때 차례로 쳐 볼 문장
+- [상황별 쿼리](/schema/api/cases) : 문제가 생겼을 때 차례로 실행해 볼 문장
 - [Policy](/schema/policy) : 상태별 권한 설계
 - [채번기](/trigger/generator) : 이름을 자동으로 붙이는 방법
 - [서버 반영 절차](/deploy/) : 만든 정의를 서버에 넣는 순서

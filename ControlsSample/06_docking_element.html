@@ -66,11 +66,11 @@
 
       /*
        * [1] 3단 레이아웃
-       *   - DockingElement 하나는 "한쪽 영역(dockingZoneContent) + 나머지 영역(freeZoneContent)" 입니다. side 는 만들 때만 정합니다.
+       *   - DockingElement 하나는 한쪽에 고정하는 도킹 영역(dockingZoneContent)과 나머지 영역(freeZoneContent)으로 나뉩니다. side 는 만들 때만 정합니다.
        *   - 왼쪽 DockingElement 의 나머지 영역에 오른쪽 DockingElement 를 넣으면 왼쪽 | 가운데 | 오른쪽 이 됩니다.
-       *   - 담는 요소(#layout)에 높이와 position 을 줍니다.
+       *   - 컨테이너 요소(#layout)에 높이와 position 을 줍니다.
        *   - identifier 를 주면 사용자가 접기 막대를 눌러 바꾼 접힘 상태가 localStorage 'wux-docking-element-left' 에 저장되고 다음에 복원됩니다.
-       *   - autoExpandFlag: false 면 접힌 영역에 마우스를 올려도 저절로 펼쳐지지 않습니다.
+       *   - autoExpandFlag: false 면 접힌 영역에 마우스를 올려도 자동으로 펼쳐지지 않습니다.
        */
       // #region layout
       const leftPane = UWA.createElement('div', { 'class': 'pane' });

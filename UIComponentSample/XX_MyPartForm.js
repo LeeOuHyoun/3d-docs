@@ -10,7 +10,13 @@ function toggleMyNote() {
     const category = emxFormGetValue('Category').current.actual;
     const visible = category === 'Electric';
     const row = document.getElementById('calc_Note');
-    const rows = row.cells.length ? [row] : [row.nextElementSibling, row.nextElementSibling.nextElementSibling];
+    const rows = [row];
+    if (row.cells.length < 2) {
+        rows.push(row.nextElementSibling);
+    }
+    if (row.cells.length < 1) {
+        rows.push(row.nextElementSibling.nextElementSibling);
+    }
     rows.forEach((tr) => {
         tr.style.display = visible ? '' : 'none';
     });

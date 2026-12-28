@@ -76,7 +76,7 @@ add form 'XX_MyPartForm' web
 add property form_XX_MyPartForm on program eServiceSchemaVariableMapping.tcl to form 'XX_MyPartForm';
 
 # ---------------------------------------------------------------------------------------------
-# 2. 생성 화면 command. 구조 화면의 툴바 menu 에 넣으면 보고 있는 부품 아래에 새 부품이 붙는다
+# 2. 생성 화면 command. 구조 화면의 툴바 menu 에 넣으면 보고 있는 부품 아래에 새 부품이 연결된다
 # ---------------------------------------------------------------------------------------------
 #del command 'XX_MyPartFormCreate';
 add command 'XX_MyPartFormCreate'

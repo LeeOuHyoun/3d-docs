@@ -59,11 +59,11 @@
           ' ',
           {
             tag: 'button',
-            text: '승인 토글',
+            text: '릴리스 토글',
             events: {
               click: function () {
                 box.toggleClassName('released');
-                stateSpan.setText(box.hasClassName('released') ? '승인' : '작업중');
+                stateSpan.setText(box.hasClassName('released') ? '릴리스됨' : '작업중');
                 log('toggleClassName → ' + box.className);
               }
             }

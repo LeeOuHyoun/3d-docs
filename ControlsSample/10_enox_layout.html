@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>10. ENOVIA 공용 화면 틀 (ENOXTriptych, ENOFloatingPanel)</title>
+  <title>10. ENOVIA 공용 컴포넌트 (ENOXTriptych, ENOFloatingPanel)</title>
   <link rel="stylesheet" type="text/css" href="../Core/wux.css" />
   <link rel="stylesheet" type="text/css" href="../UIKIT/UIKIT.css" />
   <script type="text/javascript" src="../AmdLoader/AmdLoader.js"></script>
@@ -26,8 +26,8 @@
 </head>
 <body>
   <div class="page">
-    <h2>10. ENOVIA 공용 화면 틀 (ENOXTriptych, ENOXIDCard, ENOXEmptyContent, ENOFloatingPanel)</h2>
-    <p>OOTB ENOVIA 앱이 쓰는 3단 화면(ENOXTriptych)에 객체 머리글(ENOXIDCard), 빈 화면 안내(ENOXEmptyContent), 떠 있는 패널(ENOFloatingPanel)을 붙입니다. 06 샘플(DockingElement)과 같은 화면입니다. <a href="index.html">목록으로</a></p>
+    <h2>10. ENOVIA 공용 컴포넌트 (ENOXTriptych, ENOXIDCard, ENOXEmptyContent, ENOFloatingPanel)</h2>
+    <p>OOTB ENOVIA 앱이 쓰는 3단 화면(ENOXTriptych)에 객체 헤더(ENOXIDCard), 빈 화면 안내(ENOXEmptyContent), 떠 있는 패널(ENOFloatingPanel)을 붙입니다. 06 샘플(DockingElement)과 같은 화면입니다. <a href="index.html">목록으로</a></p>
 
     <div class="row" id="buttons"></div>
     <div id="layout"></div>
@@ -80,10 +80,10 @@
 
       /*
        * [1] 3단 화면 (ENOXTriptych)
-       *   - new 로 만들고 init(옵션, 왼쪽 요소, 가운데 요소, 오른쪽 요소) 를 부릅니다. 다섯째 인자는 시작 패널(ENOXWelcomePanel) 옵션입니다.
-       *   - modelEvents 에 ModelEvents 를 주면 그 버스로 명령(triptych-show-panel 등)을 받고 알림(triptych-panel-visible 등)을 냅니다.
+       *   - new 로 만들고 init(옵션, 왼쪽 요소, 가운데 요소, 오른쪽 요소) 를 호출합니다. 다섯째 인자는 시작 패널(ENOXWelcomePanel) 옵션입니다.
+       *   - modelEvents 에 ModelEvents 를 주면 그 버스로 명령 이벤트(triptych-show-panel 등)를 받고 알림 이벤트(triptych-panel-visible 등)를 보냅니다.
        *   - container 에 이미 화면에 붙은 요소를 주면 그 요소 안에 그리고 바로 크기를 계산합니다. 주지 않으면 만든 뒤 inject(부모) 합니다.
-       *   - 왼쪽 기본값은 닫힘 / 끌기 불가 / 300px, 오른쪽 기본값은 닫힘 / 끌기 가능 / 300px / 닫기 아이콘 있음 입니다.
+       *   - 왼쪽 기본값은 닫힘 / 크기 조절 불가 / 300px, 오른쪽 기본값은 닫힘 / 크기 조절 가능 / 300px / 닫기 아이콘 있음 입니다.
        */
       // #region layout
       const modelEvents = new ModelEvents();
@@ -105,7 +105,7 @@
       /*
        * [2] 빈 화면 안내 (ENOXEmptyContent)
        *   - sentences 의 문장 사이에 "또는" 구분선이 들어갑니다. type 은 search, drop, icon, img, dom 입니다.
-       *   - text 는 innerHTML 로 들어갑니다. 사용자 입력을 넣을 때는 글자를 이스케이프합니다.
+       *   - text 는 innerHTML 로 들어갑니다. 사용자 입력을 넣을 때는 이스케이프합니다.
        */
       // #region empty
       new ENOXEmptyContent({
@@ -145,10 +145,10 @@
       // #endregion commands
 
       /*
-       * [4] 알림 받기
-       *   - triptych-panel-visible / triptych-panel-hidden 의 data 는 'left' 또는 'right' 입니다. withtransition 이면 0.4 초 뒤에 납니다.
-       *   - triptych-resized 는 경계를 끄는 동안 계속 납니다. data 는 { side, width } 입니다.
-       *   - 넓이가 550px 이하가 되면 triptych-entering-mobile 이 나고 패널이 90% 넓이로 겹쳐 열립니다.
+       * [4] 알림 이벤트 받기
+       *   - triptych-panel-visible / triptych-panel-hidden 의 data 는 'left' 또는 'right' 입니다. withtransition 이면 0.4 초 뒤에 발생합니다.
+       *   - triptych-resized 는 경계를 끌고 있는 동안 계속 발생합니다. data 는 { side, width } 입니다.
+       *   - 너비가 550px 이하가 되면 triptych-entering-mobile 이 발생하고 패널이 90% 너비로 겹쳐 열립니다.
        */
       // #region events
       ['triptych-panel-visible', 'triptych-panel-hidden', 'triptych-entering-mobile', 'triptych-leaving-mobile', 'triptych-clicked-overlay'].forEach(function (name) {
@@ -165,7 +165,7 @@
 
       /*
        * [5] 닫기 전에 묻기
-       *   - triptych-add-check-before-close 로 콜백을 등록하면 닫을 때마다 부르고, false 를 돌려주면 닫지 않습니다.
+       *   - triptych-add-check-before-close 로 콜백을 등록하면 닫을 때마다 호출되고, false 를 반환하면 닫지 않습니다.
        *   - id 로 등록하고 triptych-remove-check-before-close 에 같은 id 를 주어 지웁니다.
        */
       // #region check
@@ -190,10 +190,10 @@
       // #endregion check
 
       /*
-       * [6] 객체 머리글 (ENOXIDCard)
+       * [6] 객체 헤더 (ENOXIDCard)
        *   - UWA 모델 하나를 model 로 줍니다. 모델 안에 modelEvents 가 꼭 있어야 합니다.
        *   - withInformationButton 의 정보 아이콘은 같은 modelEvents 로 triptych-toggle-panel 'right' 를 보냅니다. 오른쪽 패널이 열리고 닫히면 아이콘 표시도 따라 바뀝니다.
-       *   - 넓이에 따라 썸네일과 속성 칸을 숨기므로 화면에 붙은 요소에 render 하고 attachResizeSensor 를 부릅니다.
+       *   - 너비에 따라 썸네일과 속성 영역을 숨기므로 화면에 붙은 요소에 render 하고 attachResizeSensor 를 호출합니다.
        *   - 모델 값을 set 하면 바뀐 키(이름, 버전, 썸네일, 속성 등)만 다시 그립니다. 버튼을 보일지(with... 키)는 만들 때만 읽습니다.
        */
       // #region idcard
@@ -276,9 +276,9 @@
 
       /*
        * [7] 떠 있는 패널 (ENOFloatingPanel)
-       *   - UIKIT Modal 을 상속합니다. 머리줄을 끌어 옮기고, resizable 이면 오른쪽 아래 손잡이로 크기를 바꿉니다.
-       *   - events.onClose 를 주면 X / Esc 로 닫을 때 그 함수만 부릅니다. 직접 destroy() 해야 닫힙니다. 주지 않으면 스스로 destroy() 합니다.
-       *   - persistId 를 주면 위치와 크기를 localStorage 'EFP_' + persistId 에 저장하고 다음에 열 때 되살립니다.
+       *   - UIKIT Modal 을 상속합니다. 제목줄을 끌어 옮기고, resizable 이면 오른쪽 아래 손잡이로 크기를 바꿉니다.
+       *   - events.onClose 를 주면 X / Esc 로 닫을 때 그 함수만 호출합니다. 직접 destroy() 해야 닫힙니다. 주지 않으면 스스로 destroy() 합니다.
+       *   - persistId 를 주면 위치와 크기를 localStorage 'EFP_' + persistId 에 저장하고 다음에 열 때 복원합니다.
        *   - limitParent 를 주지 않으면 최대화할 때 위치가 그대로라 화면 밖으로 넘칩니다.
        *   - 처음 크기는 내용에 맞춰 정해집니다. 저장된 값이 없을 때만 setNewSize 로 크기를 줍니다.
        */

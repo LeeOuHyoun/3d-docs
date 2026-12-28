@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>09. 자동완성 입력 (WUXAutoComplete)</title>
+  <title>09. 자동 완성 입력 (WUXAutoComplete)</title>
   <link rel="stylesheet" type="text/css" href="../Core/wux.css" />
   <script type="text/javascript" src="../AmdLoader/AmdLoader.js"></script>
   <style>
@@ -20,7 +20,7 @@
 </head>
 <body>
   <div class="page">
-    <h2>09. 자동완성 입력 (WUXAutoComplete)</h2>
+    <h2>09. 자동 완성 입력 (WUXAutoComplete)</h2>
     <p>배열로 하나 고르기, 서버 검색으로 여러 명 고르기(칩), TreeDocument 후보, 자유 입력 태그, 코드로 값 넣고 읽기를 보여 줍니다. 서버 검색은 setTimeout 으로 흉내 냅니다. <a href="index.html">목록으로</a></p>
 
     <table class="form">
@@ -80,18 +80,18 @@
        * [1] 하나만 고르기 (배열 후보)
        *   - multiSearchMode 기본값이 true 라서 하나만 고를 때는 false 를 꼭 줍니다.
        *   - allowFreeInputFlag 기본값도 true 입니다. 목록에 있는 값만 받으려면 false 를 줍니다.
-       *   - 배열 항목은 문자열 또는 { label, value, icon, tooltip, grid } 입니다. 그 밖의 키는 버려집니다.
+       *   - 배열 항목은 문자열 또는 { label, value, icon, tooltip, grid } 입니다. 그 밖의 키는 무시됩니다.
        *   - value 는 고른 항목의 value, selectedItems 는 고른 TreeNodeModel 하나입니다 (배열 아님).
        */
       // #region single
       const state = new AutoComplete({
-        placeholder: '상태 고르기',
+        placeholder: '상태 선택',
         multiSearchMode: false,
         allowFreeInputFlag: false,
         elementsTree: [
           { label: '작업 중', value: 'IN_WORK' },
           { label: '검토 중', value: 'IN_REVIEW' },
-          { label: '승인', value: 'RELEASED' }
+          { label: '릴리스됨', value: 'RELEASED' }
         ]
       }).inject(document.getElementById('state'));
 
@@ -102,10 +102,10 @@
 
       /*
        * [2] 서버에서 찾기 (여러 명, 칩)
-       *   - elementsTree 에 함수를 주면 입력 글자를 받아 부릅니다. 배열, TreeDocument, Promise 를 돌려줄 수 있습니다.
+       *   - elementsTree 에 함수를 주면 입력한 텍스트를 인자로 호출합니다. 배열, TreeDocument, Promise 를 반환할 수 있습니다.
        *   - minLengthBeforeSearch 보다 짧으면 목록을 열지 않고, typeDelayBeforeSearch(ms) 동안 입력이 멈추면 찾습니다.
-       *   - keepSearchResultsFlag: false 면 입력이 바뀔 때마다 함수를 다시 부릅니다 (true 면 앞 결과 안에서만 거름).
-       *   - 기본 filterCB 는 받은 결과를 label 에 입력 글자가 들어 있는 것만 남깁니다. 서버가 아이디로도 찾으면 filterCB 를 비웁니다.
+       *   - keepSearchResultsFlag: false 면 입력이 바뀔 때마다 함수를 다시 호출합니다 (true 면 앞 결과 안에서만 거름).
+       *   - 기본 filterCB 는 받은 결과 중 label 에 입력한 텍스트가 들어 있는 것만 남깁니다. 서버가 아이디로도 찾으면 filterCB 를 비웁니다.
        *   - 항목의 grid 에 넣은 객체는 node.options.grid 로 읽습니다.
        */
       // #region search
@@ -135,8 +135,8 @@
 
       /*
        * [3] TreeDocument 후보
-       *   - TreeDocument 를 그대로 넘기면 그 TreeDocument 의 선택 목록(XSO)이 곧 고른 값이 됩니다.
-       *   - 그리드에 쓰는 TreeDocument 를 같이 넘기면 그리드 선택도 바뀌므로 후보용 TreeDocument 를 따로 만듭니다.
+       *   - TreeDocument 를 그대로 전달하면 그 TreeDocument 의 선택 목록(XSO)이 곧 고른 값이 됩니다.
+       *   - 그리드에 쓰는 TreeDocument 를 그대로 전달하면 그리드 선택도 바뀌므로 후보용 TreeDocument 를 따로 만듭니다.
        */
       // #region tree
       const categoryDoc = new TreeDocument();
@@ -163,8 +163,8 @@
 
       /*
        * [4] 자유 입력 태그
-       *   - allowFreeInputFlag: true (기본) 면 목록에 없는 글자도 Enter 로 칩이 됩니다.
-       *   - 직접 친 항목은 node.options.customNode 가 true 입니다.
+       *   - allowFreeInputFlag: true (기본) 면 목록에 없는 텍스트도 Enter 로 칩이 됩니다.
+       *   - 직접 입력한 항목은 node.options.customNode 가 true 입니다.
        */
       // #region free
       const tags = new AutoComplete({
@@ -182,10 +182,10 @@
 
       /*
        * [5] 코드로 값 넣고 읽기
-       *   - value 에 값(배열 항목의 value)을 넣으면 맞는 항목을 찾아 고릅니다. 여러 개 모드는 배열로 넣습니다.
+       *   - value 에 값(배열 항목의 value)을 넣으면 맞는 항목을 찾아 고릅니다. 다중 선택 모드는 배열로 넣습니다.
        *   - selectedItems 에 TreeNodeModel 을 넣을 수도 있습니다. 후보에 없는 노드는 customNode 로 붙습니다.
-       *   - 코드로 바꿔도 change 가 납니다.
-       *   - getValueToCommit() 은 지금 입력 칸에 친 글자입니다.
+       *   - 코드로 바꿔도 change 가 발생합니다.
+       *   - getValueToCommit() 은 지금 입력란에 있는 텍스트입니다.
        */
       // #region api
       function setByCode() {
@@ -195,7 +195,7 @@
       }
 
       function readValues() {
-        log('상태 value=' + state.value + ' / 담당자 value=' + JSON.stringify(people.value) + ' / 태그 value=' + JSON.stringify(tags.value) + ' / 담당자 입력 중 글자="' + people.getValueToCommit() + '"');
+        log('상태 value=' + state.value + ' / 담당자 value=' + JSON.stringify(people.value) + ' / 태그 value=' + JSON.stringify(tags.value) + ' / 담당자 입력 중 텍스트="' + people.getValueToCommit() + '"');
       }
 
       function clearAll() {
@@ -208,7 +208,7 @@
 
       /*
        * [6] 이벤트
-       *   - uncommittedChange: 글자를 칠 때마다, show / hide: 후보 목록이 열리고 닫힐 때
+       *   - uncommittedChange: 텍스트를 입력할 때마다, show / hide: 후보 목록이 열리고 닫힐 때
        */
       // #region events
       people.addEventListener('uncommittedChange', function () {

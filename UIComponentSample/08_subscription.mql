@@ -1,15 +1,15 @@
 ################################################################################################
 # Admin Type : command, menu, property / 객체 : Notification, eService Trigger Program Parameters
 # Name       : XX_MyPart 구독 이벤트와 알림
-# 설명       : XX_MyPart 가 Release 로 올라가면 구독한 사람에게 알린다.
+# 설명       : XX_MyPart 가 Release 로 승급하면 구독한 사람에게 알린다.
 #              XX_MyPart 타입, XX_MyPartPolicy 정책(In Work, Release), suite XXMyApp 은 가상의 이름이다.
 ################################################################################################
 
 # ---------------------------------------------------------------------------------------------
-# 1. 이벤트 command (구독 창의 한 줄)
+# 1. 이벤트 command (구독 창에 보이는 이벤트 하나)
 # ---------------------------------------------------------------------------------------------
 add command 'XX_MyPartReleasedEvent'
-    description '배포 이벤트'
+    description '릴리스 이벤트'
     label   'emxXXMyApp.Event.MyPartReleased'
     href    ''
     alt     ''
@@ -50,7 +50,7 @@ add bus 'Notification' 'XX_MyPartReleasedEvent' '1'
 promote bus 'Notification' 'XX_MyPartReleasedEvent' '1';
 
 # ---------------------------------------------------------------------------------------------
-# 4. 언제 보낼지 (In Work 에서 promote 한 뒤)
+# 4. 언제 보낼지 (In Work 에서 승급한 뒤)
 # ---------------------------------------------------------------------------------------------
 add bus 'eService Trigger Program Parameters' 'PolicyXX_MyPartStateInWorkPromoteAction' 'notifyReleased'
     policy 'eService Trigger Program Policy'
@@ -68,6 +68,6 @@ mod policy 'XX_MyPartPolicy' state 'In Work'
     add trigger Promote Action emxTriggerManager input 'PolicyXX_MyPartStateInWorkPromoteAction';
 
 # ---------------------------------------------------------------------------------------------
-# 5. 속성 화면 툴바에 구독 단추
+# 5. 속성 화면 툴바에 구독 버튼
 # ---------------------------------------------------------------------------------------------
 mod menu 'XX_MyPartPropertiesToolbar' add command 'APPSubscribe';

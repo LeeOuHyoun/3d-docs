@@ -92,7 +92,7 @@
 
       /*
        * [1] 소켓은 위젯마다 하나를 만들어 다시 씁니다.
-       *   - 같은 socket_id 로 createSocket 을 두 번 부르면 예외가 납니다 (already created).
+       *   - 같은 socket_id 로 createSocket 을 두 번 호출하면 예외가 납니다 (already created).
        *   - 결과는 옵션의 app_socket_id(= socketId) 소켓으로만 옵니다.
        */
       // #region socket
@@ -147,7 +147,7 @@
       /*
        * [4] 닫기와 해제
        *   - 3DSearch 창이 닫히면 onCloseTransient 가 모든 소켓에 오므로 in_apps_search.widget_id 로 내 등록인지 봅니다.
-       *   - 소켓을 버릴 때는 UnregisterContext, deleteSocket, disconnect 순서로 부릅니다.
+       *   - 소켓을 버릴 때는 UnregisterContext, deleteSocket, disconnect 순서로 호출합니다.
        */
       // #region close
       function unregister() {
@@ -195,10 +195,10 @@
         UWA.createElement('h3', { text: '받은 객체' }).inject(page);
         pickedEl = UWA.createElement('div').inject(page);
 
-        UWA.createElement('h3', { text: '글자로 검색 (federated search)' }).inject(page);
+        UWA.createElement('h3', { text: '검색어로 검색 (federated search)' }).inject(page);
         const textEditor = new LineEditor({ value: '', placeholder: '제목이나 이름 일부', sizeInCharNumber: 30 });
         textEditor.inject(row(page, '검색어'));
-        const contextEditor = new LineEditor({ value: '', placeholder: 'ctx::역할.조직.협업공간 (비워도 됨)', sizeInCharNumber: 40 });
+        const contextEditor = new LineEditor({ value: '', placeholder: 'ctx::역할.조직.협업 공간 (비워도 됨)', sizeInCharNumber: 40 });
         contextEditor.inject(row(page, 'SecurityContext'));
         new Button({ label: '검색', emphasize: 'primary', onClick: onFederatedSearch }).inject(row(page));
         foundEl = UWA.createElement('div').inject(page);
@@ -212,13 +212,13 @@
         /*
          * [5] 열기: 옵션을 만들어 같은 것을 RegisterContext(검색 규칙 저장)와 InContextSearch(3DSearch 열기, 첫 검색)에 보냅니다.
          *   - 타입 제한은 precond, 여러 개 선택은 multiSel, 이미 받은 객체는 resourceid_not_in 으로 뺍니다.
-         *   - mode 가 'furtive' 여야 결과 아래에 취소 / OK 단추가 생기고 고른 값이 돌아옵니다.
+         *   - mode 가 'furtive' 여야 결과 아래에 취소 / OK 버튼이 생기고 고른 값이 돌아옵니다.
          */
         // #region open
         function onOpenObjects() {
           const types = splitTypes(typesEditor.value);
           if (!types.length) {
-            log('타입을 넣습니다.');
+            log('타입을 입력하세요.');
             return;
           }
           const options = {
@@ -244,7 +244,7 @@
         // #endregion open
 
         /*
-         * [6] 사람 고르기: 같은 옵션에서 precond 를 타입 Person 과 활성 상태 조건으로 바꿉니다. 받은 ds6w:identifier_value 가 로그인 이름입니다.
+         * [6] 사람 고르기: 같은 옵션에서 precond 를 타입 Person 과 활성 상태 조건으로 바꿉니다. 받은 ds6w:identifier_value 가 로그인 아이디입니다.
          */
         // #region person
         function onOpenPerson() {
@@ -281,9 +281,9 @@
         }
 
         /*
-         * [7] 글자로 검색: POST <3DSearch>/federated/search
+         * [7] 검색어로 검색: POST <3DSearch>/federated/search
          *   - 주소: Compass 의 3DSearch 주소 끝에 /federated 가 없으면 붙입니다 (3DSearch 화면 코드와 같은 방식).
-         *   - query 는 precond 와 같은 문법입니다. 사용자 입력에서 SearchWidget 의 ForbiddenChar 와 같은 글자를 뺍니다.
+         *   - query 는 precond 와 같은 문법입니다. 사용자 입력에서 SearchWidget 의 ForbiddenChar 와 같은 문자를 뺍니다.
          *   - login 에 3DSpace SecurityContext 를 넣습니다 (3DSearch 화면도 넣음).
          *   - 응답 읽기: results[].attributes[] 의 name / value 를 객체로 바꿉니다. 같은 name 이 여러 번 오면 여러 값입니다.
          *   - 소스별 오류는 성공 응답의 infos.sources[].error 에 옵니다.

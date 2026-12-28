@@ -27,7 +27,7 @@ public class XX_MyPartSubscription_mxJPO {
         String objectId = (String) programMap.get("objectId");
         String[] personIds = (String[]) programMap.get("personIds");
         SubscriptionUtil.createPushSubscription(context, objectId, "XX My Part Released", personIds,
-                context.getSession().getLanguage());
+                context.getLocale().getLanguage());
     }
     // #endregion push
 
@@ -49,8 +49,8 @@ public class XX_MyPartSubscription_mxJPO {
             recipients = new StringList();
         }
         String owner = DomainObject.newInstance(context, objectId).getInfo(context, DomainConstants.SELECT_OWNER);
-        if (!recipients.contains(owner) && !recipients.contains(owner + "|Email")
-                && !recipients.contains(owner + "|IconMail")) {
+        if (!recipients.contains(owner) && !recipients.contains(owner + "|Both")
+                && !recipients.contains(owner + "|Email") && !recipients.contains(owner + "|IconMail")) {
             recipients.add(owner);
         }
         return recipients;

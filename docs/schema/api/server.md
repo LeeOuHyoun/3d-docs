@@ -1,8 +1,8 @@
 # 서버 정보와 관리 <Badge type="info" text="원본 분석" />
 
-서버의 버전, 설정, 저장소, 라이선스, 실행 상태, 검색 색인을 보는 명령입니다. 객체를 다루는 명령과 달리 **서버 전체** 에 걸리는 것이 섞여 있습니다. 아래 표에서 영향을 먼저 확인하고 씁니다.
+서버의 버전, 설정, 저장소, 라이선스, 실행 상태, 검색 색인을 보는 명령입니다. 객체를 다루는 명령과 달리 **서버 전체** 에 영향을 주는 것이 섞여 있습니다. 아래 표에서 영향을 먼저 확인하고 씁니다.
 
-## 한눈에
+## 한눈에 보기
 
 **보기만 하는 문장.** 업무 중에 써도 됩니다.
 
@@ -11,12 +11,12 @@
 | 서버 버전 | `version;` |
 | 서버 설정 전체 | `print config;` |
 | ini 설정 하나 | `print system inivar MX_TRACE_FILE_PATH;` |
-| 대소문자를 구별하는 서버인가 | `print system casesensitive;` |
+| 대소문자를 구별하는 서버인지 | `print system casesensitive;` |
 | vault 목록 | `list vault;` |
 | 파일 저장소와 경로 | <code>list store * select name type path dump &#124;;</code> |
-| 라이선스가 있나 | <code>check product license 'ENO_BPS_TP' dump &#124;;</code> |
+| 라이선스가 있는지 | <code>check product license 'ENO_BPS_TP' dump &#124;;</code> |
 | 이 라이선스를 가진 사람 | <code>print product 'ENO_BPS_TP' select person dump &#124;;</code> |
-| 지금 서버에서 도는 일 | `monitor server;` `monitor context;` |
+| 지금 서버에서 실행 중인 작업 | `monitor server;` `monitor context;` |
 | 검색 색인 상태 | `status searchindex vault 'eService Production';` |
 
 **서버나 다른 사용자에게 영향을 주는 문장.** 관리자가, 개발 서버에서 먼저 해 보고, 업무 시간을 피해 씁니다.
@@ -28,12 +28,12 @@
 | `start searchindex ...` | 색인하는 동안 서버와 데이터베이스가 바빠짐 |
 | `clear searchindex ...` | 검색 결과가 사라짐. 다시 색인할 때까지 검색이 안 됨 |
 | `clear vault ...`, `clear all` | **데이터가 지워짐. 쓰지 않습니다** |
-| `add`, `modify`, `delete` + `vault`, `store`, `site`, `location` | 저장 위치가 바뀜. 파일을 못 열게 될 수 있음 |
+| `add`, `modify`, `delete` + `vault`, `store`, `site`, `location` | 저장 위치가 바뀜. 파일을 열지 못하게 될 수 있음 |
 | `trace ... all` | 모든 세션을 기록해 느려짐 ([trace](/schema/api/program#trace)) |
 
 ## version
 
-서버의 버전을 한 줄로 보여 줍니다. 버전에 따라 되는 문법이 다르므로 문제를 알릴 때 함께 적습니다.
+서버의 버전을 한 줄로 보여 줍니다. 버전에 따라 쓸 수 있는 문법이 다르므로 문제를 알릴 때 함께 적습니다.
 
 ```text
 version;
@@ -65,7 +65,7 @@ print config [!full] [!index];
 | `print system executable;` | 서버의 `mql` 실행 파일 위치 |
 | `print system searchindex;` | 지금 쓰는 검색 색인 설정 XML ([searchindex](#searchindex)) |
 | `print config;` | 버전, 데이터베이스, 설정을 모은 보고서 |
-| `print config !full;`, `!index` | 짧게, 색인 정보를 빼고 |
+| `print config !full;`, `!index` | 짧은 보고서, 색인 정보를 뺀 보고서 |
 
 **예**
 
@@ -98,11 +98,11 @@ set system inivar set 이름 값;
 
 ## vault, store, site
 
-| 이름 | 무엇인가 |
+| 이름 | 설명 |
 | --- | --- |
-| vault | 객체의 **정보** 를 나눠 담는 곳. 모든 객체는 vault 하나에 속함 |
-| store | 객체에 넣은 **파일** 을 담는 곳. 정책이 어느 store 를 쓸지 정함 |
-| location | store 의 복사본이 있는 다른 위치 |
+| vault | 업무 객체의 **정보** 를 나눠 저장하는 곳. 업무 객체는 vault 하나에 속함 |
+| store | 객체에 체크인한 **파일** 을 저장하는 곳. 정책이 어느 store 를 쓸지 정함 |
+| location | store 의 파일을 복사해 두는 다른 위치 |
 | site | 가까운 location 들의 묶음. 사람에게 정해 두면 가까운 곳에서 파일을 받음 |
 
 **문법**
@@ -114,7 +114,7 @@ print vault|store|site|location 이름 [select 항목 ...] [dump [구분자]];
 
 | 종류 | 자주 보는 항목 |
 | --- | --- |
-| vault | `name`, `description`, `oid`, `suffix` (테이블 이름 뒤에 붙는 글자), `interface`, `property[이름].value` |
+| vault | `name`, `description`, `oid`, `suffix` (데이터베이스 테이블 이름 뒤에 붙는 접미사), `interface`, `property[이름].value` |
 | store | `name`, `type`, `path`, `host`, `fcsurl`, `location`, `description` |
 | location | `name`, `fcsurl`, `path`, `description` |
 | site | `name`, `location`, `description` |
@@ -154,12 +154,12 @@ print site 'MySite' select location dump |;
 ```
 
 - `list vault` 는 시스템용 vault 를 빼고 보여 줍니다. 모두 보려면 `list vault * includesystemvault;` 를 씁니다.
-- 다른 서버의 vault 를 이어 쓰는 환경이면 `list server;` 로 이어진 서버를 봅니다.
+- 다른 서버의 vault 를 연결해 쓰는 환경이면 `list server;` 로 연결된 서버를 봅니다.
 - 객체의 vault 바꾸기는 관리자만 할 일입니다. 커스텀 데이터는 `eService Production` 에 만듭니다.
 
 ## 라이선스
 
-라이선스를 가진 **제품(product)** 을 사람에게 할당합니다. 제품 이름은 `ENO_BPS_TP` 처럼 짧은 코드(trigram)입니다.
+라이선스는 **제품(product)** 단위로 사람에게 할당합니다. 제품 이름은 `ENO_BPS_TP` 같은 영문 코드입니다.
 
 **문법**
 
@@ -174,7 +174,7 @@ modify person 사용자 add product 제품 | remove product 제품;
 
 | 문장 | 하는 일 |
 | --- | --- |
-| `check license` | 서버의 라이선스가 곧 끝나는지 확인. OOTB 가 만료 알림 메일을 보낼 때 씀 |
+| `check license` | 서버의 라이선스가 곧 만료되는지 확인. OOTB 가 만료 알림 메일을 보낼 때 씀 |
 | `check product license P` | **지금 접속한 사람이** 그 제품을 쓸 수 있는지. `dump` 를 붙이면 제품마다 `true` / `false` |
 | `modify product P add person U` | 라이선스 할당. `modify person U add product P` 와 같음 |
 
@@ -182,7 +182,7 @@ modify person 사용자 add product 제품 | remove product 제품;
 | --- | --- |
 | `name`, `title` | 코드, 화면에 보이는 이름 |
 | `person` | 할당된 사람들 |
-| `casualhour[40].person` | 시간제(casual) 로 할당된 사람들. `40` 은 시간 |
+| `casualhour[40].person` | 시간제(casual) 로 할당된 사람들. `40` 은 시간 수 |
 | `derivative` | 이 제품이 있으면 함께 쓸 수 있는 제품 |
 | `technical` | 직접 할당하지 않는 내부 제품인지 |
 
@@ -204,7 +204,7 @@ mod product 'ENO_BPS_TP' add person 'userA';
 ```
 
 - 라이선스가 없는 기능을 쓰면 오류 `#1500039` 가 납니다. `print person ... select product` 로 할당을 먼저 봅니다.
-- 화면에 메뉴가 안 보이는 까닭이 역할이 아니라 라이선스일 때가 있습니다. 둘 다 확인합니다.
+- 화면에 메뉴가 안 보이면 역할과 라이선스를 둘 다 확인합니다. 역할이 맞아도 라이선스가 없으면 보이지 않을 수 있습니다.
 - 할당은 사용자 관리 화면에서 하고 MQL 은 확인에 씁니다. OOTB 화면은 할당하기 전에 라이선스가 남았는지 따로 확인합니다. MQL 로 할당할 때도 막아 주는지는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" />
 
 ## monitor
@@ -225,23 +225,23 @@ monitor context [xml | !xml] [summary | !summary];
 | `xml` | 프로그램이 읽는 XML 로 |
 | `summary`, `!summary` | 요약을 넣기, 빼기 |
 
-- 다른 사람의 세션이 보이므로 관리자만 쓸 수 있습니다. <Badge type="danger" text="검증 필요" />
-- 여러 서버로 나눠 돌리는 환경이면 접속한 서버 하나의 상태만 나옵니다. <Badge type="danger" text="검증 필요" />
+- 다른 사람의 세션까지 보이는 문장이라 OOTB 도 관리자로 바꾼 뒤에 실행합니다. 일반 사용자에게 막혀 있는지는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" />
+- 여러 서버로 나눠 운영하는 환경이면 접속한 서버 하나의 상태만 나옵니다.
 
-**멈춘 작업 끊기**
+**멈춘 작업 강제로 끝내기**
 
 ```text
 kill transaction session 세션id true;
 ```
 
-그 세션의 트랜잭션을 되돌립니다. `trans` 로 줄여 씁니다. OOTB 는 사용자가 브라우저를 닫아 버린 긴 작업을 이 문장으로 끊습니다. 세션 id 는 `monitor context` 결과에서 찾습니다. <Badge type="danger" text="검증 필요" />
+그 세션의 트랜잭션을 되돌립니다. `transaction` 은 `trans` 로 줄여 써도 되고, 끝의 `true` 는 OOTB 가 늘 붙이는 값입니다. OOTB 는 사용자가 브라우저를 닫아 버린 긴 작업을 이 문장으로 끝냅니다. 세션 id 는 `monitor server xml;` 결과에 스레드마다 `sessionId` 로 나옵니다. 그 값을 그대로 넣으면 되는지는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" />
 
 - 그 사람이 저장하던 내용은 모두 사라집니다. 먼저 본인에게 확인합니다.
-- 잠긴 객체 때문이라면 세션보다 [열어 둔 트랜잭션](/schema/api/session#트랜잭션) 을 먼저 찾습니다.
+- 객체가 잠겨서 기다리는 작업이라면 그 세션을 끝내도 잠금은 풀리지 않습니다. 객체를 잠근 쪽의 [열어 둔 트랜잭션](/schema/api/session#트랜잭션) 을 먼저 찾습니다.
 
 ## searchindex
 
-화면의 전체 검색은 데이터베이스가 아니라 따로 만든 **색인** 을 봅니다. 방금 만든 객체가 `temp query` 에는 나오는데 화면 검색에 안 나오면 색인 문제입니다. 색인할 타입과 속성은 [설정 XML](#설정-xml) 이 정합니다.
+화면의 전체 검색은 데이터베이스가 아니라 따로 만든 **색인** 을 봅니다. 방금 만든 객체가 `temp query` 에는 나오는데 화면 검색에 안 나오면 색인부터 확인합니다. 색인할 타입과 속성은 [설정 XML](#설정-xml) 이 정합니다.
 
 **문법**
 
@@ -255,7 +255,7 @@ clear searchindex ...;
 | 문장 | 하는 일 |
 | --- | --- |
 | `print system searchindex` | 지금 쓰는 설정 XML. `file` 을 붙이면 파일로 저장 |
-| `print system searchindexdefault`, `searchindexcustom` | OOTB 기본 설정, 회사에서 더한 설정 |
+| `print system searchindexdefault`, `searchindexcustom` | OOTB 기본 설정, 회사에서 추가한 설정 |
 | `status searchindex vault V` | 색인 상태 |
 | `start searchindex mode partial vault V` | 마지막 색인 뒤에 **바뀐 것만** 색인 |
 | `clear searchindex` | 색인 지우기. 쓰지 않음 |
@@ -289,7 +289,7 @@ start searchindex mode partial vault 'eService Production';
 | `<BOTYPE name includes>` | 그 타입을 색인 대상으로 정하고 필드 묶음을 붙임. `basic` 은 기본 필드 묶음 |
 | `<BOTYPEFIELDS name>` | 필드 묶음 정의. 안에 `<FIELD>` 를 여러 개 둠. `usage="path"` (경로 select 묶음), `application="..."` 이 붙은 것도 있음 |
 | `<BOTYPE.EXTFIELDS name includes>` | 이미 정의된 타입(OOTB 포함)에 필드 묶음만 더함. 타입 정의를 다시 쓰지 않음 |
-| `<FIELD>` 속성 | `select` (값을 읽는 select 식, `CONST:값` 이면 고정 값), `type` (`STRING`, `STRING,PARAMETRIC` 등), `sixw` (검색 화면의 6W 술어), `key`, `hidden`, `onlyForSXI`, `customized`, `fts`, `searchable` |
+| `<FIELD>` 속성 | `select` (값을 읽는 select 식, `CONST:값` 이면 고정 값), `type` (`STRING`, `STRING,PARAMETRIC` 등), `sixw` (검색과 태그에서 이 속성을 가리키는 이름, 곧 6W 술어(predicate). 예: `ds6w:status`), `key`, `hidden`, `onlyForSXI`, `customized`, `fts`, `searchable` |
 
 서버마다 설정 내용이 다를 수 있습니다. 항목을 더할 때는 개발 서버와 운영 서버에 같이 반영합니다.
 
@@ -299,4 +299,4 @@ start searchindex mode partial vault 'eService Production';
 validate index;
 ```
 
-이름은 비슷하지만 전체 검색과 관계없습니다. **데이터베이스 테이블의 색인** 이 빠지거나 깨지지 않았는지 봅니다. OOTB 의 점검 도구가 정해진 때마다 이 문장을 실행합니다. 고치는 일까지 하는지는 확인하지 못했으므로 관리자에게 부탁합니다. <Badge type="danger" text="검증 필요" />
+이름은 비슷하지만 전체 검색과 관계없습니다. **데이터베이스 테이블의 색인** 을 OOTB 표준과 비교해 빠진 색인, 정의가 다른 색인, 표준에 없는 색인을 알려 줍니다. OOTB 의 점검 도구가 약 12시간마다 이 문장을 실행합니다. 빠진 색인을 만들기까지 하는지는 확인하지 못했으므로 관리자에게 부탁합니다. <Badge type="danger" text="검증 필요" />

@@ -30,7 +30,7 @@
     <div class="form" id="form"></div>
 
     <div class="buttons">
-      <button id="btnOutOfRange">범위 밖 값 넣기</button>
+      <button id="btnOutOfRange">범위를 벗어난 값 넣기</button>
       <button id="btnClear">값 비우기</button>
       <button id="btnGridValues">그리드 값 읽기</button>
     </div>
@@ -144,7 +144,7 @@
        * [2] 콤보: 타입 이름 customEnumMember (TweakerString + displayStyle 'combo')
        *   possibleValues 는 문자열 배열 또는 { label, value, icon } 배열.
        *   { label, value } 일 때 화면에는 label, value 에는 value 가 들어간다.
-       *   목록에 없는 값을 넣으면 첫 항목의 value 로 바뀐다. label('승인')을 넣어도 마찬가지다.
+       *   목록에 없는 값을 넣으면 첫 항목의 value 로 바뀐다. label('릴리스됨')을 넣어도 마찬가지다.
        */
       // #region combo
       factory.generateView('검토중', {
@@ -158,17 +158,17 @@
           possibleValues: [
             { label: '작업중', value: 'WIP', icon: 'pencil' },
             { label: '검토중', value: 'REVIEW', icon: 'eye' },
-            { label: '승인', value: 'RELEASED', icon: 'check' }
+            { label: '릴리스됨', value: 'RELEASED', icon: 'check' }
           ]
         }
       }).then(place('상태 ({ label, value })'));
       // #endregion combo
 
       /*
-       * [3] 입력하며 고르기: 타입 이름 string + possibleValues (자동완성)
-       *   글자를 치면 목록이 걸러진다 (검색). customEnumMember 콤보는 검색 칸을 켤 수 없다.
+       * [3] 자동 완성: 타입 이름 string + possibleValues
+       *   문자열을 입력하면 목록이 걸러진다 (검색). customEnumMember 콤보는 검색 입력란을 켤 수 없다.
        *   allowMultipleValuesFlag : 여러 개 선택 (칩). value 는 배열
-       *   allowFreeInputFlag      : 목록에 없는 글자도 값으로 둔다
+       *   allowFreeInputFlag      : 목록에 없는 문자열도 값으로 둔다
        */
       // #region autocomplete
       factory.generateView('M6', {
@@ -248,7 +248,7 @@
       // #endregion date
 
       /*
-       * [8] 체크박스: new TweakerBoolean. label 은 체크박스 옆 글자.
+       * [8] 체크박스: new TweakerBoolean. label 은 체크박스 옆 텍스트.
        */
       // #region boolean
       new TweakerBoolean({ value: false, label: '승인함' }).inject(row('승인 (체크박스)'));
@@ -256,7 +256,7 @@
 
       /*
        * [9] 버튼, 링크, 색상: 타입 이름 function, url, color
-       *   function : value 에 함수를 넣으면 클릭할 때 { context, dsModel } 를 인자로 불린다. 버튼 글자는 semantics.label.
+       *   function : value 에 함수를 넣으면 클릭할 때 { context, dsModel } 를 인자로 호출된다. 버튼 라벨은 semantics.label.
        *   url      : value 는 { label, url } 객체. 읽기 전용일 때 링크로 보인다.
        *   color    : value 는 '#' 없는 16진수 문자열. '#368ec4' 를 넣어도 '368ec4' 로 바뀐다.
        */
@@ -279,7 +279,7 @@
       setInterval(refreshValues, 500);
 
       /*
-       * [10] 코드로 범위 밖 값 넣기
+       * [10] 코드로 범위를 벗어난 값 넣기
        *   minValue / maxValue 를 벗어난 값은 넣는 순간 경계값으로 바뀐다 (validState 는 그대로 true).
        *   단 경계값이 0 이면 검사를 건너뛴다. 중량(minValue 0)에 -3 을 넣으면 value 는 -3, 화면은 0 kg.
        */
@@ -327,7 +327,7 @@
               possibleValues: [
                 { label: '작업중', value: 'WIP' },
                 { label: '검토중', value: 'REVIEW' },
-                { label: '승인', value: 'RELEASED' }
+                { label: '릴리스됨', value: 'RELEASED' }
               ]
             }
           },
@@ -351,7 +351,7 @@
       /*
        * [12] 그리드 이벤트: 두 번째 인자가 그 셀의 cellInfos
        *   change      : 그리드가 nodeModel 에 먼저 반영한 뒤 온다. columnID 는 컬럼 순번.
-       *   buttonclick : 셀 안 버튼 클릭. 담당자 칸의 "..." 버튼도 여기로 오므로 컬럼을 확인한다.
+       *   buttonclick : 셀 안 버튼 클릭. 담당자 셀의 "..." 버튼도 여기로 오므로 컬럼을 확인한다.
        */
       // #region grid-events
       grid.addEventListener('change', function (e, cellInfos) {

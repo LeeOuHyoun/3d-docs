@@ -94,9 +94,8 @@
         const seen = {};
         return (content.data.items || []).filter(function (item) {
           const ok = item.serviceId === '3DSpace' && item.objectId && item.objectType &&
-            (!item.envId || item.envId === platformId()) && !seen[item.objectId];
-          seen[item.objectId] = true;
-          if (!ok) { log('[2] 건너뜀: ' + JSON.stringify(item)); }
+            (item.envId && item.envId === platformId()) && !seen[item.objectId];
+          if (ok) { seen[item.objectId] = true; } else { log('[2] 건너뜀: ' + JSON.stringify(item)); }
           return ok;
         });
       }
@@ -133,7 +132,7 @@
         document.querySelector('#items tbody').appendChild(tr);
       }
 
-      /* [3] 선호 보안 컨텍스트: pno/person 의 preferredcredentials 로 만듦 */
+      /* [3] 기본 보안 컨텍스트: pno/person 의 preferredcredentials 로 만듦 */
       function getSecurityContext() {
         securityContextPromise = securityContextPromise || new Promise(function (resolve, reject) {
           WAFData.authenticatedRequest(spaceUrl + '/resources/modeler/pno/person?current=true&select=preferredcredentials', {
@@ -144,7 +143,7 @@
               if (pc && pc.role && pc.organization && pc.collabspace) {
                 resolve('ctx::' + pc.role.name + '.' + pc.organization.name + '.' + pc.collabspace.name);
               } else {
-                reject(new Error('선호 보안 컨텍스트가 없습니다'));
+                reject(new Error('기본 보안 컨텍스트가 없습니다'));
               }
             },
             onFailure: function (error) { reject(error); },

@@ -42,9 +42,9 @@ const SERVER_SIDEBAR = [
       {
         text: 'MQL 사양: 조회',
         items: [
-          { text: '하나 읽기 (print)', link: '/schema/api/print' },
+          { text: '객체와 연결 읽기 (print)', link: '/schema/api/print' },
           { text: '찾기 (temp query)', link: '/schema/api/query' },
-          { text: '연결 따라 펼치기 (expand)', link: '/schema/api/expand' },
+          { text: '연결 따라 전개하기 (expand)', link: '/schema/api/expand' },
           { text: '개수, 최댓값 (eval expr)', link: '/schema/api/eval' },
           { text: 'select 표현식', link: '/schema/api/select' },
           { text: 'where 식', link: '/schema/api/where' },
@@ -79,7 +79,7 @@ const SERVER_SIDEBAR = [
           { text: '공통 (list, print, add, modify)', link: '/schema/api/admin' },
           { text: '스키마 (attribute, type, relationship)', link: '/schema/api/admin-schema' },
           { text: '정책 (policy, rule, trigger)', link: '/schema/api/admin-policy' },
-          { text: '화면 부품 (command, table, form)', link: '/schema/api/admin-ui' }
+          { text: 'UI 구성 요소 (command, table, form)', link: '/schema/api/admin-ui' }
         ]
       }
     ]
@@ -92,14 +92,14 @@ const SERVER_SIDEBAR = [
         text: '시작하기',
         items: [
           { text: '개요와 색인', link: '/data-model/' },
-          { text: '경로(path)로 저장된 연결', link: '/data-model/path' }
+          { text: '경로 (path)', link: '/data-model/path' }
         ]
       },
       {
         text: 'EBOM (부품, 실제 제품)',
         items: [
           { text: '타입, 관계, 상태', link: '/data-model/ebom' },
-          { text: '단추를 누르면', link: '/data-model/ebom-actions' },
+          { text: '동작별 데이터 변화', link: '/data-model/ebom-actions' },
           { text: '쿼리와 JPO', link: '/data-model/ebom-queries' }
         ]
       },
@@ -107,7 +107,7 @@ const SERVER_SIDEBAR = [
         text: '변경 (CR, CO, CA)',
         items: [
           { text: '타입, 관계, 상태', link: '/data-model/change' },
-          { text: '단추를 누르면', link: '/data-model/change-actions' },
+          { text: '동작별 데이터 변화', link: '/data-model/change-actions' },
           { text: '쿼리와 JPO', link: '/data-model/change-queries' }
         ]
       },
@@ -115,7 +115,7 @@ const SERVER_SIDEBAR = [
         text: '문서와 파일',
         items: [
           { text: '타입, 관계, 상태', link: '/data-model/document' },
-          { text: '단추를 누르면', link: '/data-model/document-actions' },
+          { text: '동작별 데이터 변화', link: '/data-model/document-actions' },
           { text: '쿼리와 JPO', link: '/data-model/document-queries' }
         ]
       },
@@ -123,7 +123,7 @@ const SERVER_SIDEBAR = [
         text: '결재 (Route)',
         items: [
           { text: '타입, 관계, 상태', link: '/data-model/route' },
-          { text: '단추를 누르면', link: '/data-model/route-actions' },
+          { text: '동작별 데이터 변화', link: '/data-model/route-actions' },
           { text: '쿼리와 JPO', link: '/data-model/route-queries' }
         ]
       },
@@ -217,7 +217,7 @@ const SERVER_SIDEBAR = [
           { text: '개요 (하고 싶은 일로 찾기)', link: '/jpo/api/' },
           { text: '객체 조회', link: '/jpo/api/read' },
           { text: '객체 생성, 수정', link: '/jpo/api/write' },
-          { text: '객체 삭제, 연결 끊기', link: '/jpo/api/delete' },
+          { text: '객체 삭제, 연결 해제', link: '/jpo/api/delete' },
           { text: 'DomainObject 메서드 사양', link: '/jpo/api/domain-object' },
           { text: 'BusinessObject 메서드 사양', link: '/jpo/api/business-object' },
           { text: 'Relationship 메서드 사양', link: '/jpo/api/relationship' },
@@ -323,7 +323,7 @@ const WEBAPPS_SIDEBAR = [
         items: [
           { text: '플러그인 (i18n!, css!, text!)', link: '/amd/plugins' },
           { text: 'WebappsUtils', link: '/amd/webapps-utils' },
-          { text: '공통 유틸 (DS/Utilities, Logger)', link: '/amd/utilities' },
+          { text: '공통 유틸리티 (DS/Utilities, Logger)', link: '/amd/utilities' },
           { text: '들어 있는 외부 라이브러리', link: '/amd/libraries' }
         ]
       }
@@ -344,7 +344,7 @@ const WEBAPPS_SIDEBAR = [
         items: [
           { text: 'widget 객체', link: '/widget/widget-api' },
           { text: '위젯 설정 (preferences)', link: '/widget/preferences' },
-          { text: '3DDashboard 에 올리기', link: '/widget/dashboard-register' }
+          { text: '3DDashboard 에 위젯 등록하기', link: '/widget/dashboard-register' }
         ]
       },
       {
@@ -361,7 +361,7 @@ const WEBAPPS_SIDEBAR = [
       {
         text: '플랫폼 화면과 연동',
         items: [
-          { text: '3DSearch 에서 골라 오기', link: '/widget/search' },
+          { text: '3DSearch 에서 객체 골라 오기', link: '/widget/search' },
           { text: '6W 태그 연동', link: '/widget/tagger' },
           { text: 'Compass 에 선택 객체 알리기', link: '/widget/compass-pubsub' },
           { text: '대시보드 상단 바 (TopBarProxy)', link: '/widget/top-bar' },
@@ -395,7 +395,7 @@ const WEBAPPS_SIDEBAR = [
       {
         text: '기반',
         items: [
-          { text: 'Core 유틸', link: '/uwa/core' },
+          { text: 'Core 유틸리티', link: '/uwa/core' },
           { text: 'DOM (Element, Event)', link: '/uwa/element' }
         ]
       },
@@ -423,7 +423,7 @@ const WEBAPPS_SIDEBAR = [
       {
         text: '시작하기',
         items: [
-          { text: '개요 (무엇을 쓸까)', link: '/controls/' }
+          { text: '개요 (컨트롤 고르기)', link: '/controls/' }
         ]
       },
       {
@@ -431,9 +431,9 @@ const WEBAPPS_SIDEBAR = [
         items: [
           { text: 'WebUX 컨트롤', link: '/controls/webux-controls' },
           { text: '콤보박스에 서버 목록 넣기', link: '/controls/combobox-list' },
-          { text: '서식 있는 글 편집기 (CKEditor)', link: '/controls/rich-text' },
+          { text: '서식 있는 텍스트 편집기 (CKEditor)', link: '/controls/rich-text' },
           { text: '입력 컨트롤 (숫자, 칩, 검색, 파일)', link: '/controls/input-controls' },
-          { text: '자동완성 입력 (WUXAutoComplete)', link: '/controls/autocomplete' },
+          { text: '자동 완성 입력 (WUXAutoComplete)', link: '/controls/autocomplete' },
           { text: '메뉴 (DS/Menu)', link: '/controls/menu' },
           { text: '레이아웃 컨트롤', link: '/controls/layout' },
           { text: '색상, 표시 컨트롤', link: '/controls/display-controls' },
@@ -441,12 +441,12 @@ const WEBAPPS_SIDEBAR = [
           { text: '확장 컨트롤 (ControlsEx)', link: '/controls/controls-ex' },
           { text: '다이얼로그 (Windows)', link: '/controls/dialog' },
           { text: '보조 함수 모음 (DialogUtils)', link: '/controls/dialog-utils' },
-          { text: '그리드 고르기 창 (gridDialog)', link: '/controls/grid-dialog' },
-          { text: '정보 보기 창 (infoDialog)', link: '/controls/info-dialog' },
+          { text: '그리드 선택 창 (gridDialog)', link: '/controls/grid-dialog' },
+          { text: '정보 표시 창 (infoDialog)', link: '/controls/info-dialog' },
           { text: '창 묶기, 붙이기, 위치 저장', link: '/controls/window-layout' },
           { text: '분할 레이아웃 (DockingElement)', link: '/controls/docking-element' },
           { text: '속성 패널 (EditPropWidget)', link: '/controls/properties-panel' },
-          { text: 'ENOVIA 공용 화면 틀 (ENOX)', link: '/controls/enox-components' },
+          { text: 'ENOVIA 공용 컴포넌트 (ENOX)', link: '/controls/enox-components' },
           { text: 'UIKIT', link: '/controls/uikit' },
           { text: '알림 메시지', link: '/controls/notifications' },
           { text: '아이콘 목록', link: '/controls/icons' }
@@ -505,7 +505,7 @@ const WEBAPPS_SIDEBAR = [
         text: '가이드: 모양',
         items: [
           { text: '셀 타입', link: '/datagridview/cell-types' },
-          { text: '헤더 (높이, 글자, 2단 헤더)', link: '/datagridview/header' },
+          { text: '헤더 (높이, 텍스트, 2단 헤더)', link: '/datagridview/header' },
           { text: '행 높이', link: '/datagridview/row-height' },
           { text: '컬럼 함수', link: '/datagridview/cell-functions' },
           { text: '셀 직접 그리기', link: '/datagridview/custom-cell' }
@@ -526,7 +526,7 @@ const WEBAPPS_SIDEBAR = [
           { text: '정렬과 필터', link: '/datagridview/sort-filter' },
           { text: '행 그룹핑', link: '/datagridview/row-grouping' },
           { text: '우클릭 메뉴와 선택', link: '/datagridview/context-menu' },
-          { text: '드래그앤드롭', link: '/datagridview/drag-and-drop' },
+          { text: '그리드 끌어 놓기', link: '/datagridview/drag-and-drop' },
           { text: '툴바', link: '/datagridview/toolbar' },
           { text: '상태바', link: '/datagridview/status-bar' },
           { text: '찾기, 페이지, 일괄 수정, 인쇄', link: '/datagridview/find-and-print' },

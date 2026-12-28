@@ -1,6 +1,6 @@
 # 문서 (modeler/documents) <Badge type="info" text="원본 분석" />
 
-`/resources/v1/modeler/documents` 는 소스에서 가장 많이 쓰는 3DSpace REST 입니다 (80 건, 20 개 모듈). 문서 객체와 그 안의 파일을 만들고, 읽고, 고치고, 내려받습니다. 응답은 [A 계열 (Foundation 형식)](/rest-api/#응답-형식-a-업무-객체) 입니다.
+`/resources/v1/modeler/documents` 는 OOTB 앱이 가장 많이 쓰는 3DSpace REST 입니다. 문서 객체와 그 안의 파일을 만들고, 읽고, 고치고, 내려받습니다. 응답은 [응답 형식 A (Foundation 형식)](/rest-api/#응답-형식-a-foundation-형식) 입니다.
 
 ## 엔드포인트
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 문서 하나 조회 | GET | `/{docId}` |
 | 여러 문서 조회 | POST | `/` 본문 `$ids=id1,id2` (form) |
-| 부모에 붙은 문서 조회 | GET | `/parentId/{parentId}?parentRelName=...&parentDirection=from` |
+| 부모 객체에 연결된 문서 조회 | GET | `/parentId/{parentId}?parentRelName=...&parentDirection=from` |
 | 검색 | GET | `/search?searchStr=...` |
 | 만들기 | POST | `/` |
 | 속성 고치기 | PUT | `/{docId}` 또는 `/` (본문에 id) |
@@ -27,9 +27,9 @@
 | 잠금 / 잠금 해제 | PUT | `/{docId}/reserve`, `/{docId}/unreserve` |
 | 필드 정의 | POST | `/` 본문 `$definition=true` (form) |
 
-그 밖에 소스에 보이는 보조 경로: `typeDerivatives`, `IsDocumentType/`, `WorkUnder/`, `typeInfo/`, `getMasterObjectInfo/`, `manageExternalURL`, `generateFileThumbnail`, `checkURLDeleteAccess`, `commentAsMandatory/`, `IsOnlineWebEditorSessionActive?documentId=`, `SendNotificationOnRequestToUnlock?lockerName=`.
+그 밖의 보조 경로: `typeDerivatives`, `IsDocumentType/`, `WorkUnder/`, `typeInfo/`, `getMasterObjectInfo/`, `manageExternalURL`, `generateFileThumbnail`, `checkURLDeleteAccess`, `commentAsMandatory/`, `IsOnlineWebEditorSessionActive?documentId=`, `SendNotificationOnRequestToUnlock?lockerName=`.
 
-웹 편집기(Office 온라인 편집)를 닫을 때 DocumentWebEdition 은 `IsOnlineWebEditorSessionActive?documentId=` 로 열린 세션 수를 보고, 남은 세션이 없으면(`opened == 0`) `PUT /resources/v1/modeler/documents/deleteInterfaceOnWebEditorSessionClose?fileId=<파일 id>` 를 부릅니다. 본문은 `{ csrf }` (E6WFoundation CSRF), 머리글은 `SecurityContext` 입니다. 편집 세션 때 붙인 인터페이스를 지우는 정리 호출이고 결과는 콘솔 로그로만 남깁니다. 앱이 직접 부를 일은 없습니다.
+웹 편집기(Office 온라인 편집)를 닫을 때 DocumentWebEdition 은 `IsOnlineWebEditorSessionActive?documentId=` 로 열린 세션 수를 보고, 남은 세션이 없으면(`opened == 0`) `PUT /resources/v1/modeler/documents/deleteInterfaceOnWebEditorSessionClose?fileId=<파일 id>` 를 호출합니다. 본문은 `{ csrf }` (E6WFoundation CSRF)이고, 요청 헤더에 `SecurityContext` 를 넣습니다. 편집 세션 동안 붙여 둔 확장(interface)을 제거하는 정리 요청이고, 결과는 콘솔 로그로만 남깁니다. 앱이 직접 호출할 일은 없습니다.
 
 ## 조회
 
@@ -63,12 +63,12 @@ WAFData.authenticatedRequest(spaceUrl + '/resources/v1/modeler/documents/?$inclu
 
 | 위치 | 키 |
 | --- | --- |
-| `dataelements` | `title` (138), `name` (92), `locker` (37), `typeNLS` (28), `policy` (28), `type`, `secondaryTitle`, `modified`, `revision`, `owner`, `state`, `stateNLS`, `isDocumentType`, `typeicon`, `originated`, `image`, `hasModifyAccess`, `reservedby`, `description` |
+| `dataelements` | `title`, `name`, `locker`, `typeNLS`, `policy`, `type`, `secondaryTitle`, `modified`, `revision`, `owner`, `state`, `stateNLS`, `isDocumentType`, `typeicon`, `originated`, `image`, `hasModifyAccess`, `reservedby`, `description` |
 | `relateddata` | `files`, `ownerInfo`, `lockerInfo`, `originatorInfo`, `versions`, `parents` |
 | `relateddata.files[].dataelements` | `title`, `locker`, `comments`, `format`, `modified`, `fileSize`, `fileExtension` |
 | `relateddata.ownerInfo[0].dataelements` | `name`, `firstname`, `lastname`, `fullname` |
 
-괄호 안은 문서 관련 모듈의 소스에서 그 키를 읽은 횟수입니다.
+OOTB 의 문서 관련 모듈이 많이 읽는 순서로 적었습니다.
 
 | 파라미터 | 예 | 쓰는 곳 |
 | --- | --- | --- |
@@ -91,13 +91,13 @@ spaceRequest(spaceUrl, '/resources/v1/modeler/documents', { method: 'POST', body
   .then(function (res) { console.log('새 id', res.data[0].id); });
 ```
 
-`dataelements` 에서 소스가 보내는 키: `title`, `name`, `description`, `policy`, `state`, `collabspace`, `deriveCollabspace`. 만들면서 부모에 붙이려면 `parentId`, `parentRelName`, `parentDirection` 도 넣습니다.
+만들 때 `dataelements` 에 넣는 키: `title`, `name`, `description`, `policy`, `state`, `collabspace`, `deriveCollabspace`. 만들면서 부모 객체에 연결하려면 `parentId`, `parentRelName`, `parentDirection` 도 넣습니다.
 
 ::: tip csrf 객체
-본문의 `csrf` 는 `{ name: 'ENO_CSRF_TOKEN', value: '<토큰>' }` 입니다. CSRF 엔드포인트 응답의 `res.csrf` 를 그대로 넣으면 됩니다. 응답에 새 `csrf` 가 오면 바꿔 둡니다.
+본문의 `csrf` 는 `{ name: 'ENO_CSRF_TOKEN', value: '<토큰>' }` 입니다. CSRF 엔드포인트 응답의 `res.csrf` 를 그대로 넣으면 됩니다. 응답에 새 `csrf` 가 오면 보관한 값을 새 값으로 바꿉니다.
 :::
 
-## 파일 올리기 (3 단계)
+## 파일 업로드 (3 단계)
 
 파일 본문은 3DSpace 가 아니라 **파일 서버(FCS)** 로 갑니다.
 
@@ -105,7 +105,7 @@ spaceRequest(spaceUrl, '/resources/v1/modeler/documents', { method: 'POST', body
 | --- | --- | --- |
 | 1. ticket 받기 | `PUT documents/files/CheckinTicket` 본문 `{ csrf }` | `data[0].dataelements` 의 `ticketURL`, `ticketparamname`, `ticket` |
 | 2. 파일 보내기 | `POST <ticketURL>` multipart: `<ticketparamname>=<ticket>`, `file_0=<파일>` | 응답 본문 문자열 = **receipt** |
-| 3. 문서에 연결 | 새 문서면 `POST documents`, 기존 문서면 `PUT documents` | 파일이 붙은 문서 |
+| 3. 문서에 연결 | 새 문서면 `POST documents`, 기존 문서면 `PUT documents` | 파일이 추가된 문서 |
 
 ```js
 function checkinFile(ticket, file) {
@@ -191,5 +191,5 @@ spaceRequest(spaceUrl, '/resources/v1/modeler/documents/' + docId + '/files/Down
 
 - **조회도 POST 인 경우가 있습니다.** 여러 건 조회와 필드 정의는 form 본문(`$ids=`, `$definition=true`)으로 POST 합니다. GET 만 허용하는 프록시나 권한 설정이면 막힐 수 있습니다.
 - **성공 판단은 `res.success`** 입니다. DocumentManagement 는 `success` 가 아니면 `onFailure` 로 보냅니다.
-- DocumentManagement 는 실패 응답의 `error.errorCode === 'nameNotUnique'` 를 따로 번역해 보여 줍니다. 이름 중복은 이 코드로 옵니다.
-- DocumentManagement 의 요청은 `tenant`, `e6w-lang`, `e6w-timezone` 파라미터와 `Accept-Language` 헤더를 자동으로 붙입니다. 직접 부를 때는 필요하면 넣습니다.
+- 같은 이름의 문서가 이미 있으면 `onFailure(error, data)` 가 호출되고 `data.error.errorCode` 가 `'nameNotUnique'` 입니다. DocumentManagement 는 이 코드를 "같은 이름의 콘텐츠가 이미 존재합니다" 라는 메시지로 바꿔 보여 줍니다.
+- DocumentManagement 의 요청은 `tenant`, `e6w-lang`, `e6w-timezone` 파라미터와 `Accept-Language` 헤더를 자동으로 붙입니다. 직접 호출할 때는 필요하면 넣습니다.

@@ -60,13 +60,13 @@ public class XX_UtilArgs_mxJPO {
         return part.getInfoList(context, "from[" + relStructure + "].to.id");
     }
 
-    public Integer countChildren(Context context, String[] args) throws Exception {
+    public String countChildren(Context context, String[] args) throws Exception {
         Map programMap = (Map) JPO.unpackArgs(args);
         Map params = new HashMap();
         params.put("objectId", programMap.get("objectId"));
         StringList childIds = (StringList) JPO.invoke(context, "XX_UtilArgs", null, "getChildIds",
                 JPO.packArgs(params), StringList.class);
-        return Integer.valueOf(childIds.size());
+        return String.valueOf(childIds.size());
     }
 
     public StringList getSelectedObjectIds(Context context, String[] args) throws Exception {

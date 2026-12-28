@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>11. 드래그앤드롭</title>
+  <title>11. 끌어 놓기</title>
   <link rel="stylesheet" type="text/css" href="../Core/wux.css" />
   <script type="text/javascript" src="../AmdLoader/AmdLoader.js"></script>
   <style>
@@ -24,9 +24,9 @@
 </head>
 <body>
   <div class="page">
-    <h2>11. 드래그앤드롭 (순서 바꾸기, 하위로 옮기기, 밖에서 받기, 밖으로 끌어 내기)</h2>
+    <h2>11. 끌어 놓기 (순서 바꾸기, 하위로 옮기기, 밖에서 받기, 밖으로 끌어 내기)</h2>
     <p>
-      행 머리에 마우스를 올리면 나오는 손잡이나 셀을 잡고 끌어 순서를 바꿉니다. 오른쪽 위 상자는 그리드로 끌어 올 수 있고, 그리드 행은 오른쪽 아래 상자에 놓을 수 있습니다.
+      행 헤더에 마우스를 올리면 나오는 손잡이나 셀을 잡고 끌어 순서를 바꿉니다. 오른쪽 위 상자는 그리드로 끌어 올 수 있고, 그리드 행은 오른쪽 아래 상자에 놓을 수 있습니다.
       <a href="index.html">목록으로</a>
     </p>
     <div class="buttons">
@@ -96,7 +96,7 @@
 
       /*
        * [예제 1] 행 순서 바꾸기
-       *   rowDragEnabledFlag: true  행 머리에 손잡이가 생기고, 잡고 끌면 그리드가 행을 옮긴다.
+       *   rowDragEnabledFlag: true  행 헤더에 손잡이가 생기고, 잡고 끌면 그리드가 행을 옮긴다.
        *   cellDragEnabledFlag: true 셀을 잡고 끌어도 옮긴다.
        *   rowReorderEnabledFlag 는 기본값이 이미 true 라서 넣지 않는다.
        *   rowDragEnabledFlag, rowReorderEnabledFlag 는 만든 뒤에 바꿔도 바로 적용된다 (위 체크박스).
@@ -122,8 +122,8 @@
        *   info.dropPosition       'top' | 'middle' | 'bottom'  ('middle' = 그 행의 하위로)
        *   info.dropNode           마우스 아래의 행
        *   info.parentTreeNodeModel 옮긴 뒤의 부모
-       *   info.draggedTreeNodeModel 지금 검사하는 끄는 행 (끄는 행마다 한 번씩 불림)
-       *   false 를 돌려주면 거절. 'middle' 을 거절하면 행 높이를 반으로 나눠 'top' / 'bottom' 만 남는다.
+       *   info.draggedTreeNodeModel 지금 검사하는 행 (끌고 있는 행마다 한 번씩 호출됨)
+       *   false 를 반환하면 그 자리에 놓을 수 없다. 'middle' 을 허용하지 않으면 행 높이를 반으로 나눠 'top' / 'bottom' 만 남는다.
        */
       // #region noMiddle
       function rejectMiddle(info) {
@@ -142,7 +142,7 @@
 
       /*
        * [예제 7] 특정 행은 못 끌게 하기 (TreeDocument 의 shouldAcceptDrag)
-       *   끌기 시작할 때 한 번 불린다. false 면 끌기가 취소되고 DragStart 콜백도 불리지 않는다.
+       *   끌기 시작할 때 한 번 호출된다. false 면 끌기가 취소되고 DragStart 콜백도 호출되지 않는다.
        */
       // #region acceptDrag
       function notApproved(nodeModel) {
@@ -153,7 +153,7 @@
       /*
        * [예제 2] 순서가 바뀐 뒤 저장하기
        *   Drop 콜백 시점에는 행이 아직 옮겨지기 전이다. cellInfos.droppedNodes 로 "같은 그리드의 행이 놓였다" 는 것만 기억하고,
-       *   끌기가 끝난 DragEnd 콜백에서 새 순서를 읽는다. 손잡이로 끌면 ...RowHeader, 셀로 끌면 ...Cell 콜백이 불린다.
+       *   끌기가 끝난 DragEnd 콜백에서 새 순서를 읽는다. 손잡이로 끌면 ...RowHeader, 셀로 끌면 ...Cell 콜백이 호출된다.
        */
       // #region saveOrder
       let dropped = false;
@@ -180,7 +180,7 @@
 
       /*
        * [예제 4] 옮기는 처리를 직접 하기
-       *   Drop 콜백에서 직접 옮기고 false 를 돌려주면 그리드의 기본 이동은 실행되지 않는다.
+       *   Drop 콜백에서 직접 옮기고 false 를 반환하면 그리드의 기본 이동은 실행되지 않는다.
        *   여기서는 하위로 넣는 경우('middle')만 직접 하고, 나머지는 true 로 기본 이동에 맡긴다.
        */
       // #region customDrop
@@ -204,10 +204,10 @@
 
       /*
        * [예제 5] 밖에서 끌어 온 객체 받기
-       *   DragOver 콜백에서 event.preventDefault() 를 불러야 브라우저가 놓기를 허용한다.
-       *   그리드 안의 행을 끌고 있을 때(cellInfos.draggedNodes 가 있음)는 건드리지 않고 true 를 돌려 순서 바꾸기에 맡긴다.
+       *   DragOver 콜백에서 event.preventDefault() 를 호출해야 브라우저가 놓기를 허용한다.
+       *   그리드 안의 행을 끌고 있을 때(cellInfos.draggedNodes 가 있음)는 처리하지 않고 true 를 반환해 순서 바꾸기에 맡긴다.
        *   반환값이 true 면 기본 동작이 행에 파란 테두리, 빈 곳에 그리드 테두리 강조를 그린다.
-       *   단 순서 바꾸기가 켜진 그리드에서는 행 위의 테두리가 거절 색(어두운 빨강)으로 그려지므로 행 위에서는 false 를 돌려준다.
+       *   단 순서 바꾸기가 켜진 그리드에서는 행 위의 테두리가 놓을 수 없다는 뜻의 어두운 빨강으로 그려지므로 행 위에서는 false 를 반환한다.
        *   Drop 에서 event.dataTransfer 의 3DXContent 를 읽어 행 위면 그 행의 하위로, 빈 곳이면 최상위로 넣는다.
        */
       // #region external
@@ -254,7 +254,7 @@
       /*
        * [예제 6] 그리드 행을 밖으로 끌어 내기
        *   DragStart 콜백에서 event.dataTransfer 에 3DXContent 를 넣는다. cellInfos.draggedNodes 에 선택된 행이 모두 들어 있다.
-       *   true 를 돌려주면 그리드가 같은 'text' 값에 행 정보(DataGridView_Row_Options)를 합쳐 넣는다 (순서 바꾸기가 켜져 있을 때).
+       *   true 를 반환하면 그리드가 같은 'text' 값에 행 정보(DataGridView_Row_Options)를 합쳐 넣는다 (순서 바꾸기가 켜져 있을 때).
        *   위젯 안에서는 source, widgetId, envId 에 widget.getValue('appId'), widget.id, widget.getValue('x3dPlatformId') 를 쓴다.
        */
       // #region dragOut

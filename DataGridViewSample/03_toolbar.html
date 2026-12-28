@@ -52,7 +52,7 @@
       /* [2] 그리드 생성 (설정은 모두 생성자 옵션) */
       const grid = new DataGridView({
         treeDocument: treeDocument,
-        showSelectionCheckBoxesFlag: true,   // 행 머리에 선택 체크박스 항상 표시 (기본 'OnOver' = 마우스 올릴 때만)
+        showSelectionCheckBoxesFlag: true,   // 행 헤더에 선택 체크박스 항상 표시 (기본 'OnOver' = 마우스 올릴 때만)
         cellActivationFeedback: 'row',       // 클릭 시 셀 대신 행 전체를 강조 ('cell' 이 기본)
         columns: [
           { text: '품번', dataIndex: 'tree', width: 130 },
@@ -75,20 +75,20 @@
       /*
        * [3] 툴바
        *   DataGridView 에는 툴바용 생성자 옵션이 없고 grid.setToolbar(JSON) 만 제공된다. (DataGridView.js setToolbar)
-       *   setToolbar 가 툴바 객체를 만들어 돌려주면, 그 화면 요소(getContent())를 원하는 위치에 붙인다.
+       *   setToolbar 가 툴바 객체를 만들어 반환하면, 그 화면 요소(getContent())를 원하는 위치에 붙인다.
        *
-       *   entries 의 항목 하나 = 툴바 칸 하나
+       *   entries 의 항목 하나 = 툴바의 버튼이나 입력란 하나
        *     id           : 항목 고유 id
        *     position     : 'near'(왼쪽, 기본) / 'far'(오른쪽)
        *     dataElements : 항목 내용
-       *        typeRepresentation : 'functionIcon'(아이콘 버튼) / 'string'(입력칸) / 'customEnumMember'(콤보) 등
-       *        label / tooltip     : 글자 / 툴팁
-       *        displayLabel        : 라벨 글자를 같이 보일지 여부
+       *        typeRepresentation : 'functionIcon'(아이콘 버튼) / 'string'(입력란) / 'customEnumMember'(콤보) 등
+       *        label / tooltip     : 라벨 / 툴팁
+       *        displayLabel        : 라벨을 같이 보일지 여부
        *        icon                : { iconName: 'plus', fontIconFamily: 1 }  (1 = 3DS 폰트 아이콘)
-       *        value               : 입력칸, 콤보의 초기값
+       *        value               : 입력란, 콤보의 초기값
        *        possibleValues      : 콤보 목록
        *        action              : 버튼 클릭 시 호출 { module: 'AMD 모듈명', func: '함수명' }
-       *     onNodeUpdate : 입력칸, 콤보 값이 바뀔 때 호출 { module, func }
+       *     onNodeUpdate : 입력란, 콤보 값이 바뀔 때 호출 { module, func }
        *
        *   module 은 webapps 기준 경로다. 'DS/DataGridViewSample/ToolbarActions' -> webapps/DataGridViewSample/ToolbarActions.js
        */

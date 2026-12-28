@@ -67,14 +67,12 @@ public class XX_UtilEtc_mxJPO {
 
     public void startReport(Context context, String[] args) throws Exception {
         Map programMap = (Map) JPO.unpackArgs(args);
-        Map params = new HashMap();
-        params.put("objectId", (String) programMap.get("objectId"));
-        new BackgroundProcess().submitJob(context, "XX_UtilEtc", "writeReport", JPO.packArgs(params), (String) null);
+        String[] params = { (String) programMap.get("objectId") };
+        new BackgroundProcess().submitJob(context, "XX_UtilEtc", "writeReport", params, (String) null);
     }
 
     public int writeReport(Context context, String[] args) throws Exception {
-        Map programMap = (Map) JPO.unpackArgs(args);
-        String objectId = (String) programMap.get("objectId");
+        String objectId = args[0];
         try {
             String name = DomainObject.newInstance(context, objectId).getInfo(context, DomainConstants.SELECT_NAME);
             LOG.info("report for {}", name);

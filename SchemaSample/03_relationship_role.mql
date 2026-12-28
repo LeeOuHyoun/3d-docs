@@ -67,7 +67,7 @@ add bus 'eService Object Generator' 'type_XXMyPart' ''
     'eService Retry Count'           '5'
     'eService Retry Delay'           '60'
     'eService Safety Policy'         'policy_XXMyPartPolicy'
-    'eService Safety Vault'          'vault_eServiceAdministration'
+    'eService Safety Vault'          'vault_eServiceProduction'
 ;
 
 add bus 'eService Number Generator' 'type_XXMyPart' ''

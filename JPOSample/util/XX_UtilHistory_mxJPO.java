@@ -70,21 +70,6 @@ public class XX_UtilHistory_mxJPO {
         return index < 0 ? "" : last.substring(index + "was:".length()).trim();
     }
 
-    public Map getHistoryByIndex(Context context, String[] args) throws Exception {
-        Map programMap = (Map) JPO.unpackArgs(args);
-        DomainObject object = DomainObject.newInstance(context, (String) programMap.get("objectId"));
-        int count = Integer.parseInt(object.getInfo(context, "history.count").trim());
-        Map result = new HashMap();
-        result.put("count", String.valueOf(count));
-        if (count > 0) {
-            String before = "history[" + (count - 1) + "]";
-            String at = "history[" + count + "]";
-            result.put(before, object.getInfo(context, before));
-            result.put(at, object.getInfo(context, at));
-        }
-        return result;
-    }
-
     public void addReviewHistory(Context context, String[] args) throws Exception {
         Map programMap = (Map) JPO.unpackArgs(args);
         MqlUtil.mqlCommand(context, "modify bus $1 add history $2 comment $3",

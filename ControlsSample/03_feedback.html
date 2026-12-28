@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>03. 로딩 가리개와 알림 메시지</title>
+  <title>03. 로딩 표시와 알림 메시지</title>
   <link rel="stylesheet" type="text/css" href="../Core/wux.css" />
   <link rel="stylesheet" type="text/css" href="../UIKIT/UIKIT.css" />
   <script type="text/javascript" src="../AmdLoader/AmdLoader.js"></script>
@@ -20,10 +20,10 @@
 </head>
 <body>
   <div class="page">
-    <h2>03. 로딩 가리개와 알림 메시지</h2>
+    <h2>03. 로딩 표시와 알림 메시지</h2>
     <p>UIKIT Mask, WebUX ModalLoader, UIKIT Alert, Notifications, SuperModal 을 비교합니다. <a href="index.html">목록으로</a></p>
 
-    <h3>가리개</h3>
+    <h3>로딩 표시</h3>
     <div class="row" id="maskButtons"></div>
     <div class="row">
       <div class="area" id="maskArea">UIKIT Mask 대상 영역</div>
@@ -67,7 +67,7 @@
         new Button({ label: label, displayStyle: 'lite', onClick: fn }).inject(document.getElementById(parentId));
       }
 
-      /* [1] UIKIT Mask: UWA 요소로 감싸서 넘김 */
+      /* [1] UIKIT Mask: UWA 요소로 감싸서 전달 */
       const maskArea = UWA.extendElement(document.getElementById('maskArea'));
       addButton('maskButtons', 'Mask 2초', function () {
         Mask.mask(maskArea, '불러오는 중...');
@@ -75,22 +75,22 @@
         setTimeout(function () { Mask.unmask(maskArea); log('unmask'); }, 2000);
       });
 
-      /* [2] WebUX ModalLoader: 같은 글자로 지움 */
+      /* [2] WebUX ModalLoader: 같은 문구로 지움 */
       const loaderArea = document.getElementById('loaderArea');
       addButton('maskButtons', 'ModalLoader 2초', function () {
         ModalLoader.displayModalLoader(loaderArea, '저장 중...');
-        setTimeout(function () { ModalLoader.removeModalLoader(loaderArea, '저장 중...'); log('removeModalLoader (같은 글자)'); }, 2000);
+        setTimeout(function () { ModalLoader.removeModalLoader(loaderArea, '저장 중...'); log('removeModalLoader (같은 문구)'); }, 2000);
       });
-      addButton('maskButtons', 'ModalLoader 글자 다르게 지우기', function () {
+      addButton('maskButtons', 'ModalLoader 문구 없이 지우기', function () {
         ModalLoader.displayModalLoader(loaderArea, '저장 중...');
         setTimeout(function () {
           ModalLoader.removeModalLoader(loaderArea);
-          log('removeModalLoader (글자 생략) → 가리개가 남음. 아래 버튼으로 정리');
+          log('removeModalLoader (문구 생략) → 로딩 표시가 남음. ModalLoader 정리 버튼으로 지움');
         }, 1000);
       });
       addButton('maskButtons', 'ModalLoader 정리', function () {
         ModalLoader.removeModalLoader(loaderArea, '저장 중...');
-        log('removeModalLoader (같은 글자)');
+        log('removeModalLoader (같은 문구)');
       });
 
       /* [3] UIKIT Alert */
@@ -103,11 +103,11 @@
         });
       });
 
-      /* [4] Notifications: 화면 쪽을 관리자에 연결 */
+      /* [4] Notifications: 화면 표시(ViewOnScreen)를 관리자(UXMessages)에 연결 */
       ViewOnScreen.setNotificationManager(UXMessages);
       ['info', 'success', 'warning', 'error'].forEach(function (level) {
         addButton('notifButtons', 'addNotif ' + level, function () {
-          const id = UXMessages.addNotif({ level: level, title: level, message: '<b>HTML</b> 은 allowUnsafeHTML: false 로 글자 그대로', allowUnsafeHTML: false });
+          const id = UXMessages.addNotif({ level: level, title: level, message: '<b>HTML</b> 은 allowUnsafeHTML: false 라서 문자열 그대로 표시', allowUnsafeHTML: false });
           log('addNotif id=' + id);
         });
       });

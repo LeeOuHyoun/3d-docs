@@ -52,7 +52,7 @@ public class XX_ObjectApi_mxJPO {
         MapList children = part.getRelatedObjects(context, schema(context, SYM_REL_MY_PART_STRUCTURE), "*",
                 StringList.create(DomainConstants.SELECT_ID, DomainConstants.SELECT_NAME, DomainConstants.SELECT_CURRENT),
                 StringList.create(DomainConstants.SELECT_RELATIONSHIP_ID,
-                        DomainRelationship.getAttributeSelect(schema(context, SYM_ATTR_MY_QUANTITY))),
+                        DomainObject.getAttributeSelect(schema(context, SYM_ATTR_MY_QUANTITY))),
                 false, true, (short) 1, null, null, 0);
         children.sort(DomainConstants.SELECT_NAME, "ascending", "string");
         return children;
@@ -116,11 +116,11 @@ public class XX_ObjectApi_mxJPO {
                 schema(context, SYM_ATTR_MY_QUANTITY), (String) programMap.get("quantity"));
     }
 
-    public Integer releasePart(Context context, String[] args) throws Exception {
+    public String releasePart(Context context, String[] args) throws Exception {
         Map programMap = (Map) JPO.unpackArgs(args);
         DomainObject part = DomainObject.newInstance(context, (String) programMap.get("objectId"));
         String policy = part.getInfo(context, DomainConstants.SELECT_POLICY);
-        return Integer.valueOf(part.setState(context, PropertyUtil.getSchemaProperty(context, "policy", policy, "state_Release")));
+        return String.valueOf(part.setState(context, PropertyUtil.getSchemaProperty(context, "policy", policy, "state_Release")));
     }
 
     public String revisePart(Context context, String[] args) throws Exception {

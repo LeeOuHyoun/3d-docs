@@ -77,7 +77,7 @@ public class XX_UtilMql_mxJPO {
         Map programMap = (Map) JPO.unpackArgs(args);
         String objectId = (String) programMap.get("objectId");
         String status = (String) programMap.get("status");
-        MqlUtil.mqlCommand(context, false, true, "modify bus $1 $2 $3", false, objectId,
+        MqlUtil.mqlCommand(context, false, true, "modify bus $1 $2 $3", true, objectId,
                 schema(context, SYM_ATTR_MY_STATUS), status);
     }
 

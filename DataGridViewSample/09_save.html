@@ -21,7 +21,7 @@
   <div class="page">
     <h2>09. 편집, 저장, 화면 반영</h2>
     <p>
-      서버 대신 0.6초 뒤에 응답하는 가짜 저장 함수를 씁니다. 가짜 서버는 품명 앞뒤 공백을 지우고 수정 시각을 붙여서 돌려줍니다.
+      서버 대신 0.6초 뒤에 응답하는 가짜 저장 함수를 씁니다. 가짜 서버는 품명 앞뒤 공백을 지우고 수정 시각을 붙여서 응답합니다.
       <label><input type="checkbox" id="chkFail" /> 저장 실패 재현</label>
       <a href="index.html">목록으로</a>
     </p>
@@ -58,8 +58,8 @@
 
       /*
        * [가짜 서버]
-       *   rows 를 받아 0.6초 뒤에 "서버가 확정한 값" 을 돌려준다. 실제 화면에서는 이 자리에 3DSpace 호출이 들어간다.
-       *   서버는 보낸 값을 그대로 돌려주지 않을 수 있다 (공백 정리, 수정 시각, 새로 만든 행의 id 등).
+       *   rows 를 받아 0.6초 뒤에 "서버가 확정한 값" 을 반환한다. 실제 화면에서는 이 자리에 3DSpace 호출이 들어간다.
+       *   서버는 보낸 값과 다른 값을 응답할 수 있다 (공백 정리, 수정 시각, 새로 만든 행의 id 등).
        *   그래서 저장이 끝나면 보낸 값이 아니라 응답 값을 행에 다시 넣는다.
        */
       // #region server
@@ -107,12 +107,12 @@
        *     cellInfos.cellModel : 바뀌기 전 값
        *
        *   1) node.updateOptions 로 화면부터 바꾼다 (응답을 기다리지 않음)
-       *   2) 성공 : 응답 값을 다시 넣고 node.setValuesAsReference() 로 "변경됨" 표시를 지운다
+       *   2) 성공 : 응답 값을 다시 넣고 node.setValuesAsReference() 로 그리드가 보관한 원래 값을 지운다
        *   3) 실패 : 원래 값을 넣고 node.setValuesAsReference()
        *
-       *   setCellValue 를 쓰면 그리드가 원래 값을 보관하고 그 행을 "변경됨" 으로 표시한다.
-       *   (DataGridView.setNodeModelValue 가 setReferenceValue 를 먼저 부른다)
-       *   showModelChangesFlag: true 면 저장 중인 셀에 변경 표시가 보인다.
+       *   setCellValue 를 쓰면 그리드가 그 셀의 원래 값을 따로 보관한다.
+       *   (DataGridView.setNodeModelValue 가 setReferenceValue 를 먼저 호출한다)
+       *   showModelChangesFlag: true 면 저장 중인 셀에 원래 값이 새 값과 함께 표시된다.
        */
       // #region immediate
       const gridA = new DataGridView({
@@ -152,7 +152,7 @@
 
       /*
        * [B] 편집을 모아 두었다가 한 번에 저장
-       *   treeDocument.setUseChangeTransactionMode(true) 를 켜면 TreeDocument 가 바뀐 행과 원래 값을 기억한다.
+       *   treeDocument.setUseChangeTransactionMode(true) 를 켜면 TreeDocument 가 바뀐 행과 원래 값을 보관한다.
        *
        *   행의 변경 상태 : node.getChangeStates()  (전역 WUXModelChangeStates 의 비트 값)
        *     Unchanged         변경 없음

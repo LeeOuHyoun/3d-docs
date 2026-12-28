@@ -93,7 +93,7 @@
        * [1] 탭으로 묶기
        *   - attachToWindow(대상 창, WUXSnapAreaEnum.InsideArea) 는 대상 창과 탭 묶음(WindowGroupAsTab)을 만듭니다.
        *   - 묶인 창의 windowGroup 이 묶음입니다. 보이는 탭은 묶음의 currentWindows 로 바꿉니다.
-       *   - windowGroup = null 로 풀면 창이 하나 남은 묶음은 저절로 없어집니다.
+       *   - windowGroup = null 을 넣으면 그 창이 묶음에서 빠집니다. 창이 하나만 남으면 묶음은 자동으로 없어집니다.
        *   - 위아래 / 좌우로 붙이는 격자 묶음(WindowGroupAsGrid)은 ImmersiveFrame 의 내부 값으로 막혀 있습니다.
        */
       // #region group
@@ -241,6 +241,12 @@
           log('삭제 확인: true (저장된 다시 묻지 않음)');
           return;
         }
+        let confirmed = false;
+        const confirmDelete = function (label) {
+          confirmed = true;
+          dlg.close();
+          log('삭제 확인: true (' + label + ')');
+        };
         const dlg = new Dialog({
           identifier: 'sample-delete-confirm',
           title: '삭제',
@@ -253,13 +259,20 @@
               label: '삭제',
               emphasize: 'primary',
               role: 'validate',
-              onClick: function () { dlg.close(); log('삭제 확인: true (삭제)'); },
+              onClick: function () { confirmDelete('삭제'); },
               secondaryActions: [
-                { label: '하위까지 삭제', onClick: function () { dlg.close(); log('삭제 확인: true (하위까지 삭제)'); } }
+                { label: '하위까지 삭제', onClick: function () { confirmDelete('하위까지 삭제'); } }
               ]
             },
-            { label: '취소', role: 'escape', onClick: function () { dlg.close(); log('삭제 확인: false (취소)'); } }
+            { label: '취소', role: 'escape', onClick: function () { dlg.close(); } }
           ]
+        });
+        dlg.addEventListener('close', function () {
+          if (confirmed) {
+            return;
+          }
+          dlg.deleteWindowPreferences();
+          log('삭제 확인: false');
         });
       });
       // #endregion dontask

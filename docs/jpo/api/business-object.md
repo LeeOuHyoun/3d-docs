@@ -1,12 +1,12 @@
 # BusinessObject 메서드 사양 <Badge type="info" text="원본 분석" />
 
-`matrix.db.BusinessObject` 의 메서드 가운데 JPO 에서 자주 쓰는 것을 **하는 일, 넘기는 값, 돌려받는 것** 으로 정리한 사양서입니다. `DomainObject` 가 이 클래스를 상속하므로 `open`, `getName()`, `exists`, `checkAccess` 같은 메서드는 `DomainObject` 변수에서도 그대로 부릅니다. 같은 일을 하는 `DomainObject` 메서드가 있으면 그쪽을 먼저 봅니다 ([DomainObject 메서드 사양](/jpo/api/domain-object)).
+`matrix.db.BusinessObject` 는 ENOVIA 객체 하나를 나타내는 클래스입니다. 이 페이지는 그 메서드 가운데 JPO 에서 자주 쓰는 것을 **하는 일, 파라미터, 반환값** 으로 정리한 사양서입니다. `DomainObject` 가 이 클래스를 상속하므로 `open`, `getName()`, `exists`, `checkAccess` 같은 메서드는 `DomainObject` 변수에서도 그대로 호출합니다. 같은 일을 하는 `DomainObject` 메서드가 있으면 그쪽을 먼저 봅니다 ([DomainObject 메서드 사양](/jpo/api/domain-object)).
 
 샘플: [XX_BusinessObjectApi_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/XX_BusinessObjectApi_mxJPO.java) ([메서드별 설명](#샘플-jpo))
 
 ## 먼저 알아 둘 것
 
-### 클래스 모양
+### 클래스 정보
 
 | 항목 | 내용 |
 | --- | --- |
@@ -17,34 +17,34 @@
 
 ### 변수에 담긴 값과 서버에서 읽는 값
 
-`BusinessObject` 변수는 id, 타입, 이름, 리비전, vault 를 칸에 담아 둡니다. 생성자는 넘긴 값만 채우고, [open](#open) 이 서버에서 나머지를 채웁니다. [close](#close) 는 서버 연결만 버리므로 채운 칸은 닫은 뒤에도 남습니다.
+`BusinessObject` 변수는 id, 타입, 이름, 리비전, vault 를 필드에 저장합니다. 생성자는 전달한 값만 채우고, [open](#open) 이 나머지를 서버에서 읽어 채웁니다. [close](#close) 는 객체를 닫기만 하므로 채운 필드는 닫은 뒤에도 남습니다.
 
-| 메서드 | 서버에 가는 때 | 돌려주는 값 |
+| 메서드 | 서버 호출 | 반환값 |
 | --- | --- | --- |
-| `getObjectId()`, `getName()`, `getTypeName()`, `getRevision()`, `getVault()` | 가지 않음 | 칸에 담긴 값. 채워지지 않았으면 `null` |
-| `getObjectId(context)` | id 칸이 비었을 때 | 타입, 이름, 리비전, vault 로 서버에 물은 id |
-| `getTypeName(context)`, `getVault(context)` | 그 칸이 비었을 때 | `open(context)` 으로 채운 값. 연 뒤 닫지 않음 |
-| `getDescription(context)`, `getPolicy(context)`, `isLocked(context)`, `getLocker(context)` | 처음 한 번 | 서버에서 한 번 받아 둔 기본 정보 묶음 (`getBasics`) 의 값 |
-| `getName(context)`, `getOwner(context)`, `getStates(context)`, `select`, `getAttributeValues` | 부를 때마다 | 서버가 돌려준 값 |
+| `getObjectId()`, `getName()`, `getTypeName()`, `getRevision()`, `getVault()` | 없음 | 필드에 저장된 값. 채워지지 않았으면 `null` |
+| `getObjectId(context)` | id 필드가 비었을 때 | 타입, 이름, 리비전, vault 로 서버에서 조회한 id |
+| `getTypeName(context)`, `getVault(context)` | 그 필드가 비었을 때 | `open(context)` 으로 채운 값. 연 뒤 닫지 않음 |
+| `getDescription(context)`, `getPolicy(context)`, `isLocked(context)`, `getLocker(context)` | 처음 한 번 | 서버에서 한 번 읽어 변수에 저장해 둔 기본 정보 (basics, `getBasics`) 캐시의 값 |
+| `getName(context)`, `getOwner(context)`, `getStates(context)`, `select`, `getAttributeValues` | 호출할 때마다 | 서버가 반환한 값 |
 
-- `setDescription(context, ...)`, `setOwner(context, ...)`, `setPolicy(context, ...)` 는 기본 정보 묶음의 값만 바꿉니다. [update](#update) 를 불러야 서버에 저장됩니다.
-- 기본 정보 묶음은 `close(context)` 가 버립니다. 닫은 뒤 다시 읽으면 서버에서 새로 받고, 저장하지 않은 변경은 사라집니다.
-- `new BusinessObject(id)` 는 이름 칸에도 id 를 넣습니다. 열기 전의 `getName()` 은 이름이 아니라 id 입니다.
-- 서버에 가는 메서드는 `open` 을 먼저 부르지 않아도 됩니다. 부를 때 서버 연결을 스스로 만들고, id 가 없으면 `getObjectId(context)` 로 구합니다. `open` 은 칸을 채우려고 부릅니다.
+- `setDescription(context, ...)`, `setOwner(context, ...)`, `setPolicy(context, ...)` 는 기본 정보 캐시의 값만 바꿉니다. [update](#update) 를 호출해야 서버에 저장됩니다.
+- 기본 정보 캐시는 `close(context)` 가 비웁니다. 닫은 뒤 다시 읽으면 서버에서 새로 읽고, 저장하지 않은 변경은 사라집니다.
+- `new BusinessObject(id)` 는 이름 필드에도 id 를 넣습니다. 열기 전의 `getName()` 은 이름이 아니라 id 입니다.
+- 서버를 호출하는 메서드는 `open` 을 먼저 호출하지 않아도 됩니다. 닫혀 있으면 스스로 열린 상태로 만들고, id 가 없으면 `getObjectId(context)` 로 구합니다. `open` 은 필드를 채우려고 호출합니다.
 
 ### 표시
 
 | 표시 | 뜻 |
 | --- | --- |
-| <Badge type="warning" text="폐기" /> | class 파일에 `Deprecated` 가 붙은 형태. 2025 jar 에서는 그대로 동작하지만 새 코드에는 함께 적은 대체 메서드를 씁니다 |
+| <Badge type="warning" text="폐기" /> | `@Deprecated` 가 붙은 형태. R2025x 에서는 그대로 동작하지만 새 코드에는 함께 적은 대체 메서드를 씁니다 |
 | <Badge type="info" text="ErrorObject" /> | 상위 클래스 `ErrorObject` 에 선언된 메서드 |
-| <Badge type="danger" text="검증 필요" /> | 원본으로 확인하지 못한 동작 |
+| <Badge type="danger" text="검증 필요" /> | 확인하지 못해 추정으로 적은 동작 |
 
 ### 표 읽는 법
 
 - **형태** 열의 `bo` 는 `BusinessObject` 인스턴스입니다. `DomainObject` 변수도 같습니다. `BusinessObject.` 으로 시작하면 static 메서드입니다.
 - 이름 하나에 형태가 여럿이면 한 표에 모았습니다. 자주 쓰지 않는 형태는 표 아래 "다른 형태" 에 이름만 적었습니다.
-- 값은 화면 이름이 아니라 실제 이름 (타입, 관계, 속성, 정책) 을 넘깁니다 ([먼저 알아 둘 다섯 가지](/jpo/api/#먼저-알아-둘-다섯-가지)).
+- 값은 화면 이름이 아니라 실제 이름 (타입, 관계, 속성, 정책) 을 전달합니다 ([먼저 알아 둘 다섯 가지](/jpo/api/#먼저-알아-둘-다섯-가지)).
 
 ## 하고 싶은 일로 찾기
 
@@ -52,7 +52,7 @@
 | --- | --- | --- |
 | id 로 객체 변수 만들기 | `new BusinessObject(id)` | [new BusinessObject](#new-businessobject) |
 | 타입, 이름, 리비전, vault 로 객체 변수 만들기 | `new BusinessObject(type, name, revision, vault)` | [new BusinessObject](#new-businessobject) |
-| 서버에서 이름, 타입, 리비전, id 를 채우기 | `bo.open(context)` | [open](#open) |
+| 서버에서 이름, 타입, 리비전, id 를 읽어 필드 채우기 | `bo.open(context)` | [open](#open) |
 | 객체가 있는지 확인 | `bo.exists(context)` | [exists](#exists) |
 | 타입, 이름, 리비전으로 id 알아내기 | `bo.getObjectId(context)` | [getObjectId](#getobjectid) |
 | physical id 읽기 | `bo.getPhysicalId(context)` | [getPhysicalId](#getphysicalid) |
@@ -67,37 +67,37 @@
 | 타입, 이름, 리비전, vault, 정책 바꾸기 | `bo.change(context, type, name, revision, vault, policy)` | [change](#change) |
 | 새 객체 만들기 | `bo.create(context, policy)` | [create](#create) |
 | 다음 리비전 만들기 | `bo.revise(context, newRev, vault)` | [revise](#revise) |
-| 리비전 목록, 앞뒤 리비전 | `bo.getRevisions(context)` | [getRevisions](#getrevisions-getpreviousrevision-getnextrevision) |
-| 관계 만들기, 끊기 | `bo.connect(...)`, `bo.disconnect(...)` | [connect](#connect), [disconnect](#disconnect) |
-| 연결된 객체 펼치기 (예전 방식) | `bo.getExpansionIterator(...)` | [getExpansionIterator](#getexpansioniterator) |
-| 상태 올리기, 내리기 | `bo.promote(context)`, `bo.demote(context)` | [promote, demote](/jpo/api/domain-object#promote-demote) |
+| 리비전 목록, 이전 / 다음 리비전 | `bo.getRevisions(context)` | [getRevisions](#getrevisions-getpreviousrevision-getnextrevision) |
+| 객체 연결하기, 연결 해제하기 | `bo.connect(...)`, `bo.disconnect(...)` | [connect](#connect), [disconnect](#disconnect) |
+| 연결된 객체 전개하기 (예전 방식) | `bo.getExpansionIterator(...)` | [getExpansionIterator](#getexpansioniterator) |
+| 승급 (promote, 화면에는 "승격"), 강등 (demote) | `bo.promote(context)`, `bo.demote(context)` | [promote, demote](/jpo/api/domain-object#promote-demote) |
 | 로그인 사용자의 권한 하나 확인 | `bo.checkAccess(context, (short) AccessConstants.cModify)` | [checkAccess](#checkaccess) |
 | 로그인 사용자의 권한을 한 번에 받기 | `bo.getAccessMask(context)` | [getAccessMask](#getaccessmask) |
-| 권한 위임 (grant), 거두기 | `BusinessObject.grantAccessRights(...)`, `BusinessObject.revokeAccessRights(...)` | [grantAccessRights](#grantaccessrights), [revokeAccessRights](#revokeaccessrights) |
+| 권한 위임 (grant), 회수 | `BusinessObject.grantAccessRights(...)`, `BusinessObject.revokeAccessRights(...)` | [grantAccessRights](#grantaccessrights), [revokeAccessRights](#revokeaccessrights) |
 | 잠그기, 풀기 | `bo.lock(context)`, `bo.unlock(context)` | [lock, unlock](#lock-unlock) |
 | 파일 목록 | `bo.getFiles(context)` | [getFiles](#getfiles) |
-| 파일을 서버 폴더로 내려받기 | `bo.checkoutFiles(context, false, format, files, directory)` | [checkoutFiles](#checkoutfiles) |
+| 파일을 서버 폴더로 체크아웃하기 | `bo.checkoutFiles(context, false, format, files, directory)` | [checkoutFiles](#checkoutfiles) |
 | 객체 지우기 | `bo.remove(context)` | [remove](#remove) |
 
 ## 객체 변수 만들기, 열기
 
-객체 변수를 만들고, 서버에서 칸을 채우고, 있는지 확인하고, id 를 꺼내는 메서드입니다. `DomainObject` 로 같은 일을 하는 방법은 [객체 얻기](/jpo/api/domain-object#객체-얻기) 에 있습니다.
+객체 변수를 만들고, 서버에서 읽은 값으로 필드를 채우고, 객체가 있는지 확인하고, id 를 꺼내는 메서드입니다. `DomainObject` 로 같은 일을 하는 방법은 [객체 얻기](/jpo/api/domain-object#객체-얻기) 에 있습니다.
 
 ### new BusinessObject
 
-서버에 가지 않고 객체 변수를 만듭니다. 넘긴 값만 칸에 담습니다.
+서버를 호출하지 않고 객체 변수를 만듭니다. 전달한 값만 필드에 저장합니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `new BusinessObject()` | 없음 | 칸이 모두 빈 객체 |
-| `new BusinessObject(id)` | `id`: 객체 id | id 칸과 이름 칸에 `id` 를 담은 객체 |
-| `new BusinessObject(type, name, revision, vault)` | `type`: 타입 이름. `name`: 이름. `revision`: 리비전. `vault`: vault 이름 | 네 칸을 담은 객체. id 칸은 비어 있음 |
-| `new BusinessObject(bo)` | `bo`: 복사할 `BusinessObject` | id, 이름, 타입, 리비전, vault 를 복사한 객체. 서버 연결과 기본 정보 묶음은 복사하지 않음 |
+| `new BusinessObject()` | 없음 | 필드가 모두 빈 객체 |
+| `new BusinessObject(id)` | `id`: 객체 id | id 필드와 이름 필드에 `id` 를 넣은 객체 |
+| `new BusinessObject(type, name, revision, vault)` | `type`: 타입 이름. `name`: 이름. `revision`: 리비전. `vault`: vault 이름 | 네 필드를 채운 객체. id 필드는 비어 있음 |
+| `new BusinessObject(bo)` | `bo`: 복사할 `BusinessObject` | id, 이름, 타입, 리비전, vault 를 복사한 객체. 열린 상태와 기본 정보 캐시는 복사하지 않음 |
 
 - 객체가 있는지, 값이 맞는지 확인하지 않습니다. 없는 id 여도 이 단계에서는 예외가 나지 않습니다.
 - `new BusinessObject(id)` 와 네 인자 형태는 `throws MatrixException` 으로 선언되어 있어 `try` 나 `throws` 가 필요합니다.
-- 타입, 이름, 리비전, vault 로 만든 객체의 id 는 [getObjectId](#getobjectid) 의 `context` 형태로 읽습니다. vault 는 보통 `context.getVault().getName()` 을 넘깁니다.
-- 다른 형태: `new BusinessObject(type, name, revision)` (vault 없음), `new BusinessObject(type, name, revision, vault, id)` (다섯 칸 모두).
+- 타입, 이름, 리비전, vault 로 만든 객체의 id 는 [getObjectId](#getobjectid) 의 `context` 형태로 읽습니다. vault 는 보통 `context.getVault().getName()` 을 전달합니다.
+- 다른 형태: `new BusinessObject(type, name, revision)` (vault 없음), `new BusinessObject(type, name, revision, vault, id)` (다섯 필드 모두).
 
 ```java
 BusinessObject bo = new BusinessObject(objectId);
@@ -106,17 +106,17 @@ BusinessObject byName = new BusinessObject(typePart, "P-0001", "A", context.getV
 
 ### open
 
-서버에서 객체를 찾아 id, 타입, 이름, 리비전, vault 칸을 채웁니다.
+서버에서 객체를 찾아 id, 타입, 이름, 리비전, vault 필드를 채웁니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.open(context)` | 없음 | `void`. 찾지 못하면 `MatrixException` |
 | `BusinessObject.open(context, id)` | `id`: 객체 id | 연 `BusinessObject`. `new BusinessObject(id)` 뒤 `open(context)` 과 같음 |
 | `BusinessObject.open(context, type, name, revision, vault)` | `type`, `name`, `revision`, `vault`: 찾을 객체의 타입, 이름, 리비전, vault | 연 `BusinessObject`. 네 인자 생성자 뒤 `open(context)` 과 같음 |
 
-- id 칸이 비어 있지 않으면 id 로, 비어 있으면 타입, 이름, 리비전, vault 로 찾습니다.
-- 이미 열린 객체여도 부를 때마다 서버에 다시 묻습니다. 닫혀 있을 때만 열려면 `DomainObject` 의 [openObject](/jpo/api/domain-object#openobject) 를 씁니다.
-- 다른 형태: `bo.open(context, true)`, `bo.open(context, false)` 는 둘 다 `open(context)` 과 같은 서버 호출을 합니다. `bo.open(context, visuals)` 는 `visuals` 의 설정을 함께 넘기고, `null` 이면 `open(context)` 과 같습니다.
+- id 필드가 비어 있지 않으면 id 로, 비어 있으면 타입, 이름, 리비전, vault 로 찾습니다. 이름으로 찾을 때 맞는 객체가 둘 이상이면 어느 것이 열릴지 정해져 있지 않으므로, id 를 알면 id 로 엽니다.
+- 이미 열린 객체여도 호출할 때마다 서버에서 다시 읽습니다. 닫혀 있을 때만 열려면 `DomainObject` 의 [openObject](/jpo/api/domain-object#openobject) 를 씁니다.
+- 다른 형태: `bo.open(context, true)`, `bo.open(context, false)` 는 둘 다 `open(context)` 과 같은 서버 호출을 합니다. `bo.open(context, visuals)` 는 `visuals` 의 설정을 함께 전달하고, `null` 이면 `open(context)` 과 같습니다.
 
 ```java
 BusinessObject bo = new BusinessObject(objectId);
@@ -131,39 +131,39 @@ try {
 
 ### close
 
-서버 연결을 버립니다.
+객체를 닫습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.close(context)` | 없음 | `void` |
 
-- 서버에 가지 않습니다. 서버 연결과 기본 정보 묶음을 버리고, id, 타입, 이름, 리비전, vault 칸은 그대로 둡니다.
-- 저장하지 않은 `setDescription`, `setOwner`, `setPolicy` 값도 함께 사라집니다. 먼저 [update](#update) 를 부릅니다.
+- 서버를 호출하지 않습니다. 열린 상태와 기본 정보 캐시를 지우고, id, 타입, 이름, 리비전, vault 필드는 그대로 둡니다.
+- 저장하지 않은 `setDescription`, `setOwner`, `setPolicy` 값도 함께 사라집니다. 먼저 [update](#update) 를 호출합니다.
 
 ### isOpen
 
 <Badge type="info" text="ErrorObject" /> 상위 클래스의 메서드입니다.
 
-서버 연결이 있는지 봅니다.
+객체가 열려 있는지 확인합니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.isOpen()` | 없음 | `boolean`. 서버 연결이 있으면 `true` |
+| `bo.isOpen()` | 없음 | `boolean`. 열려 있으면 `true` |
 
-- `open` 뿐 아니라 서버에 가는 다른 메서드도 연결을 만듭니다. `true` 여도 칸이 채워졌다는 뜻은 아닙니다.
-- `DomainObject.openObject` 가 이 값이 `false` 일 때만 `open` 을 부릅니다.
+- `open` 뿐 아니라 서버를 호출하는 다른 메서드를 써도 열린 상태가 됩니다. `true` 여도 필드가 채워졌다는 뜻은 아닙니다.
+- `DomainObject.openObject` 가 이 값이 `false` 일 때만 `open` 을 호출합니다.
 
 ### exists
 
-객체가 서버에 있는지 봅니다.
+객체가 서버에 있는지 확인합니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.exists(context)` | 없음 | `boolean`. 있으면 `true` |
 | `BusinessObject.exists(context, id)` | `id`: 객체 id | `boolean`. `new BusinessObject(id).exists(context)` 와 같음 |
 
-- 인스턴스 형태는 id 칸이 아니라 타입, 이름, 리비전, vault 칸을 서버에 넘깁니다. `new BusinessObject(id)` 로 만든 객체는 이름 칸에 든 id 가 그대로 넘어갑니다. static 형태가 이 방법을 씁니다.
-- 타입, 이름, 리비전, vault 로 만든 객체에 쓰면 그 이름의 객체가 이미 있는지 묻는 셈입니다. OOTB 는 만들기 전에 이렇게 확인합니다.
+- 인스턴스 형태는 id 필드가 아니라 타입, 이름, 리비전, vault 필드를 서버에 전달합니다. `new BusinessObject(id)` 로 만든 객체는 이름 필드에 들어 있는 id 가 이름 대신 전달됩니다. static 형태가 이 방법을 씁니다.
+- 타입, 이름, 리비전, vault 로 만든 객체에서 호출하면 그 이름의 객체가 이미 있는지 알 수 있습니다. OOTB 는 객체를 만들기 전에 이렇게 확인합니다.
 
 ```java
 BusinessObject bo = new BusinessObject(typePart, "P-0001", "A", context.getVault().getName());
@@ -174,10 +174,10 @@ String id = bo.exists(context) ? bo.getObjectId(context) : null;
 
 id 를 꺼냅니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.getObjectId()` | 없음 | `String`. id 칸의 값. 비었으면 `null` |
-| `bo.getObjectId(context)` | 없음 | `String`. id 칸이 비었으면 타입, 이름, 리비전, vault 로 서버에 물어 칸에 담고 돌려줌 |
+| `bo.getObjectId()` | 없음 | `String`. id 필드의 값. 비었으면 `null` |
+| `bo.getObjectId(context)` | 없음 | `String`. id. id 필드가 비었으면 타입, 이름, 리비전, vault 로 서버에서 조회해 필드에 저장함 |
 
 - 타입, 이름, 리비전, vault 로 만든 객체는 `getObjectId()` 가 `null` 입니다. `context` 형태를 쓰거나 먼저 [open](#open) 합니다.
 - 그런 객체가 없을 때 `getObjectId(context)` 가 예외인지 빈 값인지는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />. OOTB 는 [exists](#exists) 로 먼저 확인합니다.
@@ -187,11 +187,11 @@ id 를 꺼냅니다.
 
 physical id 를 읽습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.getPhysicalId(context)` | 없음 | `String`. select `physicalid` 의 값 |
 
-- 처음 한 번만 [select](#select) 로 서버에서 읽고 변수에 담아 둡니다.
+- 처음 한 번만 [select](#select) 로 서버에서 읽고 변수에 저장해 둡니다.
 
 ## 기본 정보
 
@@ -201,9 +201,9 @@ physical id 를 읽습니다.
 
 이름을 읽습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.getName()` | 없음 | `String`. 이름 칸의 값. `new BusinessObject(id)` 로 만들고 열지 않았으면 id |
+| `bo.getName()` | 없음 | `String`. 이름 필드의 값. `new BusinessObject(id)` 로 만들고 열지 않았으면 id |
 | `bo.getName(context)` | 없음 | `String`. `select(context, "name")` 으로 서버에서 읽은 이름 |
 
 - `getName()` 은 <Badge type="info" text="ErrorObject" /> 에 선언되어 있습니다.
@@ -213,10 +213,10 @@ physical id 를 읽습니다.
 
 타입 이름을 읽습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.getTypeName()` | 없음 | `String`. 타입 칸의 값. 비었으면 `null` |
-| `bo.getTypeName(context)` | 없음 | `String`. 타입 칸이 비었으면 `open(context)` 으로 채운 뒤 돌려줌 |
+| `bo.getTypeName()` | 없음 | `String`. 타입 필드의 값. 비었으면 `null` |
+| `bo.getTypeName(context)` | 없음 | `String`. 타입 이름. 타입 필드가 비었으면 `open(context)` 으로 먼저 채움 |
 
 - `getTypeName(context)` 는 연 뒤 닫지 않습니다.
 
@@ -224,11 +224,11 @@ physical id 를 읽습니다.
 
 리비전과 vault 를 읽습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.getRevision()` | 없음 | `String`. 리비전 칸의 값. 비었으면 `null` |
-| `bo.getVault()` | 없음 | `String`. vault 칸의 값. 비었으면 `null` |
-| `bo.getVault(context)` | 없음 | `String`. vault 칸이 비었으면 `open(context)` 으로 채운 뒤 돌려줌 |
+| `bo.getRevision()` | 없음 | `String`. 리비전 필드의 값. 비었으면 `null` |
+| `bo.getVault()` | 없음 | `String`. vault 필드의 값. 비었으면 `null` |
+| `bo.getVault(context)` | 없음 | `String`. vault 이름. vault 필드가 비었으면 `open(context)` 으로 먼저 채움 |
 
 ### getPolicy
 
@@ -236,12 +236,12 @@ physical id 를 읽습니다.
 
 정책을 읽습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.getPolicy(context)` | 없음 | `matrix.db.Policy`. 이름은 `getName()` |
-| `bo.getPolicy()` <Badge type="warning" text="폐기" /> | 없음 | 위와 같음. 이 변수로 서버에 간 적이 없으면 `MatrixException` |
+| `bo.getPolicy()` <Badge type="warning" text="폐기" /> | 없음 | 위와 같음. 이 변수로 서버를 호출한 적이 없으면 `MatrixException` |
 
-- 기본 정보 묶음에서 읽습니다. 처음 한 번만 서버에 갑니다.
+- 기본 정보 캐시에서 읽습니다. 처음 한 번만 서버를 호출합니다.
 
 ### getOwner
 
@@ -249,12 +249,12 @@ physical id 를 읽습니다.
 
 소유자를 읽습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.getOwner(context)` | 없음 | `matrix.db.User`. 소유자 종류에 따라 `Person`, `Group`, `Role` 중 하나. 그 밖의 종류면 `null`. 이름은 `getName()` |
-| `bo.getOwner()` <Badge type="warning" text="폐기" /> | 없음 | `User`. 이 변수로 서버에 간 적이 없으면 `MatrixException` |
+| `bo.getOwner()` <Badge type="warning" text="폐기" /> | 없음 | `User`. 이 변수로 서버를 호출한 적이 없으면 `MatrixException` |
 
-- `getOwner(context)` 는 부를 때마다 서버에 갑니다.
+- `getOwner(context)` 는 기본 정보 캐시를 쓰지 않고 호출할 때마다 서버에서 읽습니다.
 
 ### getDescription
 
@@ -262,18 +262,18 @@ physical id 를 읽습니다.
 
 설명을 읽습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.getDescription(context)` | 없음 | `String`. 설명 |
-| `bo.getDescription()` <Badge type="warning" text="폐기" /> | 없음 | 위와 같음. 이 변수로 서버에 간 적이 없으면 `MatrixException` |
+| `bo.getDescription()` <Badge type="warning" text="폐기" /> | 없음 | 위와 같음. 이 변수로 서버를 호출한 적이 없으면 `MatrixException` |
 
-- 기본 정보 묶음에서 읽습니다. 같은 변수에서 `setDescription` 으로 바꾼 뒤에는 저장 전이어도 바꾼 값이 나옵니다.
+- 기본 정보 캐시에서 읽습니다. 같은 변수에서 `setDescription` 으로 바꾼 뒤에는 저장 전이어도 바꾼 값이 나옵니다.
 
 ### getStates
 
 정책의 상태 목록을 받습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.getStates(context)` | 없음 | `matrix.db.StateList`. 정책의 상태 (`State`) 를 차례로 담은 목록. 이름은 `getName()`, 지금 상태면 `isCurrent()` 가 `true` |
 
@@ -287,7 +287,7 @@ for (State state : bo.getStates(context)) {
 ```
 
 - 지금 상태 이름만 필요하면 select `current` 를 씁니다 ([select](#select)).
-- 상태를 여러 단계 옮기는 `DomainObject.setState` 는 이 목록의 위치로 올릴지 내릴지 정합니다 ([setState](/jpo/api/domain-object#setstate)).
+- 상태를 여러 단계 옮기는 `DomainObject.setState` 는 이 목록에서 지금 상태와 목표 상태의 위치를 비교해 승급할지 강등할지 정합니다 ([setState](/jpo/api/domain-object#setstate)).
 
 ## 값 읽기
 
@@ -297,18 +297,18 @@ select 로 값을 읽거나 속성 값을 읽는 메서드입니다. select 문�
 
 select 로 이 객체의 값을 읽습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.select(context, selects)` | `selects`: select 목록 (`StringList`) | `matrix.db.BusinessObjectWithSelect`. 값은 `getSelectData(select)`, 값이 여러 개인 select 는 `getSelectDataList(select)` |
-| `bo.select(context, selects, substitute)` | `substitute`: 서버에 그대로 넘기는 `boolean`. 위 형태는 `true` | 위와 같음 |
+| `bo.select(context, selects, substitute)` | `substitute`: `DomainObject` 의 [getInfo](/jpo/api/domain-object#getinfo) 에 있는 `substitute` 와 같음. 위 형태는 `true` | 위와 같음 |
 | `bo.select(context, select)` | `select`: select 하나 | `String`. 값. 결과에 그 select 가 없으면 `""` |
-| `bo.select(context, select1, select2)` | `select1`, `select2`: select 를 원하는 만큼 (가변 인자) | `matrix.util.StringList`. 서버가 돌려준 값을 그 순서대로 담음 |
+| `bo.select(context, select1, select2)` | `select1`, `select2`: select 를 원하는 만큼 (가변 인자) | `matrix.util.StringList`. 서버가 반환한 값을 그 순서대로 담음 |
 
-- 서버 호출 한 번으로 넘긴 select 를 모두 읽습니다. id 칸이 비었으면 먼저 `getObjectId(context)` 로 id 를 구합니다.
+- 서버 호출 한 번으로 전달한 select 를 모두 읽습니다. id 필드가 비었으면 먼저 `getObjectId(context)` 로 id 를 구합니다.
 - 값이 여러 개인 select 의 값은 `getSelectData` 로 읽으면 `\u0007` 로 이어진 문자열 하나입니다. `getSelectDataList` 가 나눠 줍니다 ([값이 여러 개인 select](/jpo/api/read#값이-여러-개인-select)).
-- `getSelectData(select)` 는 결과에 없는 select 면 `""`, `getSelectDataList(select)` 는 `null` 을 돌려줍니다.
-- 가변 인자 형태는 select 이름 없이 값만 돌려주므로 어느 값이 어느 select 의 것인지 순서로만 알 수 있습니다. 이름으로 꺼내는 첫 형태를 씁니다.
-- `substitute` 로 결과가 어떻게 달라지는지는 class 파일로 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
+- `getSelectData(select)` 는 결과에 없는 select 면 `""`, `getSelectDataList(select)` 는 `null` 을 반환합니다.
+- 가변 인자 형태는 select 이름 없이 값만 반환하므로 어느 값이 어느 select 의 것인지 순서로만 알 수 있습니다. 이름으로 꺼내는 첫 형태를 씁니다.
+- 대괄호 안에 조건이나 `*` 를 적은 select 는 `substitute` 에 `false` 를 전달해야 넣은 select 그대로 꺼낼 수 있습니다. `true` 면 대괄호 안이 실제로 찾은 이름으로 바뀐 select 로 꺼냅니다.
 - `DomainObject` 의 [getInfo](/jpo/api/domain-object#getinfo) 가 같은 일을 하고 결과를 `Map` 으로 줍니다.
 - 다른 형태: `bo.select(context, select, substitute)`, `bo.select(context, substitute, select1, select2)`. 위 형태에 `substitute` 를 더한 것입니다.
 
@@ -324,9 +324,9 @@ String current = bo.select(context, DomainConstants.SELECT_CURRENT);
 
 여러 객체의 select 값을 한꺼번에 읽습니다. id 를 1000 개씩 묶어 서버에 보냅니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `BusinessObject.getSelectBusinessObjectData(context, idList, selects, substitute)` | `idList`: 객체 id 목록 (`StringList`). `selects`: select 목록 (`StringList`). `substitute`: 서버에 그대로 넘기는 값. 보통 `true` | `matrix.db.BusinessObjectWithSelectList`. 객체마다 `BusinessObjectWithSelect` 하나. 값은 [select](#select) 와 같이 꺼냄 |
+| `BusinessObject.getSelectBusinessObjectData(context, idList, selects, substitute)` | `idList`: 객체 id 목록 (`StringList`). `selects`: select 목록 (`StringList`). `substitute`: [select](#select) 의 `substitute` 와 같음. 보통 `true` | `matrix.db.BusinessObjectWithSelectList`. 객체마다 `BusinessObjectWithSelect` 하나. 값은 [select](#select) 와 같이 꺼냄 |
 | `BusinessObject.getSelectBusinessObjectData(context, ids, selects)` <Badge type="warning" text="폐기" /> | `ids`: 객체 id 배열 (`String[]`). `substitute` 는 `true` | 위와 같음 |
 | `BusinessObject.getSelectBusinessObjectData(context, ids, selects, substitute)` <Badge type="warning" text="폐기" /> | `ids`: 객체 id 배열 (`String[]`) | 위와 같음 |
 | `BusinessObject.getSelectBusinessObjectData(context, idList, selects)` <Badge type="warning" text="폐기" /> | `idList`: 객체 id 목록 (`StringList`). `substitute` 는 `true` | 위와 같음 |
@@ -348,32 +348,32 @@ for (BusinessObjectWithSelect row : rows) {
 
 속성 값을 읽습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.getAttributeValues(context, name)` | `name`: 속성 이름 | `matrix.db.Attribute`. 값은 `getValue()`. 결과가 비면 `"Attribute is hidden or does not exist: <이름>"` `MatrixException` |
 | `bo.getAttributeValues(context, names)` | `names`: 속성 이름 목록 (`StringList`) | `matrix.db.AttributeList`. 속성마다 `Attribute` (`getName()`, `getValue()`) |
-| `bo.getAttributeValues(context)` | 없음 | `AttributeList`. 이 객체의 속성 전부 |
-| `bo.getAttributeValues(context, hidden)` | `hidden`: 서버에 넘기는 `boolean` | `AttributeList` |
-| `bo.getAttributeValues(context, names, hidden)` | `names`: 속성 이름 목록 (`StringList`). `hidden`: 서버에 넘기는 `boolean` | `AttributeList` |
-| `bo.getAttributeValues(context, name, hidden)` <Badge type="warning" text="폐기" /> | `name`: 속성 이름. `hidden`: 서버에 넘기는 `boolean` | `Attribute` |
+| `bo.getAttributeValues(context)` | 없음 | `AttributeList`. 이 객체의 속성 전부. 숨김 (`hidden`) 속성은 뺌 |
+| `bo.getAttributeValues(context, hidden)` | `hidden`: `true` 면 숨김 속성까지, `false` 면 숨김이 아닌 속성만 | `AttributeList` |
+| `bo.getAttributeValues(context, names, hidden)` | `names`: 속성 이름 목록 (`StringList`). `hidden`: 위와 같음 | `AttributeList` |
+| `bo.getAttributeValues(context, name, hidden)` <Badge type="warning" text="폐기" /> | `name`: 속성 이름. `hidden`: 위와 같음 | `Attribute` |
 
-- 서버에 `boolean` 하나를 함께 넘깁니다. `hidden` 이 없는 형태는 `MX_DEPRECATE_HIDDEN` 설정 (context 의 custom data 나 환경 변수) 에 따라 정하고, `hidden` 형태는 `false` 를 넘겨도 그 설정이 켜져 있으면 `true` 로 넘깁니다. 이 값으로 결과가 어떻게 달라지는지는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
-- 폐기 형태 `getAttributeValues(context, name, hidden)` 은 먼저 서버 환경 변수 `MX_DEPRECATE_HIDDEN` 을 봅니다. 값이 `ERROR` 면 `RuntimeException` 을 던집니다.
+- `hidden` 이 없는 형태는 숨김 속성을 뺍니다. 그래서 첫 형태에 숨김 속성의 이름을 전달하면 예외가 납니다. `MX_DEPRECATE_HIDDEN` 설정 (context 의 custom data 나 환경 변수) 이 켜져 있으면 모든 형태가 숨김 속성까지 읽습니다.
+- 폐기 형태 `getAttributeValues(context, name, hidden)` 은 먼저 서버 환경 변수 `MX_DEPRECATE_HIDDEN` 을 확인합니다. 값이 `ERROR` 면 `RuntimeException` 을 던집니다.
 - 속성 하나는 `DomainObject` 의 [getAttributeValue](/jpo/api/domain-object#getattributevalue) 가 `String` 으로 바로 줍니다.
 
 ### getAttributes
 
-속성 목록을 받습니다.
+속성 값과 속성마다 정해 둔 선택값 (range) 을 함께 받습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.getAttributes(context)` | 없음 | `matrix.db.BusinessObjectAttributes`. 목록은 `getAttributes()` (`AttributeList`) |
+| `bo.getAttributes(context)` | 없음 | `matrix.db.BusinessObjectAttributes`. 속성은 `getAttributes()` (`AttributeList`), 객체의 설명은 `getDescription()` 으로 꺼냄. 숨김 (`hidden`) 속성은 뺌 |
 | `bo.getAttributes(context, names)` | `names`: 속성 이름 목록 (`StringList`) | `AttributeList` |
-| `bo.getAttributes(context, hidden)` | `hidden`: 서버에 넘기는 `boolean` | `BusinessObjectAttributes` |
-| `bo.getAttributes(context, names, hidden)` | `names`: 속성 이름 목록 (`StringList`). `hidden`: 서버에 넘기는 `boolean` | `AttributeList` |
+| `bo.getAttributes(context, hidden)` | `hidden`: `true` 면 숨김 속성까지, `false` 면 숨김이 아닌 속성만 | `BusinessObjectAttributes` |
+| `bo.getAttributes(context, names, hidden)` | `names`: 속성 이름 목록 (`StringList`). `hidden`: 위와 같음 | `AttributeList` |
 
-- [getAttributeValues](#getattributevalues) 와 다른 서버 호출 (`getAttributes`, `getAttributesFromList`) 을 씁니다. 받는 정보의 차이는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
-- 서버에 넘기는 `boolean` 은 `hidden` 이 없는 두 형태만 `MX_DEPRECATE_HIDDEN` 설정으로 정합니다. `hidden` 형태는 [getAttributeValues](#getattributevalues) 와 달리 넘긴 값을 그대로 넘깁니다.
+- 선택값은 속성 (`Attribute`) 의 `getChoices()` 로 꺼냅니다. 선택값이 많은 속성이 있으면 느려지므로, 값만 필요하면 선택값을 읽지 않는 [getAttributeValues](#getattributevalues) 를 씁니다.
+- `hidden` 이 없는 두 형태는 `MX_DEPRECATE_HIDDEN` 설정이 켜져 있으면 숨김 속성까지 읽습니다. `hidden` 형태는 [getAttributeValues](#getattributevalues) 와 달리 이 설정을 보지 않습니다.
 - `DomainObject.getAttributeMap(context)` 가 이 메서드로 읽습니다 ([getAttributeMap](/jpo/api/domain-object#getattributemap)).
 
 ## 값 바꾸기
@@ -384,30 +384,31 @@ for (BusinessObjectWithSelect row : rows) {
 
 속성 하나를 바꿉니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.setAttributeValue(context, name, value)` | `name`: 속성 이름. `value`: 새 값 | `void` |
 
-- `Attribute` 하나를 담은 `AttributeList` 로 [setAttributes](#setattributes) 를 부릅니다. 바로 서버에 저장되며 [update](#update) 는 필요 없습니다.
+- `Attribute` 하나를 담은 `AttributeList` 로 [setAttributes](#setattributes) 를 호출합니다. 바로 서버에 저장되며 [update](#update) 는 필요 없습니다.
 - `DomainObject` 는 이 메서드를 다시 정의합니다 ([setAttributeValue](/jpo/api/domain-object#setattributevalue)).
 
 ### setAttributes
 
 속성 여러 개를 서버 호출 한 번으로 바꿉니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.setAttributes(context, attrs)` | `attrs`: 바꿀 속성 목록 (`AttributeList`). 항목은 `new Attribute(new AttributeType(이름), 값)` | `void` |
 
 ```java
+String attrTitle = PropertyUtil.getSchemaProperty(context, "attribute_Title");
 AttributeList attrs = new AttributeList();
 attrs.add(new Attribute(new AttributeType(attrStatus), "Approved"));
-attrs.add(new Attribute(new AttributeType(attrQty), "2"));
+attrs.add(new Attribute(new AttributeType(attrTitle), "브래킷"));
 bo.setAttributes(context, attrs);
 ```
 
-- 이름에서 값 Map 으로 바꾸려면 `DomainObject` 의 [setAttributeValues](/jpo/api/domain-object#setattributevalues) 가 간단합니다.
-- 다른 형태: `bo.setAttributeValues(context, attrs)` <Badge type="warning" text="폐기" /> (`LatticeObject`). 이 메서드를 씁니다.
+- 속성 이름 → 값 `Map` 을 전달하려면 `DomainObject` 의 [setAttributeValues](/jpo/api/domain-object#setattributevalues) 가 간단합니다.
+- 다른 형태: `bo.setAttributeValues(context, attrs)` <Badge type="warning" text="폐기" /> (`LatticeObject`). 대신 `setAttributes` 를 씁니다.
 
 ### setDescription
 
@@ -415,10 +416,10 @@ bo.setAttributes(context, attrs);
 
 설명을 바꿉니다. 저장은 [update](#update) 가 합니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.setDescription(context, text)` | `text`: 새 설명 | `void`. 기본 정보 묶음의 설명만 바꿈 |
-| `bo.setDescription(text)` <Badge type="warning" text="폐기" /> | `text`: 새 설명 | `void`. 이 변수로 서버에 간 적이 없으면 `MatrixException` |
+| `bo.setDescription(context, text)` | `text`: 새 설명 | `void`. 기본 정보 캐시의 설명만 바꿈 |
+| `bo.setDescription(text)` <Badge type="warning" text="폐기" /> | `text`: 새 설명 | `void`. 이 변수로 서버를 호출한 적이 없으면 `MatrixException` |
 
 ```java
 bo.setDescription(context, "설명");
@@ -431,11 +432,11 @@ bo.update(context);
 
 소유자를 바꿉니다. 저장은 [update](#update) 가 합니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.setOwner(context, owner)` | `owner`: 새 소유자 이름 | `void`. 기본 정보 묶음의 소유자만 바꿈 |
+| `bo.setOwner(context, owner)` | `owner`: 새 소유자 이름 | `void`. 기본 정보 캐시의 소유자만 바꿈 |
 | `bo.setOwner(context, user)` | `user`: 새 소유자 (`User`). `getName()` 만 씀 | `void` |
-| `bo.setOwner(owner)` <Badge type="warning" text="폐기" /> | `owner`: 새 소유자 이름 | `void`. 이 변수로 서버에 간 적이 없으면 `MatrixException` |
+| `bo.setOwner(owner)` <Badge type="warning" text="폐기" /> | `owner`: 새 소유자 이름 | `void`. 이 변수로 서버를 호출한 적이 없으면 `MatrixException` |
 | `bo.setOwner(user)` <Badge type="warning" text="폐기" /> | `user`: 새 소유자 (`User`) | `void`. 위와 같음 |
 
 - `DomainObject.setOwner` 도 이 메서드 뒤 `update(context)` 로 저장합니다 ([setOwner](/jpo/api/domain-object#setowner)).
@@ -446,34 +447,34 @@ bo.update(context);
 
 정책을 바꿉니다. 저장은 [update](#update) 가 합니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.setPolicy(context, policy)` | `policy`: 새 정책 (`Policy`). `new Policy(정책 이름)` | `void`. 기본 정보 묶음의 정책만 바꿈 |
-| `bo.setPolicy(policy)` <Badge type="warning" text="폐기" /> | `policy`: 새 정책 (`Policy`) | `void`. 이 변수로 서버에 간 적이 없으면 `MatrixException` |
+| `bo.setPolicy(context, policy)` | `policy`: 새 정책 (`Policy`). `new Policy(정책 이름)` | `void`. 기본 정보 캐시의 정책만 바꿈 |
+| `bo.setPolicy(policy)` <Badge type="warning" text="폐기" /> | `policy`: 새 정책 (`Policy`) | `void`. 이 변수로 서버를 호출한 적이 없으면 `MatrixException` |
 
 - OOTB 변환 JPO 는 `setPolicy(context, policy)` 뒤 `update(context)` 로 정책을 바꿉니다. 바뀐 정책에 같은 이름의 상태가 없을 때 서버가 어떻게 하는지는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
 - `DomainObject.setPolicy` 는 이 메서드 대신 [change](#change) 로 정책을 바꿉니다 ([setPolicy](/jpo/api/domain-object#setpolicy)).
 
 ### update
 
-기본 정보 묶음을 서버에 저장합니다.
+기본 정보 캐시의 값을 서버에 저장합니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.update(context)` | 없음 | `void` |
 
-- `setDescription(context, ...)`, `setOwner(context, ...)`, `setPolicy(context, ...)` 로 바꾼 값을 보냅니다. 묶음을 읽거나 바꾼 적이 없으면 아무것도 하지 않습니다.
+- `setDescription(context, ...)`, `setOwner(context, ...)`, `setPolicy(context, ...)` 로 바꾼 값을 저장합니다. 기본 정보를 읽거나 바꾼 적이 없으면 아무것도 하지 않습니다.
 - `setAttributeValue`, `setAttributes`, `change` 는 바로 저장되므로 필요 없습니다.
 
 ### change
 
 타입, 이름, 리비전, vault, 정책을 한 번에 바꿉니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.change(context, type, name, revision, vault, policy)` | `type`, `name`, `revision`, `vault`, `policy`: 바꾼 뒤의 값. 바꾸지 않을 것도 지금 값을 넘김 | `BusinessObject`. 서버가 돌려준 값으로 새로 만든 변수. 이 변수의 칸은 바뀌지 않음 |
+| `bo.change(context, type, name, revision, vault, policy)` | `type`, `name`, `revision`, `vault`, `policy`: 바꾼 뒤의 값. 바꾸지 않을 것도 지금 값을 전달 | `BusinessObject`. 서버가 반환한 값으로 새로 만든 변수. 호출한 변수의 필드는 바뀌지 않음 |
 
-- 바꾸지 않을 값에 `null` 이나 `""` 를 넘길 때의 동작은 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />. `DomainObject` 의 `setName`, `setPolicy`, `setVault` 는 바꾸지 않을 값에 지금 값을 넘깁니다 ([setName](/jpo/api/domain-object#setname)).
+- 바꾸지 않을 값에 `null` 이나 `""` 를 전달할 때의 동작은 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />. `DomainObject` 의 `setName`, `setPolicy`, `setVault` 는 바꾸지 않을 값에 지금 값을 전달합니다 ([setName](/jpo/api/domain-object#setname)).
 - 다른 형태: `bo.change(context, visuals, type, name, revision, vault, policy)`. `visuals` 가 `null` 이면 위 형태와 같습니다.
 
 ## 만들기, 리비전, 복제
@@ -486,14 +487,14 @@ bo.update(context);
 
 새 객체를 만듭니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.create(context, policy)` <Badge type="warning" text="폐기" /> | `policy`: 정책 이름. 타입, 이름, 리비전, vault 는 생성자로 넣은 칸을 씀 | `void`. 만든 뒤 이 변수의 id, 타입, 이름, 리비전, vault 칸이 새 객체의 값으로 바뀜 |
-| `bo.create(context, createParams)` | `createParams`: `CreateParameters`. 비어 있는 타입, 이름, 리비전, vault 는 이 변수의 칸으로 채움 | `void`. 위와 같음 |
+| `bo.create(context, policy)` <Badge type="warning" text="폐기" /> | `policy`: 정책 이름. 타입, 이름, 리비전, vault 는 생성자로 넣은 필드의 값을 씀 | `void`. 만든 뒤 이 변수의 id, 타입, 이름, 리비전, vault 필드가 새 객체의 값으로 바뀜 |
+| `bo.create(context, createParams)` | `createParams`: `CreateParameters`. 비어 있는 타입, 이름, 리비전, vault 는 이 변수의 필드 값으로 채움 | `void`. 위와 같음 |
 | `BusinessObject.make(context, createParams)` | `createParams`: `CreateParameters` | 만든 `BusinessObject` |
 
 - 만든 객체의 id 는 `bo.getObjectId()` 로 꺼냅니다.
-- `DomainObject.createObject` 는 비어 있는 이름, 정책, 리비전, vault 를 기본값으로 채운 뒤 이 메서드를 부릅니다.
+- `DomainObject.createObject` 는 비어 있는 이름, 정책, 리비전, vault 를 기본값으로 채운 뒤 이 메서드를 호출합니다.
 - 다른 형태: `Visuals`, `AttributeList`, `BusinessInterfaceList` 같은 인자를 더 받는 폐기 형태 9 개. OOTB JPO 는 `create(context, policy)` 만 씁니다.
 
 ```java
@@ -506,35 +507,35 @@ String newId = bo.getObjectId();
 
 다음 리비전을 만듭니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.revise(context, newRev, vault)` | `newRev`: 새 리비전 문자열. 보통 [getNextSequence](#getnextsequence) 결과. `vault`: 새 리비전의 vault | `BusinessObject`. 새 리비전 (서버가 돌려준 값으로 만든 변수) |
-| `bo.revise(context, visuals, newRev, vault, inheritFiles)` | `visuals`: `null` 이면 됨. `inheritFiles`: `true` 면 파일을 새 리비전으로 이어받음. 위 형태는 `true` | 위와 같음 |
+| `bo.revise(context, newRev, vault)` | `newRev`: 새 리비전 문자열. 보통 [getNextSequence](#getnextsequence) 결과. `vault`: 새 리비전의 vault | `BusinessObject`. 새 리비전 (서버가 반환한 값으로 만든 변수) |
+| `bo.revise(context, visuals, newRev, vault, inheritFiles)` | `visuals`: 보통 `null`. `inheritFiles`: `true` 면 파일을 새 리비전으로 이어 받음. 위 형태는 `true` | 위와 같음 |
 
-- `DomainObject` 의 [reviseObject](/jpo/api/domain-object#reviseobject) 가 마지막 리비전을 찾아 다음 리비전 문자열을 구한 뒤 이 메서드를 부릅니다. 보통 그쪽을 씁니다.
-- 다른 형태: `Visuals`, physical id, `BusinessObject`, `ReviseParameters` 등을 받는 인스턴스 형태 (하나만 폐기) 와 여러 객체의 리비전을 한 번에 만드는 static 형태 (`BatchCloneReviseInputs` 를 받는 것 말고는 폐기). OOTB JPO 는 주로 위 첫 형태를 씁니다. 둘째 형태, physical id 를 더 받는 7 개 인자 형태, static `revise(context, BatchCloneReviseInputs)` 를 쓰는 곳도 한 곳씩 있습니다.
+- `DomainObject` 의 [reviseObject](/jpo/api/domain-object#reviseobject) 가 마지막 리비전을 찾아 다음 리비전 문자열을 구한 뒤 이 메서드를 호출합니다. 보통 그쪽을 씁니다.
+- 다른 형태: `Visuals`, physical id, `BusinessObject`, `ReviseParameters` 등을 받는 인스턴스 형태 (하나만 폐기) 와 여러 객체의 리비전을 한 번에 만드는 static 형태 (`BatchCloneReviseInputs` 를 받는 것 말고는 폐기). OOTB JPO 는 주로 위 첫 형태를 씁니다. 둘째 형태, physical id 를 더 받는 7 개 인자 형태, static `revise(context, BatchCloneReviseInputs)` 는 드물게 씁니다.
 
 ### getNextSequence
 
 다음 리비전 문자열을 받습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.getNextSequence(context)` | 없음 | `String`. 정책의 리비전 순서에서 이 객체의 리비전 다음 값 |
 
-- 서버의 `nextMinorSequence` 를 부릅니다. `DomainObject.reviseObject` 는 마지막 리비전에서 이 값을 구합니다.
+- 서버의 `nextMinorSequence` 를 호출합니다. `DomainObject.reviseObject` 는 마지막 리비전에서 이 값을 구합니다.
 
 ### getRevisions, getPreviousRevision, getNextRevision
 
 같은 객체의 리비전을 찾습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.getRevisions(context)` | 없음 | `matrix.db.BusinessObjectList`. 이 객체의 리비전들. `DomainObject` 는 첫 요소를 첫 리비전, 마지막 요소를 마지막 리비전으로 씀 |
-| `bo.getPreviousRevision(context)` | 없음 | `BusinessObject`. 앞 리비전 |
+| `bo.getPreviousRevision(context)` | 없음 | `BusinessObject`. 이전 리비전 |
 | `bo.getNextRevision(context)` | 없음 | `BusinessObject`. 다음 리비전 |
 
-- 앞뒤 리비전 메서드는 서버가 준 값으로 늘 새 변수를 만들어 돌려주므로 `null` 이 오지 않습니다. 앞이나 뒤 리비전이 없을 때 돌려받는 변수의 값은 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
+- `getPreviousRevision`, `getNextRevision` 은 서버가 준 값으로 늘 새 변수를 만들어 반환하므로 `null` 이 오지 않습니다. 이전이나 다음 리비전이 없으면 타입, 이름, 리비전이 모두 빈 문자열인 변수가 옵니다. OOTB 는 `toString()` 이 `".."` 인지로 확인합니다.
 - 첫 리비전, 마지막 리비전은 `DomainObject` 의 [getLastRevision](/jpo/api/domain-object#getlastrevision) 등이 간단합니다.
 - 다른 형태: 셋 다 `Visuals` 를 더 받는 형태가 있습니다.
 
@@ -544,7 +545,7 @@ String newId = bo.getObjectId();
 
 복사본을 만듭니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.clone(context, newName, newRev, vault)` <Badge type="warning" text="폐기" /> | `newName`: 복사본 이름. `newRev`: 복사본 리비전. `vault`: 복사본 vault | `BusinessObject`. 복사본. 파일은 복사하고 이력은 복사하지 않음 |
 | `bo.clone(context, cloneParams)` | `cloneParams`: `CloneParameters` | `BusinessObject`. 복사본 |
@@ -553,21 +554,21 @@ String newId = bo.getObjectId();
 
 ## 연결
 
-관계를 만들고, 끊고, 연결된 객체를 펼치는 메서드입니다. 방향 표기 `A → B` 는 A 가 from 쪽, B 가 to 쪽이라는 뜻입니다 ([관계의 방향](/jpo/api/#_3-관계에는-방향이-있습니다)). 두 객체를 잇는 기본 방법은 [연결](/jpo/api/write#연결) 에 있습니다.
+객체를 연결하고, 연결을 해제하고, 연결된 객체를 전개하는 메서드입니다. 방향 표기 `A → B` 는 A 가 from 쪽, B 가 to 쪽이라는 뜻입니다 ([관계의 방향](/jpo/api/#_3-관계에는-방향이-있습니다)). 두 객체를 연결하는 기본 방법은 [연결](/jpo/api/write#연결) 에 있습니다.
 
 ### connect
 
 <Badge type="warning" text="폐기" /> 붙은 형태 대신 `DomainRelationship.connect(context, from, rel, to)` 를 씁니다 ([연결](/jpo/api/write#연결)). `BusinessObject` 에서 폐기되지 않은 형태는 `connect(context, connectParams)` 뿐입니다.
 
-이 객체와 다른 객체 사이에 관계를 만듭니다.
+이 객체와 다른 객체를 연결합니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.connect(context, relType, isFrom, other)` <Badge type="warning" text="폐기" /> | `relType`: `new RelationshipType(관계 이름)`. `isFrom`: `true` 면 이 객체를 from 쪽에 둠 (`bo → other`), `false` 면 `other → bo`. `other`: 상대 객체. id 칸이 채워져 있어야 함 | `matrix.db.Relationship`. 만든 관계. 관계 id 는 `getName()` |
-| `bo.connect(context, connectParams)` | `connectParams`: `ConnectParameters` (`setRelType`, `setFrom`, `setTarget` 으로 관계 이름, 방향, 상대 id 를 넣음) | `Relationship`. 만든 관계 |
+| `bo.connect(context, relType, isFrom, other)` <Badge type="warning" text="폐기" /> | `relType`: `new RelationshipType(관계 이름)`. `isFrom`: `true` 면 이 객체를 from 쪽에 둠 (`bo → other`), `false` 면 `other → bo`. `other`: 상대 객체. id 필드가 채워져 있어야 함 | `matrix.db.Relationship`. 만든 연결. 연결 id 는 `getName()` |
+| `bo.connect(context, connectParams)` | `connectParams`: `ConnectParameters` (`setRelType`, `setFrom`, `setTarget` 으로 관계 이름, 방향, 상대 id 를 넣음) | `Relationship`. 만든 연결 |
 
-- 상대 객체는 `getObjectId()` (context 없는 형태) 로 id 를 꺼내 넘깁니다. 타입, 이름, 리비전, vault 로 만든 상대는 먼저 [open](#open) 합니다.
-- `DomainRelationship.connect(context, from, rel, to)` 는 안에서 `from.connect(context, new RelationshipType(rel), true, to)` 를 부릅니다.
+- `other` 의 id 는 이 메서드가 `getObjectId()` (context 없는 형태) 로 꺼냅니다. 타입, 이름, 리비전, vault 로 만든 `other` 는 먼저 [open](#open) 합니다.
+- `DomainRelationship.connect(context, from, rel, to)` 는 안에서 `from.connect(context, new RelationshipType(rel), true, to)` 를 호출합니다.
 - 다른 형태: `Visuals`, `AttributeList`, `BusinessInterfaceList` 등을 함께 받는 폐기 형태 7 개.
 
 ```java
@@ -578,15 +579,15 @@ String relId = rel.getName();
 
 ### disconnect
 
-관계를 끊습니다.
+연결을 해제합니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.disconnect(context, relType, isFrom, other)` | `relType`, `isFrom`, `other`: [connect](#connect) 와 같음 | `void` |
-| `bo.disconnect(context, rel)` | `rel`: 끊을 관계 (`Relationship`). 관계 id 를 넣은 `new Relationship(relId)` | `void` |
+| `bo.disconnect(context, rel)` | `rel`: 해제할 연결 (`Relationship`). 연결 id 를 넣은 `new Relationship(relId)` | `void` |
 
-- 첫 형태는 관계 종류, 방향, 상대 id 를 서버에 넘깁니다. 같은 상대와 같은 관계가 여럿일 때 무엇이 끊기는지는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
-- 관계 id 를 알면 `DomainRelationship.disconnect(context, relId)` 를 씁니다 ([연결 끊기](/jpo/api/delete#연결-끊기)).
+- 첫 형태는 관계 종류, 방향, 상대 id 를 서버에 전달합니다. 같은 상대와 같은 관계로 만든 연결이 여럿일 때 어느 연결이 해제되는지는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
+- 연결 id 를 알면 `DomainRelationship.disconnect(context, relId)` 를 씁니다 ([연결 해제](/jpo/api/delete#연결-해제)).
 
 ### getExpansionIterator
 
@@ -594,27 +595,29 @@ String relId = rel.getName();
 
 연결된 객체를 한 행씩 읽는 반복자를 받습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.getExpansionIterator(context, relPattern, typePattern, objectSelects, relSelects, getTo, getFrom, level, objectWhere, relWhere, limit, checkHidden, preventDuplicates, pageSize, isList)` <Badge type="warning" text="폐기" /> | `relPattern`, `typePattern`, `objectSelects`, `relSelects`, `getTo`, `getFrom`, `level`, `objectWhere`, `relWhere`, `limit`: `getRelatedObjects` 와 같은 뜻 (`level`, `limit` 는 `short`). `checkHidden`, `preventDuplicates`, `pageSize`, `isList`: `ExpandParams` 의 같은 이름 setter 로 넘김. OOTB 는 대부분 `false`, `false`, `100`, `false` | `matrix.db.ExpansionIterator`. 행마다 `RelationshipWithSelect` |
+| `bo.getExpansionIterator(context, relPattern, typePattern, objectSelects, relSelects, getTo, getFrom, level, objectWhere, relWhere, limit, checkHidden, preventDuplicates, pageSize, isList)` <Badge type="warning" text="폐기" /> | `relPattern`, `typePattern`, `objectSelects`, `relSelects`, `getTo`, `getFrom`, `level`, `objectWhere`, `relWhere`, `limit`: `getRelatedObjects` 와 같은 뜻 (`level`, `limit` 는 `short`). `checkHidden`, `preventDuplicates`, `pageSize`: [getRelatedObjects](/jpo/api/domain-object#getrelatedobjects) 의 같은 이름 인자와 같음. `isList`: `true` 면 select 값을 모두 `StringList` 로, `false` 면 값이 하나일 때 `String`, 여러 개일 때 `StringList` 로 담음. OOTB 는 대부분 `false`, `false`, `100`, `false` | `matrix.db.ExpansionIterator`. 행마다 `RelationshipWithSelect` |
 | `bo.getExpansionIterator(context, relPattern, typePattern, objectSelects, relSelects, getTo, getFrom, level, objectWhere, relWhere, limit, checkHidden, preventDuplicates, pageSize)` <Badge type="warning" text="폐기" /> | 15 개 인자 형태에서 `isList` 를 뺀 것 (`isList` 는 `true`) | 위와 같음 |
 | `bo.getExpansionIterator(context, expandParams)` | `expandParams`: `ExpandParams`. id 는 이 변수의 `getObjectId()` 로 채움 | 위와 같음 |
 
-- OOTB 는 트랜잭션 안에서 부르고 결과를 바로 `FrameworkUtil.toMapList(iterator, (short) 0, null, null, null, null)` 로 `MapList` 로 바꿉니다. 이 메서드가 끝까지 읽은 뒤 반복자를 닫습니다. 트랜잭션 없이 읽을 때의 동작은 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
-- `expandParams` 형태는 id 칸이 비어 있으면 id 가 `null` 로 넘어갑니다. 타입, 이름, 리비전, vault 로 만든 객체는 먼저 [open](#open) 합니다.
+- OOTB 는 트랜잭션 안에서 호출하고 결과를 바로 `FrameworkUtil.toMapList(iterator, (short) 0, null, null, null, null)` 로 `MapList` 로 바꿉니다. 이 메서드가 끝까지 읽은 뒤 반복자를 닫습니다.
+- 트랜잭션이 없을 때 호출하면 반복자가 읽기 트랜잭션을 스스로 열고 `close()` 할 때 commit 합니다. 직접 읽을 때는 `finally` 에서 꼭 닫습니다.
+- 다 읽기 전에 같은 context 에서 commit 이나 abort 를 호출하면 반복자가 닫힙니다. 예외 없이 남은 행이 없는 것처럼 끝나므로, 모두 읽은 뒤에 commit 합니다.
+- `expandParams` 형태는 id 필드가 비어 있으면 id 가 `null` 로 전달됩니다. 타입, 이름, 리비전, vault 로 만든 객체는 먼저 [open](#open) 합니다.
 - 다른 형태: 인자를 더 받는 폐기 형태 5 개 (`fixedPoints`, `substituteIndxName`, `endObjWhere`, `derivedTypes`, `filters` 를 차례로 더함).
 
 ## 권한
 
-로그인 사용자의 권한을 확인하고, 권한을 위임 (grant) 하거나 거두는 메서드입니다. 권한 이름으로 확인하는 방법과 소유권 공유는 [소유권 공유, 접근 권한](/jpo/api/util/access) 에 있습니다.
+로그인 사용자의 권한을 확인하고, 권한을 위임 (grant) 하거나 회수하는 메서드입니다. 권한 이름으로 확인하는 방법과 소유권 공유는 [소유권 공유, 접근 권한](/jpo/api/util/access) 에 있습니다.
 
 ### checkAccess
 
-로그인 사용자 (context 의 사용자) 가 이 객체에 그 권한을 가졌는지 봅니다.
+로그인 사용자 (context 의 사용자) 가 이 객체에 그 권한을 가졌는지 확인합니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.checkAccess(context, accessType)` | `accessType`: 권한 번호 (`short`). `matrix.db.AccessConstants` 상수를 `(short)` 로 바꿔 넘김 | `boolean`. 가졌으면 `true` |
+| `bo.checkAccess(context, accessType)` | `accessType`: 권한 번호 (`short`). `matrix.db.AccessConstants` 상수를 `(short)` 로 바꿔 전달 | `boolean`. 가졌으면 `true` |
 
 | 상수 | 값 | 상수 | 값 |
 | --- | --- | --- | --- |
@@ -629,19 +632,18 @@ String relId = rel.getName();
 boolean canModify = bo.checkAccess(context, (short) AccessConstants.cModify);
 ```
 
-- 권한 이름으로 묻는 [FrameworkUtil.hasAccess](/jpo/api/util/access#로그인-사용자의-권한-확인) 가 읽기 쉽습니다.
+- 권한 이름으로 확인하는 [FrameworkUtil.hasAccess](/jpo/api/util/access#로그인-사용자의-권한-확인) 가 읽기 쉽습니다.
 
 ### getAccessMask
 
 로그인 사용자의 권한을 한 번에 받습니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.getAccessMask(context)` | 없음 | `matrix.db.Access`. 권한마다 `hasReadAccess()`, `hasModifyAccess()`, `hasPromoteAccess()` 같은 `boolean` 메서드 |
-| `bo.getAccessMask(context, value)` | `value`: 서버에 그대로 넘기는 문자열. 위 형태는 `""` | `Access` |
+| `bo.getAccessMask(context, state)` | `state`: 상태 이름 | `Access`. 객체가 그 상태일 때의 권한. 위 형태는 지금 상태의 권한 |
 
-- 서버에 사용자 이름 (`context.getUser()`) 을 함께 넘깁니다.
-- `value` 의 뜻은 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
+- 사용자는 `context.getUser()` 입니다. `pushContext` 안에서 호출하면 바뀐 사용자의 권한을 받습니다.
 
 ```java
 Access access = bo.getAccessMask(context);
@@ -652,12 +654,12 @@ boolean canRead = access.hasReadAccess();
 
 여러 객체에 권한을 위임 (grant) 합니다. 데이터를 바꿉니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `BusinessObject.grantAccessRights(context, objects, access)` | `objects`: 대상 객체 목록 (`BusinessObjectList`). `access`: 줄 권한 (`Access`). 받는 사람은 `setUser(이름)`, 권한은 `setAllAccess(true)`, `setReadAccess(true)` 같은 setter 로 넣음 | `void` |
 | `BusinessObject.grantAccessRights(context, objects, accessList)` | `accessList`: 줄 권한 여러 개 (`AccessList`) | `void` |
 
-- 주는 사람 (grantor) 은 인자로 넘기지 않습니다. OOTB 는 `ContextUtil.pushContext(context, DomainConstants.PERSON_WORKSPACE_ACCESS_GRANTOR, null, null)` 로 사용자를 바꾼 뒤 부르고, xerinfra.jar `AccessUtil.grantAccess` 도 grantor 로 `pushContext` 한 뒤 부릅니다.
+- 주는 사람 (grantor) 은 인자로 전달하지 않습니다. OOTB 는 `ContextUtil.pushContext(context, DomainConstants.PERSON_WORKSPACE_ACCESS_GRANTOR, null, null)` 로 사용자를 바꾼 뒤 호출하고, `AccessUtil.grantAccess` 도 grantor 로 `pushContext` 한 뒤 호출합니다.
 - `objects` 의 객체는 id 를 `getObjectId()` (context 없는 형태) 로 꺼냅니다. 타입, 이름, 리비전, vault 로 만든 객체는 먼저 [open](#open) 합니다. [revokeAccessRights](#revokeaccessrights) 도 같습니다.
 
 ```java
@@ -676,20 +678,20 @@ try {
 
 ### revokeAccessRights
 
-위임한 권한을 거둡니다. 데이터를 바꿉니다.
+위임한 권한을 회수합니다. 데이터를 바꿉니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `BusinessObject.revokeAccessRights(context, objects)` | `objects`: 대상 객체 목록 (`BusinessObjectList`) | `void`. 서버의 `revokeAll` |
-| `BusinessObject.revokeAccessRights(context, objects, accessList)` | `accessList`: 거둘 권한 (`AccessList`). OOTB 는 줄 때 쓴 `Access` 를 담아 넘김 | `void`. 서버의 `revokeAccesses` |
-| `BusinessObject.revokeAccessRights(context, objects, names)` | `names`: 이름 목록 (`StringList`) | `void`. 서버의 `revoke` |
+| `BusinessObject.revokeAccessRights(context, objects)` | `objects`: 대상 객체 목록 (`BusinessObjectList`) | `void`. 그 객체들에 위임한 권한을 모두 회수함 |
+| `BusinessObject.revokeAccessRights(context, objects, accessList)` | `accessList`: 회수할 권한 (`AccessList`). 항목마다 준 사람 (grantor), 받은 사람 (grantee), grant key 로 어느 위임인지 가리킴 | `void`. 그 권한만 회수함 |
+| `BusinessObject.revokeAccessRights(context, objects, grantees)` | `grantees`: 권한을 받은 사용자 이름 목록 (`StringList`) | `void`. 그 사람들에게 위임한 권한을 회수함 |
 
-- 첫 형태가 그 객체들의 grant 를 모두 거두는지, 셋째 형태의 이름이 grantor 인지 grantee 인지는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
-- 객체 하나에서 grantor, grantee 로 거두려면 `DomainObject` 의 [revokeAccess](/jpo/api/domain-object#revokeaccess) 를 씁니다.
+- OOTB 는 줄 때와 같은 사람으로 `pushContext` 한 뒤, 줄 때 쓴 `Access` 를 둘째 형태에 그대로 전달합니다.
+- 객체 하나에서 grantor, grantee 로 회수하려면 `DomainObject` 의 [revokeAccess](/jpo/api/domain-object#revokeaccess) 를 씁니다.
 
 ### getGrantees
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.getGrantees(context)` | 없음 | `StringList`. 이 객체에 grant 를 받은 사용자 이름 |
 | `bo.getAccessForGrantor(context, grantor)` | `grantor`: 준 사람 이름 | `matrix.db.AccessList`. 그 사람이 준 권한 (`Access`) 목록 |
@@ -702,28 +704,28 @@ try {
 
 ### lock, unlock
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.lock(context)` | 없음 | `void`. 서버에서 잠근 뒤 기본 정보 묶음의 잠김 값을 `true` 로 둠 |
-| `bo.unlock(context)` | 없음 | `void`. 서버에서 푼 뒤 `false` 로 둠 |
+| `bo.lock(context)` | 없음 | `void`. 서버에서 객체를 잠근 뒤 기본 정보 캐시의 잠금 여부도 `true` 로 바꿈 |
+| `bo.unlock(context)` | 없음 | `void`. 서버에서 잠금을 푼 뒤 캐시의 잠금 여부도 `false` 로 바꿈 |
 
 ### isLocked, getLocker
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.isLocked(context)` | 없음 | `boolean`. 잠겨 있으면 `true` |
 | `bo.getLocker(context)` | 없음 | `matrix.db.User` (`Person`). 잠근 사람. 이름은 `getName()` |
 
-- 둘 다 기본 정보 묶음에서 읽습니다. 처음 읽은 뒤 다른 곳에서 잠기거나 풀린 것은 [close](#close) 하고 다시 읽어야 보입니다.
-- 잠기지 않았을 때 `getLocker` 의 이름이 무엇인지는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
+- 둘 다 기본 정보 캐시에서 읽습니다. 처음 읽은 뒤에 다른 곳에서 잠그거나 푼 것은 [close](#close) 하고 다시 읽어야 알 수 있습니다.
+- 잠기지 않았으면 `getLocker` 는 이름이 빈 문자열인 `User` 를 반환합니다. `null` 이 아니므로, 잠겼는지는 `isLocked` 로 확인합니다.
 
 ## 파일
 
-객체에 체크인된 파일을 읽는 메서드입니다. 파일을 넣는 `checkinFromServer` 는 [DomainObject 메서드 사양](/jpo/api/domain-object#checkinfromserver) 에 있습니다.
+객체에 체크인된 파일을 읽는 메서드입니다. 파일을 체크인하는 `checkinFromServer` 는 [DomainObject 메서드 사양](/jpo/api/domain-object#checkinfromserver) 에 있습니다.
 
 ### getFiles
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.getFiles(context)` | 없음 | `matrix.db.FileList`. 모든 포맷의 파일. 파일마다 `getName()`, `getFormat()` |
 | `bo.getFiles(context, format)` | `format`: 포맷 이름. 대소문자까지 같아야 함 | `FileList`. 그 포맷의 파일만 |
@@ -736,19 +738,19 @@ for (matrix.db.File file : bo.getFiles(context, DomainConstants.FORMAT_GENERIC))
 
 ### checkoutFiles
 
-파일을 서버의 폴더로 내려받습니다.
+파일을 서버의 폴더로 체크아웃합니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.checkoutFiles(context, lock, format, files, directory)` | `lock`: `true` 면 꺼내면서 객체를 잠금. 읽기만 하면 `false`. `format`: 포맷 이름. `files`: 내려받을 파일 (`FileList`). 이름만 씀. `directory`: 서버의 폴더. OOTB 는 `context.createWorkspace()` | `void` |
+| `bo.checkoutFiles(context, lock, format, files, directory)` | `lock`: `true` 면 체크아웃하면서 객체를 잠금. 읽기만 하면 `false`. `format`: 포맷 이름. `files`: 체크아웃할 파일 (`FileList`). 이름만 씀. `directory`: 서버의 폴더. OOTB 는 `context.createWorkspace()` | `void` |
 
 ### checkoutFile
 
 <Badge type="warning" text="폐기" /> 대신 [checkoutFiles](#checkoutfiles) 를 씁니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.checkoutFile(context, lock, format, fileName, directory)` <Badge type="warning" text="폐기" /> | `fileName`: 파일 이름 하나. 나머지는 `checkoutFiles` 와 같음 | `void`. FCS 를 쓰는 store 가 아니면 `"File checkout is not supported on non-fcs stores"` `MatrixException` |
+| `bo.checkoutFile(context, lock, format, fileName, directory)` <Badge type="warning" text="폐기" /> | `fileName`: 파일 이름 하나. 나머지는 `checkoutFiles` 와 같음 | `void`. [FCS](/jpo/files#fcs-와-티켓) (파일 서버) 를 쓰는 store 가 아니면 `"File checkout is not supported on non-fcs stores"` `MatrixException` |
 
 - 다른 형태: 폴더 대신 `OutputStream` 을 받는 폐기 형태.
 
@@ -758,28 +760,27 @@ for (matrix.db.File file : bo.getFiles(context, DomainConstants.FORMAT_GENERIC))
 
 객체를 지웁니다. 데이터를 바꿉니다.
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
 | `bo.remove(context)` | 없음 | `void`. `remove(context, false)` 와 같음 |
-| `bo.remove(context, flag)` | `flag`: 서버에 그대로 넘기는 `boolean` | `void` |
-| `BusinessObject.remove(context, ids)` | `ids`: 지울 객체 id 배열 (`String[]`) | `String[]`. 서버가 돌려준 id 배열 |
+| `bo.remove(context, noError)` | `noError`: `true` 면 그 객체가 이미 없어도 예외를 던지지 않음 | `void` |
+| `BusinessObject.remove(context, ids)` | `ids`: 지울 id 배열 (`String[]`). id 앞에 종류를 붙임. 객체는 `B`, 연결은 `R`, 경로 (path) 는 `P` (예: `"B" + objectId`) | `String[]`. 지운 id. 전달한 id 도 들어 있음 |
 
-- `flag` 의 뜻과 static 형태가 돌려주는 id 가 무엇인지는 확인하지 못했습니다 <Badge type="danger" text="검증 필요" />.
-- `DomainObject.deleteObject` 가 객체 하나를 지울 때 `remove(context)` 를 부릅니다. 트랜잭션과 함께 쓰는 법은 [객체 삭제](/jpo/api/delete#객체-삭제) 에 있습니다.
-- 다른 형태: `BusinessObject.remove(context, ids, flag)`, `BusinessObject.remove(context, ids, flag1, flag2)`.
+- `DomainObject.deleteObject` 가 객체 하나를 지울 때 `remove(context)` 를 호출합니다. 트랜잭션과 함께 쓰는 법은 [객체 삭제](/jpo/api/delete#객체-삭제) 에 있습니다.
+- 다른 형태: `BusinessObject.remove(context, ids, noError)`, `BusinessObject.remove(context, ids, noError, allDeletes)`. `allDeletes` 가 `true` 면 함께 지워진 객체의 id 까지 모두 반환합니다.
 
 ## 그 밖에
 
 ### toString, equals
 
-| 형태 | 넘기는 값 | 돌려받는 것 |
+| 형태 | 파라미터 | 반환값 |
 | --- | --- | --- |
-| `bo.toString()` | 없음 | `String`. `타입.이름.리비전`. 비어 있는 칸은 `null` 로 찍힘 |
+| `bo.toString()` | 없음 | `String`. `타입.이름.리비전`. 비어 있는 필드는 `null` 로 나옴 |
 | `bo.equals(another)` | `another`: 비교할 `BusinessObject` | `boolean`. 아래 규칙 |
 
-- `equals` 는 id, 타입, 이름, 리비전, vault 를 차례로 보면서 **양쪽 모두 값이 있는 칸만** 비교합니다. 다른 칸이 있으면 `false`, 없으면 `true` 입니다.
-- 그래서 칸이 빈 객체 (`new BusinessObject()`) 는 어떤 객체와도 같다고 나옵니다. 같은 객체인지는 id 를 직접 비교합니다.
-- `bo.equals(null)` 은 `false` 가 아닙니다. 이 객체에 값이 있는 칸이 하나라도 있으면 `NullPointerException`, 모두 비었으면 `true` 입니다.
+- `equals` 는 id, 타입, 이름, 리비전, vault 를 차례로 보면서 **양쪽 모두 값이 있는 필드만** 비교합니다. 값이 다른 필드가 있으면 `false`, 없으면 `true` 입니다.
+- 그래서 필드가 빈 객체 (`new BusinessObject()`) 는 어떤 객체와도 같다고 나옵니다. 같은 객체인지는 id 를 직접 비교합니다.
+- `bo.equals(null)` 은 `false` 가 아닙니다. 이 객체에 값이 있는 필드가 하나라도 있으면 `NullPointerException`, 모두 비었으면 `true` 입니다.
 
 ## 다루지 않은 메서드
 
@@ -798,9 +799,9 @@ OOTB JPO 에서 거의 쓰지 않거나 다른 페이지의 메서드로 대신�
 
 [XX_BusinessObjectApi_mxJPO.java](https://github.com/LeeOuHyoun/3d-docs/blob/main/JPOSample/XX_BusinessObjectApi_mxJPO.java) 에 이 페이지의 메서드를 메서드별로 담았습니다. 모든 메서드는 `JPO.unpackArgs(args)` 로 꺼낸 Map (`programMap`) 에서 값을 읽습니다.
 
-| 메서드 | 받는 값 (`programMap` 의 키) | 돌려주는 값 | 보여 주는 것 |
+| 메서드 | 받는 값 (`programMap` 의 키) | 반환값 | 보여 주는 것 |
 | --- | --- | --- | --- |
-| `getBasics` | `objectId` | `Map` (`type`, `name`, `revision`, `vault`, `policy`, `owner`, `description`) | [open](#open) 뒤 칸 읽기, [기본 정보](#기본-정보), `finally` 에서 [close](#close) |
+| `getBasics` | `objectId` | `Map` (`type`, `name`, `revision`, `vault`, `policy`, `owner`, `description`) | [open](#open) 뒤 필드 읽기, [기본 정보](#기본-정보), `finally` 에서 [close](#close) |
 | `findPartId` | `name`, `revision` | `String` (객체 id. 없으면 `""`) | 네 인자 생성자, [exists](#exists), [getObjectId](#getobjectid) |
 | `getValues` | `objectId` | `Map` (`name`, `current`, `status`) | [select](#select) 결과에서 이름으로 꺼내기 |
 | `getValuesOfMany` | `objectIds` (쉼표로 이은 id) | `MapList` (객체마다 `id`, `name`, `current`) | 폐기되지 않은 [getSelectBusinessObjectData](#getselectbusinessobjectdata) 형태 |
@@ -809,7 +810,7 @@ OOTB JPO 에서 거의 쓰지 않거나 다른 페이지의 메서드로 대신�
 | `getAccess` | `objectId` | `Map` (`modify`, `read`, `promote`) | [checkAccess](#checkaccess), [getAccessMask](#getaccessmask) |
 | `getStates` | `objectId` | `Map` (`states`, `current`) | [getStates](#getstates) |
 
-- 부르는 법은 [불러 보기](/jpo/api/#불러-보기) 와 같습니다. 프로그램 이름은 `XX_BusinessObjectApi` 입니다.
+- 호출하는 법은 [호출해 보기](/jpo/api/#호출해-보기) 와 같습니다. 프로그램 이름은 `XX_BusinessObjectApi` 입니다.
 - 새 코드에서 값을 읽을 때는 `DomainObject` 의 `getInfo` 가 결과를 `Map` 으로 줘서 간단합니다. 이 샘플은 `BusinessObject` 메서드를 직접 쓰는 OOTB 코드를 읽거나 고칠 때 참고합니다.
 
 ::: details XX_BusinessObjectApi_mxJPO.java

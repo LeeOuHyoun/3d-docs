@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>02. 클래스와 Core 유틸</title>
+  <title>02. 클래스와 Core 유틸리티</title>
   <script type="text/javascript" src="../AmdLoader/AmdLoader.js"></script>
   <style>
     html, body { margin: 0; font-family: sans-serif; }
@@ -16,7 +16,7 @@
 </head>
 <body>
   <div class="page">
-    <h2>02. 클래스와 Core 유틸</h2>
+    <h2>02. 클래스와 Core 유틸리티</h2>
     <p>버튼을 누르면 결과가 아래에 쌓입니다. <a href="index.html">목록으로</a></p>
     <div class="buttons">
       <button id="btnClass">Class / _parent / Options</button>
@@ -90,17 +90,17 @@
         loader.load();
       });
 
-      /* [3] Events: 인자 배열이 펼쳐짐, false 를 돌려주면 뒤 리스너 중단, priority */
+      /* [3] Events: 인자 배열이 펼쳐져 전달됨, false 를 반환하면 뒤 리스너 중단, priority */
       document.getElementById('btnEvents').addEventListener('click', function () {
         log('--- Events');
         const loader = new PartLoader();
         loader.addEvent('onSave', function (id, title) { log('  리스너 A (priority 0, 등록 1번째) ' + id + ' ' + title + ' → false 반환'); return false; });
         loader.addEvent('onSave', function () { log('  리스너 B (priority 5, 등록 2번째) → 먼저 실행'); }, loader, 5);
-        loader.addEvent('onSave', function () { log('  리스너 C (A 가 false 를 돌려줘서 실행되지 않음)'); });
+        loader.addEvent('onSave', function () { log('  리스너 C (A 가 false 를 반환해서 실행되지 않음)'); });
         loader.dispatchEvent('onSave', ['PRT-0001', '브라켓']);
       });
 
-      /* [4] Core 유틸 비교 */
+      /* [4] Core 유틸리티 비교 */
       document.getElementById('btnCore').addEventListener('click', function () {
         log('--- Core');
         log('  merge  ' + json(UWA.merge({ a: 1, b: null, d: 0 }, { a: 2, b: 2, d: 2, g: 2 })) + '   (빈 키만 채움)');

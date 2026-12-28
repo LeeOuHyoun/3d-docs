@@ -70,7 +70,7 @@ const hasFolderPicker = ref(false)
 const fontGuide = computed(() => {
   const lead = `글꼴 ${missing.value.length}개가 없어 아이콘 모양 대신 이름만 보입니다.`
   const how = hasFolderPicker.value ? '원본 webapps 폴더를 고르면 아래 글꼴을 한 번에 찾아' : '원본 webapps 의 아래 파일을 고르면'
-  return `${lead} ${how} 이 브라우저에서만 읽어 그리고 기억합니다 (서버로 보내지 않음).`
+  return `${lead} ${how} 이 브라우저에서만 읽어 그리고 저장합니다 (서버로 보내지 않음).`
 })
 
 onMounted(async () => {
@@ -176,7 +176,7 @@ const copy = async (text) => {
       </template>
       <p v-if="notice" class="ig-notice">{{ notice }}</p>
       <p v-if="storedLabels.length" class="ig-stored">
-        브라우저에 기억한 글꼴: {{ storedLabels.join(', ') }}
+        브라우저에 저장한 글꼴: {{ storedLabels.join(', ') }}
         <button @click="clearFonts">글꼴 지우기</button>
       </p>
     </div>

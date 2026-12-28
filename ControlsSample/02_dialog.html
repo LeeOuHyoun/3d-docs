@@ -20,7 +20,7 @@
 <body>
   <div class="page">
     <h2>02. 다이얼로그 (Windows)</h2>
-    <p>Dialog 의 표준 버튼, 사용자 버튼, 체크박스, 확인 묻기, ImmersiveFrame 과 Panel 을 확인합니다. <a href="index.html">목록으로</a></p>
+    <p>Dialog 의 표준 버튼, 사용자 버튼, 체크박스, 확인 / 취소 묻기, ImmersiveFrame 과 Panel 을 확인합니다. <a href="index.html">목록으로</a></p>
 
     <h3>document.body 에 띄우기</h3>
     <div class="row" id="bodyButtons"></div>
@@ -111,7 +111,7 @@
         });
       });
 
-      /* [4] 확인 묻기 */
+      /* [4] 확인 / 취소 묻기 */
       function confirmDialog(title, message, callback) {
         let answered = false;
         const dlg = new Dialog({
@@ -128,7 +128,7 @@
         });
       }
 
-      addButton('bodyButtons', '확인 묻기', function () {
+      addButton('bodyButtons', '확인 / 취소 묻기', function () {
         confirmDialog('삭제', 'PRT-0001 을 삭제할까요? (X 로 닫아도 false)', function (ok) { log('confirm 결과: ' + ok); });
       });
 
@@ -154,10 +154,10 @@
       frame.inject(frameArea);
       frame.setContentInBackgroundLayer(UWA.createElement('div', { 'class': 'bg', text: '배경 층 (그리드 같은 본 화면 자리)' }));
 
-      addButton('frameButtons', '틀 안 모달', function () {
+      addButton('frameButtons', 'ImmersiveFrame 안 모달', function () {
         new Dialog({
-          title: '틀 안 모달',
-          content: textBody('가리개가 틀 안만 덮습니다.'),
+          title: 'ImmersiveFrame 안 모달',
+          content: textBody('오버레이가 ImmersiveFrame 안만 덮습니다.'),
           immersiveFrame: frame,
           modalFlag: true,
           buttons: { Close: new Button({ onClick: function (e) { e.dsModel.dialog.close(); } }) }

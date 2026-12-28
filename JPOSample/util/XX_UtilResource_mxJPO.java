@@ -10,6 +10,7 @@ import com.matrixone.apps.domain.util.FrameworkProperties;
 import com.matrixone.apps.domain.util.FrameworkUtil;
 import com.matrixone.apps.domain.util.MessageUtil;
 import com.matrixone.apps.domain.util.PropertyUtil;
+import com.matrixone.apps.framework.ui.UIUtil;
 
 import matrix.db.Context;
 import matrix.db.JPO;
@@ -81,8 +82,11 @@ public class XX_UtilResource_mxJPO {
         Map programMap = (Map) JPO.unpackArgs(args);
         DomainObject part = DomainObject.newInstance(context, (String) programMap.get("objectId"));
         String attrStatus = PropertyUtil.getSchemaProperty(context, SYM_ATTR_MY_STATUS);
-        return EnoviaResourceBundle.getRangeI18NString(context, attrStatus, part.getAttributeValue(context, attrStatus),
-                context.getLocale().getLanguage());
+        String statusValue = part.getAttributeValue(context, attrStatus);
+        if (UIUtil.isNullOrEmpty(statusValue)) {
+            return "";
+        }
+        return EnoviaResourceBundle.getRangeI18NString(context, attrStatus, statusValue, context.getLocale().getLanguage());
     }
 
     public Map getStatusChoices(Context context, String[] args) throws Exception {

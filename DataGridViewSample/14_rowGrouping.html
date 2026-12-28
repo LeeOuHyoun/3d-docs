@@ -28,7 +28,7 @@
       <button id="btnGroupStatus">상태로 묶기</button>
       <button id="btnGroupTwo">상태 &gt; 담당자로 묶기</button>
       <button id="btnGroupMonth">등록월로 묶기</button>
-      <button id="btnUngroup">묶기 풀기</button>
+      <button id="btnUngroup">그룹핑 해제</button>
       <label><input type="checkbox" id="chkTitle" />그룹 행 제목과 아이콘 바꾸기</label>
     </div>
     <div class="buttons">
@@ -75,8 +75,8 @@
 
       /*
        * [1] 그룹 키를 직접 정하는 컬럼
-       *   getCellGroupingKey(cellInfos, dataIndex) : 이 컬럼으로 묶을 때 그 행이 들어갈 그룹의 키를 돌려준다. this = 그리드
-       *   돌려준 값이 같은 행끼리 한 그룹이 된다. 빈 문자열이나 undefined 를 돌려주면 'NA' 그룹으로 간다.
+       *   getCellGroupingKey(cellInfos, dataIndex) : 이 컬럼으로 묶을 때 그 행이 들어갈 그룹의 키를 반환한다. this = 그리드
+       *   반환한 값이 같은 행끼리 한 그룹이 된다. 빈 문자열이나 undefined 를 반환하면 'NA' 그룹으로 간다.
        *   없으면 셀 값 그대로가 키다. 날짜 값은 행마다 달라서 그대로 묶으면 행마다 그룹이 하나씩 생긴다.
        */
       // #region monthKey
@@ -98,7 +98,7 @@
 
       /*
        * [2] 그룹 행에 계산한 값을 넣는 컬럼
-       *   getGroupingNodeOptions : 그룹 행의 이 컬럼 칸에 넣을 값
+       *   getGroupingNodeOptions : 그룹 행의 이 컬럼 셀에 넣을 값
        *     'sum' / 'avg' / 'min' / 'max' / 'first' / 'last'  그리드가 계산한다
        *     function (values)                                  values = 그 그룹에 묶인 행들의 이 컬럼 값 배열. this = 그리드
        */
@@ -149,7 +149,7 @@
         });
         menu.push({
           type: 'PushItem',
-          title: '묶기 풀기',
+          title: '그룹핑 해제',
           action: {
             callback: function () {
               view.groupRows({ dataIndexesToGroup: [] });
@@ -162,10 +162,10 @@
 
       /*
        * [4] 그리드
-       *   rowGroupingOptions      : 묶는 방법. 이것만으로는 묶이지 않는다. groupRows 를 불러야 묶인다.
+       *   rowGroupingOptions      : 묶는 방법. 이것만으로는 묶이지 않는다. groupRows 를 호출해야 묶인다.
        *     hideGroupedColumns    : 묶은 기준 컬럼을 숨길지 (기본 true). 여기서는 값이 보이도록 false
        *   rowGroupingEnabledFlag  : 사용자가 화면에서 묶는 기능 (기본 true). 코드의 groupRows 는 막지 않는다.
-       *   컬럼 groupableFlag: false : 이 컬럼으로는 묶을 수 없다. groupRows 에 넘겨도 조용히 빠진다.
+       *   컬럼 groupableFlag: false : 이 컬럼으로는 묶을 수 없다. groupRows 에 전달해도 오류 없이 빠진다.
        *   rowDragEnabledFlag: true : 행을 끌어 순서를 바꾸는 기능. 묶여 있는 동안은 그리드가 꺼 둔다.
        */
       // #region grid
@@ -195,7 +195,7 @@
       /*
        * [5] 한 컬럼으로 묶기
        *   grid.groupRows({ dataIndexesToGroup: [dataIndex] })
-       *     인자는 배열이 아니라 dataIndexesToGroup 키를 가진 객체다. 배열, 문자열, null 을 넘기면 오류 없이 아무 일도 없다.
+       *     인자는 배열이 아니라 dataIndexesToGroup 키를 가진 객체다. 배열, 문자열, null 을 전달하면 오류 없이 아무 일도 일어나지 않는다.
        *   그룹 행 기본 제목 : '컬럼 text: 값 (보이는 행 수)'. 값이 빈 행은 '상태: 해당 없음 (1)' 그룹으로 모인다.
        */
       // #region groupOne
@@ -218,8 +218,8 @@
       // #endregion groupTwo
 
       /*
-       * [7] 묶기 풀기
-       *   빈 배열을 넘긴다. 그룹 행이 지워지고 원래 행이 처음 순서대로 돌아온다.
+       * [7] 그룹핑 해제하기
+       *   빈 배열을 전달한다. 그룹 행이 지워지고 원래 행이 처음 순서대로 돌아온다.
        */
       // #region ungroup
       document.getElementById('btnUngroup').addEventListener('click', function () {
@@ -275,8 +275,8 @@
 
       /*
        * [10] CSV 에서 그룹 행 빼기
-       *   getAsCSV() 는 그룹 행도 한 줄로 내보낸다 (품번 칸에 그룹 제목, 합계 칸에 합계).
-       *   canNodeModelBeExported(node) 가 false 를 돌려준 행은 내보내지 않는다.
+       *   getAsCSV() 는 그룹 행도 한 행으로 내보낸다 (품번 컬럼에 그룹 제목, 합계 컬럼에 합계).
+       *   canNodeModelBeExported(node) 가 false 를 반환한 행은 내보내지 않는다.
        */
       // #region excludeCsv
       document.getElementById('btnCsv').addEventListener('click', function () {
@@ -291,7 +291,7 @@
 
       /*
        * [11] 행을 추가한 뒤 다시 묶기
-       *   묶은 뒤에 추가한 행은 그룹에 자동으로 들어가지 않고 그룹 행과 같은 높이에 놓인다.
+       *   묶은 뒤에 추가한 행은 그룹에 자동으로 들어가지 않고 그룹 행과 같은 깊이의 맨 아래에 놓인다.
        *   grid.reapplyRowGrouping() : 지금 설정(getGroupingOptions())으로 다시 묶는다.
        */
       // #region reapply
@@ -311,8 +311,8 @@
 
       /*
        * [12] 묶기가 끝난 뒤에 실행하기
-       *   groupRows 는 바로 끝나지 않는다. 부른 직후에는 TreeDocument 가 아직 묶이기 전 그대로다.
-       *   묶기가 끝나면 TreeDocument 에 'groupNodes' 이벤트가 난다. (풀 때, reapplyRowGrouping 때도 같은 이벤트)
+       *   groupRows 는 바로 끝나지 않는다. 호출한 직후에는 TreeDocument 가 아직 묶이기 전 그대로다.
+       *   묶기가 끝나면 TreeDocument 에서 'groupNodes' 이벤트가 발생한다. (그룹핑을 해제할 때와 reapplyRowGrouping 을 호출할 때도 같은 이벤트)
        */
       // #region afterGroup
       document.getElementById('btnAfter').addEventListener('click', function () {
@@ -327,8 +327,8 @@
 
       /*
        * [13] 끌어 놓는 그룹 영역
-       *   grid.createGroupingUI() : 컬럼 헤더를 끌어다 놓아 묶는 영역(칩 컨트롤)을 만들어 돌려준다. 화면에 붙이는 것은 직접 한다.
-       *   칩의 X 를 누르면 그 단계가 풀린다. 코드로 groupRows 를 불러도 이 영역의 칩이 따라 바뀐다.
+       *   grid.createGroupingUI() : 컬럼 헤더를 끌어다 놓아 묶는 영역(칩 컨트롤)을 만들어 반환한다. 화면에 붙이는 것은 직접 한다.
+       *   칩의 X 를 누르면 그 단계가 해제된다. 코드로 groupRows 를 호출해도 이 영역의 칩이 따라 바뀐다.
        */
       // #region groupingUI
       const groupingUI = grid.createGroupingUI();

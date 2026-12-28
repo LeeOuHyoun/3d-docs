@@ -2,7 +2,7 @@
  * 툴바 버튼/입력의 동작을 모아 둔 AMD 모듈 (03_toolbar.html 에서 사용)
  *
  * - 툴바 JSON 의 action: { module: 'DS/DataGridViewSample/ToolbarActions', func: 'addRow' } 처럼
- *   "모듈 이름 + 함수 이름" 으로 연결된다. (Tweakers/Tweakers.js 의 GeneratedToolbar 가 require 로 불러서 호출)
+ *   "모듈 이름 + 함수 이름" 으로 연결된다. (Tweakers/Tweakers.js 의 GeneratedToolbar 가 require 로 불러와 호출)
  * - 'DS/DataGridViewSample/...' 은 AmdLoader 규칙상 webapps/DataGridViewSample/ToolbarActions.js 로 해석된다.
  *   (로더가 먼저 DataGridViewSample/DataGridViewSample.js 묶음 파일을 찾아보고 없으면
  *    콘솔에 "Concatenated module ... not found" info 를 남긴 뒤 이 파일을 직접 로드한다. 정상 동작이다.)
@@ -98,7 +98,7 @@ define('DS/DataGridViewSample/ToolbarActions', ['DS/TreeModel/TreeNodeModel'], f
     },
 
     /* [새로고침] 버튼 : 검색창과 상태 콤보를 처음 값으로 되돌린다.
-       updateNodeModel 로 값을 바꾸면 각 항목의 onNodeUpdate(searchByPartNo, filterByStatus) 가 불려 행 표시도 다시 적용된다. */
+       updateNodeModel 로 값을 바꾸면 각 항목의 onNodeUpdate(searchByPartNo, filterByStatus) 가 호출되어 행 표시도 다시 적용된다. */
     // #region resetView
     resetView: function (e) {
       const toolbar = e.context.toolbar;
