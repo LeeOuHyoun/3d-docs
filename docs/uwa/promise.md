@@ -20,7 +20,7 @@ require(['UWA/Promise'], function (Promise) {
 });
 ```
 
-- `instanceof Promise` 가 true 이므로 `await` 와 기본 Promise 함수에 그대로 넘길 수 있습니다.
+- 기본 Promise 처럼 `await` 로 기다릴 수 있고, 기본 `Promise.all` 같은 함수에도 그대로 전달할 수 있습니다. `instanceof Promise` 도 true 입니다.
 - 폴리필은 브라우저에 Promise 가 없을 때만 설치되므로 요즘 브라우저에서는 기본 Promise 위에서 동작합니다.
 
 ## deferred
@@ -33,13 +33,14 @@ function request(url) {
   WAFData.authenticatedRequest(url, {
     type: 'json',
     onComplete: function (data) { deferred.resolve(data); },
-    onFailure: function (err) { deferred.reject(err); }
+    onFailure: function (err) { deferred.reject(err); },
+    onPassportError: function (err) { deferred.reject(err); }
   });
   return deferred.promise;
 }
 ```
 
-`Promise.deferred()` 는 `{ promise, resolve, reject }` 를 돌려줍니다.
+`Promise.deferred()` 는 `{ promise, resolve, reject }` 를 반환합니다.
 
 ## 메서드
 
@@ -62,7 +63,7 @@ Promise.all([loadPart('A'), loadPart('B')]).spread(function (a, b) {
 
 ::: warning 기본 Promise 와 다른 점
 - `Promise.allSettled` 결과는 `{ state: 'fullfilled' | 'rejected', ... }` 입니다. 키가 `status` 가 아니라 `state` 이고, 값도 `'fulfilled'` 가 아니라 철자가 틀린 `'fullfilled'` 입니다.
-- `Promise.all` 은 `length` 가 있는 배열만 받습니다. `Set` 을 넘기면 reject 됩니다.
+- `Promise.all` 은 배열만 받습니다. 기본 Promise 와 달리 `Set` 을 전달하면 reject 됩니다.
 :::
 
-`UWA/Class/Promise` 는 예전 이름이며 사용 중지 안내(deprecated)가 나옵니다. `UWA/Promise` 를 씁니다.
+`UWA/Class/Promise` 는 `UWA/Promise` 의 예전 이름입니다. 동작은 같지만 사용 중지(deprecated)되었고, 디버그 모드(`UWA.debug`)에서는 콘솔에 경고가 나옵니다. 새 코드에는 `UWA/Promise` 를 씁니다.

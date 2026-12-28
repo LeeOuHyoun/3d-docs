@@ -172,7 +172,7 @@
       // #endregion state-graph
 
       /*
-       * [3] 갈 수 있는 상태 고르기 (ChangeMaturityWidget 드롭다운과 같은 규칙)
+       * [3] 바꿀 수 있는 state 고르기 (ChangeMaturityWidget 드롭다운과 같은 규칙)
        *   - 현재 상태에서 나가는 transition 의 targetState 는 promote 로 보냅니다.
        *   - visuorder 가 하나 앞인 상태는 (transition 이 없으면) demote 로 보냅니다.
        */
@@ -201,7 +201,7 @@
       /*
        * [4] promote / demote
        *   - tostate 는 stateSysName (policy 의 실제 state 이름) 입니다.
-       *   - 업무 실패(트리거, 권한, 경로)는 HTTP 200 + status: 'failure' + report[] 로 옵니다.
+       *   - 처리 실패(트리거, 권한, 경로)는 HTTP 200 + status: 'failure' + report[] 로 옵니다.
        */
       // #region change
       function changeMaturity(action, object, toState) {
@@ -217,8 +217,8 @@
       // #endregion change
 
       /*
-       * [5] 오류 문구 꺼내기
-       *   - lifecycle/* 의 업무 실패: report[].error
+       * [5] 오류 메시지 찾기
+       *   - lifecycle/* 의 처리 실패: report[].error
        *   - dslc/* 의 실패: onFailure 의 data.errorReport[] (errorCode, errorMessage)
        *   - 그 밖의 HTTP 오류: data.error.message, data.message, error.message
        */
@@ -246,7 +246,7 @@
 
       /*
        * [6] CAA 공개 API (dslc) 로 다음 상태 읽기 / 상태 바꾸기
-       *   - nextState 에 갈 state 이름을 넣으면 서버가 promote / demote 를 정합니다.
+       *   - nextState 에 바꿀 state 이름을 넣으면 서버가 promote / demote 를 정합니다.
        */
       // #region dslc
       function dslcGetNextStates(physicalId) {
@@ -267,7 +267,7 @@
       // #endregion dslc
 
       /*
-       * [7] 개정 (새 revision 만들기). results[0].physicalid 가 새 revision 입니다.
+       * [7] 개정 (새 리비전 만들기). results[0].physicalid 가 새 리비전입니다.
        */
       // #region revise
       function reviseMajor(physicalId) {
@@ -283,7 +283,7 @@
       // #endregion revise
 
       /*
-       * [8] 소유자 넘기기 (dslc). owner 는 사람의 로그인 이름입니다.
+       * [8] 소유자 변경 (dslc). owner 는 사람의 로그인 아이디입니다.
        */
       // #region ownership
       function transferOwnership(physicalId, owner) {
@@ -298,8 +298,8 @@
 
       /*
        * [9] OOTB 성숙도 창 (MaturityCmd)
-       *   - context.getSecurityContext() 는 { SecurityContext } 를 돌려줍니다.
-       *   - 창의 알림은 context.displayNotification 으로 옵니다.
+       *   - context.getSecurityContext() 는 { SecurityContext } 를 반환합니다.
+       *   - 창이 보내는 안내 메시지는 context.displayNotification 으로 옵니다.
        *   - executeAsync 는 창이 닫히거나 변경이 끝나면 값 없이 resolve 됩니다.
        */
       // #region ootb-dialog
@@ -327,7 +327,7 @@
 
       /*
        * [10] OOTB 작은 성숙도 표시 (ChangeMaturityWidget)
-       *   - CSS 는 직접 불러옵니다. 모듈이 자기 CSS 를 부르지 않습니다.
+       *   - CSS 는 직접 불러옵니다. 모듈이 자기 CSS 를 불러오지 않습니다.
        *   - 첫 변경 시도가 끝나면 resolve 됩니다. 다시 쓰려면 새로 만듭니다.
        */
       // #region ootb-compact
@@ -389,7 +389,7 @@
       // #endregion ootb-owner
 
       /*
-       * [13] OOTB 명령이 끝난 뒤 대시보드에 퍼지는 알림
+       * [13] OOTB 명령이 끝난 뒤 대시보드 전체로 보내는 이벤트
        *   - Lifecycle.Modification: 데이터가 JSON 문자열입니다 (Refresh.created / modified / deleted).
        *   - DS/PADUtils/PADCommandProxy/refresh: data.authored.modified 에 바뀐 id 가 옵니다.
        */
@@ -426,7 +426,7 @@
         new Button({ label: '상태 읽기', emphasize: 'primary', onClick: onLoad }).inject(idRow);
         const objectEl = UWA.createElement('div', { 'class': 'ls-box' }).inject(page);
 
-        UWA.createElement('h3', { text: '갈 수 있는 상태 (lifecycle/maturity)' }).inject(page);
+        UWA.createElement('h3', { text: '바꿀 수 있는 state (lifecycle/maturity)' }).inject(page);
         const nextEl = UWA.createElement('div', { 'class': 'ls-row' }).inject(page);
 
         UWA.createElement('h3', { text: 'CAA 공개 API (dslc)' }).inject(page);
@@ -440,7 +440,7 @@
         const etcRow = row(page, '새 소유자');
         const ownerEditor = new LineEditor({ value: '', sizeInCharNumber: 16 });
         ownerEditor.inject(etcRow);
-        new Button({ label: '소유자 넘기기', onClick: onTransfer }).inject(etcRow);
+        new Button({ label: '소유자 변경', onClick: onTransfer }).inject(etcRow);
         new Button({ label: '개정 (revise/major)', onClick: onRevise }).inject(etcRow);
 
         UWA.createElement('h3', { text: 'OOTB 화면' }).inject(page);
@@ -481,7 +481,7 @@
           }
           const list = computeNextStates(o, state.graph);
           if (!list.length) {
-            UWA.createElement('span', { text: '갈 수 있는 상태가 없습니다' }).inject(nextEl);
+            UWA.createElement('span', { text: '바꿀 수 있는 state 가 없습니다' }).inject(nextEl);
           }
           list.forEach(function (n) {
             new Button({
@@ -494,7 +494,7 @@
         function reload() {
           const id = currentId();
           if (!id) {
-            log('physicalid 를 넣습니다');
+            log('physicalid 를 입력하세요');
             return Promise.resolve();
           }
           return loadStateGraph(id).then(function (r) {
@@ -550,7 +550,7 @@
 
         function onRevise() {
           reviseMajor(currentId()).then(function (newId) {
-            showResult('revise/major', '새 revision: ' + newId);
+            showResult('revise/major', '새 리비전: ' + newId);
             idEditor.value = newId;
             return reload();
           }).catch(function (e) {
@@ -574,7 +574,7 @@
 
         function onReviseDialog() {
           if (!state.object) {
-            log('먼저 상태 읽기를 누릅니다');
+            log('먼저 상태 읽기 버튼을 누르세요');
             return;
           }
           openReviseDialog(state.object, function () {
@@ -584,7 +584,7 @@
 
         function onOwnerDialog() {
           if (!state.object) {
-            log('먼저 상태 읽기를 누릅니다');
+            log('먼저 상태 읽기 버튼을 누르세요');
             return;
           }
           openTransferOwnershipDialog(state.object);

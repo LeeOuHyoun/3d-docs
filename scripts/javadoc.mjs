@@ -129,7 +129,7 @@ const readDocs = (api) => {
       if (line.startsWith('|')) {
         if (table && !(lines[index - 1] || '').startsWith('|')) flushTable()
         const cells = splitRow(line)
-        if (!table && KINDS[cells[0]] && (cells[1] === '넘기는 값' || cells[1] === '하는 일' || cells[1] === '쓰지 않는 이유')) {
+        if (!table && KINDS[cells[0]] && (cells[1] === '파라미터' || cells[1] === '하는 일' || cells[1] === '쓰지 않는 이유')) {
           table = { kind: cells[1] === '쓰지 않는 이유' ? 1 : KINDS[cells[0]], header: cells, rows: [], entries: [], notes: [] }
           continue
         }
@@ -307,7 +307,7 @@ const memberDoc = (entry, official, note, names, m, deprecatedFlag) => {
   if (entry) {
     const { doc } = entry
     if (doc.summary) lines.push(html(doc.summary, doc.page))
-    if (doc.note) lines.push(`<p>넘기는 값: ${html(doc.note, doc.page)}`)
+    if (doc.note) lines.push(`<p>파라미터: ${html(doc.note, doc.page)}`)
     if (m.returns === 'void' && /^(?:`void`|없음)\.\s*\S/.test(doc.returns || '')) lines.push(`<p>${html(doc.returns.replace(/^(?:`void`|없음)\.\s*/, ''), doc.page)}`)
     if (doc.notes && doc.notes.length) lines.push('<ul>', ...doc.notes.map((n) => `<li>${html(n, doc.page)}</li>`), '</ul>')
     lines.push(`<p>3d-docs: <a href="${doc.url}">${escapeHtml(doc.title)} › ${html(doc.heading, doc.page)}</a>`)

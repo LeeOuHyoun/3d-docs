@@ -1,8 +1,8 @@
-# 하나 읽기 (print bus, print connection) <Badge type="info" text="원본 분석" />
+# 객체와 연결 읽기 (print bus, print connection) <Badge type="info" text="원본 분석" />
 
 객체 하나, 연결 하나의 값을 읽습니다. 가장 자주 쓰는 MQL 입니다. 어떤 값을 읽을 수 있는지는 [select 표현식](/schema/api/select), 타입이나 정책 같은 정의를 읽는 `print type`, `print policy` 는 [관리 객체](/schema/api/admin#print) 에 있습니다.
 
-## 한눈에
+## 한눈에 보기
 
 | 하고 싶은 일 | 문장 |
 | --- | --- |
@@ -27,7 +27,7 @@ print bus selectable;
 | 부분 | 뜻 |
 | --- | --- |
 | `객체` | id 하나, 또는 타입 이름 리비전 셋 ([객체를 가리키는 법](/schema/api/syntax#객체를-가리키는-법)) |
-| `select 항목 ...` | 읽을 값. 빼면 객체의 모든 정보를 사람이 읽는 꼴로 보여 줌 |
+| `select 항목 ...` | 읽을 값. 빼면 객체의 모든 정보를 사람이 읽는 형식으로 보여 줌 |
 | `dump`, `tcl`, `output` | [결과를 정하는 절](/schema/api/output) |
 | `print bus selectable` | 쓸 수 있는 select 이름을 모두 보여 줌 |
 
@@ -43,17 +43,17 @@ print bus 1234.5678.9012.3456 select from[EBOM].to.name dump |;
 
 **결과**
 
-| 쓰는 꼴 | 결과 |
+| 쓰는 형태 | 결과 |
 | --- | --- |
-| <code>select current owner dump &#124;</code> | <code>Release&#124;userA</code> 한 줄 |
-| `select current owner dump` | `Release,userA` 한 줄 |
-| `select current owner` | 머리 줄 아래에 `current = Release`, `owner = userA` |
+| <code>select current owner dump &#124;</code> | <code>Release&#124;userA</code> 한 행 |
+| `select current owner dump` | `Release,userA` 한 행 |
+| `select current owner` | 객체 이름 행 아래에 `current = Release`, `owner = userA` |
 
 `temp query` 와 달리 앞에 타입, 이름, 리비전이 붙지 않습니다. 필요하면 `select type name revision` 을 적습니다.
 
 ### 전체 보기
 
-`select` 없이 치면 객체의 모든 정보가 나옵니다. 무엇이 들어 있는지 모를 때 먼저 봅니다.
+`select` 없이 실행하면 객체의 모든 정보가 나옵니다. 무엇이 들어 있는지 모를 때 먼저 봅니다.
 
 ```text
 print bus 1234.5678.9012.3456;
@@ -79,7 +79,7 @@ BusinessObject MyPart MP-0000001 1
     published no
     versionable yes
     access all
-  state Release
+  state In Approval
     ...
   promotable yes
   revision list
@@ -88,7 +88,7 @@ BusinessObject MyPart MP-0000001 1
     create - user: userA  time: 12/1/2026 9:10:00 AM  state: In Work  revisioned from:
 ```
 
-- `lattice` 는 vault, `created` 는 select 의 `originated`, `attained` 는 그 상태에 들어간 때입니다.
+- `lattice` 는 vault, `created` 는 select 의 `originated`, `attained` 는 그 상태에 들어간 일시입니다.
 - 속성은 이름과 값만 나옵니다. 값이 비면 이름만 나옵니다.
 - `access` 는 **지금 접속한 사용자** 가 그 상태에서 가진 권한입니다. <Badge type="danger" text="검증 필요" />
 - 이력이 길면 결과도 깁니다. 필요한 것만 `select` 로 읽습니다.
@@ -107,7 +107,7 @@ business object  MyPart MP-0000001 1
     attribute[MyWeight].value = 1.5
 ```
 
-이름만 필요하면 `select attribute`, 파일 이름은 `select format.file.name`, 붙은 연결은 `select from.id to.id` 처럼 씁니다. 관계 이름을 안 적으면 모든 관계의 값이 나옵니다.
+이름만 필요하면 `select attribute`, 파일 이름은 `select format.file.name`, 이 객체의 연결은 `select from.id to.id` 처럼 씁니다. 관계 이름을 안 적으면 모든 관계의 값이 나옵니다.
 
 ## print connection
 
@@ -130,6 +130,8 @@ print connection bus 'MyPart' 'MP-0000001' '1' to 'MyPart' 'MP-0000002' '1' rela
 
 **결과**
 
+첫째 문장의 결과입니다. 둘째와 셋째는 연결 id 하나가 나옵니다.
+
 ```text
 EBOM|1234.5678.9012.3456|2345.6789.0123.4567|2.0
 ```
@@ -137,7 +139,7 @@ EBOM|1234.5678.9012.3456|2345.6789.0123.4567|2.0
 - 결과 모양은 `print bus` 와 같습니다. 읽을 수 있는 값은 [연결의 select](/schema/api/select#연결) 에 있습니다.
 - 앞의 객체가 from 쪽, `to` 뒤의 객체가 to 쪽입니다.
 - 연결 id 는 `print bus 객체id select from[EBOM].id dump |` 나 [expand bus](/schema/api/expand) 의 `select rel id` 로 얻습니다.
-- 같은 두 객체를 같은 관계로 여러 번 이었으면 양 끝으로 가리키는 꼴은 어느 연결인지 정할 수 없습니다. 연결 id 로 씁니다.
+- 같은 두 객체를 같은 관계로 여러 번 이었으면 양 끝으로 가리키는 형태는 어느 연결인지 정할 수 없습니다. 연결 id 로 씁니다.
 - `print relationship 'EBOM'` 은 연결이 아니라 **관계의 정의** 를 보여 주는 다른 명령입니다 ([relationship](/schema/api/admin-schema#relationship)).
 
 ## 없는 객체
@@ -152,8 +154,8 @@ print bus 'MyPart' 'MP-9999999' '1' select exists dump;
 FALSE
 ```
 
-- 타입 이름 리비전으로 물으면 없을 때 `FALSE` 가 옵니다.
-- 없는 **id** 로 물으면 `FALSE` 가 오거나 오류가 날 수 있습니다. <Badge type="danger" text="검증 필요" /> JPO 에서는 둘 다 "없음" 으로 다룹니다.
+- 타입 이름 리비전으로 조회하면 없을 때 `FALSE` 가 나옵니다.
+- 없는 **id** 로 조회하면 `FALSE` 가 나오거나 오류가 날 수 있습니다. <Badge type="danger" text="검증 필요" /> JPO 에서는 두 경우를 모두 "없음" 으로 처리합니다.
 - 오류 없이 찾기만 할 때는 `temp query bus 'MyPart' 'MP-9999999' '1' select id dump` 가 빈 결과를 줍니다.
 
 ## JPO 에서

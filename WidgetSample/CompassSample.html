@@ -127,7 +127,7 @@
 
         UWA.createElement('div', {
           'class': 'cp-note',
-          text: '3DDashboard 에서만 동작합니다. 행을 누르면 고르기 / 풀기가 바뀌고 그때마다 Compass 에 알립니다. objectId 는 자리 표시입니다. 실제 physicalid 로 바꾸면 Compass 에서 앱을 실행할 때 그 객체가 넘어갑니다.'
+          text: '3DDashboard 에서만 동작합니다. 행을 누르면 선택 / 선택 해제가 바뀌고 그때마다 Compass 에 알립니다. objectId 는 예시 값입니다. 실제 physicalid 로 바꾸면 Compass 에서 앱을 실행할 때 그 객체가 전달됩니다.'
         }).inject(page);
 
         UWA.createElement('h3', { text: '목록' }).inject(page);
@@ -143,7 +143,7 @@
 
         const drawRow = UWA.createElement('div', { 'class': 'cp-row' }).inject(page);
         new Button({ label: '목록 다시 그리기', onClick: onRedraw }).inject(drawRow);
-        new Button({ label: '모두 풀기', onClick: onClear }).inject(drawRow);
+        new Button({ label: '모두 선택 해제', onClick: onClear }).inject(drawRow);
 
         tableHolder = UWA.createElement('div').inject(page);
 
@@ -177,7 +177,7 @@
 
         /*
          * [2] Compass 에 앱 실행 요청하기
-         *   - 셋째 인자로 함수를 주면 launchAppCallback 응답이 이 요청 것일 때만 불립니다.
+         *   - 셋째 인자로 함수를 주면 launchAppCallback 응답이 이 요청 것일 때만 호출됩니다.
          *   - response 는 성공이면 'COMPLETE', 실패면 'no_app' 같은 오류 이름입니다.
          */
         // #region launch

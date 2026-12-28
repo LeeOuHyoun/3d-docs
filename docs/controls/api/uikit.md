@@ -43,7 +43,7 @@ btn.addEvent('onClick', function () { console.log('두 번째'); });
 | <code>dropdownCaret</code> | <code>true</code> | <code>dropdown</code> 이 있을 때 화살표 |
 | <code>active</code> | <code>false</code> | 눌린 모양 |
 | <code>rounded</code> <Badge type="warning" text="2026" /> | <code>false</code> | 둥근 모양 |
-| <code>value</code> | - | 글자 |
+| <code>value</code> | - | 버튼 텍스트 |
 | <code>icon</code> | - | 아이콘 이름 (<code>fonticon-</code> 자동). <code>left</code> / <code>right</code> 위치 |
 | <code>dropdown</code> | - | DropdownMenu 옵션 |
 
@@ -57,11 +57,11 @@ btn.addEvent('onClick', function () { console.log('두 번째'); });
 
 | 키 | 기본값 | 설명 |
 | --- | --- | --- |
-| <code>className</code> <Badge type="warning" text="2026" /> | <code>'lite'</code> | 모양 |
-| <code>dropdownCaret</code> <Badge type="warning" text="2026" /> | <code>true</code> | 화살표 |
+| <code>className</code> <Badge type="warning" text="2026" /> | <code>'lite'</code> | 버튼 스타일 클래스 |
+| <code>dropdownCaret</code> <Badge type="warning" text="2026" /> | <code>true</code> | <code>dropdown</code> 이 있을 때 화살표 표시 |
 | <code>active</code> <Badge type="warning" text="2026" /> | <code>false</code> | 눌린 모양 |
 | <code>rounded</code> <Badge type="warning" text="2026" /> | <code>true</code> | 둥근 모양 |
-| <code>value</code> <Badge type="warning" text="2026" /> | <code>'icon'</code> | 글자 |
+| <code>value</code> <Badge type="warning" text="2026" /> | <code>'icon'</code> | 버튼 텍스트 |
 | <code>icon</code> <Badge type="warning" text="2026" /> | - | 아이콘 이름 (<code>fonticon-</code> 자동) 또는 이미지 주소. <code>.gif</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.tiff</code>, <code>.png</code>, <code>.svg</code> 로 끝나면 <code>.img-wrapper</code> 안에 <code>&lt;img&gt;</code> 로 넣고 버튼에 <code>has-image</code> 클래스를 붙임 |
 
 ## Input/Text
@@ -74,7 +74,7 @@ btn.addEvent('onClick', function () { console.log('두 번째'); });
 | <code>multiline</code> | <code>false</code> | <code>textarea</code> 로 만듦 |
 | <code>spellcheck</code> | <code>true</code> | 맞춤법 검사 |
 | <code>fixIframedIosScroll</code> | <code>false</code> | iOS iframe 스크롤 보정 |
-| <code>placeholder</code> | - | 안내 글자 |
+| <code>placeholder</code> | - | 안내 문구 |
 | <code>required</code> | - | 필수 |
 | <code>pattern</code> | - | HTML <code>pattern</code> |
 | <code>maxlength</code> | - | 최대 글자 수 |
@@ -90,7 +90,7 @@ btn.addEvent('onClick', function () { console.log('두 번째'); });
 | <code>className</code> | <code>''</code> | <code>small</code>, <code>large</code>, <code>inline</code>, 색 이름 (앞에 <code>toggle-</code> 자동) |
 | <code>checked</code> | <code>false</code> | 처음 상태 |
 | <code>mixed</code> | <code>false</code> | 일부 선택 모양 (<code>checkbox</code>) |
-| <code>label</code> | - | 글자 |
+| <code>label</code> | - | 토글 라벨 텍스트 |
 | <code>required</code> | - | 필수 |
 
 메서드: <code>setFocus()</code>, <code>isChecked()</code>, <code>setCheck()</code>, <code>setMixed()</code>, <code>setLabel()</code>, <code>getLabel()</code>, <code>check()</code>, <code>uncheck()</code>, <code>setClassName()</code><br>이벤트: Input 과 같음 (<code>onClick</code>, <code>onMouseDown</code>, <code>onChange</code>, <code>onKeyDown</code>)
@@ -110,7 +110,7 @@ btn.addEvent('onClick', function () { console.log('두 번째'); });
 
 메서드: <code>getOption()</code>, <code>getOptions()</code>, <code>remove()</code>, <code>removeOption()</code>, <code>add()</code>, <code>addOption()</code>, <code>enable()</code>, <code>disable()</code>, <code>setDisabled()</code>, <code>setPlaceholder()</code>, <code>getSelection()</code>, <code>clear()</code>, <code>select()</code>, <code>setValue()</code>, <code>getValue()</code>, <code>setClassName()</code>, <code>setSelection()</code>, <code>setFocus()</code>, <code>toggleDropdown()</code>, <code>destroy()</code><br>이벤트: <code>onChange</code>
 
-`getValue()` 는 배열을 돌려줍니다.
+`getValue()` 는 배열을 반환합니다.
 
 ## Mask
 
@@ -118,8 +118,8 @@ btn.addEvent('onClick', function () { console.log('두 번째'); });
 
 | 함수 | 설명 |
 | --- | --- |
-| <code>mask(el, text?)</code> | 가리개 (<code>div.mask</code>) + Spinner + 글자. <code>el</code> 은 UWA 요소 |
-| <code>unmask(el)</code> | 제거 |
+| <code>mask(el, text?)</code> | <code>el</code> 위에 로딩 표시 (<code>div.mask</code> + Spinner + 텍스트). <code>el</code> 은 UWA 요소 |
+| <code>unmask(el)</code> | <code>el</code> 의 로딩 표시 제거 |
 | <code>isMasked(el)</code> | <code>masked</code> 클래스가 있는지 |
 
 ## Alert
@@ -152,12 +152,12 @@ btn.addEvent('onClick', function () { console.log('두 번째'); });
 | <code>className</code> | <code>''</code> | 추가 클래스 |
 | <code>animate</code> | <code>false</code> | 페이드 |
 | <code>closable</code> | <code>true</code> | 닫기 아이콘 |
-| <code>overlay</code> | <code>true</code> | 뒤 가리개 |
+| <code>overlay</code> | <code>true</code> | 배경 오버레이 (뒤 화면 가림) |
 | <code>visible</code> | <code>false</code> | 붙일 때 바로 보임 |
 | <code>escapeToClose</code> | <code>true</code> | Esc 로 닫기 |
-| <code>header</code> | - | 머리 (문자열은 <code>h4</code>) |
+| <code>header</code> | - | 상단 헤더 (문자열은 <code>h4</code>) |
 | <code>body</code> | - | 본문 (문자열은 HTML) |
-| <code>footer</code> | - | 바닥 |
+| <code>footer</code> | - | 하단 푸터 |
 | <code>renderTo</code> | - | 붙일 곳 |
 
 메서드: <code>getHeader()</code>, <code>getBody()</code>, <code>getFooter()</code>, <code>setHeader()</code>, <code>setBody()</code>, <code>setFooter()</code>, <code>toggle()</code>, <code>show()</code>, <code>hide()</code>, <code>destroy()</code><br>이벤트: <code>onShow</code>, <code>onHide</code>
@@ -169,9 +169,9 @@ btn.addEvent('onClick', function () { console.log('두 번째'); });
 | <code>className</code> | <code>''</code> | 추가 클래스 |
 | <code>animate</code> | <code>false</code> | 페이드 |
 | <code>closable</code> | <code>true</code> | 닫기 아이콘 |
-| <code>overlay</code> | <code>true</code> | 뒤 가리개 |
-| <code>okButtonText</code> | - | 확인 글자 (기본: 번역 글자) |
-| <code>koButtonText</code> | - | 취소 글자 (기본: 번역 글자) |
+| <code>overlay</code> | <code>true</code> | 배경 오버레이 (뒤 화면 가림) |
+| <code>okButtonText</code> | - | 확인 버튼 텍스트 (기본: 다국어 번역 문자열) |
+| <code>koButtonText</code> | - | 취소 버튼 텍스트 (기본: 다국어 번역 문자열) |
 | <code>renderTo</code> | - | 붙일 곳 (기본 <code>document.body</code>) |
 | <code>callback</code> | - | 콜백을 생략했을 때 쓸 기본 콜백 |
 
@@ -193,7 +193,7 @@ btn.addEvent('onClick', function () { console.log('두 번째'); });
 | --- | --- | --- |
 | <code>className</code> | <code>''</code> | 추가 클래스 |
 | <code>animate</code> | <code>true</code> | 페이드 |
-| <code>offset</code> | <code>{"x":0,"y":0}</code> | 어긋남 |
+| <code>offset</code> | <code>{"x":0,"y":0}</code> | 기준 위치에서의 오프셋 (px) |
 | <code>anchor</code> | <code>'target'</code> | 기준 |
 | <code>position</code> | <code>'top'</code> | <code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code> 와 <code>'top right'</code> 같은 조합 |
 | <code>trigger</code> | <code>'hover focus'</code> | <code>hover</code>, <code>focus</code>, <code>click</code>, <code>touch</code> (공백 구분) |
@@ -232,7 +232,7 @@ btn.addEvent('onClick', function () { console.log('두 번째'); });
 | <code>className</code> | <code>''</code> | 크기 등 |
 | <code>hwaccel</code> | <code>true</code> | 하드웨어 가속 |
 | <code>visible</code> | <code>false</code> | 붙일 때 바로 보임 |
-| <code>spin</code> | <code>true</code> | 돌기 |
+| <code>spin</code> | <code>true</code> | 회전 애니메이션 실행 여부 |
 | <code>animate</code> | <code>true</code> | 페이드 |
 
 메서드: <code>spin()</code>, <code>stop()</code>, <code>toggle()</code>, <code>show()</code>, <code>hide()</code>, <code>destroy()</code><br>이벤트: <code>onSpin</code>, <code>onSpinStop</code>, <code>onShow</code>, <code>onHide</code>
@@ -262,15 +262,15 @@ btn.addEvent('onClick', function () { console.log('두 번째'); });
 
 | 항목 키 | 설명 |
 | --- | --- |
-| <code>text</code> | 글자 |
+| <code>text</code> | 항목 텍스트 |
 | <code>name</code> | 구분 이름 (없으면 <code>text</code>) |
 | <code>id</code> | 없으면 <code>itm-xxxxxx</code> 자동 |
 | <code>fonticon</code> | 아이콘 이름 (<code>fonticon-</code> 자동) |
 | <code>icon</code> | 이미지 경로 또는 클래스 |
-| <code>title</code> | 툴팁 글자 |
-| <code>className</code> | <code>divider</code>, <code>header</code> 는 구분선 / 머리 |
+| <code>title</code> | 마우스 오버 시 표시할 툴팁 텍스트 |
+| <code>className</code> | <code>divider</code>, <code>header</code> 는 구분선 / 제목(헤더) |
 | <code>handler</code> | 누를 때 함수 |
-| <code>disabled</code> / <code>selectable</code> / <code>selected</code> | 상태 |
+| <code>disabled</code> / <code>selectable</code> / <code>selected</code> | 비활성 / 선택 가능 / 선택됨 여부 |
 | <code>items</code> | 하위 메뉴 (DropdownMenu) |
 | <code>index</code> | 넣을 위치 (1 부터) |
 
@@ -321,8 +321,8 @@ btn.addEvent('onClick', function () { console.log('두 번째'); });
 | <code>className</code> | <code>'form-vertical'</code> | <code>form-vertical</code> 등 |
 | <code>fields</code> | <code>[]</code> | 필드 정의 배열 |
 | <code>buttons</code> | <code>[]</code> | 버튼 정의 배열 |
-| <code>labelSuffix</code> | <code>''</code> | 라벨 뒤 글자 |
-| <code>grid</code> | <code>'2 10'</code> | 라벨 / 입력 칸 비율 (12 단위) |
+| <code>labelSuffix</code> | <code>''</code> | 라벨 뒤 접미 문자열 |
+| <code>grid</code> | <code>'2 10'</code> | 라벨 / 입력란 비율 (12 단위) |
 | <code>autocomplete</code> | <code>false</code> | 브라우저 자동 완성 |
 | <code>method</code> | <code>'POST'</code> | <code>url</code> 로 보낼 때 방식 |
 | <code>encoding</code> | <code>'application/x-www-form-urlencoded'</code> | <code>url</code> 로 보낼 때 형식 |

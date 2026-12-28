@@ -19,7 +19,7 @@
   <div class="page">
     <h2>04. 정렬 / 필터</h2>
     <p>
-      헤더 클릭 = 정렬 (오름차순 → 내림차순 → 원래 순서), Ctrl + 헤더 클릭 = 다중 정렬, 헤더의 필터 아이콘 또는 우클릭 메뉴 = 컬럼 필터.
+      헤더 클릭 = 정렬 (오름차순 → 내림차순 → 원래 순서), Ctrl + 헤더 클릭 = 다중 정렬, 헤더 우클릭 메뉴의 열 필터링 = 컬럼 필터 (필터를 건 컬럼은 헤더에 필터 아이콘 표시).
       처음 열면 [상태 오름차순 → 진행률 내림차순] 으로 정렬되어 있습니다. <a href="index.html">목록으로</a>
     </p>
     <div class="buttons">
@@ -62,17 +62,17 @@
        * [필터 설정]
        *   DataGridView 에는 필터용 생성자 옵션이 없고, 데이터(TreeDocument) 에 setFilterModel 로 지정한다.
        *   (DataGridView.js 내부에서도 같은 방식으로 사용: treeDocument.setFilterModel({ label: { filterId: 'string' } }))
-       *   여기서 지정한 컬럼만 헤더에 필터 기능이 생긴다.
+       *   여기서 지정한 컬럼만 헤더 우클릭 메뉴에 "열 필터링" 이 나온다. 필터를 걸기 전에는 헤더에 필터 아이콘이 보이지 않는다.
        *
-       *   키      : 컬럼의 dataIndex. 단 첫 트리 컬럼(dataIndex 'tree')은 'label' 로 지정한다.
+       *   키      : 컬럼의 dataIndex. 단, 트리 컬럼(dataIndex 'tree')은 'label' 로 지정한다.
        *   filterId:
-       *     'string'             문자열 포함 검색
-       *     'stringRegexp'       문자열 검색 (정규식/와일드카드 지원, ENOVIA 앱에서 가장 많이 사용)
-       *     'set'                값 목록 체크박스 (콤보 성격의 컬럼에 적합)
-       *     'number'             숫자 범위
-       *     'numberWithCondition' 숫자 조건 (=, >, < 등)
-       *     'date'               날짜 범위
-       *     'dateWithCondition'  날짜 조건
+       *     'string'             값 목록 체크박스와 문자열 조건 (입력한 문자열을 그대로 찾음)
+       *     'stringRegexp'       문자열 조건만 (입력한 문자열을 정규식으로 해석, ENOVIA 앱에서 가장 많이 사용)
+       *     'set'                값 목록 체크박스만 (콤보처럼 값의 종류가 정해진 컬럼에 적합)
+       *     'number'             값 목록 체크박스와 숫자 조건 (범위, 같음, 크거나 같음 등)
+       *     'numberWithCondition' 숫자 조건만
+       *     'date'               값 목록 체크박스와 날짜 조건 (사이, 이전, 이후 등)
+       *     'dateWithCondition'  날짜 조건만
        */
       // #region filter
       treeDocument.setFilterModel({

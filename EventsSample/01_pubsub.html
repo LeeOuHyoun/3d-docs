@@ -82,7 +82,7 @@
         log('[4] publish 호출함');
       });
 
-      /* [5] ModelEvents: target 이 있으면 부모로 전파, 받는 값은 포장 객체 */
+      /* [5] ModelEvents: target 이 있으면 부모로 전파, 받는 값은 발행한 값이 data 에 들어 있는 이벤트 객체 */
       const root = new ModelEvents({ target: 'root' });
       const child = new ModelEvents({ target: 'child', parent: root });
       root.subscribe({ event: 'changed' }, function (e) {

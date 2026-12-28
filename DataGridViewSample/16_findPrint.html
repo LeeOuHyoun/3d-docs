@@ -20,7 +20,7 @@
   <div class="page">
     <h2>16. 찾기, 페이지 나누기, 일괄 수정, 인쇄</h2>
     <p>
-      찾기 막대에 글자를 넣으면 품번, 품명, 상태, 수량 컬럼에서 찾습니다 (담당자 컬럼은 찾기와 인쇄에서 뺐습니다). 행 50개를 20개씩 페이지로 나눴습니다.
+      찾기 막대에 검색어를 입력하면 품번, 품명, 상태, 수량 컬럼에서 찾습니다 (담당자 컬럼은 찾기와 인쇄에서 뺐습니다). 행 50개를 20개씩 페이지로 나눴습니다.
       <a href="index.html">목록으로</a>
     </p>
     <div class="buttons">
@@ -78,11 +78,11 @@
 
       /*
        * [1] 그리드
-       *   - findNavigationMode             : 찾기 결과 이동 단위 ('substring' 글자마다, 'cell' 셀마다, 'row' 행마다)
+       *   - findNavigationMode             : 찾기 결과 이동 단위 ('substring' 찾은 곳마다, 'cell' 셀마다, 'row' 행마다)
        *   - showMatchingCellBackgroundFlag : 찾은 셀 배경 강조
        *   - paginationManager              : 행을 pageSize 개씩 페이지로 나눔
        *   - findableFlag: false            : 찾기 대상에서 뺄 컬럼
-       *   - massUpdateAllowedFlag: false   : 편집은 되지만 일괄 수정 대화상자에는 넣지 않을 컬럼
+       *   - massUpdateAllowedFlag: false   : 편집은 되지만 일괄 수정 다이얼로그에는 넣지 않을 컬럼
        *   - printableFlag: false           : 인쇄용 화면에서 뺄 컬럼
        */
       // #region grid
@@ -102,7 +102,7 @@
       // #endregion grid
 
       /*
-       * [2] 상태바의 페이지 이동 칸 (STATUS.PAGINATION). 그리드에 paginationManager 가 있을 때만 보입니다.
+       * [2] 상태바의 페이지 이동 항목 (STATUS.PAGINATION). 그리드에 paginationManager 가 있을 때만 보입니다.
        */
       // #region statusBar
       grid.buildStatusBar([
@@ -112,13 +112,13 @@
       // #endregion statusBar
 
       /*
-       * [3] 찾기 막대. 그리드에는 찾기 입력칸이 없으므로 DS/Controls/Find 를 붙입니다.
-       *   함수들은 relatedWidget(그리드)을 this 로 불리므로 bind 없이 넘깁니다.
+       * [3] 찾기 막대. 그리드에는 찾기 입력란이 없으므로 DS/Controls/Find 를 붙입니다.
+       *   함수들은 this 가 relatedWidget(그리드)인 상태로 호출되므로 bind 없이 전달합니다.
        */
       // #region find
       new Find({
         displayMatchCaseToggle: true,
-        placeholder: '찾을 글자',
+        placeholder: '찾을 문자열',
         relatedWidget: grid,
         onFindRequest: grid.setFindStr,
         onFindPreviousResult: grid.goToPreviousMatchingCell,
@@ -128,7 +128,7 @@
       // #endregion find
 
       /*
-       * [4] 이동 단위는 만든 뒤에도 바꿀 수 있습니다. 바꾸면 지금 찾는 글자로 다시 찾습니다.
+       * [4] 이동 단위는 만든 뒤에도 바꿀 수 있습니다. 바꾸면 지금 찾는 문자열로 다시 찾습니다.
        */
       // #region mode
       document.getElementById('selMode').addEventListener('change', function (event) {
@@ -177,8 +177,8 @@
       // #endregion pages
 
       /*
-       * [8] 일괄 수정 대화상자. editableFlag 와 massUpdateAllowedFlag 가 모두 true 인 컬럼(상태, 수량)만 나옵니다.
-       *   값을 넣은 줄만 "선택한 항목" 또는 "모든 항목" 에 넣습니다.
+       * [8] 일괄 수정 다이얼로그. editableFlag 와 massUpdateAllowedFlag 가 모두 true 인 컬럼(상태, 수량)만 나옵니다.
+       *   값을 넣은 컬럼만 "선택한 항목" 또는 "모든 항목" 에 반영됩니다.
        */
       // #region massUpdate
       document.getElementById('btnMassUpdate').addEventListener('click', function () {
@@ -187,7 +187,7 @@
       // #endregion massUpdate
 
       /*
-       * [9] 인쇄. 인자 없이 부르면 새 창에 인쇄용 표를 열고, true 를 주면 숨긴 iframe 에 만들어 바로 인쇄 창을 엽니다.
+       * [9] 인쇄. 인자 없이 호출하면 새 창에 인쇄용 표를 열고, true 를 주면 숨긴 iframe 에 만들어 바로 인쇄 창을 엽니다.
        */
       // #region print
       document.getElementById('btnPrintWindow').addEventListener('click', function () {

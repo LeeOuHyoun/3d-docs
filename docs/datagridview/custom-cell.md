@@ -1,4 +1,4 @@
-# 셀 직접 그리기 <Badge type="info" text="원본 분석" />
+# 셀 직접 그리기 <Badge type="tip" text="로컬 실행 확인" />
 
 [셀 타입](/datagridview/cell-types)(`typeRepresentation`)으로 표현할 수 없는 모양은 컬럼의 `onCellRequest` 로 직접 그립니다. 상태 칩, 막대, 버튼 여러 개, 썸네일 같은 셀에 씁니다.
 
@@ -17,10 +17,10 @@
 
 ## 동작 원리
 
-그리드는 화면에 보이는 셀만 만들고, 스크롤하면 그 셀을 다른 행에 다시 씁니다. 그래서 셀 내용을 매번 새로 만들지 않고 **미리 등록해 둔 내용을 꺼내서 값만 바꿔 넣습니다.**
+그리드는 화면에 보이는 셀만 만들고, 스크롤하면 그 셀을 다른 행에 다시 씁니다. 그래서 셀 내용을 매번 새로 만들지 않고 **미리 등록해 둔 내용을 가져와 값만 바꿔 넣습니다.**
 
 1. `grid.registerReusableCellContent(...)` 로 셀 내용 만드는 방법을 등록합니다.
-2. 컬럼의 `onCellRequest` 에서 `this.reuseCellContent(id)` 로 하나를 꺼내 값을 넣습니다.
+2. 컬럼의 `onCellRequest` 에서 `this.reuseCellContent(id)` 로 하나를 가져와 값을 넣습니다.
 3. `cellInfos.cellView.setReusableContent(내용)` 으로 셀에 넣습니다. 전에 있던 내용은 그리드가 회수해서 다음에 다시 씁니다.
 
 ## 셀 내용 등록
@@ -29,12 +29,12 @@
 
 | 키 | 설명 |
 | --- | --- |
-| `id` | `reuseCellContent` 에 넘길 이름 |
-| `buildContent` | 내용 하나를 만들어 돌려주는 함수. 화면 요소(HTMLElement)나 WebUX 컨트롤 |
+| `id` | `reuseCellContent` 에 전달할 이름 |
+| `buildContent` | 내용 하나를 만들어 반환하는 함수. 반환값은 화면 요소(HTMLElement)나 WebUX 컨트롤 |
 | `cleanContent` | 회수할 때 호출되는 함수 (생략 가능). 인자로 그 내용을 받음 |
 
 - 같은 `id` 로 다시 등록하면 이전 등록을 대체합니다.
-- `onCellRequest` 가 처음 불리기 전에 등록해야 하므로 `inject` 보다 먼저 합니다.
+- `onCellRequest` 가 처음 호출되기 전에 등록해야 하므로 `inject` 보다 먼저 합니다.
 
 ## onCellRequest
 
@@ -43,7 +43,7 @@
 - 함수 안의 `this` 는 그리드입니다.
 - 데이터 행의 셀에서만 호출됩니다. 컬럼 헤더는 기본 렌더링 그대로입니다.
 - `onCellRequest` 를 넣은 컬럼은 그리드의 기본 렌더링(`defaultOnCellRequest`)을 거치지 않습니다. 값을 바꾸는 동작이 필요하면 아래처럼 클릭을 직접 처리합니다.
-- 꺼낸 내용에는 **이전 행의 값이 남아 있습니다.** 글자, 속성, 스타일을 매번 모두 다시 넣습니다. 조건에 따라 일부만 넣으면 다른 행의 모양이 섞여 보입니다.
+- 꺼낸 내용에는 **이전 행의 값이 남아 있습니다.** 텍스트, 속성, 스타일을 매번 모두 다시 넣습니다. 조건에 따라 일부만 넣으면 다른 행의 모양이 섞여 보입니다.
 
 ## 클릭 처리
 
@@ -51,7 +51,7 @@
 
 <<< @/../DataGridViewSample/10_customCell.html#click{js}
 
-행 값을 바꾸면(`updateOptions`) 그리드가 그 행을 다시 그리면서 `onCellRequest` 를 다시 부릅니다. 화면 요소를 직접 고치지 말고 **행 값을 바꾸는 쪽**으로 처리합니다.
+행 값을 바꾸면(`updateOptions`) 그리드가 그 행을 다시 그리면서 `onCellRequest` 를 다시 호출합니다. 화면 요소를 직접 고치지 말고 **행 값을 바꿔서** 처리합니다.
 
 ## 같이 보기
 

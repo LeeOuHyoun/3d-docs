@@ -54,13 +54,13 @@
 
       /*
        * [2] 그리드
-       *   getCellValue     : 줄마다 링크 객체 { label, func } 를 만들어 배열로 돌려준다. url 셀은 항목마다 <a> 를 하나씩 그린다.
-       *                      func 는 누른 링크의 것만 불리므로, 어느 줄인지는 만들 때 묶어 둔 docNo 로 안다.
+       *   getCellValue     : 줄마다 링크 객체 { label, func } 를 만들어 배열로 반환한다. url 셀은 항목마다 <a> 를 하나씩 그린다.
+       *                      func 는 누른 링크의 것만 호출되므로, 어느 문서인지는 만들 때 클로저에 담긴 docNo 로 안다.
        *                      주소로 이동하려면 func 대신 url (와 parameters) 를 준다.
        *   dataIndex        : 원본 키 docs 를 그대로 쓴다. 정렬은 이 원본 문자열로 되므로 getCellValueForSort 가 필요 없다.
        *   getCellValueForExport / getCellValueForCopy : 넣지 않으면 CSV 와 복사(Ctrl+C) 모두 링크 객체 배열이 JSON 으로 들어간다.
-       *                      getAsCSV 는 머리글 행에도 부르고 이때 nodeModel 이 없다. undefined 면 머리글은 컬럼 text.
-       *   표시             : 링크는 옆으로 이어지고 사이에 '|' 가 들어간다. 툴팁도 링크 글자를 " | " 로 잇는다.
+       *                      getAsCSV 는 헤더 행에서도 호출하고 이때 nodeModel 이 없다. undefined 면 헤더는 컬럼 text.
+       *   표시             : 링크는 옆으로 이어지고 사이에 '|' 가 들어간다. 툴팁도 링크 텍스트를 " | " 로 잇는다.
        *                      url 셀에는 링크를 줄마다 놓는 옵션이 없다. 줄마다 보이려면 19_multiLinkHtml.html (HTML 로 그리기).
        */
       // #region grid

@@ -67,7 +67,7 @@ Dialog, Panel, WindowGroup 이 물려받는 속성입니다. `Window` 를 직접
 | <code>activateButtonsIfActionPerformed</code> | <code>boolean</code> | <code>true</code> | Enter / Esc 가 이미 처리된 경우에도 버튼 실행 |
 | <code>buttons</code> | <code>object</code> | <code>{}</code> | 표준 버튼 <code>{ Ok: Button, ... }</code> |
 | <code>onContextualEvent</code> | <code>function</code> | 함수 | 제목줄 오른쪽 클릭 메뉴 |
-| <code>getDefaultFocusableElement</code> | <code>function</code> | - | 처음 포커스 받을 요소를 돌려주는 함수 |
+| <code>getDefaultFocusableElement</code> | <code>function</code> | - | 처음 포커스 받을 요소를 반환하는 함수 |
 | <code>identifier</code> (Abstract) | <code>string</code> | - | 숫자가 아닌 문자열이면 위치, 크기, 붙은 곳, 최대화, 묶음을 localStorage 에 저장하고 복원 ([위치 저장](#위치-저장-localstorage)). 생성 옵션으로만 |
 | <code>titleBarButtons</code> <Badge type="warning" text="2026" /> | <code>Window.TitleBarButtonsEnum</code> | <code>Close</code> (1) | 제목줄 버튼 (TitleBarButtonsEnum 비트 합) |
 | <code>informationData</code> <Badge type="warning" text="2026" /> | <code>object</code> | - | 정보 버튼 내용 |
@@ -84,7 +84,7 @@ Dialog, Panel, WindowGroup 이 물려받는 속성입니다. `Window` 를 직접
 | <code>getAbsolutePosition()</code> / <code>setAbsolutePosition(pos)</code> | 화면 기준 위치 |
 | <code>getOffsetParentPosition()</code> / <code>getOffsetParentMargins()</code> / <code>getPositionRelativeToOffsetParent()</code> | 부모 기준 위치 |
 | <code>getTitleBar()</code> | 제목줄 요소 |
-| <code>getDefaultButtonLabel(name)</code> | 표준 버튼의 번역된 글자 |
+| <code>getDefaultButtonLabel(name)</code> | 표준 버튼의 번역된 라벨 |
 | <code>getBoundingClientRect()</code> | 크기, 위치 |
 | <code>getDockedFlag()</code> | 가장자리에 붙어 있는지 (<code>currentDockArea !== NoneDockArea</code>) |
 | <code>getEmbeddedState()</code> | 붙어 있거나 묶음 안에 있는지 |
@@ -252,7 +252,7 @@ Dialog, Panel, WindowGroup 이 물려받는 속성입니다. `Window` 를 직접
 | <code>collapseDockingZoneFlag</code> | <code>boolean</code> | <code>false</code> | 접힘 상태 |
 | <code>visibleCollapserFlag</code> | <code>boolean</code> | <code>true</code> | 접기 막대 표시 |
 | <code>collapserStyle</code> | <code>enum</code> | <code>STANDARD</code> (0) | 접기 막대 모양 (<code>DockingElement.COLLAPSER_STYLE</code>). 생성 옵션으로만 |
-| <code>autoExpandFlag</code> | <code>boolean</code> | <code>true</code> | 접힌 영역에 마우스를 올리면 잠시 펼침 |
+| <code>autoExpandFlag</code> | <code>boolean</code> | <code>true</code> | 접힌 영역에 마우스 오버 시 잠시 펼침 |
 | <code>visibleDockingZoneFlag</code> | <code>boolean</code> | <code>true</code> | 한쪽 영역과 접기 막대를 모두 숨김 / 보임 |
 | <code>overlayDockingZoneFlag</code> | <code>boolean</code> | <code>false</code> | 한쪽 영역이 나머지 영역을 밀지 않고 위에 겹침 |
 | <code>interactiveDockAreaVisibleFlag</code> | <code>boolean</code> | <code>false</code> | 끌어 놓을 수 있는 영역 표시 (ImmersiveFrame 용) |
@@ -396,7 +396,7 @@ Dialog, Panel, WindowGroup 이 물려받는 속성입니다. `Window` 를 직접
 | --- | --- | --- |
 | <code>STANDARD</code> | 0 | 바깥 가장자리의 접기 막대 (기본) |
 | <code>FIXED_AREA</code> | 1 | 펼쳐져 있고 탭이 하나 이하면 접기 막대를 숨김 (접혀 있거나 탭이 여럿이면 보임) |
-| <code>MOVABLE</code> | 2 | 크기 0 인 움직이는 접기 단추 (Skeleton 이 씀). `pinnedFlag` 가 아니고 내부 조건을 만족할 때만 보임. 로컬 실행에서는 영역 밖(x = -23)에 숨은 채 나타나지 않았음 <Badge type="danger" text="검증 필요" /> |
+| <code>MOVABLE</code> | 2 | 크기 0 인 움직이는 접기 버튼 (Skeleton 이 씀). `pinnedFlag` 가 아니고 내부 조건을 만족할 때만 보임. 로컬 실행에서는 영역 밖(x = -23)에 숨은 채 나타나지 않았음 <Badge type="danger" text="검증 필요" /> |
 
 ### TitleBarButtonsEnum <Badge type="warning" text="2026" />
 

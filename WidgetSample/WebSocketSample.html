@@ -163,7 +163,7 @@
         disconnect();
         const serverUrl = widget.getValue('serverUrl');
         if (!serverUrl) {
-          log('설정에서 WebSocket server 를 넣습니다.');
+          log('설정에서 WebSocket server 를 입력하세요.');
           return;
         }
         socketUrl = toSocketUrl(serverUrl);
@@ -205,7 +205,7 @@
         new Button({ label: '연결', emphasize: 'primary', onClick: connect }).inject(actions);
         new Button({ label: '끊기', onClick: disconnect }).inject(actions);
 
-        const messageEditor = new LineEditor({ placeholder: '보낼 글', sizeInCharNumber: 36 });
+        const messageEditor = new LineEditor({ placeholder: '보낼 메시지', sizeInCharNumber: 36 });
         const sendRow = row(page, '메시지');
         messageEditor.inject(sendRow);
         new Button({ label: '보내기', onClick: onSend }).inject(sendRow);

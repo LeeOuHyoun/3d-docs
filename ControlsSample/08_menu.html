@@ -82,7 +82,7 @@
        * [2] 항목 종류
        *   - type 은 꼭 넣습니다. icon 과 fonticon 은 같이 넣을 수 없습니다.
        *   - state: 'disabled' 면 흐리게 보이고 누를 수 없습니다. tooltip 은 문자열 또는 툴팁 옵션 객체입니다.
-       *   - accelerator 는 오른쪽에 보이는 글자일 뿐 단축키를 등록하지 않습니다.
+       *   - accelerator 는 오른쪽에 보이는 텍스트일 뿐 단축키를 등록하지 않습니다.
        *   - action.callback 은 { context } 를 받습니다. action.context 에 넣은 값이 그대로 옵니다.
        */
       // #region items
@@ -144,8 +144,8 @@
       /*
        * [4] 하위 메뉴
        *   - submenu 에 항목 배열을 주면 마우스를 올릴 때 옆에 열립니다.
-       *   - 열 때 항목을 가져오려면 submenu 에 async function 을 줍니다 (Promise 를 돌려주는 보통 함수는 안 됨).
-       *   - action 과 submenu 를 같이 주면 글자 부분은 실행, 오른쪽 화살표 부분은 하위 메뉴가 됩니다.
+       *   - 열 때 항목을 가져오려면 submenu 에 async function 을 줍니다 (Promise 를 반환하는 일반 함수는 안 됨).
+       *   - action 과 submenu 를 같이 주면 텍스트 부분은 실행, 오른쪽 화살표 부분은 하위 메뉴가 됩니다.
        */
       // #region submenu
       function exportItems() {
@@ -224,11 +224,11 @@
 
       /*
        * [6] 오른쪽 클릭 메뉴 (ContextualMenu)
-       *   - 요소에 callback 을 등록하면 그 요소 안을 오른쪽 클릭(터치는 길게 누르기)할 때 callback 이 돌려준 항목으로 메뉴가 열립니다.
-       *   - callback 은 배열 또는 Promise 를 돌려줍니다. 빈 배열이면 메뉴가 열리지 않습니다.
-       *   - 부모와 자식 요소에 따로 등록하면 callback 이 두 번 불리므로, 바깥 요소 한 곳에 등록하고 눌린 요소(params.info.target)로 항목을 나눕니다.
+       *   - 요소에 callback 을 등록하면 그 요소 안을 오른쪽 클릭(터치는 길게 누르기)할 때 callback 이 반환한 항목으로 메뉴가 열립니다.
+       *   - callback 은 배열 또는 Promise 를 반환합니다. 빈 배열이면 메뉴가 열리지 않습니다.
+       *   - 부모와 자식 요소에 따로 등록하면 callback 이 두 번 호출되므로, 바깥 요소 한 곳에 등록하고 눌린 요소(params.info.target)로 항목을 나눕니다.
        *   - buildAndDisplayContextualMenu(요소, { clientX, clientY }) 는 오른쪽 클릭 없이 같은 메뉴를 엽니다.
-       *   - addEventListener 가 돌려준 번호로 removeEventListener 합니다.
+       *   - addEventListener 가 반환한 번호로 removeEventListener 를 호출합니다.
        */
       // #region contextual
       const area = document.getElementById('area');

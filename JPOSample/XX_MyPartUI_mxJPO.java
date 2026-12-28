@@ -59,13 +59,9 @@ public class XX_MyPartUI_mxJPO {
             }
         }
         DomainObject parent = DomainObject.newInstance(context, objectId);
-        MapList children = parent.getRelatedObjects(context, schema(context, SYM_REL_MY_PART_STRUCTURE),
+        return parent.getRelatedObjects(context, schema(context, SYM_REL_MY_PART_STRUCTURE),
                 schema(context, SYM_TYPE_MY_PART), new StringList(DomainConstants.SELECT_ID),
                 new StringList(DomainConstants.SELECT_RELATIONSHIP_ID), false, true, level, null, null, 0);
-        Map marker = new HashMap();
-        marker.put("expandMultiLevelsJPO", "true");
-        children.add(marker);
-        return children;
     }
 
     public Vector getStatusColumn(Context context, String[] args) throws Exception {
@@ -106,7 +102,7 @@ public class XX_MyPartUI_mxJPO {
         String attr = schema(context, SYM_ATTR_MY_STATUS);
         StringList choices = FrameworkUtil.getRanges(context, attr);
         StringList display = EnoviaResourceBundle.getAttrRangeI18NStringList(context, attr, choices,
-                context.getSession().getLanguage());
+                context.getLocale().getLanguage());
         HashMap rangeMap = new HashMap();
         rangeMap.put("field_choices", choices);
         rangeMap.put("field_display_choices", display);

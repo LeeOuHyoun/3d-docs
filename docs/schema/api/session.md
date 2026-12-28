@@ -1,21 +1,21 @@
 # 세션, 트랜잭션, 환경 <Badge type="info" text="원본 분석" />
 
-명령 하나가 아니라 그 뒤의 명령 전체에 걸리는 것들입니다. 여러 명령을 한 묶음으로 확정할지, 트리거와 이력을 끌지, 프로그램끼리 값을 어떻게 주고받을지를 정합니다.
+명령 하나가 아니라, 같은 세션에서 그 뒤에 실행하는 명령 전체에 적용되는 설정입니다. 여러 명령을 한 묶음으로 확정할지, 트리거와 이력을 끌지, 프로그램끼리 값을 어떻게 주고받을지를 정합니다.
 
-| 찾는 것 | 쪽 |
+| 찾는 것 | 페이지 |
 | --- | --- |
 | 누구로 실행할지 (`set context`, `push context`) | [접속한 사용자](/schema/api/context) |
 | 파일 실행, JPO 실행, 기록 남기기 (`run`, `execute program`, `trace`) | [파일과 프로그램 실행](/schema/api/program) |
-| JPO 에서 MQL 부르기 (`$1`) | [JPO 에서 부르기](/schema/api/program#jpo-에서-부르기) |
+| JPO 에서 MQL 호출하기 (`$1`) | [JPO 에서 호출하기](/schema/api/program#jpo-에서-호출하기) |
 | 따옴표 안의 `\` | [escape](/schema/api/syntax#escape) |
 
-## 한눈에
+## 한눈에 보기
 
 | 하고 싶은 일 | 문장 |
 | --- | --- |
-| 여러 명령을 모두 되거나 모두 안 되게 | `start transaction update;` ... `commit transaction;` |
+| 여러 명령을 전부 성공하거나 전부 취소되게 묶기 | `start transaction update;` ... `commit transaction;` |
 | 해 보고 되돌리기 | `start transaction update;` ... `abort transaction;` |
-| 지금 트랜잭션이 열려 있나 | `print transaction;` |
+| 트랜잭션이 열려 있는지 | `print transaction;` |
 | 중간까지만 되돌리기 | `set transaction savepoint 'step1';` ... `abort transaction 'step1';` |
 | 트리거 없이 고치기 | `trigger off;` ... `trigger on;` |
 | 이력 없이 고치기 | `history off;` ... `history on;` |
@@ -24,7 +24,7 @@
 
 ## 트랜잭션
 
-따로 열지 않으면 **명령 하나가 트랜잭션 하나** 입니다. 성공하면 바로 확정되어 되돌릴 수 없고, 실패하면 그 명령만 반영되지 않습니다. 여러 명령을 모두 되거나 모두 안 되게 하려면 트랜잭션으로 묶습니다.
+따로 열지 않으면 **명령 하나가 트랜잭션 하나** 입니다. 성공하면 바로 확정되어 되돌릴 수 없고, 실패하면 그 명령만 반영되지 않습니다. 여러 명령이 전부 성공하거나 전부 취소되게 하려면 트랜잭션 하나로 묶습니다.
 
 **문법**
 
@@ -45,7 +45,7 @@ print transaction;
 | `abort transaction` | 모두 되돌림 |
 | `set transaction savepoint S` | 되돌아갈 지점 표시. 같은 이름으로 다시 쓰면 지점이 지금으로 옮겨짐 |
 | `abort transaction S` | 그 지점까지만 되돌림. 트랜잭션은 열린 채로 남음 |
-| `set transaction nowait` | 다른 사람이 잡고 있는 객체를 만나면 기다리지 않고 오류. 기본은 `wait` |
+| `set transaction nowait` | 다른 사용자가 고치는 중이라 잠긴 객체를 만나면 기다리지 않고 오류를 냄. 기본은 기다리는 `wait` |
 | `print transaction` | 지금 상태 |
 
 **예**
@@ -87,32 +87,32 @@ commit transaction;
 print transaction;
 ```
 
-| 결과에 있는 글자 | 뜻 |
+| 결과에 있는 문자열 | 뜻 |
 | --- | --- |
 | `inactive` | 열린 트랜잭션이 없음 |
 | `transaction active` | 열려 있음. 뒤에 읽기용인지 `update` 인지 나옴 |
 | `aborting` | 열려 있지만 이미 오류가 나서 확정할 수 없음. `abort transaction` 만 할 수 있음 |
 
-한 줄 전체가 어떤 모양인지는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" /> 코드에서 비교할 때는 `inactive` 가 `active` 를 품고 있으니 `transaction active` 로 시작하는지를 봅니다.
+한 줄 전체가 어떤 형식인지는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" /> `inactive` 라는 말에도 `active` 가 들어 있으므로, 코드에서 비교할 때는 `transaction active` 로 시작하는지를 봅니다.
 
 **열어 둔 채 두면**
 
-- 트랜잭션 안에서 건드린 객체는 끝날 때까지 잠깁니다. 다른 사용자는 저장할 때 멈춰 있다가 잠금 시간 초과 오류를 겪습니다. MQL 창에서 `start transaction` 을 치고 자리를 비우지 않습니다.
+- 트랜잭션 안에서 변경한 객체는 트랜잭션이 끝날 때까지 데이터베이스에서 잠깁니다. `lock bus` 의 잠금과는 다릅니다. 다른 사용자가 저장하면 기다리다가 잠금 시간 초과 오류가 납니다. MQL 창에서 `start transaction` 을 실행하고 자리를 비우지 않습니다.
 - `commit` 이나 `abort` 없이 MQL 창을 닫으면 그 안의 변경은 모두 사라집니다.
-- 이미 열린 트랜잭션이 있으면 `start transaction` 은 실패합니다. <Badge type="danger" text="검증 필요" /> `print transaction;` 으로 보고, 필요 없는 것이면 `abort transaction;` 을 합니다.
+- 이미 열린 트랜잭션이 있으면 `start transaction` 은 실패합니다. <Badge type="danger" text="검증 필요" /> `print transaction;` 으로 보고, 필요 없는 것이면 `abort transaction;` 을 실행합니다.
 
-**실수**
+**주의**
 
-- **오류를 못 보고 commit 합니다.** 중간 명령이 실패했으면 `commit transaction` 은 전부 되돌립니다. commit 뒤에 `print bus` 로 정말 바뀌었는지 봅니다.
-- **중단된 트랜잭션에 savepoint 를 찍습니다.** 이미 오류가 난 뒤의 `set transaction savepoint` 는 `Warning: #1500023: Transaction aborted` 를 내고 찍히지 않습니다. 모르고 넘어가면 다음 `abort transaction S` 가 생각보다 앞 지점으로 되돌립니다.
-- **스키마와 데이터를 한 트랜잭션에 섞습니다.** `add type`, `mod policy` 로 바꾼 스키마와 사람의 역할은 트랜잭션이 끝나야 제대로 보입니다. 스키마를 먼저 확정하고 데이터를 바꿉니다.
-- **이관 파일에 트랜잭션이 없습니다.** 중간 한 줄이 실패해도 앞 줄은 이미 반영되어 있습니다. 반대로 수만 건을 트랜잭션 하나로 묶으면 오래 잠깁니다. 수백 건씩 나눠 묶습니다. 묶으면 하나씩 할 때보다 빠르기도 합니다.
+- **commit 뒤에는 `print bus` 로 정말 바뀌었는지 확인합니다.** 중간 명령이 실패했으면 `commit transaction` 은 전부 되돌립니다.
+- **오류가 난 트랜잭션에는 savepoint 를 찍지 않습니다.** 이미 오류가 난 뒤의 `set transaction savepoint` 는 `Warning: #1500023: Transaction aborted` 를 내고 찍히지 않습니다. 모르고 넘어가면 다음 `abort transaction S` 가 생각보다 앞 지점으로 되돌립니다.
+- **스키마와 데이터를 한 트랜잭션에 섞지 않습니다.** `add type`, `mod policy` 로 바꾼 스키마와 사람의 역할은 트랜잭션이 끝나야 제대로 보입니다. 스키마를 먼저 확정하고 데이터를 바꿉니다.
+- **이관 파일은 수백 건씩 트랜잭션으로 묶습니다.** 묶지 않으면 중간 한 줄이 실패해도 앞 줄은 이미 반영되어 있습니다. 반대로 수만 건을 트랜잭션 하나로 묶으면 객체가 오래 잠깁니다. 나눠 묶으면 하나씩 할 때보다 빠르기도 합니다.
 
-JPO 에서는 `ContextUtil.startTransaction` 을 씁니다. 화면에서 부른 JPO 는 이미 트랜잭션 안에 있을 수 있습니다 ([트랜잭션](/jpo/transaction-context#트랜잭션)).
+JPO 에서는 `ContextUtil.startTransaction` 을 씁니다. 화면에서 호출한 JPO 는 이미 트랜잭션 안에 있을 수 있습니다 ([트랜잭션](/jpo/transaction-context#트랜잭션)).
 
-## 트리거, 히스토리 끄기
+## 트리거, 이력 끄기
 
-객체를 고칠 때 함께 도는 [트리거](/schema/api/admin-policy#trigger) 와 자동으로 남는 이력을 잠깐 끕니다. 이관이나 데이터 정리에서 씁니다.
+객체를 고칠 때 함께 실행되는 [트리거](/schema/api/admin-policy#trigger) 와 자동으로 남는 이력을 잠깐 끕니다. 이관이나 데이터 정리에서 씁니다.
 
 **문법**
 
@@ -140,24 +140,24 @@ trigger on;
 - `trigger off` 는 **시스템 관리자** 만 쓸 수 있습니다. `history off` 도 그런지는 확인하지 못했습니다. <Badge type="danger" text="검증 필요" />
 - **내 세션에만** 적용됩니다. 동시에 접속한 다른 사용자는 영향을 받지 않고, 새 세션은 트리거가 켜진 채로 시작합니다.
 
-**꺼도 도는 것**
+**꺼도 실행되는 것**
 
-| 도는 것 | 까닭 |
+| 실행되는 것 | 이유 |
 | --- | --- |
-| `querytrigger` 를 붙인 조회의 `ValidateQuery` 프로그램 | 문장이 직접 시킨 것이라 `trigger off` 와 상관없음 |
-| 트랜잭션 트리거에 넘어가는 변경 기록 | `history off` 여도 트랜잭션이 끝날 때 따로 모은 기록을 받음 |
+| `querytrigger` 를 붙인 조회의 `ValidateQuery` 프로그램 | 문장에 `querytrigger` 로 직접 지정한 것이라 `trigger off` 와 상관없음 |
+| 트랜잭션 트리거에 전달되는 변경 기록 | `history off` 여도 트랜잭션이 끝날 때 따로 모은 기록을 받음 |
 
-**실수**
+**주의**
 
-- **끈 동안 바꾼 데이터에는 검사, 값 채우기, 알림이 없습니다.** 트리거가 맞춰 주던 값도 비어 있습니다. 꼭 필요한 명령만 감쌉니다.
-- **다시 켜는 것을 잊습니다.** 중간에 오류가 나도 켜지도록 JPO 에서는 `try`, `finally` 로 짝을 맞춥니다 ([트리거, 히스토리 끄기](/jpo/mql-util#트리거-히스토리-끄기)).
-- **이력까지 꺼서 누가 바꿨는지 모릅니다.** 이력을 끄고 고쳤으면 [`modify bus ... add history`](/schema/api/history#이력-남기기) 로 한 줄을 직접 남깁니다.
+- **트리거는 꼭 필요한 명령을 실행하는 동안만 끕니다.** 끈 동안 바꾼 데이터는 검사를 받지 않고, 알림도 가지 않으며, 트리거가 채워 주던 값도 비어 있습니다.
+- **작업이 끝나면 바로 다시 켭니다.** 중간에 오류가 나도 켜지도록 JPO 에서는 `try`, `finally` 로 짝을 맞춥니다 ([트리거, 이력 끄기](/jpo/mql-util#트리거-이력-끄기)).
+- **이력을 끄고 고쳤으면 [`modify bus ... add history`](/schema/api/history#이력-남기기) 로 이력 한 건을 직접 남깁니다.** 남기지 않으면 누가 바꿨는지 알 수 없습니다.
 
-JPO 에서 명령 하나만 트리거 없이 실행하려면 `MqlUtil.mqlCommand` 의 `triggerOff` 인자를 씁니다 ([트리거, 히스토리 없이 실행하기](/jpo/api/util/mql#트리거-히스토리-없이-실행하기)).
+JPO 에서 명령 하나만 트리거 없이 실행하려면 `MqlUtil.mqlCommand` 의 `triggerOff` 인자를 씁니다 ([트리거, 이력 없이 실행하기](/jpo/api/util/mql#트리거-이력-없이-실행하기)).
 
 ## 환경 변수
 
-프로그램, 트리거, MQL 이 글자 값을 주고받는 곳입니다 (RPE). 트리거가 받는 `OBJECTID`, `EVENT` 같은 값도 여기에 들어 있습니다. 운영체제의 환경 변수가 아닙니다.
+프로그램, 트리거, MQL 이 문자열 값을 주고받는 곳입니다 (RPE). 트리거가 받는 `OBJECTID`, `EVENT` 같은 값도 여기에 들어 있습니다. 운영체제의 환경 변수가 아닙니다.
 
 **문법**
 
@@ -185,7 +185,7 @@ clear env [global];
 
 | 공간 | 남아 있는 동안 |
 | --- | --- |
-| local | 요청 하나가 끝날 때까지. 그 안에서 부른 프로그램과 트리거가 모두 볼 수 있음 |
+| local | 요청 하나가 끝날 때까지. 그 안에서 호출한 프로그램과 트리거가 모두 볼 수 있음 |
 | global | `unset` 할 때까지. 세션이 끝나면 사라짐 |
 
 - 읽을 때는 local 을 먼저 찾고, 없으면 global 을 찾습니다. `global` 을 붙이면 global 만 봅니다.
@@ -219,15 +219,15 @@ XX_COLOR=RED
 | 이름 | 값 |
 | --- | --- |
 | `0` | 실행한 프로그램 이름 |
-| `1`, `2` ... | 프로그램에 넘긴 인자 (MQL, Tcl 프로그램) |
-| JPO 이름 | 글자를 돌려주는 메서드를 실행하면 그 결과. `int` 를 돌려주면 만들지 않음 |
-| `OBJECTID`, `EVENT` ... | 트리거가 도는 동안의 객체와 이벤트 |
+| `1`, `2` ... | 프로그램에 전달한 인자 (MQL, Tcl 프로그램) |
+| JPO 이름 | 문자열을 반환하는 메서드를 실행하면 그 결과. `int` 를 반환하면 만들지 않음 |
+| `OBJECTID`, `EVENT` ... | 트리거가 실행되는 동안의 객체와 이벤트 |
 
-**실수**
+**주의**
 
-- **이름의 대소문자가 다릅니다.** `xx_skip` 과 `XX_SKIP` 은 다른 변수입니다. global 은 모두 대문자로 적는 관례가 있습니다.
-- **global 을 지우지 않습니다.** 세션이 끝날 때까지 남아 다음 작업의 트리거까지 건너뜁니다. 쓴 곳에서 바로 `unset` 합니다.
-- **다른 프로그램이 덮어씁니다.** 같은 이름을 쓰는 트리거가 끼어들 수 있으므로, 필요한 값은 프로그램 첫머리에서 읽어 둡니다. 이름 앞에 회사 약자를 붙입니다.
-- **값에 따옴표가 붙어 나옵니다.** `quote on` 상태입니다. `quote off;` 로 끕니다.
+- **변수 이름은 대소문자까지 똑같이 적습니다.** `xx_skip` 과 `XX_SKIP` 은 다른 변수입니다. global 은 모두 대문자로 적는 관례가 있습니다.
+- **global 변수는 쓴 곳에서 바로 `unset` 으로 지웁니다.** 지우지 않으면 세션이 끝날 때까지 남아 다음 작업의 트리거까지 건너뛰게 만듭니다.
+- **필요한 값은 프로그램 첫머리에서 읽어 두고, 변수 이름 앞에는 회사 약자를 붙입니다.** 같은 이름을 쓰는 다른 프로그램이나 트리거가 값을 덮어쓸 수 있습니다.
+- **값에 따옴표가 붙어 나오면 `quote off;` 를 실행합니다.** `quote on` 상태인 것이 원인입니다.
 
 JPO 에서는 `PropertyUtil.getRPEValue`, `setRPEValue` 를 씁니다 ([환경 변수 읽고 쓰기](/jpo/api/util/mql#환경-변수-읽고-쓰기)).

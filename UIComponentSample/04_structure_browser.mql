@@ -60,10 +60,10 @@ add table 'XX_MyPartStructure' system
 add property table_XX_MyPartStructure on program eServiceSchemaVariableMapping.tcl to table XX_MyPartStructure system;
 
 # ---------------------------------------------------------------------------------------------
-# 2. 툴바: 있는 부품 붙이기(검색 팝업), 떼기(숨은 프레임)
+# 2. 툴바: 이미 있는 부품 연결하기(검색 팝업), 연결 해제하기(숨은 프레임)
 # ---------------------------------------------------------------------------------------------
 add command 'XX_MyPartAddExisting'
-    description '검색한 부품을 현재 객체 아래에 붙인다'
+    description '검색한 부품을 현재 객체 아래에 연결한다'
     label   'emxXXMyApp.Command.AddExisting'
     href    '${COMMON_DIR}/emxFullSearch.jsp?field=TYPES=type_MyPart&table=AEFGeneralSearchResults&selection=multiple&submitURL=${SUITE_DIR}/XX_MyPartAddProcess.jsp'
     alt     ''
@@ -76,7 +76,7 @@ add command 'XX_MyPartAddExisting'
 add property command_XX_MyPartAddExisting on program eServiceSchemaVariableMapping.tcl to command XX_MyPartAddExisting;
 
 add command 'XX_MyPartRemove'
-    description '고른 행의 연결을 끊는다'
+    description '고른 행의 연결을 해제한다'
     label   'emxXXMyApp.Command.Remove'
     href    '${SUITE_DIR}/XX_MyPartRemoveProcess.jsp'
     alt     ''
@@ -107,7 +107,7 @@ add property menu_XX_MyPartStructureToolbar on program eServiceSchemaVariableMap
 # 3. 화면 command: 보기 전용(JPO 없음), 편집
 # ---------------------------------------------------------------------------------------------
 add command 'XX_MyPartStructureView'
-    description '관계로 펼치는 가장 간단한 구조 화면'
+    description '관계를 따라 펼치는 가장 간단한 구조 화면'
     label   'emxXXMyApp.Command.Structure'
     href    '${COMMON_DIR}/emxIndentedTable.jsp?table=XX_MyPartStructure&relationship=relationship_MyPartStructure&direction=from&header=emxXXMyApp.Header.Structure'
     alt     ''

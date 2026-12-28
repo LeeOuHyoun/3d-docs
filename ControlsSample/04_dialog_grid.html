@@ -22,7 +22,7 @@
 <body>
   <div class="page">
     <h2>04. 다이얼로그 안에 DataGridView</h2>
-    <p>Dialog 의 content 에 DataGridView 를 넣고, 고른 행을 돌려받습니다. <a href="index.html">목록으로</a></p>
+    <p>Dialog 의 content 에 DataGridView 를 넣고, 고른 행을 받습니다. <a href="index.html">목록으로</a></p>
 
     <div class="row" id="buttons"></div>
 
@@ -69,7 +69,7 @@
       frame.inject(document.body);
 
       /*
-       * [1] 고르기 다이얼로그
+       * [1] 선택 창
        *   - Dialog 에 height 를 주어야 내용 영역 높이가 정해집니다 (-1 이면 auto 라서 그리드 높이가 0).
        *   - 내용 요소는 position: relative, height: 100%. 그리드는 그 안에 inject 합니다.
        *   - 행이 선택될 때마다 Ok 버튼의 disabled 를 바꿉니다.
@@ -143,16 +143,16 @@
       }
       // #endregion pick
 
-      addButton('부품 고르기', function () {
+      addButton('부품 선택', function () {
         openPickDialog(PARTS, function (picked) {
           log('선택: ' + picked.map(function (p) { return p.id + ' ' + p.title; }).join(', '));
         });
       });
 
       /*
-       * [2] 위에 찾기 칸을 둔 다이얼로그
-       *   - 찾기 칸은 위쪽에 높이를 정해 두고, 그리드 영역은 top 으로 그만큼 내립니다 (OOTB 는 top: 40px).
-       *   - 찾는 글자가 바뀌면 TreeDocument 를 다시 채웁니다.
+       * [2] 위에 찾기 입력란을 둔 다이얼로그
+       *   - 찾기 입력란은 위쪽에 높이를 정해 두고, 그리드 영역은 top 으로 그만큼 내립니다 (OOTB 는 top: 40px).
+       *   - 검색어가 바뀌면 TreeDocument 를 다시 채웁니다.
        */
       // #region filter
       function openFilterDialog(rows) {
@@ -203,7 +203,7 @@
       }
       // #endregion filter
 
-      addButton('찾기 칸 + 그리드', function () { openFilterDialog(PARTS); });
+      addButton('찾기 입력란 + 그리드', function () { openFilterDialog(PARTS); });
     });
   </script>
 </body>

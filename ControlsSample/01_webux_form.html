@@ -68,7 +68,7 @@
         return document.getElementById(id);
       }
 
-      /* [1] 입력칸 */
+      /* [1] 입력란 */
       const partNo = new LineEditor({ placeholder: 'PRT-0000', pattern: 'PRT-[0-9]{4}', requiredFlag: true }).inject(byId('partNo'));
       const title = new LineEditor({ placeholder: '품명', displayClearFieldButtonFlag: true }).inject(byId('title'));
       const memo = new Editor({ nbRows: 3, placeholder: '비고' }).inject(byId('memo'));
@@ -77,12 +77,12 @@
       title.addEventListener('uncommittedChange', function (e) { log('title 입력 중: ' + e.options.uncommittedValue); });
       title.addEventListener('change', function (e) { log('title change: ' + e.dsModel.value); });
 
-      /* [2] 목록, 토글, 버튼 묶음 */
+      /* [2] 목록, 토글, 버튼 그룹 */
       const state = new ComboBox({
         elementsList: [
           { label: '작업중', value: 'WIP' },
           { label: '검토중', value: 'REVIEW' },
-          { label: '승인', value: 'RELEASED' }
+          { label: '릴리스됨', value: 'RELEASED' }
         ],
         placeholder: '상태 선택',
         enableSearchFlag: false
@@ -90,9 +90,9 @@
       state.addEventListener('change', function (e) { log('state change: ' + e.dsModel.value + ' (index ' + e.dsModel.selectedIndex + ')'); });
 
       const kind = new ButtonGroup({ type: 'radio' }).inject(byId('kind'));
-      kind.addChild(new Button({ label: '부품', value: 'PART' }));
-      kind.addChild(new Button({ label: '조립품', value: 'ASSY' }));
-      kind.addChild(new Button({ label: '문서', value: 'DOC' }));
+      kind.addChild(new Button({ type: 'radio', label: '부품', value: 'PART' }));
+      kind.addChild(new Button({ type: 'radio', label: '조립품', value: 'ASSY' }));
+      kind.addChild(new Button({ type: 'radio', label: '문서', value: 'DOC' }));
       kind.addEventListener('change', function (e) { log('kind change: ' + JSON.stringify(e.dsModel.value)); });
 
       const useFlag = new Toggle({ type: 'switch', label: '사용', checkFlag: true, fireOnlyFromUIInteractionFlag: true }).inject(byId('useFlag'));

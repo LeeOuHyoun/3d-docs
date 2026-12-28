@@ -1,6 +1,6 @@
-# 상태바 <Badge type="info" text="원본 분석" />
+# 상태바 <Badge type="tip" text="로컬 실행 확인" />
 
-그리드 아래에 전체 행 수, 선택 행 수 같은 정보를 보여주는 줄입니다. 생성자 옵션이 없고 `grid.buildStatusBar([...])` 로 만듭니다.
+상태바는 그리드 아래에 전체 행 수, 선택 행 수 같은 정보를 표시하는 영역입니다. 생성자 옵션이 없고 `grid.buildStatusBar([...])` 로 만듭니다.
 
 샘플: [10_customCell.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/10_customCell.html)
 
@@ -10,14 +10,14 @@
 
 <<< @/../DataGridViewSample/10_customCell.html#statusBar{js}
 
-- 항목 배열을 넘기면 그리드 아래에 상태바가 생깁니다. 다시 부르면 항목이 통째로 바뀌고, 빈 배열을 넘기면 상태바 자리가 없어집니다.
-- `inject` 보다 먼저 불러도 됩니다.
+- 항목 배열을 전달하면 그리드 아래에 상태바가 생깁니다. 다시 호출하면 항목이 모두 새것으로 바뀌고, 빈 배열을 전달하면 상태바 자리가 없어집니다.
+- `inject` 보다 먼저 호출해도 됩니다.
 
 ## 항목 종류
 
 | `type` | 값 | 내용 | 갱신 |
 | --- | --- | --- | --- |
-| `STATUS.NB_ITEMS` | 1 | 전체 행 수 | 그리드가 자동으로 |
+| `STATUS.NB_ITEMS` | 1 | 전체 행 수 (접힌 하위 행과 필터로 숨은 행 포함) | 그리드가 자동으로 |
 | `STATUS.NB_SELECTED_ROWS` | 2 | 선택 행 수 | 그리드가 자동으로 |
 | `STATUS.NB_SELECTED_CELLS` | 3 | 선택 셀 수 | 그리드가 자동으로 |
 | `STATUS.ACTIVE_CELL` | 4 | 활성 셀 | 그리드가 자동으로 |
@@ -52,13 +52,13 @@ grid.elements.statusBar.updateNodeModel('approvedCount', { grid: { data: '승인
 grid.elements.statusBar.updateNodeModel('approvedCount', { visibleFlag: false });
 ```
 
-| 바꿀 것 | 넘기는 값 |
+| 바꿀 것 | 두 번째 인자 |
 | --- | --- |
-| 표시 글자 | `{ grid: { data: '새 글자' } }` |
+| 표시할 텍스트 | `{ grid: { data: '새 텍스트' } }` |
 | 표시 여부 | `{ visibleFlag: true }` / `{ visibleFlag: false }` |
 
 `updateNodeModel` 의 다른 사용법은 [GeneratedToolbar](/tweakers/generated-toolbar#항목-바꾸기) 에 있습니다.
 
-::: warning buildStatusBar 를 부르기 전에는 statusBar 가 없습니다
-`grid.elements.statusBar` 는 `buildStatusBar` 를 한 번 부른 뒤에 생깁니다. 그 전에 `updateNodeModel` 을 부르면 오류가 납니다.
+::: warning buildStatusBar 를 호출하기 전에는 statusBar 가 없습니다
+`grid.elements.statusBar` 는 `buildStatusBar` 를 한 번 호출한 뒤에 생깁니다. 그 전에 `updateNodeModel` 을 호출하면 오류가 납니다.
 :::

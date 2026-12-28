@@ -54,7 +54,7 @@
       /*
        * [1] 다른 앱을 창으로 열기
        *   - showWidget(앱 ID, 제목, 열리는 앱의 설정 값, { mode, width, height })
-       *   - 넘길 키는 열리는 앱이 정합니다. OOTB 호출부에서 같은 앱을 여는 코드를 찾아 맞춥니다.
+       *   - 전달할 키는 열리는 앱이 정합니다. OOTB 호출부에서 같은 앱을 여는 코드를 찾아 맞춥니다.
        */
       // #region open
       function openApp(appId, data, mode, width, height) {
@@ -72,7 +72,7 @@
        */
       // #region guard
       function openAppOrNewTab(appId, data, options, newTabUrl) {
-        if (TransientWidget.isWidgetOpen(widget.data.appId)) {
+        if (TransientWidget.isWidgetOpen(widget.getValue('appId'))) {
           window.open(newTabUrl, '_blank');
           return;
         }
@@ -81,7 +81,7 @@
       // #endregion guard
 
       /*
-       * [3] 창으로 열린 쪽: 넘어온 값은 위젯 설정 값이므로 widget.getValue 로 읽습니다.
+       * [3] 창으로 열린 쪽: 전달된 값은 위젯 설정 값이므로 widget.getValue 로 읽습니다.
        *   - 자기 자신이 창(미리보기)으로 열렸는지는 isWidgetOpen() 으로 봅니다 (widget.id 에 preview 가 있는지).
        */
       // #region receive
@@ -106,7 +106,7 @@
         const appIdEditor = new LineEditor({ value: 'ENOLCMT_AP', sizeInCharNumber: 20 });
         appIdEditor.inject(row(page, '앱 ID'));
 
-        const dataEl = UWA.createElement('textarea').inject(row(page, '넘길 값'));
+        const dataEl = UWA.createElement('textarea').inject(row(page, '전달할 값'));
         const platformId = widget.getValue('x3dPlatformId') || 'OnPremise';
         dataEl.value = JSON.stringify({
           SelectedItem: [{ objectId: '', metatype: 'businessobject', source: '3DSpace', tenant: platformId }],
@@ -125,11 +125,11 @@
 
         const actions = row(page);
         new Button({ label: '열기', emphasize: 'primary', onClick: onOpen }).inject(actions);
-        new Button({ label: '나를 창으로 열기', onClick: onOpenSelf }).inject(actions);
+        new Button({ label: '자기 자신을 창으로 열기', onClick: onOpenSelf }).inject(actions);
         new Button({ label: '닫기', onClick: onClose }).inject(actions);
         new Button({ label: '숨기기', onClick: function () { TransientWidget.hide(); log('hide'); } }).inject(actions);
         new Button({ label: '보이기', onClick: function () { TransientWidget.show(); log('show'); } }).inject(actions);
-        new Button({ label: '열려 있나', onClick: onCheck }).inject(actions);
+        new Button({ label: '열려 있는지 확인', onClick: onCheck }).inject(actions);
 
         UWA.createElement('h3', { text: '로그' }).inject(page);
         logEl = UWA.createElement('div', { 'class': 'ts-log' }).inject(page);
@@ -138,7 +138,7 @@
           try {
             return JSON.parse(dataEl.value || '{}');
           } catch (e) {
-            log('넘길 값이 JSON 이 아닙니다: ' + e.message);
+            log('전달할 값이 JSON 이 아닙니다: ' + e.message);
             return null;
           }
         }
@@ -151,9 +151,9 @@
         }
 
         function onOpenSelf() {
-          const selfAppId = widget.data.appId;
+          const selfAppId = widget.getValue('appId');
           if (!selfAppId) {
-            log('widget.data.appId 가 없습니다. 3DDashboard 에 앱으로 등록된 위젯에서만 됩니다.');
+            log('appId 값이 없습니다. 3DDashboard 에 앱으로 등록된 위젯에서만 됩니다.');
             return;
           }
           openAppOrNewTab(selfAppId, { sampleObjectId: 'OBJ-0001', sampleMessage: '창으로 열림' }, { mode: 'panel', width: 600, height: 500 }, window.location.href);

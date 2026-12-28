@@ -1,6 +1,6 @@
 # 위젯 간 통신 (InterCom) <Badge type="info" text="원본 분석" />
 
-`UWA/Utils/InterCom` 은 서로 다른 창(iframe, 위젯)끼리 이벤트를 주고받는 모듈입니다. 한쪽이 **Server** 를 열고, 다른 쪽이 **Socket** 으로 붙어서 이벤트 이름 + 데이터를 보냅니다. 내부는 `postMessage` 입니다.
+`UWA/Utils/InterCom` 은 서로 다른 창(iframe, 위젯)끼리 이벤트를 주고받는 모듈입니다. 한쪽이 **Server** 를 열고, 다른 쪽이 **Socket** 으로 연결해 이벤트 이름과 데이터를 보냅니다. 내부에서는 브라우저의 `postMessage` 를 씁니다.
 
 ## 구조
 
@@ -26,9 +26,9 @@ require(['UWA/Utils/InterCom'], function (InterCom) {
 ```
 
 - 같은 id 로 Server 를 다시 만들면 기존 Server 는 연결이 끊깁니다.
-- `server.dispatchEvent(이름, 데이터)` 로 붙어 있는 Socket 들에게 보냅니다.
+- `server.dispatchEvent(이름, 데이터)` 는 연결된 모든 Socket 에 보냅니다.
 
-## Socket 으로 붙기
+## Socket 으로 연결하기
 
 ```js
 require(['UWA/Utils/InterCom'], function (InterCom) {
@@ -45,18 +45,18 @@ require(['UWA/Utils/InterCom'], function (InterCom) {
 
 | 메서드 | 설명 |
 | --- | --- |
-| `new InterCom.Socket(id?)` | 소켓 생성. id 는 특정 소켓에게만 보낼 때 대상 이름 |
-| `subscribeServer(serverId, targetWindow?, origin?)` | Server 에 붙음. 기본 `window.parent`, 현재 origin |
-| `dispatchEvent(event, data, targetSockets?, servers?)` | 이벤트 보내기 |
+| `new InterCom.Socket(id?)` | 소켓 생성. id 는 이 소켓의 이름으로, 특정 소켓에만 보낼 때 이 이름으로 지정함 |
+| `subscribeServer(serverId, targetWindow?, origin?)` | Server 에 연결. 생략하면 `targetWindow` 는 `window.parent`, `origin` 은 현재 창의 출처 |
+| `dispatchEvent(event, data, targetSockets?, servers?)` | 이벤트 보내기. Server 와, 그 Server 에 연결된 다른 Socket 이 모두 받음. `targetSockets` 를 주면 Socket 가운데서는 그 이름의 소켓만 받음 |
 | `addListener(event, fn(data, info))` / `removeListener` | 이벤트 받기 |
 | `disconnect()` | 연결 해제 |
 
 - Server 의 연결 응답이 오기 전에 보낸 이벤트는 쌓아 두었다가 연결되면 보냅니다. `subscribeServer` 직후 바로 `dispatchEvent` 해도 됩니다.
-- 데이터는 JSON 으로 바뀌어 전달되므로 함수, DOM 요소, 순환 참조는 보낼 수 없습니다.
-- 다른 도메인 창이면 `subscribeServer` 의 세 번째 인자에 상대 origin 을 넣습니다.
+- 데이터는 JSON 으로 바뀌어 전달되므로 함수, DOM 요소, 순환 참조는 보낼 수 없습니다. Server 에서 순환 참조가 있는 데이터를 보내면 콘솔에 오류가 남고 Socket 연결이 끊깁니다.
+- 상대 창의 출처(origin)가 이 창과 다르면 `subscribeServer` 의 세 번째 인자에 그 창의 출처(`https://호스트`)를 넣어야 연결됩니다.
 
 ::: tip isPublic
-일부 코드는 `new InterCom.Server(id, { isPublic: true })` 를 쓰지만, 2025, 2026 InterCom 코드(`UWA2/js/Utils/InterCom.js` 와 `c/UWA/js/UWA_*.js` 묶음)에서 `isPublic` 은 사용 예 주석에만 나오고 읽는 곳이 없습니다. 넣어도 효과가 없습니다.
+일부 코드는 `new InterCom.Server(id, { isPublic: true })` 를 쓰지만, 2025 와 2026 의 InterCom 은 이 옵션을 읽지 않습니다. 넣어도 효과가 없습니다.
 :::
 
-OOTB 가 붙는 서버 이름 예: `SearchComServer` ([3DSearch 에서 골라 오기](/widget/search)), `com.ds.tagger6w` ([6W 태그 연동](/widget/tagger)), `MainMenuBar` ([대시보드 상단 바](/widget/top-bar)), `com.ds.compass` ([Compass 에 선택 객체 알리기](/widget/compass-pubsub#동작-방식)).
+OOTB 가 연결하는 Server 이름 예: `SearchComServer` ([3DSearch 에서 골라 오기](/widget/search)), `com.ds.tagger6w` ([6W 태그 연동](/widget/tagger)), `MainMenuBar` ([대시보드 상단 바](/widget/top-bar)), `com.ds.compass` ([Compass 에 선택 객체 알리기](/widget/compass-pubsub#동작-방식)).

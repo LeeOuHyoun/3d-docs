@@ -111,7 +111,7 @@
        *   - path 는 서버 설정과 같아야 합니다 (socket.io 기본 '/socket.io', RTDriver 는 '/socketio.rtc').
        *   - 연결될 때마다(다시 연결 포함) 토큰을 새로 받아 auth 로 보냅니다 (OOTB 의 new_user, login 과 같은 순서).
        *   - 탭이 다시 보이거나 네트워크가 돌아오면 끊긴 연결을 다시 엽니다 (NotificationManager 의 visibilitychange, online).
-       *     서버가 끊으면('io server disconnect') socket.io 가 다시 연결하지 않으므로 ensureConnected 에서 socket.connect() 를 부릅니다.
+       *     서버가 끊으면('io server disconnect') socket.io 가 다시 연결하지 않으므로 ensureConnected 에서 socket.connect() 를 호출합니다.
        *   - 위젯을 지우거나 페이지를 떠날 때 pagehide 에서 닫습니다. 설정을 바꾸면 닫고 다시 엽니다.
        */
       let socket = null;
@@ -120,7 +120,7 @@
         disconnect();
         const serverUrl = widget.getValue('serverUrl');
         if (!serverUrl) {
-          log('설정에서 WebSocket server 를 넣습니다.');
+          log('설정에서 WebSocket server 를 입력하세요.');
           return;
         }
         const url = toSocketUrl(serverUrl);
@@ -191,7 +191,7 @@
         new Button({ label: '연결', emphasize: 'primary', onClick: connect }).inject(actions);
         new Button({ label: '끊기', onClick: disconnect }).inject(actions);
 
-        const messageEditor = new LineEditor({ placeholder: '보낼 글', sizeInCharNumber: 36 });
+        const messageEditor = new LineEditor({ placeholder: '보낼 메시지', sizeInCharNumber: 36 });
         const sendRow = row(page, '메시지');
         messageEditor.inject(sendRow);
         new Button({ label: '보내기', onClick: onSend }).inject(sendRow);

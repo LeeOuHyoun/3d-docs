@@ -65,7 +65,7 @@
       'use strict';
 
       /* [1] 편집기 클래스: TweakerBase.inherit 로 상속하고 publishedProperties 에는 바꿀 속성만 적습니다.
-         getStringFromValue 는 읽기 모드 글자, 그리드 툴팁, 찾기에 쓰입니다. */
+         getStringFromValue 는 읽기 모드 텍스트, 그리드 툴팁, 찾기에 쓰입니다. */
       // #region star-tweaker
       const StarRatingTweaker = TweakerBase.inherit({
         name: 'starRatingTweaker',
@@ -80,8 +80,8 @@
       // #endregion star-tweaker
 
       /* [2] 편집 모드 화면 모듈: baseViewModule 을 상속해 buildView / handleEvents / setValue 를 채웁니다.
-         화면에서 값이 바뀌면 setTweakerValue 를 부르고, 이벤트는 Dom.addEventOnElement 로 등록해야 그리드에 반영됩니다.
-         VIEW_MODULES 에 readOnly 를 넣지 않았으므로 읽기 모드는 TweakerBase 기본 글자 표시(getStringFromValue)가 쓰입니다. */
+         화면에서 값이 바뀌면 setTweakerValue 를 호출하고, 이벤트는 Dom.addEventOnElement 로 등록해야 그리드에 반영됩니다.
+         VIEW_MODULES 에 readOnly 를 넣지 않았으므로 읽기 모드는 TweakerBase 기본 텍스트 표시(getStringFromValue)가 쓰입니다. */
       // #region star-edit-view
       const BaseView = TweakerBase.prototype.baseViewModule;
 
@@ -136,7 +136,7 @@
     ], function (UWA, TweakerBase, Utils, Dom) {
       'use strict';
 
-      /* [3] 값이 객체({ amount, unit })인 편집기. units 는 직접 추가한 속성이며 semantics 로 넘어옵니다. */
+      /* [3] 값이 객체({ amount, unit })인 편집기. units 는 직접 추가한 속성이며 semantics 로 전달됩니다. */
       // #region measure-tweaker
       const MeasureTweaker = TweakerBase.inherit({
         name: 'measureTweaker',
@@ -150,10 +150,10 @@
       });
       // #endregion measure-tweaker
 
-      /* [4] 편집 모드: 숫자칸 + 단위 콤보. 숫자칸은 입력 중 liveChange, 칸을 떠날 때 change 를 냅니다.
-         onPreEdit 로 편집 중 상태를 만들면 setTweakerValue 가 change 대신 liveChange 를 내고, onPostEdit 가 change 를 냅니다.
-         Esc 는 onCancelEdit 로 편집 전 값으로 되돌립니다 (부르지 않으면 그리드에서 Esc 가 입력값을 확정합니다).
-         input / select 의 브라우저 change 이벤트는 편집기 change 와 이름이 같아 위로 올라가지 않게 막습니다.
+      /* [4] 편집 모드: 숫자 입력란 + 단위 콤보. 숫자 입력란은 입력 중 liveChange, 입력란을 떠날 때 change 를 발생시킵니다.
+         onPreEdit 로 편집 중 상태를 만들면 setTweakerValue 가 change 대신 liveChange 를 발생시키고, onPostEdit 가 change 를 발생시킵니다.
+         Esc 는 onCancelEdit 로 편집 전 값으로 되돌립니다 (호출하지 않으면 그리드에서 Esc 가 입력값을 확정합니다).
+         input / select 의 브라우저 change 이벤트는 편집기 change 와 이름이 같으므로 상위로 버블링되지 않게 막습니다.
          _getElementToFocus 는 그리드가 편집을 시작할 때 포커스를 줄 요소입니다. */
       // #region measure-edit-view
       const BaseView = TweakerBase.prototype.baseViewModule;
@@ -331,7 +331,7 @@
 
       grid.addEventListener('change', function (e, cellInfos) {
         if (cellInfos && cellInfos.nodeModel) {
-          log('그리드 change  ' + cellInfos.nodeModel.options.label + ' 열 ' + cellInfos.columnID);
+          log('그리드 change  ' + cellInfos.nodeModel.options.label + ' 컬럼 ' + cellInfos.columnID);
         }
       });
       treeDocument.onNodeModelUpdate(function (e) {
@@ -343,7 +343,7 @@
 
       window.sample = { factory: factory, grid: grid, treeDocument: treeDocument, form: formTweakers };
 
-      /* [9] 코드로 value / readOnly / disabled 를 바꾸면 화면 모듈의 setValue, 화면 모듈 교체, setDisabled 가 불립니다. */
+      /* [9] 코드로 value / readOnly / disabled 를 바꾸면 각각 화면 모듈의 setValue 호출, 화면 모듈 교체, setDisabled 호출이 일어납니다. */
       // #region code-control
       byId('btnRead').addEventListener('click', function () {
         log('읽기  평점=' + formTweakers.starRating.value + ', 두께=' + show(formTweakers.measure.value));

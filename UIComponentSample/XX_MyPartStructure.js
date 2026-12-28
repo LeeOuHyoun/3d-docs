@@ -10,7 +10,7 @@ function checkMyQuantity(value, status) {
 
 // #region change
 function onMyQuantityChange(value, rowId, columnName) {
-    if (Number(value) > 100) {
+    if (rowId && Number(value) > 100) {
         emxEditableTable.setCellValueByRowId(rowId, 'Note', '대량', '대량', true);
     }
     return true;

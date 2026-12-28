@@ -1,8 +1,8 @@
 # UIKIT <Badge type="info" text="원본 분석" />
 
-`DS/UIKIT/*` 는 UWA 컨트롤(`UWA/Controls/Abstract`) 위에 만든 Bootstrap 모양의 부품입니다. 옵션은 `this.options` 에 저장되고, 화면은 메서드(`setValue`, `show`, `hide` ...)로 바꿉니다. 이벤트 이름은 `onClick` 처럼 `on` 으로 시작합니다.
+`DS/UIKIT/*` 는 UWA 컨트롤(`UWA/Controls/Abstract`) 위에 만든 Bootstrap 모양의 컨트롤입니다. 옵션은 `this.options` 에 저장되고, 화면은 메서드(`setValue`, `show`, `hide` ...)로 바꿉니다. 이벤트 이름은 `onClick` 처럼 `on` 으로 시작합니다.
 
-새 화면은 [WebUX 컨트롤](/controls/webux-controls) 을 권장합니다 ([무엇을 쓸까](/controls/#무엇을-쓸까)). 이 페이지는 기존 코드를 읽고 고칠 때, 그리고 `Mask` / `Alert` 처럼 간단한 부품을 쓸 때를 위한 것입니다.
+새 화면은 [WebUX 컨트롤](/controls/webux-controls) 을 권장합니다. 두 계열의 비교는 [화면 컨트롤 개요](/controls/#쓸-컨트롤-고르기) 를 봅니다. 이 페이지는 기존 코드를 읽고 고칠 때, 그리고 `Mask` / `Alert` 처럼 간단한 컨트롤을 쓸 때를 위한 것입니다.
 
 샘플: [03_feedback.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/ControlsSample/03_feedback.html)
 
@@ -29,7 +29,7 @@ require(['DS/UIKIT/Input/Button'], function (Button) {
 | --- | --- |
 | 만들기 | `new X({ ... })`. 옵션은 `defaultOptions` 와 깊게 합쳐짐 |
 | 이벤트 등록 | 옵션의 `events: { onXxx: fn }` 또는 `x.addEvent('onXxx', fn)` |
-| 붙이기 | `x.inject(parent, where?)`. 많은 부품이 `renderTo: 요소` 옵션도 받음 |
+| 붙이기 | `x.inject(parent, where?)`. 많은 컨트롤이 `renderTo: 요소` 옵션도 받음 |
 | 화면 요소 | `x.getContent()` |
 | 정리 | `x.destroy()` |
 
@@ -41,7 +41,7 @@ UIKIT 컨트롤의 `addEvent` 는 `'onClick'`, `'onChange'` 처럼 씁니다. �
 
 ## Mask
 
-영역 위에 반투명 가리개와 스피너, 글자를 띄웁니다. 객체를 만들지 않고 함수만 씁니다.
+영역 위에 반투명 배경과 스피너, 문구로 로딩 표시를 띄웁니다. 객체를 만들지 않고 함수만 씁니다.
 
 ```js
 require(['DS/UIKIT/Mask'], function (Mask) {
@@ -54,31 +54,31 @@ require(['DS/UIKIT/Mask'], function (Mask) {
 
 | 함수 | 설명 |
 | --- | --- |
-| `mask(el, text?)` | 가리개 표시. `text` 생략 시 번역된 "Loading". 이미 가려져 있으면 지우고 다시 만듦 |
-| `unmask(el)` | 가리개 제거 |
-| `isMasked(el)` | 가려져 있는지 (`masked` 클래스) |
+| `mask(el, text?)` | 로딩 표시 띄우기. `text` 를 생략하면 사용자 언어의 기본 문구를 표시 (한국어는 "로드 중..."). 이미 표시되어 있으면 지우고 다시 만듦 |
+| `unmask(el)` | 로딩 표시 제거 |
+| `isMasked(el)` | 로딩 표시가 켜져 있는지 (`masked` 클래스) |
 
 - `el` 은 **UWA 요소** 여야 합니다 (`addClassName`, `getElement` 를 씀). `document.getElementById` 로 얻은 요소는 `UWA.extendElement(el)` 로 감쌉니다 ([UWA DOM](/uwa/element#다른-방법으로-얻은-요소)).
-- `.masked` 클래스가 `position: relative` 를 강제하므로 대상 위치를 따로 정하지 않아도 됩니다.
+- 로딩 표시가 켜져 있는 동안 `.masked` 클래스가 대상 요소에 `position: relative` 와 `overflow: hidden` 을 강제로 적용합니다. 대상의 `position` 을 미리 지정할 필요가 없고, 그동안 대상 안은 스크롤되지 않습니다.
 - 횟수를 세지 않습니다. 두 곳에서 `mask` 하고 한 곳에서 `unmask` 하면 바로 사라집니다. 횟수가 필요하면 WebUX [ModalLoader](/controls/webux-controls#loader-modalloader) 를 씁니다.
 
 ## Input/Button
 
 ```js
 const btn = new Button({ value: '삭제', className: 'error small', icon: 'trash' }).inject(el);
-btn.load(true, '삭제 중...');    // 글자를 바꾸고 비활성
+btn.load(true, '삭제 중...');    // 라벨을 바꾸고 비활성
 btn.load(false);                 // 원래대로
 ```
 
 | 옵션 | 기본값 | 설명 |
 | --- | --- | --- |
-| <code>value</code> | <code>''</code> | 글자 |
+| <code>value</code> | <code>''</code> | 버튼 라벨 |
 | <code>className</code> | <code>'btn-default'</code> | <code>primary</code>, <code>default</code>, <code>info</code>, <code>warning</code>, <code>error</code>, <code>success</code>, <code>link</code>, <code>block</code>, 크기 <code>small</code>, <code>large</code>, <code>xsmall</code>. 앞에 <code>btn-</code> 이 자동으로 붙음 |
 | <code>icon</code> | - | 아이콘 이름. <code>fonticon-</code> 가 자동으로 붙음. <code>'floppy right'</code> 처럼 위치 지정 |
-| <code>active</code> | <code>false</code> | 눌린 모양 |
+| <code>active</code> | <code>false</code> | 눌린 상태로 표시 |
 | <code>disabled</code> | <code>false</code> | 비활성 |
-| <code>dropdown</code> | - | DropdownMenu 옵션. 누르면 메뉴 |
-| <code>rounded</code> <Badge type="warning" text="2026" /> | <code>false</code> | 둥근 모양 |
+| <code>dropdown</code> | - | DropdownMenu 옵션 객체. 지정하면 버튼을 누를 때 메뉴가 열림 |
+| <code>rounded</code> <Badge type="warning" text="2026" /> | <code>false</code> | 모서리를 둥글게 표시 |
 
 메서드: `setValue(t)`, `getValue()`, `setIcon(name)`, `removeIcon()`, `setActive(b)`, `toggleActive()`, `isActive()`, `load(b, text?)`, `setClassName(c)`, `setDisabled(b)`, `enable()`, `disable()`, `focus()`.
 
@@ -97,12 +97,12 @@ title.addEvent('onChange', function () { console.log(title.getValue()); });
 | --- | --- | --- |
 | <code>value</code> | <code>''</code> | 값 |
 | <code>placeholder</code>, <code>required</code>, <code>pattern</code>, <code>maxlength</code> | - | 같은 이름의 HTML 속성으로 들어감 |
-| <code>multiline</code> | <code>false</code> | <code>textarea</code> (<code>rows</code> 사용) |
-| <code>name</code>, <code>id</code> | - | 입력칸 속성 |
+| <code>multiline</code> | <code>false</code> | <code>true</code> 면 여러 줄 입력란(<code>textarea</code>). 줄 수는 <code>rows</code> 로 지정 |
+| <code>name</code>, <code>id</code> | - | 입력란의 <code>name</code>, <code>id</code> 속성 |
 | <code>attributes</code> | <code>{}</code> | 그 밖의 HTML 속성 |
-| <code>className</code> | <code>''</code> | <code>input-sm</code> 등 |
+| <code>className</code> | <code>''</code> | 입력란에 붙일 클래스. 작은 입력란은 <code>input-sm</code> |
 
-`onChange` 는 브라우저 `change`(포커스가 빠질 때) 입니다. 타이핑마다 받으려면 `title.getContent().addEvent('input', fn)` 처럼 요소 이벤트를 씁니다. `Input/Password` 는 같은 사용법에 `type="password"` 입니다.
+`onChange` 는 브라우저의 `change` 이벤트로, 값을 바꾼 뒤 포커스가 빠질 때 발생합니다. 입력할 때마다 받으려면 `title.getContent().addEvent('input', fn)` 처럼 요소 이벤트를 씁니다. `Input/Password` 는 사용법이 같고 입력란이 `type="password"` 입니다.
 
 ## Input/Toggle
 
@@ -114,10 +114,10 @@ useFlag.addEvent('onChange', function () { console.log(useFlag.isChecked()); });
 | 옵션 | 기본값 | 설명 |
 | --- | --- | --- |
 | <code>type</code> | <code>'radio'</code> | <code>radio</code>, <code>checkbox</code>, <code>switch</code> |
-| <code>label</code> | - | 글자 |
+| <code>label</code> | - | 라벨 텍스트 |
 | <code>checked</code> | <code>false</code> | 처음 상태 |
 | <code>mixed</code> | <code>false</code> | 일부 선택 모양 (<code>checkbox</code> 만) |
-| <code>name</code> | - | 라디오 묶음 이름 |
+| <code>name</code> | - | 라디오 그룹 이름 |
 
 ::: warning 기본 type 은 radio 입니다
 `type` 을 빼면 라디오가 됩니다. 체크박스는 `type: 'checkbox'` 를 꼭 씁니다.
@@ -132,7 +132,7 @@ const state = new Select({
   placeholder: '상태 선택',
   options: [
     { label: '작업중', value: 'WIP' },
-    { label: '승인', value: 'RELEASED', selected: true }
+    { label: '릴리스됨', value: 'RELEASED', selected: true }
   ]
 }).inject(el);
 
@@ -149,9 +149,9 @@ state.setValue('WIP');
 | <code>multiple</code> | <code>false</code> | 여러 개 선택 |
 | <code>nativeSelect</code> | <code>false</code> | <code>true</code> 면 브라우저 기본 <code>select</code> |
 | <code>maxHeight</code> | <code>240</code> | 목록 최대 높이 |
-| <code>showTooltips</code> | - | 항목에 툴팁 |
+| <code>showTooltips</code> | - | 항목에 툴팁을 보일지 여부 |
 
-- `getValue()` 는 **배열** 을 돌려줍니다. 하나만 고르는 목록도 `getValue()[0]` 로 읽습니다.
+- `getValue()` 는 **배열** 을 반환합니다. 하나만 고르는 목록도 `getValue()[0]` 로 읽습니다.
 - `placeholder` 를 주지 않아도 `false` 가 아니면 빈 안내 항목이 맨 위에 들어갑니다.
 - `setValue(v)`, `select(...)` 처럼 코드로 바꿔도 `onChange` 가 발생합니다.
 
@@ -159,7 +159,7 @@ state.setValue('WIP');
 
 ## Alert
 
-화면 위쪽에 쌓이는 메시지 띠입니다.
+영역 맨 위에 메시지를 차례로 쌓아 보여 주는 컨트롤입니다.
 
 ```js
 require(['DS/UIKIT/Alert'], function (Alert) {
@@ -173,20 +173,20 @@ require(['DS/UIKIT/Alert'], function (Alert) {
 
 | 옵션 | 기본값 | 설명 |
 | --- | --- | --- |
-| <code>visible</code> | <code>false</code> | <code>true</code> 가 아니면 <code>show()</code> 를 불러야 보임 |
+| <code>visible</code> | <code>false</code> | <code>true</code> 가 아니면 <code>show()</code> 를 호출해야 보임 |
 | <code>autoHide</code> | <code>false</code> | <code>hideDelay</code> 후 자동으로 사라짐 (마우스를 올리면 멈춤) |
-| <code>hideDelay</code> | <code>2000</code> | ms |
+| <code>hideDelay</code> | <code>2000</code> | 사라지기까지 대기 시간 (ms) |
 | <code>closeOnClick</code> | <code>true</code> | 메시지를 누르면 사라짐 |
-| <code>messageClassName</code> | <code>'alert-primary'</code> | 기본 색 |
-| <code>maximumVisibleMessages</code> | <code>5</code> | 동시에 보이는 수. 넘는 것은 대기 |
-| <code>icon</code> | <code>true</code> | 앞쪽 아이콘 |
-| <code>fullWidth</code> | <code>false</code> | 가로 전체 |
-| <code>messages</code> | - | 처음 메시지 |
+| <code>messageClassName</code> | <code>'alert-primary'</code> | 메시지에 <code>className</code> 이 없을 때 쓰는 클래스 (색을 정함) |
+| <code>maximumVisibleMessages</code> | <code>5</code> | 동시에 표시하는 메시지 수. 넘는 메시지는 앞 메시지가 사라질 때까지 대기 |
+| <code>icon</code> | <code>true</code> | 메시지 앞 아이콘 표시 여부 |
+| <code>fullWidth</code> | <code>false</code> | 너비를 가로 전체로 채움 |
+| <code>messages</code> | - | 초기에 표시할 메시지 |
 
-- `add(메시지)` 의 메시지는 문자열 또는 `{ className, message, attributes }` 입니다. 배열도 됩니다.
+- `add(메시지)` 의 메시지는 문자열 또는 `{ className, message, attributes }` 입니다. 배열로 여러 개를 한 번에 추가할 수도 있습니다.
 - `className`: `primary`, `success`, `warning`, `error`. `info`, `default` 는 `primary` 로 바뀝니다.
 - `message` 는 **HTML 로 해석** 됩니다. 서버 메시지나 사용자 입력은 이스케이프해서 넣습니다.
-- `.alert` 는 높이 1px 짜리 기준선이고 메시지가 그 아래로 겹쳐 뜹니다. 보통 영역 맨 위(`'top'`)에 붙입니다.
+- Alert 요소(`.alert`)는 높이가 1px 이고, 메시지는 그 아래에서 본문 위에 겹쳐 표시됩니다. 본문을 아래로 밀어내지 않습니다. 보통 영역 맨 위(`'top'`)에 붙입니다.
 
 ::: warning closable: false 는 효과가 없습니다
 옵션에 `closable` 이 있지만 코드는 값을 읽기만 하고 닫기 아이콘을 항상 붙입니다 (2025 기준).
@@ -198,7 +198,7 @@ require(['DS/UIKIT/Alert'], function (Alert) {
 
 ## Modal
 
-머리, 본문, 바닥으로 된 모달 창입니다.
+헤더, 본문, 푸터로 구성된 모달 창입니다.
 
 ```js
 require(['DS/UIKIT/Modal', 'DS/UIKIT/Input/Button'], function (Modal, Button) {
@@ -217,15 +217,15 @@ require(['DS/UIKIT/Modal', 'DS/UIKIT/Input/Button'], function (Modal, Button) {
 
 | 옵션 | 기본값 | 설명 |
 | --- | --- | --- |
-| <code>header</code> | - | 문자열(<code>h4</code> 로 감쌈) 또는 요소 |
+| <code>header</code> | - | 헤더 제목 문자열(<code>h4</code> 로 감쌈) 또는 요소 |
 | <code>body</code> | - | 내용 (문자열은 HTML) |
-| <code>footer</code> | - | 바닥 내용 (버튼 배열 등) |
-| <code>closable</code> | <code>true</code> | 머리의 닫기 아이콘 |
-| <code>overlay</code> | <code>true</code> | 뒤 가리개 |
+| <code>footer</code> | - | 푸터 내용 (버튼 배열 등) |
+| <code>closable</code> | <code>true</code> | 헤더의 닫기 아이콘 표시 여부 |
+| <code>overlay</code> | <code>true</code> | 뒤 화면을 가리는 배경 오버레이 |
 | <code>escapeToClose</code> | <code>true</code> | Esc 로 닫기 |
 | <code>visible</code> | <code>false</code> | 붙일 때 바로 보임 |
-| <code>animate</code> | <code>false</code> | 페이드 |
-| <code>renderTo</code> | - | 붙일 곳. 가리개도 여기에 붙음 |
+| <code>animate</code> | <code>false</code> | 페이드 효과 사용 여부 |
+| <code>renderTo</code> | - | 붙일 컨테이너 요소. 오버레이도 여기에 붙음 |
 
 - `inject` 또는 `renderTo` 로 붙인 뒤 `show()` 해야 보입니다.
 - `hide()` 는 숨기기만 합니다. 다시 쓰지 않으면 `destroy()` 합니다.
@@ -236,7 +236,7 @@ require(['DS/UIKIT/Modal', 'DS/UIKIT/Input/Button'], function (Modal, Button) {
 
 ## SuperModal
 
-알림 / 확인 / 입력 받기를 한 줄로 띄웁니다. 창은 닫힐 때 자동으로 정리됩니다.
+알림, 확인, 입력 창을 메서드 호출 한 번으로 띄웁니다. 창은 닫힐 때 자동으로 정리됩니다.
 
 ```js
 require(['DS/UIKIT/SuperModal'], function (SuperModal) {
@@ -246,8 +246,8 @@ require(['DS/UIKIT/SuperModal'], function (SuperModal) {
   sm.confirm('삭제할까요?', '삭제', function (ok) { console.log(ok); });
   sm.prompt('새 이름', '이름 바꾸기', function (value) { console.log(value); });
   sm.dialog({
-    title: '선택',
-    body: '<p>어느 쪽으로 할까요?</p>',
+    title: '저장 확인',
+    body: '<p>바꾼 내용을 저장할까요?</p>',
     buttons: [
       { value: '저장', className: 'primary', action: function (modal) { modal.hide(); } },
       { value: '취소', action: function (modal) { modal.hide(); } }
@@ -258,14 +258,14 @@ require(['DS/UIKIT/SuperModal'], function (SuperModal) {
 
 | 메서드 | 인자 | 콜백 값 |
 | --- | --- | --- |
-| `alert(message, title?, callback?, okText?)` | 또는 `{ message, title, callback, okButtonText }` | 닫힐 때 인자 없이 |
+| `alert(message, title?, callback?, okText?)` | 또는 `{ message, title, callback, okButtonText }` | 닫힐 때 인자 없이 호출됨 |
 | `confirm(message, title?, callback?, okText?, koText?)` | 또는 `{ ..., koButtonText }` | 확인 `true`, 취소 `false`, X / Esc 는 `undefined` |
 | `prompt(message, title?, callback?, okText?, koText?, placeholder?, required?, value?, maxlength?)` | 또는 같은 키의 객체 | 확인: 입력값, 취소: `false`, X / Esc: `undefined` |
 | `dialog({ title, body, buttons })` | `buttons`: Input/Button 옵션 + `action(modal)` | - |
 
-- `message` 는 글자(`text`)로 들어가 안전합니다. `dialog` 의 `body` 는 HTML 입니다.
-- 열려 있는 창이 있으면 다음 창은 줄을 서서 앞 창이 닫힌 뒤에 뜹니다. 이 대기열은 **모든 SuperModal 객체가 함께 씁니다**.
-- `dialog` 의 버튼은 누르면 `action` 만 부릅니다. 닫으려면 `modal.hide()` 를 부릅니다.
+- `message` 는 일반 텍스트(`text`)로 들어가 안전합니다. `dialog` 의 `body` 는 HTML 입니다.
+- 이미 열린 창이 있으면 다음 창은 대기열에 들어가고, 앞 창이 닫힌 뒤에 열립니다. 이 대기열은 **모든 SuperModal 객체가 함께 씁니다**.
+- `dialog` 의 버튼은 누르면 `action` 만 호출합니다. 닫으려면 `modal.hide()` 를 호출합니다.
 
 이벤트: `onShow`, `onHide`.
 
@@ -285,8 +285,8 @@ require(['DS/UIKIT/Tooltip', 'DS/UIKIT/Popover'], function (Tooltip, Popover) {
 | <code>body</code> | - | - | 내용 (HTML) |
 | <code>title</code> | - | - | 제목 (Popover) |
 | <code>position</code> | <code>'top'</code> | <code>'right'</code> | <code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>, <code>'top right'</code> 같은 조합 |
-| <code>trigger</code> | <code>'hover focus'</code> | <code>'click'</code> | 여는 조작 |
-| <code>delay</code> | <code>{ show: 500, hide: 250 }</code> | <code>false</code> | 지연 (ms) |
+| <code>trigger</code> | <code>'hover focus'</code> | <code>'click'</code> | 여는 동작. 여러 개는 공백으로 이어 적음 |
+| <code>delay</code> | <code>{ show: 500, hide: 250 }</code> | <code>false</code> | 표시 / 숨김 지연 시간 (ms) |
 | <code>autoHideOnClickOutside</code> | <code>true</code> | <code>true</code> | 바깥을 누르면 닫힘 |
 
 메서드: `show()`, `hide()`, `toggle()`, `setBody(c)`, `getBody()`, `setTitle(t)` (Popover), `destroy()`. 이벤트: `onShow`, `onHide`, `onClickOutside`.
@@ -304,8 +304,8 @@ spinner.show();
 | 옵션 | 기본값 | 설명 |
 | --- | --- | --- |
 | <code>visible</code> | <code>false</code> | 붙일 때 바로 보임 |
-| <code>spin</code> | <code>true</code> | 돌기 |
-| <code>className</code> | <code>''</code> | 크기 등 |
+| <code>spin</code> | <code>true</code> | 회전 애니메이션 실행 여부 |
+| <code>className</code> | <code>''</code> | <code>small</code>, <code>large</code> 로 크기 지정 |
 
 메서드: `show()`, `hide()`, `toggle()`, `spin()`, `stop()`. 이벤트: `onShow`, `onHide`, `onSpin`, `onSpinStop`. Mask 안에 들어가는 것도 이 Spinner 입니다.
 
@@ -318,7 +318,7 @@ const list = UWA.createElement('div', { html: items });
 new Scroller({ element: list }).inject(container);
 ```
 
-`element` 가 스크롤될 내용입니다. 메서드: `scrollTo(x, y)`, `scrollToElement(el)`, `update()` (내용 크기가 바뀐 뒤).
+`element` 가 스크롤될 내용입니다. 메서드: `scrollTo(x, y)`, `scrollToElement(el)`, `update()` (내용 크기가 바뀐 뒤 호출).
 
 ## DropdownMenu
 
@@ -341,25 +341,25 @@ require(['DS/UIKIT/DropdownMenu'], function (DropdownMenu) {
 
 | 항목 키 | 설명 |
 | --- | --- |
-| `text` | 글자 |
-| `name` | 구분 이름 (없으면 `text`) |
-| `fonticon` | 아이콘 이름 (`fonticon-` 자동) |
+| `text` | 항목 라벨 |
+| `name` | 항목을 구분하는 이름. 생략하면 `text` 값 |
+| `fonticon` | 아이콘 이름 (`fonticon-` 이 자동으로 붙음) |
 | `icon` | 이미지 경로 또는 클래스 |
-| `handler` | 누를 때 (`this` 는 메뉴) |
-| `disabled`, `selectable`, `selected` | 상태 |
+| `handler` | 항목을 누를 때 호출할 콜백 (`this` 는 메뉴) |
+| `disabled`, `selectable`, `selected` | 비활성 / 선택 가능 / 선택됨 상태 |
 | `items` | 하위 메뉴 |
 | `className: 'divider'` | 구분선 |
 
-- `target` 을 누르면 열리고 닫힙니다 (`bound: true` 기본). 오른쪽 클릭 메뉴는 `contextual: true` 입니다.
-- 항목을 누르면 `onClick(e, item)` 과 `item.handler(e)` 가 모두 불립니다.
+- `target` 을 누르면 열리고 닫힙니다 (기본값 `bound: true`). 오른쪽 클릭 메뉴는 `contextual: true` 입니다.
+- 항목을 누르면 `onClick(e, item)` 과 `item.handler(e)` 가 모두 호출됩니다.
 
 메서드: `show()`, `hide()`, `addItem(item)`, `removeItem(name)`, `enableItem(name)`, `disableItem(name)`, `getItem(name)`, `getSelectedItems()`.
 
-WebUX 메뉴(`DS/Menu`)와 고르는 기준은 [메뉴](/controls/menu#uikit-dropdownmenu-와-고르기) 에 있습니다.
+WebUX 메뉴(`DS/Menu`)와의 차이는 [메뉴](/controls/menu#uikit-dropdownmenu-와-비교) 에 있습니다.
 
 ## Iconbar
 
-아이콘 버튼을 가로로 늘어놓은 툴바입니다. 넘치는 항목은 `...` 메뉴로 들어갑니다.
+아이콘 버튼을 가로로 나열하는 툴바입니다. 너비를 넘는 항목은 `...` 메뉴로 들어갑니다.
 
 ```js
 const bar = new Iconbar({
@@ -372,7 +372,7 @@ const bar = new Iconbar({
 }).inject(el);
 ```
 
-- 항목 키는 DropdownMenu 와 같습니다. `text` 는 글자 대신 툴팁으로 들어갑니다 (`tooltipsPosition` 기본 `'top'`).
+- 항목 키는 DropdownMenu 와 같습니다. `text` 는 버튼 라벨 대신 툴팁으로 표시됩니다 (`tooltipsPosition` 기본 `'top'`).
 - 메서드: `addItem(item)`, `enableItem(name)`, `disableItem(name)`, `getItem(name)`, `select(name)`.
 
 ## Form
@@ -384,7 +384,7 @@ require(['DS/UIKIT/Form'], function (Form) {
   const form = new Form({
     fields: [
       { type: 'text', name: 'partNo', label: '품번', required: true, placeholder: 'PRT-0000' },
-      { type: 'select', name: 'state', label: '상태', options: [ { label: '작업중', value: 'WIP' }, { label: '승인', value: 'RELEASED' } ] },
+      { type: 'select', name: 'state', label: '상태', options: [ { label: '작업중', value: 'WIP' }, { label: '릴리스됨', value: 'RELEASED' } ] },
       { type: 'checkbox', name: 'useFlag', label: '사용' }
     ],
     buttons: [ { type: 'submit', value: '저장' } ],
@@ -395,23 +395,23 @@ require(['DS/UIKIT/Form'], function (Form) {
 });
 ```
 
-| `type` | 만드는 것 |
+| `type` | 만들어지는 컨트롤 |
 | --- | --- |
 | `text`, `textarea`, `email`, `url`, `tel` | Input/Text |
 | `password` | Input/Password |
-| `number`, `range` | Input/Number, 범위 |
+| `number`, `range` | Input/Number. `min` 0, `max` 10 이 기본값이라 범위를 지정해서 씀 |
 | `select` | Input/Select |
 | `checkbox`, `radio` | Input/Toggle |
 | `date` | Input/Date |
 | `file` | Input/File |
-| `autocomplete` | Autocomplete. WebUX 자동완성과의 차이는 [자동완성 입력](/controls/autocomplete#비슷한-것과-고르기) |
-| `html` | 그대로 넣을 내용 |
-| `hidden` | 숨은 값 |
+| `autocomplete` | Autocomplete. WebUX 자동 완성과의 차이는 [자동 완성 입력](/controls/autocomplete#비슷한-컨트롤과-비교) |
+| `html` | 입력란이 아님. `html` 키에 적은 HTML 을 그 자리에 표시 |
+| `hidden` | 만들지 않음. `getValues()` 와 `onSubmit` 의 값에도 들어가지 않음 |
 | 그 밖 | `text` 로 바뀜 |
 
 - 필드 키: `name`, `label`, `value`, `required`, `placeholder`, `helperText`, `errorText`, `className`, 타입별 옵션.
 - `buttons` 의 `type`: `submit`, `reset`, 그 밖은 `button`.
-- 저장 버튼을 누르면 `validate()` 를 통과할 때만 `onSubmit(값 객체)` 이 불립니다. 값 객체는 `getValues()` 와 같습니다.
+- 저장 버튼을 누르면 `validate()` 를 통과할 때만 `onSubmit(값 객체)` 이 호출됩니다. 값 객체는 `getValues()` 와 같습니다.
 - `checkbox` 값은 `'true'` / `'false'` **문자열** 입니다.
 
-메서드: `getValues()`, `getValue(name)`, `setValues(obj)`, `setValue(name, v)`, `getField(name)`, `validate()`, `submit()`, `reset()`, `setDisabled(b)`. 이벤트: `onSubmit`, `onReset`, `onChange`.
+메서드: `getValues()`, `getValue(name)`, `setValues(obj)`, `setValue(name, v)`, `getField(name)`, `validate()`, `submit()`, `reset()`, `setDisabled(b)`. 이벤트: `onSubmit(values)`, `onReset`, `onChange(name, value)`.

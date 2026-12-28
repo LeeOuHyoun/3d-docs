@@ -62,9 +62,9 @@
 
       /*
        * [1] 메뉴 항목 만들기
-       *   onContextualEvent 가 돌려주는 배열의 항목 형식 (WebUX 컨텍스트 메뉴 공통)
+       *   onContextualEvent 가 반환하는 배열의 항목 형식 (WebUX 컨텍스트 메뉴 공통)
        *     type   : 'PushItem'(누르는 항목) / 'CheckItem'(체크 항목) / 'RadioItem' / 'SeparatorItem'(구분선) / 'TitleItem'
-       *     title  : 글자
+       *     title  : 텍스트
        *     icon   : { iconName: '이름', fontIconFamily: 1 }
        *     state  : 'enabled' / 'disabled' / 'selected' / 'unselected'  ('selected|disabled' 처럼 | 로 이어 쓸 수 있다)
        *     action : { callback: function () { ... } }
@@ -128,10 +128,10 @@
 
       /*
        * [2] 그리드
-       *   onContextualEvent(params) : 우클릭할 때 호출된다. 메뉴 항목 배열을 돌려준다. 빈 배열이면 메뉴가 열리지 않는다.
+       *   onContextualEvent(params) : 우클릭할 때 호출된다. 메뉴 항목 배열을 반환한다. 빈 배열이면 메뉴가 열리지 않는다.
        *     params.cellInfos      : 우클릭한 셀. 빈 영역이면 없음. 컬럼 헤더는 cellInfos.rowID 가 -1 이하
        *     params.collectionView : 그리드
-       *     기본값은 params.collectionView.buildDefaultContextualMenu(params) 를 돌려주는 함수다.
+       *     기본값은 params.collectionView.buildDefaultContextualMenu(params) 의 결과를 반환하는 함수다.
        *     (DataGridView.js publishedProperties onContextualEvent 의 defaultValue)
        *
        *   buildDefaultContextualMenu(params, 옵션) : 그리드 기본 메뉴 항목 배열
@@ -140,16 +140,20 @@
        *       sizeColumnToFit: true, expandCollapse: false, insertRow: false }
        *
        *   showContextualMenuColumnFlag: true
-       *     오른쪽 끝에 메뉴 버튼 컬럼을 추가한다. 버튼을 누르면 그 셀에서 contextmenu 이벤트를 일으키므로
+       *     오른쪽 끝에 메뉴 버튼 컬럼을 추가한다. 버튼을 누르면 그 셀에서 contextmenu 이벤트를 발생시키므로
        *     우클릭과 같은 onContextualEvent 가 호출된다. (Tweakers.js chevronMenuIcon 의 contextMenuFallback)
        *
        *   selectionBehavior.selectOnContextualEvent (기본 true)
-       *     우클릭한 행이 선택되어 있지 않으면 먼저 그 행을 선택한다.
+       *     우클릭한 곳이 선택되어 있지 않으면 먼저 선택한다.
+       *
+       *   cellSelection: 'none'
+       *     기본값('multiple')에서는 행이 아니라 셀이 선택된다. 'none' 이면 셀을 클릭하거나 우클릭할 때 그 행이 선택된다.
        */
       // #region grid
       const grid = new DataGridView({
         treeDocument: treeDocument,
         rowSelection: 'multiple',
+        cellSelection: 'none',
         showSelectionCheckBoxesFlag: true,
         cellActivationFeedback: 'row',
         showContextualMenuColumnFlag: true,
@@ -177,8 +181,8 @@
        * [3] 선택 변경 받기
        *   선택 목록은 그리드가 아니라 TreeDocument 가 갖고 있다. (XSO = 선택 목록 객체)
        *     treeDocument.getXSO().onPostAdd(fn)    행이 선택된 뒤
-       *     treeDocument.getXSO().onPostRemove(fn) 행 선택이 풀린 뒤
-       *     treeDocument.getXSO().onEmpty(fn)      선택이 모두 풀릴 때
+       *     treeDocument.getXSO().onPostRemove(fn) 행 선택이 해제된 뒤
+       *     treeDocument.getXSO().onEmpty(fn)      선택이 모두 해제될 때
        *   지금 선택된 행은 treeDocument.getSelectedNodes() 로 읽는다.
        */
       // #region selection

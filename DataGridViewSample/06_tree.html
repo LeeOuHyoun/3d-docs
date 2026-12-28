@@ -49,7 +49,7 @@
 
       /*
        * [행 아이콘]
-       *   icons : 트리 셀 글자 앞에 그리는 아이콘 배열
+       *   icons : 트리 셀 텍스트 앞에 그리는 아이콘 배열
        *     { iconName: '이름', fontIconFamily: 1 }  3DS 폰트 아이콘 (1 = 3DS 폰트)
        *     '이미지 주소'                             타입 아이콘 이미지 (실제 ENOVIA 앱에서 가장 흔한 형태)
        *   badges: 아이콘 모서리에 겹쳐 그리는 작은 아이콘 { topLeft, topRight, bottomLeft, bottomRight }
@@ -68,12 +68,12 @@
        *   children 에 TreeNodeModel 배열을 넣으면 하위 행이 된다. 만든 뒤에는 node.addChild(하위행) 로 붙인다.
        *
        *   children 값에 따라 펼침 아이콘이 달라진다. (TreeModel.js 의 TreeNodeModel 생성자)
-       *     없음(기본 null)  끝 행. 펼침 아이콘 없음
+       *     없음(기본 null)  하위 행이 없는 행. 펼침 아이콘 없음
        *     [하위행, ...]    하위 행이 있는 행. 펼침 아이콘 있음
        *     []               "하위 행이 있지만 아직 안 불러온 행". 펼침 아이콘 있음 → 펼칠 때 불러오기에 사용
        *
        *   useAsyncPreExpand: true
-       *     행을 펼칠 때 node.preExpandDone() 이 불릴 때까지 기다린다. 기다리는 동안 펼침 아이콘은 "펼치는 중" 상태로 표시된다.
+       *     행을 펼칠 때 node.preExpandDone() 이 호출될 때까지 기다린다. 기다리는 동안 펼침 아이콘은 "펼치는 중" 상태로 표시된다.
        */
       // #region data
       const treeDocument = new TreeDocument({ useAsyncPreExpand: true });
@@ -117,8 +117,8 @@
       /*
        * [2] 펼칠 때 하위 행 불러오기
        *   treeDocument.onPreExpand(fn) : 행을 펼치기 직전에 호출된다. e.target = 펼치는 행
-       *   하위 행을 붙인 뒤 node.preExpandDone() 을 불러야 펼쳐진다. 부르지 않으면 "펼치는 중" 상태에서 멈춘다.
-       *   이미 하위 행이 있는 행, 불러오기에 실패한 행도 반드시 preExpandDone() 을 부른다.
+       *   하위 행을 붙인 뒤 node.preExpandDone() 을 호출해야 펼쳐진다. 호출하지 않으면 "펼치는 중" 상태에서 멈춘다.
+       *   이미 하위 행이 있는 행, 불러오기에 실패한 행도 반드시 preExpandDone() 을 호출한다.
        *
        *   onPreExpand 는 다시 등록하면 이전 콜백을 대체한다. (TreeModel.js TreeDocument.onPreExpand 가 unsubscribeAll 후 subscribe)
        */
@@ -180,7 +180,7 @@
        * [4] 펼치기, 접기, 하위 행 추가, 삭제
        *   전체 : treeDocument.expandAll() / collapseAll()
        *   한 행 : node.expand() / node.collapse() / node.expandAll()
-       *   추가 : node.addChild(하위행)  끝 행에 붙이면 그 행에 펼침 아이콘이 생긴다.
+       *   추가 : node.addChild(하위행)  하위 행이 없는 행에 붙이면 그 행에 펼침 아이콘이 생긴다.
        *   삭제 : node.remove()          하위 행까지 같이 없어진다.
        */
       // #region actions
@@ -195,7 +195,7 @@
       document.getElementById('btnAddChild').addEventListener('click', function () {
         const parent = treeDocument.getSelectedNodes()[0];
         if (!parent) {
-          writeLog('하위 행을 붙일 행을 먼저 선택하세요.');
+          writeLog('하위 행을 추가할 행의 번호를 눌러 먼저 선택하세요.');
           return;
         }
         newPartCount++;

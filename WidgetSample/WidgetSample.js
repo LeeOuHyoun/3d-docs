@@ -33,7 +33,7 @@ define('DS/WidgetSample/WidgetSample', [
     });
   }
 
-  /* [2] 3DSpace 주소: Compass 에 묻고, 응답이 없으면 webapps 주소에서 계산 */
+  /* [2] 3DSpace 주소: Compass 에 요청하고, 응답이 없으면 webapps 주소에서 계산 */
   function getSpaceUrl() {
     const fallback = WebappsUtils.getWebappsBaseUrl().replace(/webapps\/?$/, '');
     return new Promise(function (resolve) {
@@ -59,7 +59,7 @@ define('DS/WidgetSample/WidgetSample', [
     });
   }
 
-  /* [3] SecurityContext 목록: pno/person 응답의 collabspaces → ctx::역할.조직.협업공간 */
+  /* [3] SecurityContext 목록: pno/person 응답의 collabspaces → ctx::역할.조직.협업 공간 */
   function toContext(role, organization, collabspace) {
     return 'ctx::' + role + '.' + organization + '.' + collabspace;
   }

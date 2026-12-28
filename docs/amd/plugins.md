@@ -2,11 +2,11 @@
 
 의존성 이름 앞에 `플러그인!` 을 붙이면 JS 모듈이 아닌 자원을 읽습니다. 세 플러그인 모두 AmdLoader.js 안에 들어 있어서 따로 불러올 필요가 없습니다.
 
-| 플러그인 | 사용 횟수 (enovia2025 webapps) | 돌려주는 값 |
+| 플러그인 | 읽는 것 | 반환값 |
 | --- | --- | --- |
-| `i18n!` | 5,481 건 / 920 파일 | 번역 문자열 객체 |
-| `css!` | 2,023 건 / 662 파일 | 쓸 값 없음 (`<link>` 추가. 실제로는 load 이벤트 객체) |
-| `text!` | 1,027 건 / 319 파일 | 파일 내용 문자열 |
+| `i18n!` | 언어별 문자열 파일 | 번역 문자열 객체 |
+| `css!` | CSS 파일 | 쓸 값 없음 (페이지에 CSS 를 추가하기만 함) |
+| `text!` | 텍스트, JSON, HTML 파일 | 파일 내용 문자열 |
 
 샘플: [WidgetSample.js](https://github.com/LeeOuHyoun/3d-docs/blob/main/WidgetSample/WidgetSample.js) (`i18n!`, `css!`)
 
@@ -42,7 +42,7 @@ define("DS/WidgetServices/assets/nls/SecurityContextNls", {
 ```
 
 - 첫 줄 `define("DS/폴더/폴더_ko", {})` 는 묶음 자신의 이름입니다. 이것이 있어야 로더가 "이 언어 묶음은 읽었다" 고 판단합니다.
-- `assets/nls/` 뒤에 하위 폴더를 둘 수도 있습니다 (`assets/nls/feature/core/user/view/이름`). 5,481 건 중 5,039 건은 `assets/nls/이름` 바로 아래입니다.
+- `assets/nls/` 뒤에 하위 폴더를 둘 수도 있습니다 (`assets/nls/feature/core/user/view/이름`). OOTB 는 대부분 `assets/nls/이름` 처럼 바로 아래에 둡니다.
 - `.json` 을 붙여 써도 같은 것으로 봅니다 (`i18n!DS/x/assets/nls/a.json` = `i18n!DS/x/assets/nls/a`).
 
 ### 언어를 찾는 순서
@@ -51,9 +51,9 @@ define("DS/WidgetServices/assets/nls/SecurityContextNls", {
 
 | 순서 | 읽는 것 | 실패하면 |
 | --- | --- | --- |
-| 1 | 모듈 `DS/MyWidget/MyWidget_ko` (`MyWidget/MyWidget_ko.js`) | 콘솔 `Concatenated module ... not found, now attempting to load the english nls bundle` |
-| 2 | 모듈 `DS/MyWidget/MyWidget_en` | 다음 |
-| 3 | `MyWidget/assets/nls/PartList_ko.json` | 다음 |
+| 1 | 모듈 `DS/MyWidget/MyWidget_ko` (`MyWidget/MyWidget_ko.js`) | 콘솔에 `Concatenated module ... not found, now attempting to load the english nls bundle` 을 남기고 다음 순서로 |
+| 2 | 모듈 `DS/MyWidget/MyWidget_en` | 다음 순서로 |
+| 3 | `MyWidget/assets/nls/PartList_ko.json` | 다음 순서로 |
 | 4 | `MyWidget/assets/nls/PartList_en.json` | `Failed to load i18n!...` 오류 |
 
 1 또는 2 의 묶음을 읽은 뒤에는 그 안에 정의된 `DS/MyWidget/assets/nls/PartList` 를 씁니다.
@@ -69,7 +69,7 @@ define("DS/WidgetServices/assets/nls/SecurityContextNls", {
 | 순서 | 출처 |
 | --- | --- |
 | 1 | `require.config({ config: { i18n: { locale: 'ko' } } })` |
-| 2 | 브라우저 `navigator.languages` 를 앞에서부터 지원 언어에 맞춰 봄 (`ko-KR` → `ko`, `zh-TW` / `zh-HK` → `zh-TW`) |
+| 2 | 브라우저의 `navigator.languages` 에 있는 언어 중 아래 지원 언어에 처음으로 맞는 것 (`ko-KR` → `ko`, `zh-TW` / `zh-HK` → `zh-TW`) |
 | 3 | `en` |
 
 - 지원 언어: `en`, `fr`, `de`, `es`, `cs`, `it`, `ja`, `ko`, `pl`, `pt-BR`, `ru`, `zh`, `zh-TW`, `tr`.
@@ -81,24 +81,24 @@ require.config({ config: { i18n: { locale: widget.lang } } });
 ```
 
 ::: tip 번역 키 확인용 언어
-`locale` 을 `devkey` 로 두면 모든 값이 키 이름으로, `devtrace` 면 `모듈.키` 로, `devsymbol` 이면 `¤¤¤` 로 바뀝니다. 화면의 어느 글자가 어느 키인지 찾을 때 씁니다. 영어 묶음(`폴더_en.js`)이 있는 폴더에서만 바뀝니다.
+`locale` 을 `devkey` 로 두면 모든 값이 키 이름으로, `devtrace` 면 `모듈.키` 로, `devsymbol` 이면 `¤¤¤` 로 바뀝니다. 화면의 어느 텍스트가 어느 키인지 찾을 때 씁니다. 영어 묶음(`폴더_en.js`)이 있는 폴더에서만 바뀝니다.
 :::
 
 위젯에서 지금 언어를 얻는 다른 방법은 [언어와 사용자 환경설정](/widget/i18n-preferences#지금-언어-얻기) 을 봅니다.
 
-### 돌려받는 객체
+### 반환받는 객체
 
 | 키 | 설명 |
 | --- | --- |
 | `nls.키` | 문자열. 없으면 `undefined` |
-| `nls.get(키, params?)` | 없으면 키를 그대로 돌려줌. `params` 가 있으면 `{이름}` 을 바꿈. 없는 이름은 `''` |
+| `nls.get(키, params?)` | 없으면 키를 그대로 반환함. `params` 가 있으면 `{이름}` 을 그 값으로 바꾸고, `params` 에 없는 이름은 빈 문자열로 바꿈 |
 | `nls.replace(문자열, params)` | `{이름}` 바꾸기만 |
-| `nls._lang` | 읽은 언어. 묶음으로 읽었을 때만 값이 있음 |
+| `nls._lang` | 현재 언어. 영어 묶음을 대신 읽었을 때도 `en` 이 아니라 현재 언어가 들어 있음. JSON 으로 읽었을 때는 `undefined` |
 
 `get`, `replace`, `_lang` 은 열거되지 않는 속성이라 `Object.keys(nls)` 에는 나오지 않습니다.
 
 ::: tip 자리표시자 형식
-`get` 이 바꾸는 것은 `{이름}` (영문, 숫자, `_`, `-`) 입니다. ENOVIA NLS 에 많은 `{0}` 형식은 배열로 넘기면 됩니다. `nls.get('msg', ['PRT-0001'])` 은 `{0}` 을 `'PRT-0001'` 로 바꿉니다. `params` 가 빈 객체면 바꾸지 않고 원문을 돌려줍니다.
+`get` 이 바꾸는 것은 `{이름}` (영문, 숫자, `_`, `-`) 입니다. ENOVIA NLS 에 많은 `{0}` 형식은 배열로 전달하면 됩니다. `nls.get('msg', ['PRT-0001'])` 은 `{0}` 을 `'PRT-0001'` 로 바꿉니다. `params` 가 빈 객체면 바꾸지 않고 원문을 반환합니다.
 :::
 
 ### UWA.i18n 과 위젯 설정 라벨
@@ -115,13 +115,13 @@ define('DS/MyWidget/PartList', [
 ```
 
 - `<head>` 에 `<link rel="stylesheet" href=".../MyWidget/MyWidget.css">` 를 넣고, 로드가 끝나면 다음으로 넘어갑니다.
-- `.css` 는 생략해도 됩니다 (`css!DS/3DPlay/3DPlay`). 로더가 떼었다가 다시 붙입니다.
-- 같은 이름은 한 번만 넣습니다 (RequireJS 가 이름으로 기억).
-- 묶음 파일 규칙은 적용되지 않습니다. 쓴 경로 그대로 읽습니다.
+- `.css` 는 생략해도 됩니다 (`css!DS/3DPlay/3DPlay`). 로더가 자동으로 붙입니다.
+- 여러 모듈이 같은 CSS 를 적어도 `<link>` 는 한 번만 추가됩니다.
+- 묶음 파일 규칙은 적용되지 않습니다. 적은 경로 그대로 읽습니다.
 - ENOVIA 코드는 폴더 전체 CSS `css!DS/폴더/폴더.css` 를 가장 많이 씁니다. UIKIT 처럼 다른 폴더 CSS 를 쓰는 경우도 많습니다.
 
-::: warning CSS 가 없으면 화면 전체가 멈춥니다
-CSS 파일이 404 면 `styleerror` 로 그 `require` 전체가 실패합니다. 모듈은 정상이어도 콜백이 불리지 않습니다. 오타가 의심되면 네트워크 탭에서 `.css` 요청을 먼저 봅니다.
+::: warning CSS 파일이 없으면 콜백이 호출되지 않습니다
+CSS 파일이 404 면 `styleerror` 오류로 그 `require` 전체가 실패합니다. 다른 모듈을 모두 읽었어도 콜백이 호출되지 않아 화면이 나오지 않습니다. 이때는 브라우저 개발자 도구의 네트워크 탭에서 `.css` 요청을 먼저 봅니다.
 :::
 
 ## text!
@@ -135,17 +135,17 @@ define('DS/MyWidget/Config', [
 });
 ```
 
-- XHR GET 으로 읽어 **문자열** 을 돌려줍니다. JSON 도 직접 `JSON.parse` 해야 합니다.
+- XHR GET 으로 읽어 **문자열** 을 반환합니다. JSON 도 직접 `JSON.parse` 해야 합니다.
 - 확장자를 자동으로 붙이지 않습니다. 파일 이름 전체를 씁니다.
 - HTTP 400 이상 또는 상태 0 이면 오류입니다. 시간 제한은 `waitSeconds` (기본 30 초) 입니다.
-- ENOVIA 코드의 확장자: `.json` 631 건, `.html` 255 건, `.handlebars` 60 건 순.
-- 로그인 정보(WAFData)를 붙이지 않는 일반 요청입니다. 3DSpace REST 같은 서버 API 는 [WAFData](/uwa/request) 로 부릅니다.
+- OOTB 는 `.json`, `.html`, `.handlebars` 파일을 읽을 때 주로 씁니다.
+- 로그인 세션(3DPassport)을 처리하지 않는 일반 XHR 요청입니다. 3DSpace REST 같은 서버 API 는 [WAFData](/uwa/request) 로 호출합니다.
 
 ## 플러그인 비교
 
 | | `i18n!` | `css!` | `text!` |
 | --- | --- | --- | --- |
-| 확장자 | `.json` 생략 | `.css` 생략 가능 | 직접 씀 |
-| 묶음 파일 | `폴더_언어.js` 먼저 | 없음 | 없음 |
+| 확장자 | `.json` 생략 가능 | `.css` 생략 가능 | 생략할 수 없음 |
+| 묶음 파일 | `폴더_언어.js` 를 먼저 읽음 | 읽지 않음 | 읽지 않음 |
 | 실패 시 | 영어 → JSON 순으로 재시도 후 오류 | 즉시 오류 | 즉시 오류 |
-| 캐시 무효화 | `urlArgs` 에 `debug` 가 있으면 JSON 에 `bust=난수` | `urlArgs` | `urlArgs` |
+| 브라우저 캐시를 피하는 방법 | 로더 설정 `urlArgs` 에 `debug` 가 들어 있으면 JSON 주소에 `bust=난수` 가 붙음 | `urlArgs` 에 적은 값이 주소에 붙음 | `urlArgs` 에 적은 값이 주소에 붙음 |
