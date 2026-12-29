@@ -30,7 +30,7 @@
   - <Badge type="tip" text="2025" /> 2025 에만 있음 (2026 에서 빠짐)
 - 페이지 제목 옆 배지는 내용을 어디까지 확인했는지 나타냅니다.
   - <Badge type="tip" text="서버 확인" /> 관련 샘플을 ENOVIA 서버에서 실행해 동작을 확인함
-  - <Badge type="tip" text="로컬 실행 확인" /> 관련 샘플을 ENOVIA 서버 없이 원본 webapps 만으로 PC 에서 실행해 동작을 확인함 ([샘플을 내 PC 에서 실행하기](/guide/contributing#샘플을-내-pc-에서-실행하기)). 3DSpace 서버 호출과 3DDashboard 안에서의 동작은 확인하지 않음
+  - <Badge type="tip" text="로컬 실행 확인" /> 관련 샘플을 ENOVIA 서버 없이 원본 webapps 만으로 PC 에서 실행해 동작을 확인함 ([샘플을 내 PC 에서 실행하기](#샘플을-내-pc-에서-실행하기)). 3DSpace 서버 호출과 3DDashboard 안에서의 동작은 확인하지 않음
   - <Badge type="info" text="원본 분석" /> 원본 소스를 읽어 작성했고, 관련 샘플은 아직 실행해 보지 않음. 이 문서와 서버 동작이 다르면 서버를 기준으로 봄
 - 제목 옆의 <Badge type="warning" text="OOTB 아님" /> 은 ENOVIA 기본 구성이 아니라, 라이브러리를 골라 직접 만든 방법의 예라는 뜻입니다.
 - 표의 "사용", "사용 횟수", "쓰는 앱" 같은 열은 그 이름이 OOTB 소스나 실제 화면 정의(MQL)에 나온 횟수, 또는 그것을 쓰는 앱의 수입니다. 실행되는 횟수가 아니라, 흔히 쓰는 방법인지 가늠할 때 보는 값입니다. 무엇을 셌는지는 표가 있는 페이지에 적었습니다.
@@ -57,6 +57,22 @@
 - 샘플을 실행해 봤는지는 관련 문서의 배지로 알 수 있습니다 ([버전과 확인 표시](#버전과-확인-표시)). <Badge type="tip" text="서버 확인" /> 이나 <Badge type="tip" text="로컬 실행 확인" /> 이 없는 문서의 샘플은 아직 실행해 보지 않은 것이니, 쓰기 전에 서버에서 확인합니다.
 - 화면 샘플(`*.html`)은 `<3DSpace>/webapps/` 아래에 폴더째 넣고 서버 주소로 엽니다. 형제 폴더의 `AmdLoader`, `Core` 등을 상대 경로로 불러오기 때문입니다.
 - 서버 샘플(`*.mql`, `*_mxJPO.java`)은 작성 형식을 보여 주는 예시입니다. 안의 이름은 모두 지어낸 것이고 샘플마다 조금씩 다릅니다 (`XXMyPart`, `XX_MyPart`, `MyPart` ...). 서버에 넣기 전에 실제로 쓸 이름으로 바꾸고, 여러 샘플을 함께 쓸 때는 이름을 하나로 맞춥니다.
+
+### 샘플을 내 PC 에서 실행하기
+
+ENOVIA 서버 없이도 DataGridView 같은 화면 컨트롤의 샘플은 PC 에서 열 수 있습니다. 3DSpace 서버의 `webapps` 폴더를 복사해 둔 것과 [Node.js](https://nodejs.org) 가 필요합니다. 샘플 저장소를 내려받아 그 폴더에서 실행합니다.
+
+```sh
+npm install
+npm run samples -- <webapps 폴더 경로>
+```
+
+브라우저에서 `http://127.0.0.1:8080/webapps/DataGridViewSample/index.html` 처럼 샘플 폴더의 주소를 엽니다. 실행하면 열 수 있는 주소 목록이 출력됩니다.
+
+- 경로를 생략하면 저장소 옆의 `../enovia2025/3dspace/webapps` 를 씁니다.
+- 3DSpace 서버를 호출하는 부분(WAFData 등)과 위젯 객체(`widget`)가 필요한 샘플은 동작하지 않습니다.
+- 화면이 있는 레시피는 `http://127.0.0.1:8080/webapps/Recipes/mergedHeaderGrid/mergedHeaderGrid.html` 같은 주소로 엽니다. 레시피가 쓰는 `DS/lodash-4.18.1/lodash` 는 OOTB webapps 에 없지만, 이 서버가 `npm install` 로 받은 lodash 를 그 주소로 제공합니다.
+- 포트는 환경 변수 `PORT` 로 바꿉니다.
 
 ## 예제의 이름과 주소
 

@@ -640,7 +640,7 @@ export default defineConfig({
   },
   themeConfig: {
     nav: [
-      { text: '이 문서에 대해', link: '/guide/', activeMatch: '^/guide/($|roadmap|contributing)' },
+      { text: '이 문서에 대해', link: '/guide/', activeMatch: '^/guide/($|roadmap)' },
       {
         text: '3DSpace 서버',
         items: [
@@ -704,8 +704,7 @@ export default defineConfig({
           text: '이 문서에 대해',
           items: [
             { text: '소개', link: '/guide/' },
-            { text: '처음 읽는 순서', link: '/guide/roadmap' },
-            { text: '문서 추가 방법', link: '/guide/contributing' }
+            { text: '처음 읽는 순서', link: '/guide/roadmap' }
           ]
         },
         { text: '찾아보기', items: LOOKUP_ITEMS }
@@ -716,10 +715,6 @@ export default defineConfig({
     socialLinks: [
       { icon: 'github', link: REPO }
     ],
-    editLink: {
-      pattern: `${REPO}/edit/main/docs/:path`,
-      text: 'GitHub 에서 이 페이지 수정'
-    },
     search: {
       provider: 'local',
       options: {

@@ -83,7 +83,7 @@ TweakerNumber (displayStyle 'spinBox', semantics { stepValue: 1, decimals: 0 })
 | [05_editors.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/TweakersSample/05_editors.html) | 편집기 종류별 폼과 그리드, value 형태 실시간 표시 | [편집기 종류별 사용법](/tweakers/editors) |
 
 ::: warning
-샘플은 `<3DSpace>/webapps/TweakersSample/` 에 두고 ENOVIA 서버 주소로 열거나, `npm run samples` 로 내 PC 에서 엽니다 ([샘플을 내 PC 에서 실행하기](/guide/contributing#샘플을-내-pc-에서-실행하기)).
+샘플은 `<3DSpace>/webapps/TweakersSample/` 에 두고 ENOVIA 서버 주소로 열거나, `npm run samples` 로 내 PC 에서 엽니다 ([샘플을 내 PC 에서 실행하기](/guide/#샘플을-내-pc-에서-실행하기)).
 
 Tweakers 샘플 01 ~ 05 는 OOTB webapps 를 서버 없이 띄워 실행했습니다. ENOVIA 서버에서는 아직 확인하지 않았습니다.
 :::
