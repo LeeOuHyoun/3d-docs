@@ -31,8 +31,6 @@ WebUX 3DS, UIKIT 글꼴(3DS Fonticon)과 UWA 글꼴은 Dassault Systemes 의 글
 - 읽은 글꼴은 브라우저(IndexedDB)에 저장해 두므로 다음에 열 때 다시 고르지 않아도 됩니다. "글꼴 지우기" 로 지웁니다.
 
 FontAwesome 4.3 글꼴(Dave Gandy, [SIL OFL 1.1](https://openfontlicense.org))은 재배포할 수 있어 사이트에 함께 포함합니다.
-
-로컬에서는 `npm run docs:icons` 가 목록(`docs/public/icons/catalog.json`)을 만들고 글꼴을 `docs/public/icons/fonts/` 에 복사합니다. 이 폴더는 `fa.woff2` 만 git 저장소에 포함됩니다.
 :::
 
 <IconGallery />

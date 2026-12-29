@@ -194,7 +194,7 @@ OOTB 앱이 많이 쓰는 기능부터 적었습니다. 무엇부터 익힐지 �
 | [18_multiLink.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/18_multiLink.html) | 한 셀에 링크 여러 개 (링크마다 func, 내보내기 / 복사) | [셀 타입](/datagridview/cell-types#한-셀에-링크-여러-개) |
 | [19_multiLinkHtml.html](https://github.com/LeeOuHyoun/3d-docs/blob/main/DataGridViewSample/19_multiLinkHtml.html) | 한 셀의 링크를 줄마다 하나씩 (HTML 로 그리기, 줄 높이 CSS, 행 높이, 넘치면 셀 안 스크롤, data-id 로 클릭) | [셀 타입](/datagridview/cell-types#줄마다-하나씩-html-로-그리기) |
 
-01 ~ 05 는 ENOVIA 서버에서, 나머지는 서버 없이 webapps 만 띄운 화면에서 동작을 확인했습니다 ([샘플을 내 PC 에서 실행하기](/guide/contributing#샘플을-내-pc-에서-실행하기)). 문서와 서버의 동작이 다르면 서버를 기준으로 봅니다.
+01 ~ 05 는 ENOVIA 서버에서, 나머지는 서버 없이 webapps 만 띄운 화면에서 동작을 확인했습니다 ([샘플을 내 PC 에서 실행하기](/guide/#샘플을-내-pc-에서-실행하기)). 문서와 서버의 동작이 다르면 서버를 기준으로 봅니다.
 
 ::: warning
 샘플은 `<3DSpace>/webapps/DataGridViewSample/` 에 두고 ENOVIA 서버 주소로 열거나, `npm run samples` 로 내 PC 에서 엽니다.

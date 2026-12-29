@@ -98,8 +98,7 @@ const build = (folder) => {
     [
       `- "있는 곳" 은 그 이름이 설명된 페이지와 절입니다. ${topic.places}`,
       `- 이름의 일부만 기억나면 상단 검색(<kbd>Ctrl</kbd> + <kbd>K</kbd>)에 \`${topic.example}\` 처럼 넣습니다.`,
-      `- 하고 싶은 일로 찾으려면 [개요의 "하고 싶은 일로 찾기"](/${folder}/#하고-싶은-일로-찾기) 를 봅니다.`,
-      '- 이 페이지는 `npm run docs:key-index` 로 다시 만듭니다. 직접 고치지 않습니다.'
+      `- 하고 싶은 일로 찾으려면 [개요의 "하고 싶은 일로 찾기"](/${folder}/#하고-싶은-일로-찾기) 를 봅니다.`
     ].join('\n')
   ]
   writeFileSync(output, [...header, ...sections].join('\n\n') + '\n')
