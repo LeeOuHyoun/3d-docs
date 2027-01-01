@@ -224,7 +224,8 @@ const SERVER_SIDEBAR = [
           { text: 'DomainObject 메서드 사양', link: '/jpo/api/domain-object' },
           { text: 'BusinessObject 메서드 사양', link: '/jpo/api/business-object' },
           { text: 'Relationship 메서드 사양', link: '/jpo/api/relationship' },
-          { text: 'Context 메서드 사양', link: '/jpo/api/context' }
+          { text: 'Context 메서드 사양', link: '/jpo/api/context' },
+          { text: '폐기 메서드 대체표', link: '/jpo/api/deprecated' }
         ]
       },
       {
