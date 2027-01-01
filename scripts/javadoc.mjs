@@ -294,6 +294,33 @@ const readOfficial = (api) => {
   return official
 }
 
+const writeDeps = (api) => {
+  const deps = join(OUT, 'deps')
+  rmSync(deps, { recursive: true, force: true })
+  for (const m of api.missing) {
+    const parts = m.name.split('.')
+    const file = join(deps, ...parts) + '.java'
+    mkdirSync(dirname(file), { recursive: true })
+    const body = m.kind === 'interface' ? `interface ${parts.at(-1)}` : m.kind === 'exception' ? `class ${parts.at(-1)} extends java.lang.Exception` : `class ${parts.at(-1)}`
+    writeFileSync(file, `package ${parts.slice(0, -1).join('.')};\n\npublic ${body} {\n}\n`)
+  }
+  return deps
+}
+
+const readUsage = (api, jpoFiles, deps) => {
+  const keys = join(OUT, 'usage-keys.txt')
+  const usage = join(OUT, 'usage.json')
+  writeFileSync(keys, api.classes.flatMap((c) => c.methods.map((m) => c.internal + '#' + m.key)).join('\n'))
+  const unresolved = execFileSync(join(JDK, 'java'), ['-Xmx4g', join(ROOT, 'scripts', 'JavadocUsage.java'), jpoFiles, JPO, LIB, keys, usage, deps], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+  rmSync(keys)
+  return { methods: new Map(Object.entries(JSON.parse(readFileSync(usage, 'utf8')))), unresolved: Number(unresolved) }
+}
+
+const usageLines = ({ calls, files, examples }) => [
+  `OOTB JPO ${files}개에서 ${calls}번 부릅니다.`,
+  ...(examples.length ? ['<ul>', ...examples.map((e) => `<li><a href="{@docRoot}/${e.jpo}.html${e.anchor ? '#' + encodeURI(e.anchor) : ''}">${safe(escapeHtml(e.method ? `${e.jpo}.${e.method}` : e.jpo))}</a> ${e.line}행: <code>${safe(escapeHtml(e.code))}</code></li>`), '</ul>'] : []),
+]
+
 const extraTags = (o, deprecatedFlag) => [
   ...(deprecatedFlag ? `@deprecated ${(o && o.deprecated) || DEPRECATED}`.split('\n') : []),
   ...(o && o.since ? [`@since ${o.since.replace(/\n/g, ' ')}`] : []),
@@ -301,7 +328,7 @@ const extraTags = (o, deprecatedFlag) => [
 
 const comment = (indent, lines) => (lines.length ? `${indent}/**\n${lines.map((l) => `${indent} * ${l}`.trimEnd()).join('\n')}\n${indent} */\n` : '')
 
-const memberDoc = (entry, official, note, names, m, deprecatedFlag) => {
+const memberDoc = (entry, official, note, names, m, deprecatedFlag, usage, inherits) => {
   const lines = []
   const tags = []
   if (entry) {
@@ -337,12 +364,27 @@ const memberDoc = (entry, official, note, names, m, deprecatedFlag) => {
     }
   }
   if (deprecatedFlag && !tags.some((t) => t.startsWith('@deprecated'))) tags.push(`@deprecated ${DEPRECATED}`)
+  if (usage) {
+    if (!lines.length && inherits) lines.push('{@inheritDoc}')
+    const [first, ...rest] = usageLines(usage)
+    lines.push(lines.length ? `<p>${first}` : first, ...rest)
+  }
   return [...lines, ...(lines.length && tags.length ? [''] : []), ...tags]
 }
 
 const defaultValue = (type) => (type === 'boolean' ? 'java.lang.Boolean.parseBoolean("false")' : PRIMITIVE_NAMES[type] ? `(${type}) java.lang.Integer.parseInt("0")` : 'null')
 
-const renderClass = (api, docs, notes, official, pages, c, indent) => {
+const inheritsText = (api, docs, notes, official, c, m) => {
+  if (m.name === '<init>' || m.mods.includes('static')) return false
+  const parents = (x) => [api.byInternal.get(x.superInternal), ...splitArgs(x.header.split(x.kind === 'interface' ? ' extends ' : ' implements ')[1] || '').map((name) => api.classes.find((y) => y.name === erase(name)))].filter(Boolean)
+  return parents(c).some((p) => {
+    const id = p.internal + '#' + m.key
+    const found = p.methods.find((x) => x.key === m.key)
+    return (found && (docs.has(id) || official.methods.get(id)?.summary || notes.methods.has(id))) || inheritsText(api, docs, notes, official, p, m)
+  })
+}
+
+const renderClass = (api, docs, notes, official, usage, pages, c, indent) => {
   const inner = indent + '    '
   const name = c.simpleName || c.name.split('.').pop()
   const isInterface = c.kind === 'interface' || c.kind === 'annotation'
@@ -401,17 +443,16 @@ const renderClass = (api, docs, notes, official, pages, c, indent) => {
     const signature = m.name === '<init>' ? `${m.mods.join(' ')} ${typeParams}${name}(${params})` : `${m.mods.join(' ')} ${typeParams}${m.returns} ${m.name}(${params})`
     const isAbstract = m.mods.includes('abstract') || (isInterface && !m.mods.includes('default') && !m.mods.includes('static'))
     const body = isAbstract ? (m.defaultValue ? ` default ${m.defaultValue};` : ';') : m.name === '<init>' ? ' {}' : ' { throw new java.lang.UnsupportedOperationException(); }'
-    out += '\n' + comment(inner, memberDoc(entry, fromOfficial, note, names, m, m.deprecated)) + (m.deprecated ? `${inner}@Deprecated\n` : '') + `${inner}${signature}${throwsText}${body}\n`
+    const used = usage.methods.get(c.internal + '#' + m.key)
+    out += '\n' + comment(inner, memberDoc(entry, fromOfficial, note, names, m, m.deprecated, used, used && inheritsText(api, docs, notes, official, c, m))) + (m.deprecated ? `${inner}@Deprecated\n` : '') + `${inner}${signature}${throwsText}${body}\n`
   }
-  for (const n of api.classes.filter((x) => x.outerInternal === c.internal)) out += '\n' + renderClass(api, docs, notes, official, pages, n, inner)
+  for (const n of api.classes.filter((x) => x.outerInternal === c.internal)) out += '\n' + renderClass(api, docs, notes, official, usage, pages, n, inner)
   return out + `${indent}}\n`
 }
 
-const writeStubs = (api, docs, notes, official) => {
+const writeStubs = (api, docs, notes, official, usage) => {
   const src = join(OUT, 'src')
-  const deps = join(OUT, 'deps')
   rmSync(src, { recursive: true, force: true })
-  rmSync(deps, { recursive: true, force: true })
   const pages = new Map()
   for (const [id, { doc }] of docs) {
     const internal = id.split('#')[0]
@@ -421,21 +462,14 @@ const writeStubs = (api, docs, notes, official) => {
   for (const c of api.classes.filter((x) => !x.outerInternal)) {
     const rel = c.internal + '.java'
     mkdirSync(dirname(join(src, rel)), { recursive: true })
-    writeFileSync(join(src, rel), `package ${c.pkg};\n\n` + renderClass(api, docs, notes, official, pages, c, ''))
+    writeFileSync(join(src, rel), `package ${c.pkg};\n\n` + renderClass(api, docs, notes, official, usage, pages, c, ''))
     files.set(c.jar, [...(files.get(c.jar) || []), rel])
   }
   for (const pkg of new Set(api.classes.map((c) => c.pkg))) {
     const jars = [...new Set(api.classes.filter((c) => c.pkg === pkg).map((c) => c.jar))]
     writeFileSync(join(src, ...pkg.split('.'), 'package-info.java'), comment('', [`원본: ${jars.map((j) => `<code>${j}</code>`).join(', ')}`]) + `package ${pkg};\n`)
   }
-  for (const m of api.missing) {
-    const parts = m.name.split('.')
-    const file = join(deps, ...parts) + '.java'
-    mkdirSync(dirname(file), { recursive: true })
-    const body = m.kind === 'interface' ? `interface ${parts.at(-1)}` : m.kind === 'exception' ? `class ${parts.at(-1)} extends java.lang.Exception` : `class ${parts.at(-1)}`
-    writeFileSync(file, `package ${parts.slice(0, -1).join('.')};\n\npublic ${body} {\n}\n`)
-  }
-  return { src, deps, files }
+  return { src, files }
 }
 
 const detailMismatches = (api, dir) =>
@@ -459,16 +493,18 @@ const api = loadApi()
 const { docs, forms, result } = readDocs(api)
 const notes = readNotes(api)
 const official = readOfficial(api)
-const { src, deps, files } = writeStubs(api, docs, notes, official)
+const jpos = readdirSync(JPO).filter((f) => /^(emx|ENO|eno|WhereUsed)\w*_mxJPO\.java$/.test(f))
+const jpoFiles = join(OUT, 'jpo-files.txt')
+writeFileSync(jpoFiles, jpos.map((f) => `"${join(JPO, f).replace(/\\/g, '/')}"`).join('\n'))
+const deps = writeDeps(api)
+const usage = readUsage(api, jpoFiles, deps)
+const { src, files } = writeStubs(api, docs, notes, official, usage)
 const html_ = join(OUT, 'html')
 rmSync(html_, { recursive: true, force: true })
 rmSync(join(OUT, 'calls.json'), { force: true })
 const overview = join(OUT, 'overview.html')
-writeFileSync(overview, '<html><body>영어 설명은 Dassault 의 R2023x 공식 Javadoc 에서 가져왔습니다. 2025 와 시그니처가 같은 항목에만 붙였지만 동작은 다를 수 있습니다. 한국어 설명은 3d-docs 문서와 추정 설명입니다. OOTB JPO 의 설명은 JPO 소스의 주석입니다.</body></html>\n')
+writeFileSync(overview, '<html><body>영어 설명은 Dassault 의 R2023x 공식 Javadoc 에서 가져왔습니다. 2025 와 시그니처가 같은 항목에만 붙였지만 동작은 다를 수 있습니다. 한국어 설명은 3d-docs 문서와 추정 설명입니다. OOTB JPO 의 설명은 JPO 소스의 주석입니다. 메서드의 사용 횟수와 예는 OOTB JPO 소스에서 센 것입니다.</body></html>\n')
 const packages = [...new Set(api.classes.map((c) => c.pkg))]
-const jpos = readdirSync(JPO).filter((f) => /^(emx|ENO|eno|WhereUsed)\w*_mxJPO\.java$/.test(f))
-const jpoFiles = join(OUT, 'jpo-files.txt')
-writeFileSync(jpoFiles, jpos.map((f) => `"${join(JPO, f).replace(/\\/g, '/')}"`).join('\n'))
 const javadoc = spawnSync(join(JDK, 'javadoc'), [
   '-J-Xmx4g',
   '-quiet',
@@ -521,6 +557,7 @@ const report = `# Javadoc 생성 결과
 - 없는 형 대역 ${api.missing.length}
 - OOTB JPO ${jpos.length}, HTML 이 없는 것 ${jpos.filter((f) => !existsSync(join(html_, f.replace(/\.java$/, '.html')))).length}
 - 라이브러리 쪽 Javadoc 오류·경고 ${libraryLog.length}
+- OOTB 사용 예가 붙은 메서드 ${[...usage.methods.values()].filter((u) => u.examples.length).length}, 예 ${[...usage.methods.values()].reduce((n, u) => n + u.examples.length, 0)}, 전체 호출 ${[...usage.methods.values()].reduce((n, u) => n + u.calls, 0)}, 형을 못 정해 세지 못한 호출 ${usage.unresolved} (대부분 라이브러리가 아닌 호출)
 
 ## 추정 설명 못 찾음
 
