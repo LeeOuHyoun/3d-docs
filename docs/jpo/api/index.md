@@ -14,6 +14,7 @@ OOTB JPO 가 객체를 읽고, 만들고, 고치고, 지울 때 실제로 쓰는
 | [BusinessObject 메서드 사양](/jpo/api/business-object) | `DomainObject` 가 상속하는 `BusinessObject` 의 자주 쓰는 메서드 (폐기 형태와 대체 포함), 샘플 `XX_BusinessObjectApi` |
 | [Relationship 메서드 사양](/jpo/api/relationship) | `DomainRelationship` 이 상속하는 `Relationship` 의 자주 쓰는 메서드 (폐기 형태와 대체 포함), 샘플 `XX_RelationshipApi` |
 | [Context 메서드 사양](/jpo/api/context) | JPO 가 받는 `Context` 의 custom data, 작업 폴더, 플랫폼 id (tenant), 시간대 메서드와 폐기 메서드, 샘플 `XX_ContextApi` |
+| [폐기 메서드 대체표](/jpo/api/deprecated) | 옛 코드의 폐기 메서드 대신 쓸 것과 달라지는 점 |
 
 ## 먼저 알아 둘 다섯 가지
 

@@ -51,6 +51,19 @@
   }
 }
 
+.replace-table .vp-doc .table-wrap table {
+  min-width: 640px;
+  table-layout: fixed;
+}
+
+.replace-table .vp-doc th:nth-child(-n + 2) {
+  width: 31%;
+}
+
+.replace-table .vp-doc td {
+  overflow-wrap: anywhere;
+}
+
 .vp-doc .model-map {
   margin: 20px 0;
   overflow-x: auto;
