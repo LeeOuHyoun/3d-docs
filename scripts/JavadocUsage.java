@@ -34,10 +34,7 @@ public class JavadocUsage {
         var types = task.getTypes();
         var elements = task.getElements();
 
-        Map<String, Integer> calls = new TreeMap<>();
-        Map<String, Set<String>> callers = new HashMap<>();
-        Map<String, List<Example>> found = new HashMap<>();
-        int[] unresolved = {0};
+        Map<String, List<Example>> found = new TreeMap<>();
 
         for (CompilationUnitTree unit : units) {
             String jpo = Paths.get(unit.getSourceFile().toUri()).getFileName().toString().replace(".java", "");
@@ -64,25 +61,17 @@ public class JavadocUsage {
                     if (start < 0 || end < 0) return;
                     Element element = trees.getElement(getCurrentPath());
                     if (!(element instanceof ExecutableElement x) || x.asType().getKind() == TypeKind.ERROR
-                            || x.getParameters().stream().anyMatch(p -> p.asType().getKind() == TypeKind.ERROR)) {
-                        unresolved[0]++;
-                        return;
-                    }
+                            || x.getParameters().stream().anyMatch(p -> p.asType().getKind() == TypeKind.ERROR)) return;
                     TypeElement owner = (TypeElement) x.getEnclosingElement();
                     boolean unknownArgument = arguments.stream().anyMatch(a -> {
                         TypeMirror type = trees.getTypeMirror(new TreePath(getCurrentPath(), a));
                         return type == null || type.getKind() == TypeKind.ERROR;
                     });
                     if (unknownArgument && owner.getEnclosedElements().stream().filter(e -> e.getKind() == x.getKind() && e.getSimpleName().equals(x.getSimpleName())
-                            && (((ExecutableElement) e).isVarArgs() || ((ExecutableElement) e).getParameters().size() == arguments.size())).count() > 1) {
-                        unresolved[0]++;
-                        return;
-                    }
+                            && (((ExecutableElement) e).isVarArgs() || ((ExecutableElement) e).getParameters().size() == arguments.size())).count() > 1) return;
                     String key = elements.getBinaryName(owner).toString().replace('.', '/') + "#" + x.getSimpleName() + "("
                             + x.getParameters().stream().map(p -> typeName(p.asType())).collect(Collectors.joining(",")) + ")";
                     if (!keys.contains(key)) return;
-                    calls.merge(key, 1, Integer::sum);
-                    callers.computeIfAbsent(key, k -> new HashSet<>()).add(jpo);
 
                     if (name.toString().matches("this|super")) return;
                     TreePath statement = getCurrentPath();
@@ -150,8 +139,8 @@ public class JavadocUsage {
         }
 
         StringJoiner out = new StringJoiner(",\n", "{\n", "\n}\n");
-        for (var entry : calls.entrySet()) {
-            List<Example> candidates = found.getOrDefault(entry.getKey(), new ArrayList<>());
+        for (var entry : found.entrySet()) {
+            List<Example> candidates = entry.getValue();
             candidates.sort(Comparator.comparingInt(Example::rank).thenComparingInt(e -> e.code().length()).thenComparing(Example::jpo).thenComparingLong(Example::line));
             Set<String> jpos = new HashSet<>();
             Set<String> codes = new HashSet<>();
@@ -163,10 +152,9 @@ public class JavadocUsage {
                 codes.add(e.code());
                 examples.add("{\"jpo\":" + quote(e.jpo()) + ",\"method\":" + quote(e.method()) + ",\"anchor\":" + quote(e.anchor()) + ",\"line\":" + e.line() + ",\"code\":" + quote(e.code()) + "}");
             }
-            out.add(quote(entry.getKey()) + ":{\"calls\":" + entry.getValue() + ",\"files\":" + callers.get(entry.getKey()).size() + ",\"examples\":" + examples + "}");
+            out.add(quote(entry.getKey()) + ":" + examples);
         }
         Files.writeString(Paths.get(args[4]), out.toString(), StandardCharsets.UTF_8);
-        System.out.println(unresolved[0]);
     }
 
     static String typeName(TypeMirror type) {

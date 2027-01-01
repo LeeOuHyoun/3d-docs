@@ -311,15 +311,10 @@ const readUsage = (api, jpoFiles, deps) => {
   const keys = join(OUT, 'usage-keys.txt')
   const usage = join(OUT, 'usage.json')
   writeFileSync(keys, api.classes.flatMap((c) => c.methods.map((m) => c.internal + '#' + m.key)).join('\n'))
-  const unresolved = execFileSync(join(JDK, 'java'), ['-Xmx4g', join(ROOT, 'scripts', 'JavadocUsage.java'), jpoFiles, JPO, LIB, keys, usage, deps], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+  javaTool('java', ['-Xmx4g', join(ROOT, 'scripts', 'JavadocUsage.java'), jpoFiles, JPO, LIB, keys, usage, deps])
   rmSync(keys)
-  return { methods: new Map(Object.entries(JSON.parse(readFileSync(usage, 'utf8')))), unresolved: Number(unresolved) }
+  return new Map(Object.entries(JSON.parse(readFileSync(usage, 'utf8'))))
 }
-
-const usageLines = ({ calls, files, examples }) => [
-  `OOTB JPO ${files}개에서 ${calls}번 부릅니다.`,
-  ...(examples.length ? ['<ul>', ...examples.map((e) => `<li><a href="{@docRoot}/${e.jpo}.html${e.anchor ? '#' + encodeURI(e.anchor) : ''}">${safe(escapeHtml(e.method ? `${e.jpo}.${e.method}` : e.jpo))}</a> ${e.line}행: <code>${safe(escapeHtml(e.code))}</code></li>`), '</ul>'] : []),
-]
 
 const extraTags = (o, deprecatedFlag) => [
   ...(deprecatedFlag ? `@deprecated ${(o && o.deprecated) || DEPRECATED}`.split('\n') : []),
@@ -328,7 +323,7 @@ const extraTags = (o, deprecatedFlag) => [
 
 const comment = (indent, lines) => (lines.length ? `${indent}/**\n${lines.map((l) => `${indent} * ${l}`.trimEnd()).join('\n')}\n${indent} */\n` : '')
 
-const memberDoc = (entry, official, note, names, m, deprecatedFlag, usage, inherits) => {
+const memberDoc = (entry, official, note, names, m, deprecatedFlag, examples, inherits) => {
   const lines = []
   const tags = []
   if (entry) {
@@ -364,10 +359,9 @@ const memberDoc = (entry, official, note, names, m, deprecatedFlag, usage, inher
     }
   }
   if (deprecatedFlag && !tags.some((t) => t.startsWith('@deprecated'))) tags.push(`@deprecated ${DEPRECATED}`)
-  if (usage) {
-    if (!lines.length && inherits) lines.push('{@inheritDoc}')
-    const [first, ...rest] = usageLines(usage)
-    lines.push(lines.length ? `<p>${first}` : first, ...rest)
+  if (examples) {
+    if (!lines.length) lines.push(inherits ? '{@inheritDoc}' : '{@summary}')
+    lines.push('<p>OOTB 사용 예', '<ul>', ...examples.map((e) => `<li><a href="{@docRoot}/${e.jpo}.html${e.anchor ? '#' + encodeURI(e.anchor) : ''}">${safe(escapeHtml(e.method ? `${e.jpo}.${e.method}` : e.jpo))}</a> ${e.line}행: <code>${safe(escapeHtml(e.code))}</code></li>`), '</ul>')
   }
   return [...lines, ...(lines.length && tags.length ? [''] : []), ...tags]
 }
@@ -443,7 +437,7 @@ const renderClass = (api, docs, notes, official, usage, pages, c, indent) => {
     const signature = m.name === '<init>' ? `${m.mods.join(' ')} ${typeParams}${name}(${params})` : `${m.mods.join(' ')} ${typeParams}${m.returns} ${m.name}(${params})`
     const isAbstract = m.mods.includes('abstract') || (isInterface && !m.mods.includes('default') && !m.mods.includes('static'))
     const body = isAbstract ? (m.defaultValue ? ` default ${m.defaultValue};` : ';') : m.name === '<init>' ? ' {}' : ' { throw new java.lang.UnsupportedOperationException(); }'
-    const used = usage.methods.get(c.internal + '#' + m.key)
+    const used = usage.get(c.internal + '#' + m.key)
     out += '\n' + comment(inner, memberDoc(entry, fromOfficial, note, names, m, m.deprecated, used, used && inheritsText(api, docs, notes, official, c, m))) + (m.deprecated ? `${inner}@Deprecated\n` : '') + `${inner}${signature}${throwsText}${body}\n`
   }
   for (const n of api.classes.filter((x) => x.outerInternal === c.internal)) out += '\n' + renderClass(api, docs, notes, official, usage, pages, n, inner)
@@ -503,7 +497,7 @@ const html_ = join(OUT, 'html')
 rmSync(html_, { recursive: true, force: true })
 rmSync(join(OUT, 'calls.json'), { force: true })
 const overview = join(OUT, 'overview.html')
-writeFileSync(overview, '<html><body>영어 설명은 Dassault 의 R2023x 공식 Javadoc 에서 가져왔습니다. 2025 와 시그니처가 같은 항목에만 붙였지만 동작은 다를 수 있습니다. 한국어 설명은 3d-docs 문서와 추정 설명입니다. OOTB JPO 의 설명은 JPO 소스의 주석입니다. 메서드의 사용 횟수와 예는 OOTB JPO 소스에서 센 것입니다.</body></html>\n')
+writeFileSync(overview, '<html><body>영어 설명은 Dassault 의 R2023x 공식 Javadoc 에서 가져왔습니다. 2025 와 시그니처가 같은 항목에만 붙였지만 동작은 다를 수 있습니다. 한국어 설명은 3d-docs 문서와 추정 설명입니다. OOTB JPO 의 설명은 JPO 소스의 주석입니다. 메서드의 사용 예는 OOTB JPO 소스에서 가져온 것입니다.</body></html>\n')
 const packages = [...new Set(api.classes.map((c) => c.pkg))]
 const javadoc = spawnSync(join(JDK, 'javadoc'), [
   '-J-Xmx4g',
@@ -557,7 +551,7 @@ const report = `# Javadoc 생성 결과
 - 없는 형 대역 ${api.missing.length}
 - OOTB JPO ${jpos.length}, HTML 이 없는 것 ${jpos.filter((f) => !existsSync(join(html_, f.replace(/\.java$/, '.html')))).length}
 - 라이브러리 쪽 Javadoc 오류·경고 ${libraryLog.length}
-- OOTB 사용 예가 붙은 메서드 ${[...usage.methods.values()].filter((u) => u.examples.length).length}, 예 ${[...usage.methods.values()].reduce((n, u) => n + u.examples.length, 0)}, 전체 호출 ${[...usage.methods.values()].reduce((n, u) => n + u.calls, 0)}, 형을 못 정해 세지 못한 호출 ${usage.unresolved} (대부분 라이브러리가 아닌 호출)
+- OOTB 사용 예가 붙은 메서드 ${usage.size}, 예 ${[...usage.values()].reduce((n, e) => n + e.length, 0)}
 
 ## 추정 설명 못 찾음
 
